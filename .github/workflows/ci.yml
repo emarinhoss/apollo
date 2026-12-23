@@ -125,7 +125,7 @@ jobs:
         run: python -m pip install --upgrade pip -r requirements-core.txt
 
       - name: Core tests
-        run: python apollo/tests/run.py --expect-tests 87 --expect-skips 28
+        run: python apollo/tests/run.py --expect-tests 101 --expect-skips 28
 
   # The same suite with the frozen solver present, so that the comparison with
   # it runs on every push and not only where someone has a binary. Nothing may
@@ -165,7 +165,7 @@ jobs:
         env:
           PETSC_DIR: /usr/lib/petsc
           APOLLO_BIN: src/build-opt/apollo
-        run: python apollo/tests/run.py --expect-tests 87 --expect-skips 0
+        run: python apollo/tests/run.py --expect-tests 101 --expect-skips 0
 
   # The SCons scripts are Python too, and a syntax error in one of them breaks
   # the build for everybody. Reading them requires no toolchain.

@@ -105,14 +105,18 @@ def _check(disc, u, loop):
             raise ValueError(f'{name} must be positive and finite, got {v}')
 
 
-def run(disc, system, u0, loop):
-    """Yield the start and then every frame.
+def run(disc, system, u0, loop, first=0):
+    """Yield the start and then every frame. `u0` is the state at
+    `loop.times[first]`; a run that starts later than 0 continues the numbering
+    of its frames (see apollo.io.frames.resume).
 
     With `loop.fixed_dt` the steps have that size, the last of a frame being
     shorter where the frame is not a multiple of it, and are taken whatever the
     bound says; `within_bound` records what it said. A state that is not finite
     then ends the run at once, since there is no other step to try."""
     _check(disc, u0, loop)
+    if not 0 <= first < len(loop.times):
+        raise ValueError(f'first must be an index into times, got {first}')
     jnp = backend.get('jax')
     cfl = timestep.default_cfl(disc.order) if loop.cfl is None else loop.cfl
 
@@ -127,14 +131,14 @@ def run(disc, system, u0, loop):
                      fixed_dt=loop.fixed_dt, **k)
 
     u, times = jnp.asarray(u0), [float(t) for t in loop.times]
-    allowed = limit(u, times[0])
+    allowed = limit(u, times[first])
     if not (finite(u) and allowed > 0):
-        raise RunFailure(f'the state at the start, t = {times[0]:g}, is not admissible: '
+        raise RunFailure(f'the state at the start, t = {times[first]:g}, is not admissible: '
                          f'timestep bound {allowed}')
-    yield frame(u=u, t=times[0], index=0, steps=0, dt=0.0, last_dt=0.0, refusals=0,
+    yield frame(u=u, t=times[first], index=first, steps=0, dt=0.0, last_dt=0.0, refusals=0,
                 bound=allowed, within_bound=True)
 
-    for index, (t0, t1) in enumerate(zip(times, times[1:]), 1):
+    for index, (t0, t1) in enumerate(zip(times[first:], times[first + 1:]), first + 1):
         target, refusals = loop.safety * allowed, 0
         while True:
             if loop.fixed_dt is None:
