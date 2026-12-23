@@ -1,0 +1,312 @@
+{
+ "samples": 80,
+ "deck": "formation.inp",
+ "binary": "src/build-opt/apollo",
+ "interval_s": 1.0,
+ "threads": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1",
+ "date_utc": "2026-12-23T18:35:53Z",
+ "self": [
+  {
+   "function": "cblas_dgemm  [libgslcblas.so.0]",
+   "share": 0.3625,
+   "plus_minus": 0.053746366156234224
+  },
+  {
+   "function": "WxNodalDG2dMethod::step",
+   "share": 0.1125,
+   "plus_minus": 0.03532770690265645
+  },
+  {
+   "function": "WxEulerEqn::flux",
+   "share": 0.1125,
+   "plus_minus": 0.03532770690265645
+  },
+  {
+   "function": "WxHyperbolicSrc::compSource",
+   "share": 0.0625,
+   "plus_minus": 0.027063293868263706
+  },
+  {
+   "function": "__memset_avx512_unaligned_erms",
+   "share": 0.05,
+   "plus_minus": 0.02436698586202241
+  },
+  {
+   "function": "WxPHMaxwellEqn::flux",
+   "share": 0.05,
+   "plus_minus": 0.02436698586202241
+  },
+  {
+   "function": "WxCubature2d::CalculateAreaIntegrals",
+   "share": 0.0375,
+   "plus_minus": 0.021240806834958038
+  },
+  {
+   "function": "ApConstantResistivity::src",
+   "share": 0.025,
+   "plus_minus": 0.017455300054711177
+  },
+  {
+   "function": "WxCubature2d::evaluatedVolumeIntegrals",
+   "share": 0.025,
+   "plus_minus": 0.017455300054711177
+  },
+  {
+   "function": "WxPHMaxwellEqn::DGnumericalFlux",
+   "share": 0.025,
+   "plus_minus": 0.017455300054711177
+  },
+  {
+   "function": "WxEulerEqn::applyLax_FriedrichsFluxes",
+   "share": 0.025,
+   "plus_minus": 0.017455300054711177
+  },
+  {
+   "function": "WxCubature2d::geometricFactors2D",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxEulerEqn::primitiveVariables",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxCubature2d::calculateSurfaceIntegral",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxEulerEqn::DGnumericalFlux",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxLorentzForceSrc::src",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "__memcpy_avx512_unaligned_erms",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "daxpy_k_COOPERLAKE  [libopenblas.so.0]",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxHyperbolicSrcSet::sourceTerms",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "__ieee754_atan2_fma",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  }
+ ],
+ "inclusive": [
+  {
+   "function": "TSStep",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "void apolloMain",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "ApSimulation::simulate",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "main",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "ApSolver::solve",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "??",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "TSSolve",
+   "share": 1.0,
+   "plus_minus": 0.0
+  },
+  {
+   "function": "ApSolver::ComputeRHSforTS",
+   "share": 0.975,
+   "plus_minus": 0.017455300054711183
+  },
+  {
+   "function": "TSComputeRHSFunction",
+   "share": 0.975,
+   "plus_minus": 0.017455300054711183
+  },
+  {
+   "function": "WxPetscTimeSteppingSolver::ComputeRHSforTS",
+   "share": 0.975,
+   "plus_minus": 0.017455300054711183
+  },
+  {
+   "function": "WxNodalDG2dMethod::step",
+   "share": 0.9625,
+   "plus_minus": 0.02124080683495803
+  },
+  {
+   "function": "cblas_dgemm",
+   "share": 0.4,
+   "plus_minus": 0.05477225575051661
+  },
+  {
+   "function": "WxCubature2d::nodesTOSurfaceGaussians",
+   "share": 0.175,
+   "plus_minus": 0.04248161366991607
+  },
+  {
+   "function": "WxCubature2d::evaluatedVolumeIntegrals",
+   "share": 0.15,
+   "plus_minus": 0.03992179855667828
+  },
+  {
+   "function": "WxHyperbolicEqnSet::DGnumericalFlux",
+   "share": 0.15,
+   "plus_minus": 0.03992179855667828
+  },
+  {
+   "function": "WxHyperbolicSrcSet::sourceTerms",
+   "share": 0.125,
+   "plus_minus": 0.0369754986443726
+  },
+  {
+   "function": "WxHyperbolicSrc::compSource",
+   "share": 0.1125,
+   "plus_minus": 0.03532770690265645
+  },
+  {
+   "function": "WxEulerEqn::flux",
+   "share": 0.1125,
+   "plus_minus": 0.03532770690265645
+  },
+  {
+   "function": "WxEulerEqn::applyLax_FriedrichsFluxes",
+   "share": 0.1,
+   "plus_minus": 0.03354101966249685
+  },
+  {
+   "function": "WxHyperbolicEqnSet::flux",
+   "share": 0.0875,
+   "plus_minus": 0.03159187989025028
+  },
+  {
+   "function": "WxCubature2d::geometricFactors2D",
+   "share": 0.075,
+   "plus_minus": 0.02944804747347437
+  },
+  {
+   "function": "WxCubature2d::CalculateAreaIntegrals",
+   "share": 0.075,
+   "plus_minus": 0.02944804747347437
+  },
+  {
+   "function": "WxCubature2d::interpolatedTOCubatures",
+   "share": 0.0625,
+   "plus_minus": 0.027063293868263706
+  },
+  {
+   "function": "__memset_avx512_unaligned_erms",
+   "share": 0.05,
+   "plus_minus": 0.02436698586202241
+  },
+  {
+   "function": "WxPHMaxwellEqn::flux",
+   "share": 0.05,
+   "plus_minus": 0.02436698586202241
+  },
+  {
+   "function": "WxPHMaxwellEqn::DGnumericalFlux",
+   "share": 0.0375,
+   "plus_minus": 0.021240806834958038
+  },
+  {
+   "function": "ApConstantResistivity::src",
+   "share": 0.025,
+   "plus_minus": 0.017455300054711177
+  },
+  {
+   "function": "WxCubature2d::calculateSurfaceIntegral",
+   "share": 0.025,
+   "plus_minus": 0.017455300054711177
+  },
+  {
+   "function": "WxEulerEqn::primitiveVariables",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxEulerEqn::DGnumericalFlux",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "WxLorentzForceSrc::src",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "VecZeroEntries",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "VecSet",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "__memcpy_avx512_unaligned_erms",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "VecCopy",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "daxpy_",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "VecAXPY",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "daxpy_k_COOPERLAKE",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "__atan2",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  },
+  {
+   "function": "__ieee754_atan2_fma",
+   "share": 0.0125,
+   "plus_minus": 0.01242162932146987
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "provenance": {
+  "jax": "0.12.2",
+  "numpy": "2.5.3",
+  "backend": "cpu",
+  "device": "cpu:0",
+  "device_kind": "cpu",
+  "x64": true,
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "cores": 4,
+  "xla_flags": "",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "repo_commit": "a5503931dec2d71632f767a8c14d1ff633ed7ba4",
+  "date_utc": "2026-12-23T18:58:28Z",
+  "command": "specs/001-accelerated-differentiable-core/evidence/probe/bench.py --out /tmp/claude-0/s/515238537480/scratchpad/probe/final-1thread.json --refine 0 1 --steps 100 --skip gradient batch"
+ },
+ "mesh": "examples/unstructuredDG/maxwell/circularPulse/square.msh",
+ "sections_completed": [
+  "rhs",
+  "loop"
+ ],
+ "rhs": [
+  {
+   "level": 0,
+   "triangles": 4304,
+   "unknowns": 103296,
+   "numpy_ms": 8.516563000739552,
+   "jax_ms": 4.725836999568855,
+   "jax_first_call_s": 0.51,
+   "jax_vs_numpy": 3.927187222991174e-16,
+   "jax_ns_per_unknown": 45.750435637090064,
+   "jax_float32_ms": 3.0045310013520066,
+   "float32_vs_float64": 1.591857086200098e-07
+  },
+  {
+   "level": 1,
+   "triangles": 17216,
+   "unknowns": 413184,
+   "numpy_ms": 57.515152999258135,
+   "jax_ms": 42.31494399937219,
+   "jax_first_call_s": 0.53,
+   "jax_vs_numpy": 3.793972607995214e-16,
+   "jax_ns_per_unknown": 102.4118649303269,
+   "jax_float32_ms": 16.10824700037483,
+   "float32_vs_float64": 1.6419233312886723e-07
+  }
+ ],
+ "peak_rss_mb": 405.3,
+ "loop": [
+  {
+   "level": 0,
+   "triangles": 4304,
+   "integrator": "rks2",
+   "stages": 5,
+   "steps": 100,
+   "first_call_s": 3.29,
+   "ms_per_step": 20.189047180010675,
+   "ms_per_rhs": 4.037809436002135,
+   "max_abs": 0.49564920849291505
+  },
+  {
+   "level": 0,
+   "triangles": 4304,
+   "integrator": "ssprk104",
+   "stages": 10,
+   "steps": 100,
+   "first_call_s": 5.79,
+   "ms_per_step": 39.42662860999917,
+   "ms_per_rhs": 3.942662860999917,
+   "max_abs": 0.4956403508075752
+  },
+  {
+   "level": 1,
+   "triangles": 17216,
+   "integrator": "rks2",
+   "stages": 5,
+   "steps": 50,
+   "first_call_s": 9.34,
+   "ms_per_step": 157.1368794799855,
+   "ms_per_rhs": 31.427375895997102,
+   "max_abs": 0.8880621758918875
+  },
+  {
+   "level": 1,
+   "triangles": 17216,
+   "integrator": "ssprk104",
+   "stages": 10,
+   "steps": 50,
+   "first_call_s": 17.84,
+   "ms_per_step": 325.3716388599787,
+   "ms_per_rhs": 32.53716388599787,
+   "max_abs": 0.8880634003324768
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "provenance": {
+  "date_utc": "2026-12-23T17:29:57Z",
+  "repo_commit": "a5503931dec2d71632f767a8c14d1ff633ed7ba4",
+  "src_tree_clean": true,
+  "binary": "src/build-opt/apollo",
+  "binary_sha256": "88d6e101f3a1ce28b79af032db4db252cadf9ebae1f3f7c346916eacadab723e",
+  "binary_banner": "Apollo 1818ae4-dirty (commit 1818ae4d6ac0), built Dec 23 2026 17:12:59, PETSc 3.19.6, BLAS",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "machine": "x86_64",
+  "kernel": "6.18.44-fc-v5705",
+  "threads": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1",
+  "ranks": 1,
+  "petsc_options": "-log_view",
+  "command": "specs/001-accelerated-differentiable-core/evidence/baseline/run_baseline.py --work /tmp/claude-0/s/515238537480/scratchpad/baseline/clean --out /tmp/claude-0/s/515238537480/scratchpad/baseline/baseline.json --repeats 3 --max-load 0.6"
+ },
+ "cases": [
+  {
+   "name": "maxwell_pulse",
+   "deck": "maxwell/circularPulse/circularPulse.pin",
+   "mesh": "square.msh",
+   "edits": {},
+   "best_of": 3,
+   "summary": {
+    "triangles": 4304,
+    "boundary_lines": 160,
+    "order": 1,
+    "nodes_per_element": 3,
+    "components": 8,
+    "unknowns": 103296,
+    "steps": 940,
+    "rhs_per_step": 5.0,
+    "s_per_step": 0.14393617021276597,
+    "s_per_rhs": 0.028621276595744684,
+    "us_per_element_rhs": 6.649924859606107,
+    "ns_per_unknown_rhs": 277.0802024835878,
+    "rhs_fraction_of_step": 0.9942350332594235,
+    "rhs_s_spread": [
+     134.52,
+     140.84,
+     144.05
+    ]
+   },
+   "runs": [
+    {
+     "load_before": 0.39,
+     "wall_s": 136.247,
+     "user_s": 135.236,
+     "sys_s": 0.265,
+     "ts_steps": 940,
+     "ts_step_s": 135.3,
+     "rhs_calls": 4700,
+     "rhs_s": 134.52,
+     "monitor_lines": 945,
+     "dt_first": 0.00106532,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 0.94,
+     "wall_s": 142.618,
+     "user_s": 141.749,
+     "sys_s": 0.24,
+     "ts_steps": 940,
+     "ts_step_s": 141.64,
+     "rhs_calls": 4700,
+     "rhs_s": 140.84,
+     "monitor_lines": 945,
+     "dt_first": 0.00106532,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 1.0,
+     "wall_s": 145.935,
+     "user_s": 145.12,
+     "sys_s": 0.207,
+     "ts_steps": 940,
+     "ts_step_s": 144.87,
+     "rhs_calls": 4700,
+     "rhs_s": 144.05,
+     "monitor_lines": 945,
+     "dt_first": 0.00106532,
+     "dt_last": 0.0
+    }
+   ]
+  },
+  {
+   "name": "euler_vortex",
+   "deck": "euler/isentropicVortex/isentropicVortex.pin",
+   "mesh": "grid2.msh",
+   "edits": {},
+   "best_of": 3,
+   "summary": {
+    "triangles": 1030,
+    "boundary_lines": 80,
+    "order": 1,
+    "nodes_per_element": 3,
+    "components": 5,
+    "unknowns": 15450,
+    "steps": 100,
+    "rhs_per_step": 5.0,
+    "s_per_step": 0.025295,
+    "s_per_rhs": 0.0050418,
+    "us_per_element_rhs": 4.89495145631068,
+    "ns_per_unknown_rhs": 326.33009708737865,
+    "rhs_fraction_of_step": 0.996600118600514,
+    "rhs_s_spread": [
+     2.521,
+     2.736,
+     3.042
+    ]
+   },
+   "runs": [
+    {
+     "load_before": 1.0,
+     "wall_s": 3.266,
+     "user_s": 2.789,
+     "sys_s": 0.12,
+     "ts_steps": 100,
+     "ts_step_s": 2.745,
+     "rhs_calls": 500,
+     "rhs_s": 2.736,
+     "monitor_lines": 101,
+     "dt_first": 0.01,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 1.0,
+     "wall_s": 3.057,
+     "user_s": 2.595,
+     "sys_s": 0.104,
+     "ts_steps": 100,
+     "ts_step_s": 2.5295,
+     "rhs_calls": 500,
+     "rhs_s": 2.5209,
+     "monitor_lines": 101,
+     "dt_first": 0.01,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 1.0,
+     "wall_s": 3.6,
+     "user_s": 3.146,
+     "sys_s": 0.12,
+     "ts_steps": 100,
+     "ts_step_s": 3.0521,
+     "rhs_calls": 500,
+     "rhs_s": 3.0418,
+     "monitor_lines": 101,
+     "dt_first": 0.01,
+     "dt_last": 0.0
+    }
+   ]
+  },
+  {
+   "name": "formation_short",
+   "deck": "multifluid/rmf_frc/phase3/03-formation/formation.pin",
+   "mesh": "disc.msh",
+   "edits": {
+    "Time": "[0.0, 7.2e-09]",
+    "Output_files": "1"
+   },
+   "best_of": 3,
+   "summary": {
+    "triangles": 11989,
+    "boundary_lines": 211,
+    "order": 1,
+    "nodes_per_element": 3,
+    "components": 18,
+    "unknowns": 647406,
+    "steps": 202,
+    "rhs_per_step": 5.0,
+    "s_per_step": 0.8142079207920792,
+    "s_per_rhs": 0.1617920792079208,
+    "us_per_element_rhs": 13.4950437240738,
+    "ns_per_unknown_rhs": 249.9082171124778,
+    "rhs_fraction_of_step": 0.9935550556332462,
+    "rhs_s_spread": [
+     163.41,
+     180.82,
+     182.42
+    ]
+   },
+   "runs": [
+    {
+     "load_before": 1.0,
+     "wall_s": 183.404,
+     "user_s": 182.57,
+     "sys_s": 0.136,
+     "ts_steps": 202,
+     "ts_step_s": 182.0,
+     "rhs_calls": 1010,
+     "rhs_s": 180.82,
+     "monitor_lines": 203,
+     "dt_first": 3.57232e-11,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 1.0,
+     "wall_s": 185.079,
+     "user_s": 184.163,
+     "sys_s": 0.162,
+     "ts_steps": 202,
+     "ts_step_s": 183.53,
+     "rhs_calls": 1010,
+     "rhs_s": 182.42,
+     "monitor_lines": 203,
+     "dt_first": 3.57232e-11,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 1.06,
+     "wall_s": 165.795,
+     "user_s": 165.061,
+     "sys_s": 0.16,
+     "ts_steps": 202,
+     "ts_step_s": 164.47,
+     "rhs_calls": 1010,
+     "rhs_s": 163.41,
+     "monitor_lines": 203,
+     "dt_first": 3.57232e-11,
+     "dt_last": 0.0
+    }
+   ]
+  }
+ ]
+}

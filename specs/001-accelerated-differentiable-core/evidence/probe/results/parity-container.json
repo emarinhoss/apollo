@@ -1,0 +1,89 @@
+{
+ "provenance": {
+  "date_utc": "2026-12-23T18:41:36Z",
+  "repo_commit": "a5503931dec2d71632f767a8c14d1ff633ed7ba4",
+  "deck": "examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin",
+  "petsc": "3.19.6",
+  "numpy": "2.5.3",
+  "command": "specs/001-accelerated-differentiable-core/evidence/probe/parity.py --work /tmp/claude-0/s/515238537480/scratchpad/probe/parity2 --out /tmp/claude-0/s/515238537480/scratchpad/probe/parity2/parity.json --whole-run"
+ },
+ "triangles": 4304,
+ "parameters": {
+  "c0": 1.0,
+  "chi": 1.0,
+  "gamma": 1.0
+ },
+ "initial_condition_difference": 1.1114126556011526e-16,
+ "rhs": [
+  {
+   "state": "initial condition",
+   "max_rhs": 8.915932744777656,
+   "numpy": 5.728973331127119e-13,
+   "jax-cpu": 5.670697389574182e-13
+  },
+  {
+   "state": "after 1 output frame(s)",
+   "max_rhs": 7.492037051364815,
+   "numpy": 4.932036182383194e-13,
+   "jax-cpu": 4.860313640138067e-13
+  },
+  {
+   "state": "after 2 output frame(s)",
+   "max_rhs": 5.153174555599123,
+   "numpy": 4.309118556898002e-13,
+   "jax-cpu": 4.3019121072791695e-13
+  },
+  {
+   "state": "after 3 output frame(s)",
+   "max_rhs": 4.040485241102147,
+   "numpy": 4.4112326549348905e-13,
+   "jax-cpu": 4.4112326549348905e-13
+  },
+  {
+   "state": "random state 0",
+   "max_rhs": 1986.1161491099192,
+   "numpy": 1.0646785096479418e-14,
+   "jax-cpu": 1.053230353630222e-14
+  },
+  {
+   "state": "random state 1",
+   "max_rhs": 2452.7803665075403,
+   "numpy": 8.806536232130527e-15,
+   "jax-cpu": 8.713835850739679e-15
+  },
+  {
+   "state": "random state 2",
+   "max_rhs": 2238.192454735735,
+   "numpy": 9.8540438161729e-15,
+   "jax-cpu": 9.650867655014696e-15
+  }
+ ],
+ "mutations": [
+  {
+   "mutation": "flux dissipation 0.1 % too small",
+   "difference": 0.0008181268912224702
+  },
+  {
+   "mutation": "wall leaves phi unreflected (boundary edges only)",
+   "difference": 0.38286373182448646
+  },
+  {
+   "mutation": "one sign wrong in the Bz flux",
+   "difference": 0.8200499708599935
+  },
+  {
+   "mutation": "neighbour edge traversed the wrong way round",
+   "difference": 0.700123802435651
+  }
+ ],
+ "whole_run": {
+  "t_end": 1.0,
+  "cpp_steps": 940,
+  "cpp_wall_s": 128.35,
+  "probe_steps": 940,
+  "probe_numpy_wall_s": 36.92,
+  "final_difference_same_scheme": 2.2831917207862562e-14,
+  "ssprk104_steps": 470,
+  "final_difference_ssprk104": 0.00033956810332949307
+ }
+}

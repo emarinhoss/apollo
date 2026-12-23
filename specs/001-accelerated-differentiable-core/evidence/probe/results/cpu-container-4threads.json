@@ -1,0 +1,175 @@
+{
+ "provenance": {
+  "jax": "0.12.2",
+  "numpy": "2.5.3",
+  "backend": "cpu",
+  "device": "cpu:0",
+  "device_kind": "cpu",
+  "x64": true,
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "cores": 4,
+  "xla_flags": "",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "repo_commit": "a5503931dec2d71632f767a8c14d1ff633ed7ba4",
+  "date_utc": "2026-12-23T18:46:15Z",
+  "command": "specs/001-accelerated-differentiable-core/evidence/probe/bench.py --out /tmp/claude-0/s/515238537480/scratchpad/probe/final-4threads.json --refine 0 1 --steps 100 --grad 20 20 --batch 1 4 16 --batch-steps 50"
+ },
+ "mesh": "examples/unstructuredDG/maxwell/circularPulse/square.msh",
+ "sections_completed": [
+  "rhs",
+  "loop",
+  "gradient",
+  "batch"
+ ],
+ "rhs": [
+  {
+   "level": 0,
+   "triangles": 4304,
+   "unknowns": 103296,
+   "numpy_ms": 7.0704649997423985,
+   "jax_ms": 2.5000559999170946,
+   "jax_first_call_s": 0.21,
+   "jax_vs_numpy": 3.927187222991174e-16,
+   "jax_ns_per_unknown": 24.202834571688108,
+   "jax_float32_ms": 2.165449000131048,
+   "float32_vs_float64": 1.591857086200098e-07
+  },
+  {
+   "level": 1,
+   "triangles": 17216,
+   "unknowns": 413184,
+   "numpy_ms": 66.53579399971932,
+   "jax_ms": 15.43799599949125,
+   "jax_first_call_s": 0.3,
+   "jax_vs_numpy": 3.793972607995214e-16,
+   "jax_ns_per_unknown": 37.3634893884837,
+   "jax_float32_ms": 6.202648999533267,
+   "float32_vs_float64": 1.6419233312886723e-07
+  }
+ ],
+ "peak_rss_mb": 1671.6,
+ "loop": [
+  {
+   "level": 0,
+   "triangles": 4304,
+   "integrator": "rks2",
+   "stages": 5,
+   "steps": 100,
+   "first_call_s": 1.68,
+   "ms_per_step": 10.81161114000679,
+   "ms_per_rhs": 2.162322228001358,
+   "max_abs": 0.49564920849291505
+  },
+  {
+   "level": 0,
+   "triangles": 4304,
+   "integrator": "ssprk104",
+   "stages": 10,
+   "steps": 100,
+   "first_call_s": 3.49,
+   "ms_per_step": 22.9504585199993,
+   "ms_per_rhs": 2.29504585199993,
+   "max_abs": 0.4956403508075752
+  },
+  {
+   "level": 1,
+   "triangles": 17216,
+   "integrator": "rks2",
+   "stages": 5,
+   "steps": 50,
+   "first_call_s": 3.8,
+   "ms_per_step": 60.118848719994276,
+   "ms_per_rhs": 12.023769743998855,
+   "max_abs": 0.8880621758918875
+  },
+  {
+   "level": 1,
+   "triangles": 17216,
+   "integrator": "ssprk104",
+   "stages": 10,
+   "steps": 50,
+   "first_call_s": 7.53,
+   "ms_per_step": 120.42642823998904,
+   "ms_per_rhs": 12.042642823998904,
+   "max_abs": 0.8880634003324768
+  }
+ ],
+ "gradient": {
+  "triangles": 4304,
+  "steps": 400,
+  "n_outer": 20,
+  "n_inner": 20,
+  "integrator": "ssprk104",
+  "rhs_evaluations": 4000,
+  "parameters": [
+   "xc",
+   "yc",
+   "width",
+   "c0"
+  ],
+  "loss": 0.24910822294695578,
+  "reverse": [
+   -2.8913410522267404,
+   -3.3379664382344423,
+   2.4021521069445737,
+   -1.4594932153782767
+  ],
+  "forward": [
+   -2.891341052226733,
+   -3.3379664382344347,
+   2.402152106944565,
+   -1.4594932153782745
+  ],
+  "finite_difference": [
+   -2.891341052385643,
+   -3.33796643814388,
+   2.402152107061628,
+   -1.4594932152695028
+  ],
+  "reverse_vs_forward": 3.774758283725532e-15,
+  "reverse_vs_fd": 7.452860550927198e-11,
+  "forward_run_s": 9.21696890900057,
+  "reverse_s": 70.67780268600018,
+  "reverse_first_call_s": 85.61,
+  "forward_mode_4_parameters_s": 63.12388627799919,
+  "reverse_cost_over_forward_run": 7.668226223154748,
+  "forward_mode_cost_over_forward_run": 6.848659998880689,
+  "temp_mb_forward": 17.8,
+  "temp_mb_reverse_checkpointed": 1023.1,
+  "state_mb": 0.826368,
+  "temp_mb_reverse_plain": 17885.9
+ },
+ "batch": [
+  {
+   "batch": 1,
+   "triangles": 4304,
+   "steps": 50,
+   "wall_s": 1.0434434420003527,
+   "member_steps_per_s": 47.91826560733045,
+   "ms_per_member_step": 20.868868840007053,
+   "last_member_vs_alone": 0.0,
+   "throughput_vs_first_row": 1.0
+  },
+  {
+   "batch": 4,
+   "triangles": 4304,
+   "steps": 50,
+   "wall_s": 6.162504390998947,
+   "member_steps_per_s": 32.454337929904476,
+   "ms_per_member_step": 30.812521954994736,
+   "last_member_vs_alone": 0.0,
+   "throughput_vs_first_row": 0.6772853215484426
+  },
+  {
+   "batch": 16,
+   "triangles": 4304,
+   "steps": 50,
+   "wall_s": 28.106000272999154,
+   "member_steps_per_s": 28.463672960557936,
+   "ms_per_member_step": 35.13250034124894,
+   "last_member_vs_alone": 0.0,
+   "throughput_vs_first_row": 0.5940046577187388
+  }
+ ]
+}

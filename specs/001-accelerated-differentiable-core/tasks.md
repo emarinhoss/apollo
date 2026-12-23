@@ -1,0 +1,347 @@
+# Tasks — specification 001
+
+**Status: DRAFT**, on the same conditions as `plan.md` (Gate G0).
+
+Milestone 1 is specified to the level at which it can be implemented from these
+files alone. Milestones 2 to 6 are specified to the level of deliverable,
+acceptance test and mutation, and are refined at the gate before each — their
+details depend on what the previous milestone measured, and writing them out
+now would be guessing.
+
+## Rules for every task
+
+These restate the constitution where it applies to the person or model doing
+the work. They are not optional and a task does not override them.
+
+1. **Read first**: `.specify/memory/constitution.md`, `plan.md` (especially its
+   last section), `CLAUDE.md`, then the files the task lists.
+2. **Never edit anything under `src/`.** `git diff --stat -- src` is empty
+   before every commit.
+3. **Never weaken a test, a tolerance, a reference value or a baseline to make
+   a task pass, and never skip or disable a test.** If the acceptance test
+   cannot be met as written, stop and write down why.
+4. **A task is done when** its acceptance command passes, its mutation has been
+   applied and *seen to fail* and then reverted, the existing fast set still
+   passes (`CLAUDE.md`: 227 tests in about 8 s), and a note exists at
+   `specs/001-accelerated-differentiable-core/notes/T<id>.md` of at most 40
+   lines: what was compared with what, the acceptance output, the mutation and
+   its failing output, and anything the next task needs to know.
+5. **Commit and push after each task** on the development branch. The commit
+   message says what changed and, for a numerical change, what the new answer
+   was compared against.
+6. **Two failures, then escalate.** A task whose acceptance test fails twice is
+   handed up one tier with the note; it is not tried a third time.
+7. **Float64 everywhere.** Every entry point asserts the dtype. No fallback to
+   another device, precision or default.
+8. **Numbers in notes and documents come from a command that is in the
+   repository.**
+9. Run the frozen solver with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`, one
+   rank, always.
+
+Tiers are defined in `plan.md`. `[P]` marks a task that can run in parallel
+with its neighbours.
+
+---
+
+## Milestone 1 — a verified core, on CPU
+
+Runs at tier 2. Exit: Gate G1.
+
+### T101 — Package skeleton, pinned environment, a runner that proves it ran
+- **Tier** 3 · **Depends on** — · **Serves** Articles III, X
+- **Build**
+  - `apollo/__init__.py`, `apollo/core/`, `apollo/verify/`, `apollo/tests/`;
+    `apollo/core/backend.py` with `require_float64(x)` and the one place that
+    sets `jax_enable_x64`.
+  - `requirements-core.txt` with `jax` pinned to the version in
+    `evidence/probe/results/cpu-container-4threads.json`, numpy, scipy, pydantic.
+  - `apollo/tests/run.py`: runs `unittest` discovery on `apollo/tests` with the
+    repository root as top-level directory, takes `--expect-tests N` and
+    `--expect-skips M`, and exits non-zero unless exactly N ran and M skipped.
+  - A test that fails if any module under `apollo/core`, `apollo/config`,
+    `apollo/io`, `apollo/verify` or `apollo/fit` imports `apollo.sweep` or
+    `apollo.tools`.
+  - A CI job `core` (Python 3.12 and 3.13) that installs
+    `requirements-core.txt` and runs `run.py` with the expected counts. The
+    four existing jobs are not changed.
+- **Accept** `python3 apollo/tests/run.py --expect-tests <n> --expect-skips 0`
+  exits 0 from the repository root; the `core` job is green; the existing jobs
+  are green.
+- **Mutation** (a) add a test decorated `skip`: the runner exits non-zero.
+  (b) add `import apollo.tools` to a core module: the dependency test fails.
+- **Stop if** the existing CI jobs change behaviour.
+
+### T102 — Mesh set-up arrays `[P]`
+- **Tier** 3 · **Depends on** T101 · **Serves** FR-004, FR-010
+- **Read first** `evidence/probe/mesh.py` (working P1 reference);
+  `src/subsolvers/wxnodaldg2dmethod.cc` (`init`, `applyBc`, the
+  `ElementTOElementANDFace` use); one deck with several boundary conditions,
+  `examples/unstructuredDG/euler/backwardFacingStep/`.
+- **Facts already established** (measured over the 74 shipped `.msh` files):
+  all are Gmsh format 2.2; they hold triangles (type 2), boundary lines (type
+  1) and, in 7 files under `advection/`, point elements (type 15); three hold
+  triangles but no boundary lines (`advection/matlabMesh.msh`, which
+  `advection.pin` uses, `advection/square_filtered.msh` and
+  `euler/isentropicVortex/square_fine.msh`); one, `advection/periodic.msh`, is
+  four line elements and no triangle.
+- **Build** `apollo/core/mesh.py`, NumPy only: a Gmsh 2.2 ASCII reader that
+  refuses anything else with a message naming the file and what was found;
+  per element: vertex coordinates, counter-clockwise orientation, area, the
+  three outward normals and edge lengths, inscribed radius; per face: neighbour
+  element, neighbour's face index, and the boundary tag (−1 inside). Point
+  elements are ignored. Record in the note **how a deck maps boundary
+  conditions to boundary edges**, and what the C++ does with a boundary edge
+  that has no line element.
+- **Accept** tests: 73 of the 74 shipped files load and `periodic.msh` is
+  refused for having no triangles; on every loaded mesh the element areas sum
+  to `½ Σ x·n L` over the faces that have no neighbour (the divergence
+  theorem); every interior face is matched exactly once and the match is
+  symmetric; per element `Σ n·L = 0` to 1e-13; on the P1 pulse mesh the arrays
+  equal those of `evidence/probe/mesh.py`.
+- **Mutation** swap two neighbour indices in one element: the symmetry test
+  fails.
+
+### T103 — The reference triangle, P1 to P3 `[P]`
+- **Tier** 2 · **Depends on** T101 · **Serves** FR-003, FR-008
+- **Read first** `src/lib/wxcubature2d.cc` (whole file: it defines the
+  operator), `src/lib/wxNodalDGMatrices.h`, `src/lib/wxcubaturedata2d.h`,
+  `src/lib/wxnodaldggeometry2d.cc`.
+- **Facts already established** (from `wxcubature2d.cc`): nodes per element
+  `(P+1)(P+2)/2`; cubature order `3(P+1)`, i.e. 12, 19 and 36 points at P1, P2,
+  P3; `2(P+1)` Gauss–Legendre points per edge; the three edges are
+  parameterised `(z,−1)`, `(−z,z)`, `(−1,−z)`; the matrices are
+  `V = Vand(cubature)·V⁻¹`, `Dr`, `Ds` at the cubature points, and
+  `interp = Vand(edge points)·V⁻¹`.
+- **Build** `apollo/core/element.py` returning, for an order, the nodes, the
+  cubature points and weights, the edge points and weights, and those matrices.
+  **The cubature tables are transcribed from the C++ header by a committed
+  script, never by hand.**
+- **Accept** tests: weights sum to the reference area; each rule integrates
+  every monomial up to its order to 1e-13; `V` reproduces polynomials of degree
+  ≤ P at the cubature points and `Dr`, `Ds` differentiate them, to 1e-12; the
+  edge rule integrates every monomial up to degree `4P+3` to 1e-13; the P1 mass
+  matrix equals the closed form used in `evidence/probe/dg_maxwell.py`.
+- **Mutation** change one cubature weight by 1e-6: the exactness test fails.
+- **Stop if** the C++ node set or basis cannot be identified from the sources
+  with certainty. Do not substitute a textbook one: parity depends on it.
+
+### T104 — The oracle hook as a tested module
+- **Tier** 3 · **Depends on** T101 · **Serves** Article II
+- **Read first** `evidence/oracle/oracle_shim.c`, `evidence/oracle/oracle.py`,
+  `evidence/README.md`.
+- **Build** `apollo/verify/oracle.py` and `apollo/verify/oracle_shim.c`, copied
+  from the evidence folder and extended to any polynomial order the deck asks
+  for. The evidence copies stay as they are.
+- **Accept** tests, in a group that needs the built solver: two evaluations of
+  the same state are bit-identical; an injected state is read back unchanged;
+  the layout is recovered at P1, P2 and P3 on the pulse deck; more than one
+  rank is refused; a state of the wrong length is refused. On a machine without
+  the solver the group skips and the runner's `--expect-skips` says how many.
+  A second new CI job, `core-parity` (ubuntu-24.04), builds the solver the way
+  `build-and-smoke` does and runs the suite with `--expect-skips 0`, so that
+  parity is checked on every push and not only where someone has a binary.
+- **Mutation** make the shim write the state *after* the right-hand-side call
+  into the residual file: the round-trip test fails.
+
+### T105 — The DG operator; Maxwell to round-off
+- **Tier** 2 · **Depends on** T102, T103, T104 · **Serves** SC-001, FR-003, FR-010
+- **Read first** `src/subsolvers/wxnodaldg2dmethod.cc` (`step`, all of it),
+  `src/hyperapps/maxwell/wxphmaxwelleqn.cc`,
+  `src/hyperapps/maxwell/wxphmaxwellconductingwallbc.cc`,
+  `evidence/probe/dg_maxwell.py`, `evidence/probe/parity.py`.
+- **Build** `apollo/core/dg.py`: `rhs(u, t, params)` for the `cubature`
+  discretization, written once against an array namespace and generic over the
+  equation-set, source and boundary contracts of `plan.md`;
+  `apollo/core/physics/phmaxwell.py`; `apollo/verify/parity.py`, a harness that
+  takes a deck and returns the per-component difference from the oracle on the
+  deck's own states and on random states.
+- **Accept** on the pulse deck at P1, P2 and P3, NumPy and JAX: difference from
+  the oracle ≤ 1e-11 of the largest residual on three random states and ≤ 1e-9
+  on deck-reached states (measured with the prototype at P1: 1e-14 and 6e-13);
+  NumPy and JAX agree to 1e-13; at P1 the operator equals
+  `evidence/probe/dg_maxwell.rhs` to 1e-12.
+- **Mutation** the four in `evidence/probe/parity.py` (dissipation 0.1 % low,
+  wall leaves φ unreflected, one flux sign, neighbour edge reversed), plus a
+  neighbour's edge points taken in the same direction as one's own. Each must
+  exceed 1e-6.
+- **Stop if** P2 or P3 cannot be brought under tolerance after the P1 result is
+  in: report the size and pattern of the difference by component and by node.
+
+### T106 — Euler, and the boundary conditions the vortex needs
+- **Tier** 2 · **Depends on** T105 · **Serves** SC-001, FR-004
+- **Read first** `src/hyperapps/euler/wxeulereqn.cc` (flux, primitive
+  variables, `applyLax_FriedrichsFluxes`), `wxisentropicvortexbc.*`,
+  `wxeulerwallbc.*`, `examples/unstructuredDG/euler/isentropicVortex/`,
+  `test/test_vortex_accuracy.py`.
+- **Build** `apollo/core/physics/euler.py`, the two boundary conditions, and an
+  advection equation set as the smallest second implementation of the contract.
+- **Accept** parity on the vortex deck at P1–P3 to the T105 tolerances, on
+  deck-reached states at two times (the boundary condition is time-dependent:
+  use the hook's time override) and on random *admissible* states — a base
+  state multiplied by `1 + 0.1 ξ` per component, so density and pressure stay
+  positive.
+- **Mutation** use `|u| + c` of one side only in the dissipation; drop the
+  time dependence of the boundary state.
+
+### T107 — The two-fluid system: sources and wall
+- **Tier** 2 · **Depends on** T106 · **Serves** SC-001, FR-004
+- **Read first** `src/hyper/wxhyperboliceqnset.cc`, `wxhyperbolicsrcset.cc`,
+  `src/hyperapps/multifluid/wxlorentzforcesrc.h`, `wxcurrentsrc.h`,
+  `wxchargesrc.h`, `apconstantresistivity.h`,
+  `src/hyperapps/maxwell/aprmfantennasrc.h`,
+  `src/hyperapps/multifluid/wxtwofluidconductingwallbc.h`,
+  `examples/unstructuredDG/multifluid/rmf_frc/phase3/03-formation/formation.pin`,
+  `docs/known-issues.md` §16.
+- **Build** the five source kinds and the wall as parts; the two-fluid system
+  as a composition of two Euler sets and one Maxwell set. **Each equation's
+  dissipation uses its own wave speed, as in the C++; the timestep bound (T108)
+  does not.**
+- **Accept** parity on the formation deck (11,989 triangles, 18 components),
+  per component: first with each source enabled alone in a deck variant, then
+  all together, at the initial condition, at a later frame, at a nonzero time
+  (the antenna is time-dependent), and on admissible random states. Tolerances
+  as T105, normalised per component.
+- **Mutation** one sign in the Lorentz force; the antenna phase advanced by a
+  quarter period; the charge source applied to ψ instead of φ.
+- **Stop if** a source cannot be matched: report which, and the pattern. Do not
+  move on with a source "nearly" matching.
+
+### T108 — Integrators, the timestep bound, the chunked driver
+- **Tier** 2 · **Depends on** T105 · **Serves** SC-003, FR-005, FR-006
+- **Read first** `evidence/probe/dg_maxwell.py` (the three steppers),
+  `evidence/probe/stability.py`, `src/solvers/apsolver.cc` (`MonitorVTK`),
+  `docs/known-issues.md` §16 and §20.
+- **Build** `apollo/core/integrate.py` (`ssprk104` default, `ssprk33`, `rks2`);
+  `apollo/core/timestep.py` (maximum over every equation and every element);
+  `apollo/core/driver.py` (one `lax.scan` per output frame, fixed dt inside,
+  the bound re-checked at the end of the frame with a counted refusal and
+  redo); an explicit fixed-dt option that is recorded in the output.
+- **Accept** each integrator shows its order (2, 3, 4) on a scalar ODE; the
+  stability limits computed from the package's steppers equal
+  `evidence/probe/results/stability.json`; the pulse deck run with `rks2` and
+  the C++ step sequence ends within 1e-12 of the C++ final frame (prototype:
+  2.3e-14); **a two-fluid configuration with its equations listed in a
+  different order has the same dt**; a state that outruns the bound within a
+  frame triggers the refusal path.
+- **Mutation** take the speed of the last-listed equation: the reordering test
+  fails. Make `rks2` the default: the T110 oscillator test fails.
+
+### T109 — Exact solutions and the order of accuracy
+- **Tier** 2 · **Depends on** T106, T107, T108 · **Serves** SC-002, FR-008
+- **Read first** `test/test_vortex_accuracy.py`,
+  `test/test_rmf_antenna_field.py`.
+- **Facts already established** On the three shipped vortex meshes the C++
+  solver's observed P1 order is 1.59 and then 2.10. (The existing test prints
+  1.68 and 2.16: its cell counts — 290, 1110, 4454 — include the boundary line
+  elements; the triangles number 250, 1030 and 4294.) Those meshes are not
+  nested, which is why this task refines one mesh instead.
+- **Build** `apollo/verify/exact.py` (isentropic vortex; a cavity mode of the
+  conducting square for Maxwell) and a convergence harness over nested
+  refinements of a shipped mesh (`refine` in `evidence/probe/mesh.py`), with
+  the element size taken from the number of triangles.
+- **Accept** at P1, P2 and P3 the observed L2 order between the two finest of
+  three nested meshes is at least `P + 0.75` for both problems, and the table
+  is written to the note; an order above `P + 1.25` is explained in the note,
+  not just accepted. The antenna-in-vacuum deck
+  (`examples/unstructuredDG/multifluid/rmf_frc/antenna/vacuum.pin`) passes the
+  three closed-form checks of `test/test_rmf_antenna_field.py` — magnitude,
+  uniformity, rotation rate — at that test's tolerances.
+- **Mutation** evaluate the boundary state one step late: the order drops.
+  Halve the antenna's image-current factor: the magnitude check fails.
+- **Stop if** an order is not reached. Report the table; do not change the
+  mesh sequence or the norm to obtain it.
+
+### T110 — An undamped oscillation does not grow
+- **Tier** 2 · **Depends on** T107, T108 · **Serves** SC-003, FR-006
+- **Build** a spatially uniform cold two-fluid plasma oscillation with no
+  resistivity, advanced by the package's own sources and integrator at
+  ω_pe·dt = 0.2, as on the formation mesh, for 2000 steps. For a uniform state
+  the fluxes contribute nothing; boundary faces are kept out of it by using the
+  source-only right-hand side, so that the test isolates the integrator.
+- **Accept** with the default integrator the oscillation energy does not
+  increase; with `rks2` its amplitude grows at the rate `|R(iy)| − 1` of
+  `evidence/probe/stability.py` to within 10 %, which shows the test would have
+  caught the defect.
+- **Mutation** is the second half of the acceptance test.
+
+### T111 — Frames, provenance, restart `[P]`
+- **Tier** 3 · **Depends on** T108 · **Serves** FR-013, FR-014
+- **Read first** `test/vtu.py`, `test/test_vtu_reader.py`, `test/framebuilder.py`.
+- **Build** `apollo/io/`: a `.vtu` writer in PETSc's layout; a native frame
+  file carrying the configuration and the provenance block; restart.
+- **Accept** `test/vtu.py` reads a written frame back to the values written; a
+  run stopped at a frame and resumed equals the straight run bit for bit on
+  CPU; a frame with an incomplete provenance block is refused at writing.
+- **Mutation** omit the device from the provenance: the writer refuses.
+
+### T112 — The Gate G1 evidence
+- **Tier** 3 · **Depends on** all of the above
+- **Build** one script that regenerates
+  `specs/001-accelerated-differentiable-core/gates/G1-evidence.md`: the parity
+  tables for the three systems and orders, the convergence tables, and the
+  new core's CPU time per right-hand side against the C++ baseline in
+  `evidence/baseline/results/` on the same three decks.
+- **Accept** the script runs from a clean checkout with a built solver and
+  reproduces the committed file except for timings.
+
+---
+
+## Milestone 2 — describe, check, cost, run, compare
+
+Runs at tier 3. Exit: Gate G2. Refined at G1.
+
+| Task | Tier | Deliverable | Acceptance | Mutation |
+| --- | --- | --- | --- | --- |
+| T201 | 3 | A parser for preprocessed decks and the typed configuration (`apollo/config/`) | All 50 shipped `.pin` decks convert; serialise → read gives the same configuration and the same hash; `3000000` is accepted where a real is expected, and `6.0` where an integer is (known-issues §12) | Drop a key in the serialiser: the round trip fails |
+| T202 | 3 | Configuration → `Problem` | Every deck within FR-004 builds; every other deck is refused with the unsupported `Kind` and the supported list; the count of each is in the note | Misspell a `Kind` in a deck copy: the error names the key, the file and the nearest valid value |
+| T203 | 3 | A cost estimate before a run: steps, memory, wall time on a named device | On three decks the step count is exact and the time is within a factor recorded in the note; the estimate is stored with the run and scored afterwards | Report the wrong device: the scoring step refuses |
+| T204 | 3 | `validate`, `estimate`, `run`, `resume`, `compare`, `diagnose` as functions with typed refusals, and `python -m apollo …` | Each works on the pulse deck from the command line; `compare` refuses two runs on different meshes | Remove a refusal: its test fails |
+| T205 | 3 | The same functions as an MCP server (prototype, labeled) | A scripted client lists the tools and completes validate → estimate → run → compare; an over-budget run is refused with a reason code | Raise the budget check's limit to infinity: the refusal test fails |
+| T206 | 4 | Converted configurations for all runnable decks, committed beside the decks | Each re-converts to the same hash | — |
+
+## Milestone 3 — fast and robust
+
+Runs at tier 2. Exit: Gate G3. **Does not start before the GPU probe result is
+in.** Refined at G2.
+
+| Task | Tier | Deliverable | Acceptance | Mutation |
+| --- | --- | --- | --- | --- |
+| T301 | 3 | One command, and a notebook, that run a named case on whatever accelerator is present and write a provenance-stamped file | Runs here on CPU; refuses if asked for a GPU and none is visible, or if any array is not float64 | Ask for a GPU on this machine: it refuses and does not fall back |
+| T302 | 2 | Independence tests (FR-009) | One thread, four threads and a batch position give the same result to a bound stated from measurement | Seed a batch-dependent term: the test fails |
+| T303 | 2 | The positivity limiter with activation counts | A near-vacuum Euler problem that the unlimited scheme drives negative stays positive; the count is reported; smooth-solution order (T109) is unchanged | Disable the limiter: negative pressure, refusal with location |
+| T304 | 2 | The plasma-edge case of known-issues §22 (ramp to 1e-4) | Runs to its end time positive, **or** the reason it cannot is established and written up. Either is a pass; an unexplained death is not | — |
+| T305 | 2 | The formation run to 1.73 periods: the new core on CPU and on a GPU (owner-run), against the C++ solver on one core | The three timings with hardware and baselines named. The C++ figure may be its measured cost per step times the step count — its dt is constant — and is labelled as such if so; C++ frames are needed only over the early window. Agreement with those frames over the window, with the window committed before the comparison is made (`plan.md`) | Compare against frames from a different deck: the comparison refuses |
+| T306 | 2 | Only if T305 shows a bottleneck: one measured optimisation at a time | Each keeps parity (T105–T107) and reports before and after | — |
+
+## Milestone 4 — differentiable
+
+Runs at tier 2. Exit: Gate G4. Refined at G3.
+
+| Task | Tier | Deliverable | Acceptance | Mutation |
+| --- | --- | --- | --- | --- |
+| T401 | 2 | `apollo/core/grad.py`: forward-mode Jacobians and three-level checkpointed reverse mode through the chunked driver | Reverse, forward and central differences agree on Maxwell and Euler (prototype: 4e-15 and 7e-11); peak memory measured and within the estimate | Detach one stage from the tape: reverse and forward disagree |
+| T402 | 2 | An inverse problem with an exact answer: vortex parameters from samples of the *analytic* solution | From five starting points each recovers the parameters, with an error that falls at the design order under refinement | Sample at the wrong time: the fit converges to the wrong answer and the test says so |
+| T403 | 2 | `apollo/fit/`: least squares, covariance, an identifiability check | Synthetic data with known parameters and noise: over 20 noise draws the stated one-sigma interval covers the truth in a fraction consistent with one sigma; a parameter the data do not constrain is reported as not identified, with no value | Halve the reported covariance: the coverage test fails |
+| T404 | 2, reviewed at 1 | The fit to published RMF measurements (`research.md` §9 names the choice still open) | Parameters with uncertainty, residuals, the digitization error, and the model limits that could be absorbing error, in the report | — |
+
+## Milestone 5 — sweeps and a dataset (prototype)
+
+Runs at tier 3. Exit: Gate G5. Refined at G4.
+
+| Task | Tier | Deliverable | Acceptance | Mutation |
+| --- | --- | --- | --- | --- |
+| T501 | 3 | A batched driver over parameter sets, grouped by step count | Each member equals the same member run alone, to the bound of T302 | Share one parameter across the batch by mistake: the test fails |
+| T502 | 3 | A dataset: one row per member with its provenance; resumable | An interrupted sweep resumes to a dataset identical to an uninterrupted one; a row with an incomplete provenance block is refused | Drop the configuration hash from a row: refused |
+| T503 | 3 | Throughput in members per GPU-hour (owner-run) | A results file naming the hardware | — |
+
+## Milestone 6 — an agent study, and the showing
+
+Exit: Gate G6. Refined at G5.
+
+| Task | Tier | Deliverable | Acceptance | Mutation |
+| --- | --- | --- | --- | --- |
+| T601 | 2 | One study, stated with its question and budget, completed by an agent through the tools of T205 alone; transcript archived | The study's conclusion is reproduced by rerunning its recorded tool calls | Give it an over-budget request: it is refused and the agent recovers unaided |
+| T602 | 3 | The results report, every number generated | A script regenerates the report from committed result files | Change a result file: the report changes or refuses |
+| T603 | 3 | A notebook that reproduces the headline numbers on a Colab GPU from a clean checkout | Runs top to bottom on a fresh runtime (owner-run) | — |
+| T604 | 2, reviewed at 1 | A short technical paper | Every figure and number traceable to T602 | — |
+| T605 | 2 | Stretch: the winding-resolution ladder of `phase3/05-winding-resolution` | The decision rule its README states in advance is applied to the result, whichever way it goes | — |

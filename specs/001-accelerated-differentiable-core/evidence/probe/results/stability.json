@@ -1,0 +1,38 @@
+{
+ "formation_w_pe_dt": 0.2015502944,
+ "schemes": [
+  {
+   "scheme": "rks2 (5 stages, order 2; the C++ default)",
+   "stages": 5,
+   "imaginary_axis_limit": 0.0,
+   "imaginary_limit_per_stage": 0.0,
+   "real_axis_limit": 8.33787,
+   "real_limit_per_stage": 1.6675740000000001,
+   "growth_per_step_at_formation_dt": 2.583631039576595e-05,
+   "growth_per_step_at_equal_cost": 2.583631039576595e-05,
+   "y_at_equal_cost": 0.2015502944
+  },
+  {
+   "scheme": "ssprk33 (3 stages, order 3)",
+   "stages": 3,
+   "imaginary_axis_limit": 1.73205,
+   "imaginary_limit_per_stage": 0.57735,
+   "real_axis_limit": 2.51274,
+   "real_limit_per_stage": 0.83758,
+   "growth_per_step_at_formation_dt": -6.782914529235295e-05,
+   "growth_per_step_at_equal_cost": -8.86762255936091e-06,
+   "y_at_equal_cost": 0.12093017663999998
+  },
+  {
+   "scheme": "ssprk104 (10 stages, order 4)",
+   "stages": 10,
+   "imaginary_axis_limit": 4.92145,
+   "imaginary_limit_per_stage": 0.492145,
+   "real_axis_limit": 13.91703,
+   "real_limit_per_stage": 1.3917030000000001,
+   "growth_per_step_at_formation_dt": -1.0344869960654535e-08,
+   "growth_per_step_at_equal_cost": -6.620583196115248e-07,
+   "y_at_equal_cost": 0.4031005888
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+# Evidence for specification 001
+
+Everything `../research.md` states as measured was produced by a script in this
+folder, and the output it was read from is kept next to the script. Nothing
+here is product code: it is the investigation that decides what the product
+should be built from, kept so that any number can be re-measured.
+
+**Status: investigation prototype.** The operator under `probe/` covers one
+equation system (perfectly-hyperbolic Maxwell) at one polynomial order (P1).
+It was written to answer "can the frozen solver be matched to round-off, and
+how does the candidate stack behave", not to be extended in place.
+
+| folder | what it is | needs |
+| --- | --- | --- |
+| `baseline/` | times the unmodified C++ solver on three shipped decks, one rank, one thread | the built solver |
+| `oracle/` | gets one right-hand-side evaluation out of the unmodified C++ binary | the built solver, `mpicc`, PETSc headers |
+| `probe/` | the prototype operator, its parity test against the solver, and its benchmark | numpy; jax for the JAX parts; the solver only for `parity.py` |
+
+Nothing under `src/` is edited by any of it. `git diff --stat -- src` is empty.
+
+## Reproducing
+
+```bash
+# once: the solver (see CLAUDE.md), then
+pip install numpy "jax==0.12.2"
+
+E=specs/001-accelerated-differentiable-core/evidence      # from the repository root
+W=/some/scratch/dir                                        # not inside the repository
+
+# 1. the "before" number: ~15 minutes, wants an otherwise idle machine
+python3 $E/baseline/run_baseline.py --work $W/baseline --out $W/baseline.json
+
+# 2. the probe against the solver, to round-off: ~4 minutes
+PETSC_DIR=/usr/lib/petsc python3 $E/probe/parity.py --work $W/parity \
+        --out $W/parity.json --whole-run
+
+# 3. the probe's own speed, gradients and batching on this machine's device: ~15 minutes on 4 cores
+python3 $E/probe/bench.py --out $W/bench.json
+
+# 4. where the C++ solver's time goes (needs gdb): ~2 minutes per deck
+python3 $E/baseline/sample_stacks.py $W/baseline/formation_short/formation.inp \
+        --work $W/stacks --out $W/stacks-formation.json
+
+# 5. what each integrator does to an undamped oscillation: seconds
+python3 $E/probe/stability.py
+```
+
+On a GPU, open `probe/gpu_probe.ipynb` in Colab (it clones this branch and runs
+step 3 with larger sizes), or on a cluster node run step 3 with
+`--refine 0 1 2 3 4 --steps 400 --grad 40 25 --batch 1 4 16 64 --batch-level 1
+--batch-steps 100`. The JSON it writes names the device, driver and versions,
+and is rewritten after every section; commit it under `probe/results/`.
+`../research.md` §6 states, in advance, what result would count as a pass.
+
+## The parity hook in one paragraph
+
+The solver calls PETSc's `TSSolve` through the dynamic linker. `oracle/oracle_shim.c`
+is loaded with `LD_PRELOAD`, so its `TSSolve` is found first; on the chosen call
+it asks PETSc for the right-hand side at the current state, which runs the
+solver's own production callback, writes state and residual as raw float64, and
+exits. `oracle/oracle.py` drives it and also recovers where every degree of
+freedom is by running the deck with the initial conditions `x`, `y` and
+"component index" - the solver's ordering is measured, not read out of the C++.
+The caller may substitute any state and any time, so the comparison is not
+limited to states a deck happens to reach.
+
+## What the result files are
+
+| file | produced by | on |
+| --- | --- | --- |
+| `baseline/results/container-4core-xeon.json` | `baseline/run_baseline.py` | the development container, one core |
+| `baseline/results/stacks-maxwell.json`, `stacks-formation.json` | `baseline/sample_stacks.py` | same |
+| `probe/results/parity-container.json` | `probe/parity.py --whole-run` | same |
+| `probe/results/cpu-container-4threads.json` | `probe/bench.py` | same, JAX free to use four cores |
+| `probe/results/cpu-container-1thread.json` | `taskset -c 0 probe/bench.py --skip gradient batch` | same, pinned to one core |
+| `probe/results/stability.json` | `probe/stability.py` | anywhere; it is arithmetic |
+| `probe/results/gpu-*.json` | `probe/bench.py` on a GPU, or `probe/gpu_probe.ipynb` | **not yet measured** - owner-run |
+
+Timings on a shared container move by several percent between runs; the
+baseline file keeps all three repeats so the spread can be read off it.

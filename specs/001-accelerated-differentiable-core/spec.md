@@ -243,14 +243,17 @@ The outcome is not known and the run may still die. Either result is reported.
 
 ## Success criteria
 
-A criterion marked **[needs measurement]** has a threshold that is deliberately
-not chosen yet: it will be set in `plan.md` from a measurement, not from a
-guess.
+A criterion marked **[proposed]** had a threshold that was deliberately left
+open until it could be set from a measurement. `research.md` §10 now proposes
+one for each, with the measurement behind it; they stand once the owner accepts
+them.
 
 - **SC-001 Operator parity.** A single right-hand-side evaluation matches the
   frozen C++ operator on the Maxwell pulse, the Euler vortex and a two-fluid
-  formation state. **[needs measurement]**: the tolerance is set from the
-  difference the same C++ binary shows between two BLAS libraries.
+  formation state. **[proposed]**: at most 1e-11 of the largest residual on
+  random admissible states and 1e-9 on states a deck reaches, per component;
+  every seeded defect must exceed 1e-6. Measured on the Maxwell pulse at P1:
+  1e-14 and 6e-13, with the smallest seeded defect at 8e-4.
 - **SC-002 Design order.** The vortex converges at the design order at every
   supported order, and the antenna-in-vacuum case matches its closed form.
 - **SC-003 Defects not reproduced.** The reordered-equations, undamped
@@ -260,9 +263,9 @@ guess.
   the reason it cannot is established and recorded.
 - **SC-005 Speed gate.** The formation run to 1.73 periods is timed on the C++
   solver on one core, on the new core on CPU, and on the new core on a GPU, with
-  the early-run agreement stated. **[needs measurement]**: the factor is
-  reported, and whether it is worth a headline is judged once the prototype has
-  been timed.
+  the early-run agreement stated. **[proposed]**: a headline if the GPU run
+  takes under 41 minutes, 20 times faster than the 13.8 hours measured for the
+  C++ solver on one core; all three numbers are reported whatever they are.
 - **SC-006 Gradient.** Gradients agree with two independent derivatives, and the
   simple inverse problem recovers its exact answer.
 - **SC-007 Calibration.** One fit to published RMF measurements, with
@@ -332,16 +335,18 @@ These are the project owner's answers, not inferences.
    With the timestep rule and integrator corrected, the new core will not
    reproduce a run that ends in a grid-scale numerical instability, so "verified
    against the C++ frames" is read as agreement within discretization error
-   before that instability dominates. The comparison window is defined in
-   `plan.md`.
+   before that instability dominates. `plan.md` says how the comparison window
+   is fixed: from the C++ run alone, before the two are compared.
 4. **GPU measurements are batched into a few sessions**, because each one is a
    round trip through the owner.
 5. **The month is counted from 2026-12-23.**
 
 ## Open items
 
-- The stack: decided after `research.md`.
-- The calibration dataset: recommended after the survey.
-- The cluster's GPU models, wall-clock limit, and whether compute nodes have
-  internet access.
-- The thresholds marked **[needs measurement]**.
+- The stack: `research.md` §8 recommends one, conditional on a GPU measurement
+  whose bar is fixed in §6. The owner runs that measurement.
+- The calibration dataset: `research.md` §9. The closest-matching sources could
+  not be opened from the development environment; the choice is the owner's.
+- The cluster's GPU models, NVIDIA driver version, wall-clock limit, and
+  whether compute nodes have internet access.
+- The two thresholds marked **[proposed]**.
