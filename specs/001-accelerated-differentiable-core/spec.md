@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | ACCEPTED by the project owner on 2026-12-23. One added criterion and the calibration targets are still to be confirmed, by Gate G3 — see "Open items" |
+| **Status** | ACCEPTED by the project owner on 2026-12-23, including the calibration targets and the step they add under SC-007 |
 | **Created** | 2026-12-23 |
 | **Branch** | `claude/confident-ptolemy-3rpz92` |
 | **First showable milestone** | within about a month: target 2027-01-23 |
@@ -139,10 +139,10 @@ at real data.
    parameters and added noise, *then* the pipeline recovers those parameters
    within its own stated uncertainty. This is a test of the pipeline, not a
    headline result.
-4. **[proposed]** *Given* a published computation of RMF penetration whose
-   resistivity is in print (`research.md` §9), *when* the model is fitted to
-   its digitized history, *then* the fit recovers that resistivity within its
-   stated uncertainty, or names the term in which the two models differ.
+4. *Given* a published computation of RMF penetration whose resistivity is in
+   print (`research.md` §9), *when* the model is fitted to its digitized
+   history, *then* the fit recovers that resistivity within its stated
+   uncertainty, or names the term in which the two models differ.
 5. *Given* the chosen published RMF measurements, *then* the fit reports the
    parameters with their uncertainty, the residuals, the digitization error, and
    the model limitations that could be absorbing error. *Given* data that do not
@@ -251,8 +251,9 @@ Two criteria had a threshold that was deliberately left open until it could be
 set from a measurement. `research.md` §10 proposed one for each, with the
 measurement behind it, and the owner accepted both on 2026-12-23.
 
-One item is still marked **[proposed]**: the step added under SC-007, which
-`research.md` §9 recommends. It stands once the owner accepts it, by Gate G3.
+A third item was added after the survey of calibration data: the step under
+SC-007 that `research.md` §9 recommends. The owner accepted it, together with
+the calibration targets, later the same day.
 
 - **SC-001 Operator parity.** A single right-hand-side evaluation matches the
   frozen C++ operator on the Maxwell pulse, the Euler vortex and a two-fluid
@@ -278,8 +279,9 @@ One item is still marked **[proposed]**: the step added under SC-007, which
   simple inverse problem recovers its exact answer.
 - **SC-007 Calibration.** One fit to published RMF measurements, with
   uncertainty, residuals, digitization error and stated model limits.
-  **[proposed]**: before it, the resistivity behind a published computation is
-  recovered from that computation's digitized history.
+  Added step, accepted 2026-12-23: before it, the resistivity behind a
+  published computation is recovered from that computation's digitized
+  history.
 - **SC-008 Sweeps.** Batched members equal single runs, an interrupted sweep
   resumes to the same dataset, and throughput is measured on named hardware.
 - **SC-009 Agent study.** One study completed through the tools alone, with its
@@ -343,6 +345,8 @@ the owner, who decided:
 | The five assumptions below | Confirmed, all five. |
 | Thresholds for SC-001 and SC-005 | Accepted as proposed in `research.md` §10. |
 | Compute stack | JAX in double precision, with NumPy as a second backend for the same operator source (`research.md` §8). Its condition, the GPU measurement of §6, still stands. |
+| Calibration targets (decided later the same day) | Confirmed as recommended in `research.md` §9, in its order: closed forms; the published computation of LA-8516-MS, Figs. 4–5; the flux build-up of the STX standard shot, 100–300 µs and no later; TCS as a second device if time allows. |
+| The step added under SC-007 (likewise) | Accepted: the published computation's resistivity is recovered from its digitized history before the experimental fit. |
 
 ## Assumptions made while writing this — confirmed by the owner
 
@@ -371,9 +375,5 @@ They now carry the same weight as the decisions above.
 - The GPU measurement. The owner accepted the stack recommended in
   `research.md` §8, whose condition is a measurement on a GPU against the bar
   fixed in §6. The owner runs it; Milestone 3 does not start before it.
-- The calibration dataset, by Gate G3: `research.md` §9 recommends a published
-  computation first (an inverse problem whose answer is in print) and then the
-  STX experiment. The owner confirms or changes it, together with the one
-  added step still marked **[proposed]** under SC-007.
 - The cluster's GPU models, NVIDIA driver version, wall-clock limit, and
   whether compute nodes have internet access.
