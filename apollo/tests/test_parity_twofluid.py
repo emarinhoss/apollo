@@ -1,14 +1,13 @@
 """The two-fluid system equals the frozen solver's: sources, wall, fluxes.
 
-On random states every component is held to SC-001's 1e-11 of its own largest
-residual. On the deck's own states it is NOT held to SC-001's 1e-9: around the
-deck's uniform start most residuals are round-off in both codes, so the ratio
-means nothing (notes/T107.md). There the difference is held to ROUND_OFF of the
-terms that add up to the residual. Which criterion T107 is accepted on is for
-the project owner to decide; until then T107 is open.
+On random states every component is held to 1e-11 of its own largest residual.
+On the deck's own states the difference is held to ROUND_OFF of the terms that
+add up to the residual, because around the deck's uniform start the residual is
+itself round-off in both codes (tasks.md, T107 as amended; notes/T107.md).
 """
 
 import dataclasses
+import os
 import tempfile
 import unittest
 from math import pi
@@ -83,6 +82,12 @@ class TwoFluidParity(unittest.TestCase):
                 with self.subTest(label, case=name, order=order):
                     self.assertGreater(
                         parity.worst(c.rhs('numpy', u, TIME, system=system), f, 1), DEFECT)
+                if os.environ.get('APOLLO_SHOW'):
+                    v, g, meta = later
+                    size = parity.term_size(c.disc['numpy'], v, meta['time'], c.system)
+                    seen = parity.over_terms(
+                        c.rhs('numpy', v, meta['time'], system=system), g, size)
+                    print(f'P{order} later frame, {label}: {seen:.1e} of the terms')
 
     def test_all_sources_p1(self):
         self.check('formation', 1)

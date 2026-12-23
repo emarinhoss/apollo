@@ -203,6 +203,9 @@ Runs at tier 2. Exit: Gate G1.
   all together, at the initial condition, at a later frame, at a nonzero time
   (the antenna is time-dependent), and on admissible random states. Tolerances
   as T105, normalised per component.
+  *Amended by the project owner, 2026-12-23:* on states the deck reaches the
+  bound is 1e-13 of the terms that add up to the residual, not 1e-9 of the
+  residual, which is itself round-off on this uniform start (`notes/T107.md`).
 - **Mutation** one sign in the Lorentz force; the antenna phase advanced by a
   quarter period; the charge source applied to ψ instead of φ.
 - **Stop if** a source cannot be matched: report which, and the pattern. Do not
