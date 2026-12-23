@@ -88,7 +88,9 @@ def replace_once(text, pattern, new):
     return text
 
 
-class Oracle:
+class Deck:
+    """A shipped deck, or a variant of it, preprocessed in a directory of its own."""
+
     def __init__(self, pin, workdir, order=None, edit=None):
         """`order` replaces the deck's P_ORDER; `edit` maps the .pin text to a
         variant of it. The shipped deck is never written to."""
@@ -121,10 +123,17 @@ class Oracle:
         if not m or int(m.group(1)) % self.nodes:
             raise OracleError(f'DataStructure does not hold a multiple of {self.nodes} nodes')
         self.neq = int(m.group(1)) // self.nodes
-        self.shim = build_shim(self.work)
 
     def value(self, key):
         return deck_value(self.text, key)
+
+
+class Oracle(Deck):
+    """A deck with the solver behind it."""
+
+    def __init__(self, pin, workdir, order=None, edit=None):
+        super().__init__(pin, workdir, order, edit)
+        self.shim = build_shim(self.work)
 
     def evaluate(self, at=0, state=None, time=None, inp=None, ranks=1):
         """(state, residual, meta): at the initial condition, after `at` output
