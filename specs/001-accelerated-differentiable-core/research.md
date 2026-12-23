@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete except for one measurement that needs a GPU (§6) and one choice that needs sources this environment could not open (§9) |
+| **Status** | Investigation complete except for one measurement that needs a GPU (§6). The calibration target is recommended in §9 and is the owner's to confirm |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -46,7 +46,8 @@ Three kinds of statement appear here and are kept apart:
    amplifies every undamped oscillation; SSPRK(10,4) does not, and costs the
    same per unit of simulated time (§7).
 
-Recommendation: §8. Open choice on calibration data: §9.
+Recommendation: §8. Calibration data, and what a published computation says
+about the shipped deck: §9.
 
 ## 2. The baseline: the C++ solver as shipped
 
@@ -476,47 +477,118 @@ SDK (MIT). JAX 0.12 and NumPy 2.5 require Python 3.12 or newer.
 ## 9. Data for the calibration
 
 The owner's rule: published figures only, open-access sources first, the
-dataset recommended after a survey.
+dataset recommended after a survey. The survey took two passes on 2026-12-23.
+The first could open one family of papers. The second, after the owner allowed
+five more hosts, read the long-cylinder sources this section first listed as
+unopened.
 
-**What the survey could read in full** is one family: the University of
-Michigan RMFv2 thruster papers — Sercel, Gill and Jorns, *Plasma Sources Sci.
-Technol.* 32, 105017 (2023), CC BY, and Gill, Sercel and Jorns, 33, 015006
-(2024). They offer time-resolved induced current density on an r–z plane,
-total induced current, antenna current with and without plasma, and density
-and temperature against time. Shot-to-shot scatter is stated for the field
-data; density and temperature carry an assumed 50 %. The first paper states
-that its raw field data are on figshare. One thing to resolve before use: its
-figure caption gives a 120 G bias field where two conference versions of what
-appears to be the same case give 180 G.
+### What was read
 
-**Why that is not obviously the right target.** It is a conical xenon thruster
-that ionises its propellant during the pulse and ejects a plasmoid. Apollo's
-model is an infinitely long, fully ionised hydrogen column in the r–θ plane. A
-fit would be free to absorb ionisation, end losses and the cone into the one
-resistivity it has, and report a number.
+| Source | Kind | What it offers | How it matches the model | Read |
+| --- | --- | --- | --- | --- |
+| The computation of Hugrass, Jones and Phillips, as reproduced in McKenna, Los Alamos report LA-8516-MS (1980), Figs. 4–5 | code-to-code | The depth of the axial-field well against time, ΔB_z(t), and the rotating field's line pattern at four times, for B_ω = 30 G (partial penetration, to 15 µs) and 160 G (complete, to 4 µs) | An infinitely long column in the r–θ plane with stationary ions and the Hall and resistive terms: a subset of Apollo's model. Its density, 1e20 m⁻³, and its ω, 5e6 s⁻¹, are **the shipped formation deck's own**; its radius is 2.5 cm against 3.0 | in full |
+| STX — Miller, PhD thesis, University of Washington (2001) | experiment | A 24-coil internal probe. RMF amplitude against time at seven radii (Figs. 5.5–5.6); B_z, B_θ, B_r and density against radius at 300 µs, with error bars (5.13); penetration radius against time (5.14); profile histories (5.15, 5.25); scans of bias field, fill pressure and RMF amplitude (6.16–6.25); the probe's uncertainty (4.3) | Fully ionized deuterium, 2 m long and 0.2 m in radius, 25 G at 350 kHz, 100 G bias, peak density 5e18 m⁻³, 60 eV. A long cylinder — but its abstract reports strong radial and axial flows, and an r–θ model has no axis to flow along | abstract, contents, figure list and four figure pages. It is a 184-page scan with no text layer and was **not read through** |
+| TCS — Hoffman et al., IAEA Fusion Energy Conference 2002, EX/P2-15 | experiment | B_z and rotating-field amplitude against radius from a 31-coil probe, with an analytic model's curves (Fig. 3); time traces of one pulse (Fig. 2); inferred resistivity against density (Fig. 4) | Flux-conserver radius 0.47 m, 64 G at 80 kHz, sustained for milliseconds. No error bars; the scatter of repeated points is visible. The gas is not stated in this paper | in full |
+| RMFv2 thruster — Sercel, Gill and Jorns (2023); Gill, Sercel and Jorns (2024) | experiment | Induced current density on an r–z plane against time, total induced current, antenna current with and without plasma, density and temperature against time. Scatter stated for the field data; an assumed 50 % on density and temperature | A conical xenon thruster that ionizes its propellant during the pulse and ejects a plasmoid. One caption gives a 120 G bias where two conference versions of what appears to be the same case give 180 G | in full. The figshare page of its raw data answered automated requests with an empty reply; that was not pursued |
+| Rotamak — McKenna, Figs. 9–12 | experiment | Field profiles against radius and along the axis at several times (Figs. 9–10); rotating-field amplitude against radius, with plasma over vacuum (Fig. 12) | A sphere, in argon | in full |
 
-**What would be a closer match, and could not be opened:** internal-probe
-measurements of RMF penetration in long cylinders — the Translation,
-Confinement and Sustainment experiment (an IAEA conference paper is listed as
-an open PDF†), the Star Thrust Experiment (a University of Washington thesis†),
-and the rotamak-era measurements reviewed in a Los Alamos report available from
-OSTI†. Their hosts are outside this environment's network allow-list, so
-nothing about their figures is confirmed.
+For the time when kinetic effects enter the plan: Belova and Davidson, IAEA
+Fusion Energy Conference 2008, IC/P4-3, report three-dimensional hybrid
+simulations of RMF in an FRC. Abstract and captions read only.
 
-**Recommendation.** In order:
+### What the published computation says about the shipped deck
 
-1. Check the model against closed forms first, which needs no data: the vacuum
-   antenna field (already tested for the C++), the resistive skin depth, and
-   the rigid-rotor full-penetration current j_θ = −n e ω r / [1 + 2 (n e η /
-   B_ω)²] (Sercel et al., eq. 2).
-2. Allow the five hosts in §11 so that the cylinder sources can be read, then
-   choose. If one of them has a radial profile of the penetrated field with
-   stated uncertainty, that is the target.
-3. Otherwise fit the RMFv2 data, over a mid-plane or volume-averaged quantity,
-   and say in the result what the model lacks.
+`evidence/calibration/penetration_parameter.py` — arithmetic on the report's
+numbers and the deck's preamble, no simulation. Result:
+`evidence/calibration/results/penetration.json`.
 
-This is the owner's decision; task T404 is blocked on it and nothing before
-Milestone 4 is.
+The report states the condition for complete penetration as
+(ν_ei/ω_ce)(R/δ) < 1 (its Eq. 12), with "the electron cyclotron frequency
+calculated with respect to the rotating field", and gives that parameter for
+its two cases: 1.7 at 30 G and 0.3 at 160 G. The 1.7 implies a resistivity of
+5.2e-5 Ω·m, with which the 160 G case comes to 0.32;
+the report's own Eq. (13), with ln Λ = 10, gives 1.64 and 0.31. The largest
+well the column can carry, μ0 n e ω R²/2, comes to 315 G, and both figures draw
+their dashed maximum just above the 300 G tick. Three routes reach the same
+numbers, which is the check that the scan was read correctly. In the notation
+of `docs/rmf-frc-model-assessment.md` the two cases are γ/λ = 0.59 (partial)
+and 3.1 (complete).
+
+Read off the scan by eye, not yet digitized: at 30 G the well levels off near
+220 G by 14 µs, about 0.7 of the maximum; at 160 G it reaches the maximum at
+about 1.5 µs, overshoots by a few per cent and settles.
+
+For the shipped formation deck the parameter is 0.38 — γ = 62.4, λ = 23.8,
+γ/λ = 2.63; the assessment carries 62.5, 23.8 and 2.63. That is the
+complete-penetration side, near the published 160 G case, which penetrates
+fully in about 1.5 µs: a little over one RMF period.
+
+Two consequences.
+
+- The assessment took ω_ce in the rotating field on the strength of an
+  abstract, and records that the threshold "could not be sourced at all". The
+  first now rests on a full text. For the second there is a source for the
+  inequality and one computed case on each side of it — not a sharper
+  coefficient: nothing between 0.59 and 3.1 is published there. A dated note
+  in the assessment's §3.2 says so.
+- The shipped run dies at 1.73 periods (known-issues §19). If the deck behaves
+  as the published case does, its penetration transient lies inside those 1.73
+  periods, and the early window of the speed gate (`spec.md`, assumption 3)
+  holds the part of the run a calibration needs. That is a hypothesis: the
+  deck has an antenna at 3.6 cm with a 30 ns rise where the published column
+  has a field applied suddenly at its edge. T305 reads the C++ frames anyway,
+  and is where it is checked.
+
+### Recommendation
+
+In this order:
+
+1. **Closed forms**, which need no data: the vacuum antenna field (already
+   tested for the C++), the resistive skin depth, and the rigid-rotor
+   full-penetration current j_θ = −n e ω r / [1 + 2 (n e η / B_ω)²] (Sercel et
+   al., eq. 2).
+2. **The published computation, as an inverse problem with a published
+   answer.** Set the model up as the report's column — uniform density, 7 eV,
+   driven at its edge — digitize ΔB_z(t) from Fig. 4, and fit the resistivity.
+   The answer is known beforehand, 5.2e-5 Ω·m, and the 160 G history of Fig. 5
+   is then predicted with nothing left to adjust. It costs 3 to 12 RMF periods
+   and tests the fit on RMF physics before an experiment's unknowns enter.
+   Two things to expect. Apollo carries more physics than that computation —
+   electron inertia, pressure, mobile ions, a reduced speed of light — so the
+   two should agree only where those are small, and where they do not, which
+   term is responsible is itself a result. And the column is driven at its
+   edge: the shipped edge-driven boundary has a known defect (known-issues
+   §13), so this step includes writing that boundary correctly.
+3. **The experiment: STX shot 4957.** Fit the early penetration history (Figs.
+   5.5–5.6), check the result against the profile at 300 µs (Fig. 5.13), then
+   predict one of the thesis's scans without refitting. The build-up takes of
+   the order of 100 µs, some 35 RMF periods at 350 kHz — the same order as the
+   formation deck's 20. What is fitted is an *effective* resistivity: the
+   thesis's abstract says the field penetrated only partially, and the TCS
+   paper infers such a resistivity from its own profiles (its Fig. 4). The
+   result must say what that number could be absorbing: the radial and axial
+   flows the thesis's abstract reports, and the density profile.
+4. **TCS Fig. 3** as a second device, in dimensionless form, if time allows.
+   The RMFv2 thruster is not recommended as a first target.
+
+Step 2 is where it is found out cheaply whether the model reproduces RMF
+penetration at all. If it cannot be made to, a fit to an experiment would be
+absorbing a model error of unknown size, and the report has to lead with that.
+
+Four cautions.
+
+- The STX thesis has been sampled, not read. Its chapters 4 and 5 are to be
+  read, and the choice confirmed, before the experimental fit starts.
+- What an STX-sized run costs in the new core is not known. The column is 0.2 m
+  in radius against the deck's 0.03, at a twentieth of its density.
+- Every target here is digitized from a scan. Each is digitized twice,
+  independently, and the difference is carried as part of the uncertainty.
+- Sources are cited, not copied. No page image and no PDF goes into the
+  repository — only digitized values with their provenance. The thesis is
+  under its author's copyright.
+
+This is the owner's decision. Tasks T404 and T405 depend on it; nothing before
+Milestone 4 does.
 
 ## 10. Thresholds proposed for the specification
 
@@ -553,9 +625,14 @@ they read "needs measurement":
   documented to stop supporting CUDA 12 on A100-class and newer cards.
 - What JAX version Colab ships today (documented as 0.11.1 with a CUDA 13
   plugin; the notebook prints what it finds).
-- The calibration sources marked † in §9. The hosts that would have to be
-  allowed to read them: `figshare.com`, `ndownloader.figshare.com`,
-  `www.osti.gov`, `www-pub.iaea.org`, `digital.lib.washington.edu`.
+- The STX thesis beyond the pages listed in §9, and so whether its chapter-6
+  scans are usable as the prediction test.
+- The raw field data of the RMFv2 thruster: the figshare page did not answer
+  an automated request.
+- Whether the edge-driven column of §9 can be run stably in the new core. The
+  C++ boundary for it has a known defect (known-issues §13).
+- What an STX-sized run costs, and whether the formation deck's penetration
+  transient is complete by 1.73 periods (§9).
 - Everything marked † below.
 
 ## 12. Sources
@@ -604,5 +681,17 @@ et al., *J. Comput. Phys.* 161, 484 (2000)†, and Dedner et al., 175, 645
 (2002)† (hyperbolic divergence cleaning).
 
 **RMF data.** Sercel, Gill and Jorns, *Plasma Sources Sci. Technol.* 32, 105017
-(2023), and Gill, Sercel and Jorns, 33, 015006 (2024), both read in full. All
-other RMF sources in §9†.
+(2023), and Gill, Sercel and Jorns, 33, 015006 (2024), both read in full.
+K. F. McKenna, "The RMF Concept: A Rotating-Magnetic-Field Technique for
+Driving Steady Plasma Currents in Compact Toroid Devices", Los Alamos
+Scientific Laboratory report LA-8516-MS (September 1980), OSTI 5041035; its
+Figs. 4 and 5 are taken from W. N. Hugrass, I. R. Jones and M. G. R. Phillips,
+Flinders University report FUPH-R-154 (1979), which was not seen. A. L. Hoffman
+et al., "Formation and Steady State Maintenance of FRCs Using Rotating Magnetic
+Field Current Drive", IAEA Fusion Energy Conference 2002, EX/P2-15. K. E.
+Miller, "The Star Thrust Experiment, Rotating Magnetic Field Current Drive in
+the Field Reversed Configuration", PhD dissertation, University of Washington
+(2001), ResearchWorks handle 1773/9996. E. V. Belova and R. C. Davidson,
+"Simulation Studies of Field-Reversed Configurations with Rotating Magnetic
+Field Current Drive", IAEA Fusion Energy Conference 2008, IC/P4-3. How much of
+each was read is in §9.

@@ -15,6 +15,7 @@ how does the candidate stack behave", not to be extended in place.
 | `baseline/` | times the unmodified C++ solver on three shipped decks, one rank, one thread | the built solver |
 | `oracle/` | gets one right-hand-side evaluation out of the unmodified C++ binary | the built solver, `mpicc`, PETSc headers |
 | `probe/` | the prototype operator, its parity test against the solver, and its benchmark | numpy; jax for the JAX parts; the solver only for `parity.py` |
+| `calibration/` | arithmetic on published RMF numbers and the formation deck's preamble: the penetration parameter of `../research.md` §9 | nothing beyond Python |
 
 Nothing under `src/` is edited by any of it. `git diff --stat -- src` is empty.
 
@@ -43,6 +44,9 @@ python3 $E/baseline/sample_stacks.py $W/baseline/formation_short/formation.inp \
 
 # 5. what each integrator does to an undamped oscillation: seconds
 python3 $E/probe/stability.py
+
+# 6. the RMF penetration parameter, published cases and shipped deck: instant
+python3 $E/calibration/penetration_parameter.py
 ```
 
 On a GPU, open `probe/gpu_probe.ipynb` in Colab (it clones this branch and runs
@@ -74,6 +78,7 @@ limited to states a deck happens to reach.
 | `probe/results/cpu-container-4threads.json` | `probe/bench.py` | same, JAX free to use four cores |
 | `probe/results/cpu-container-1thread.json` | `taskset -c 0 probe/bench.py --skip gradient batch` | same, pinned to one core |
 | `probe/results/stability.json` | `probe/stability.py` | anywhere; it is arithmetic |
+| `calibration/results/penetration.json` | `calibration/penetration_parameter.py` | anywhere; it is arithmetic |
 | `probe/results/gpu-*.json` | `probe/bench.py` on a GPU, or `probe/gpu_probe.ipynb` | **not yet measured** - owner-run |
 
 Timings on a shared container move by several percent between runs; the

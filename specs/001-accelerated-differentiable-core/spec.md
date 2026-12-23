@@ -139,7 +139,11 @@ at real data.
    parameters and added noise, *then* the pipeline recovers those parameters
    within its own stated uncertainty. This is a test of the pipeline, not a
    headline result.
-4. *Given* the chosen published RMF measurements, *then* the fit reports the
+4. **[proposed]** *Given* a published computation of RMF penetration whose
+   resistivity is in print (`research.md` §9), *when* the model is fitted to
+   its digitized history, *then* the fit recovers that resistivity within its
+   stated uncertainty, or names the term in which the two models differ.
+5. *Given* the chosen published RMF measurements, *then* the fit reports the
    parameters with their uncertainty, the residuals, the digitization error, and
    the model limitations that could be absorbing error. *Given* data that do not
    identify a parameter, *then* the fit says so instead of returning a value.
@@ -243,10 +247,11 @@ The outcome is not known and the run may still die. Either result is reported.
 
 ## Success criteria
 
-A criterion marked **[proposed]** had a threshold that was deliberately left
-open until it could be set from a measurement. `research.md` §10 now proposes
-one for each, with the measurement behind it; they stand once the owner accepts
-them.
+A criterion marked **[proposed]** stands once the owner accepts it. Two had a
+threshold that was deliberately left open until it could be set from a
+measurement; `research.md` §10 proposes one for each, with the measurement
+behind it. The third, under SC-007, is an added step that `research.md` §9
+recommends.
 
 - **SC-001 Operator parity.** A single right-hand-side evaluation matches the
   frozen C++ operator on the Maxwell pulse, the Euler vortex and a two-fluid
@@ -270,6 +275,8 @@ them.
   simple inverse problem recovers its exact answer.
 - **SC-007 Calibration.** One fit to published RMF measurements, with
   uncertainty, residuals, digitization error and stated model limits.
+  **[proposed]**: before it, the resistivity behind a published computation is
+  recovered from that computation's digitized history.
 - **SC-008 Sweeps.** Batched members equal single runs, an interrupted sweep
   resumes to the same dataset, and throughput is measured on named hardware.
 - **SC-009 Agent study.** One study completed through the tools alone, with its
@@ -345,8 +352,9 @@ These are the project owner's answers, not inferences.
 
 - The stack: `research.md` §8 recommends one, conditional on a GPU measurement
   whose bar is fixed in §6. The owner runs that measurement.
-- The calibration dataset: `research.md` §9. The closest-matching sources could
-  not be opened from the development environment; the choice is the owner's.
+- The calibration dataset: `research.md` §9 recommends a published computation
+  first (an inverse problem whose answer is in print) and then the STX
+  experiment. The owner confirms or changes it.
 - The cluster's GPU models, NVIDIA driver version, wall-clock limit, and
   whether compute nodes have internet access.
-- The two thresholds marked **[proposed]**.
+- The two thresholds and the one added step marked **[proposed]**.
