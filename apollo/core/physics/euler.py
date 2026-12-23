@@ -36,7 +36,9 @@ class Euler:
     def max_speed(self, q, xp):
         rho = q[..., 0]
         speed = xp.sqrt(q[..., 1] ** 2 + q[..., 2] ** 2 + q[..., 3] ** 2) / rho
-        return speed + xp.sqrt(self.gas_gamma * self.pressure(q) / rho)
+        speed = speed + xp.sqrt(self.gas_gamma * self.pressure(q) / rho)
+        # with density and pressure both negative the square root is real
+        return xp.where(rho > 0, speed, xp.nan)
 
 
 def mirror_momentum(q, nx, ny, xp):

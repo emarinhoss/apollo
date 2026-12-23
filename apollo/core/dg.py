@@ -38,6 +38,7 @@ class Cubature:
     # traces: `outside` indexes the flat interior traces followed by the ghosts
     outside: np.ndarray      # [K, 3 Ng]
     boundary: tuple          # per tag: (trace index, nx, ny, x, y), each [n]
+    size: float              # smallest inscribed radius times the node spacing
     # static
     tags: tuple              # the tags of `boundary`, in its order
     order: int
@@ -66,6 +67,15 @@ class Cubature:
         flux = self._numerical_flux(inner, outer, system, xp)
         r = r - xp.matmul(self.interp.T, self.edge_w * flux)
         return xp.matmul(self.inv_mass, r) / self.J
+
+    def fastest_wave(self, u, t, system):
+        """The largest wave speed of any equation set at any point where a flux
+        is evaluated, states outside the boundary included."""
+        xp = backend.get(self.xp_name)
+        inner = xp.matmul(self.interp, u)
+        points = [xp.matmul(self.V, u), inner, self._outer_traces(inner, t, system, xp)]
+        return xp.max(xp.stack([xp.max(e.max_speed(q[..., s], xp))
+                                for q in points for e, s in system.slices()]))
 
     def _outer_traces(self, inner, t, system, xp):
         flat = inner.reshape(-1, inner.shape[-1])
@@ -143,4 +153,5 @@ def cubature(mesh, order, boundary_tags, xp_name='jax'):
         edge_w=put((np.repeat(mesh.length / 2, ng, axis=1)
                     * np.tile(e.edge_w, 3))[..., None]),
         outside=put(outside), boundary=tuple(tuple(put(a) for a in b) for b in boundary),
+        size=float(mesh.inradius.min() * abs(e.r[1] - e.r[0])),
         tags=tags, order=order, xp_name=xp_name)

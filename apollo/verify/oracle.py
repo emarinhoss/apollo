@@ -161,6 +161,30 @@ class Oracle:
         return u.reshape(shape), f.reshape(shape), dict(
             time=float(meta['time']), dt=float(meta['dt']), petsc=meta['petsc'])
 
+    def run_to_end(self):
+        """(final state, number of steps) of the deck's whole run, unhooked. The
+        state is read from the checkpoint, which holds every bit of it."""
+        name = os.path.splitext(os.path.basename(self.inp))[0]
+        path = os.path.join(self.work, name + '.checkpoint')
+        if os.path.exists(path):
+            os.remove(path)
+        env = {k: v for k, v in os.environ.items() if not k.startswith('APOLLO_ORACLE_')}
+        env.update(OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
+        r = subprocess.run([binary(), '-i', os.path.basename(self.inp)], cwd=self.work,
+                           env=env, capture_output=True, text=True)
+        log = r.stdout + r.stderr
+        if r.returncode != 0 or not os.path.exists(path):
+            raise OracleError(f'the run did not finish (exit {r.returncode}):\n'
+                              + '\n'.join(log.splitlines()[-15:]))
+        with open(path, 'rb') as fh:
+            kind, size = np.fromfile(fh, '>i4', 2)
+            u = np.fromfile(fh, '>f8').astype(np.float64)
+        if kind != 1211214 or u.size != size:     # PETSc's VEC_FILE_CLASSID
+            raise OracleError(f'{path} is not one PETSc vector of {size} values')
+        # one line per step and one more at the end of each output interval
+        steps = log.count('Simulation dt') - int(self.value('Output_files'))
+        return u.reshape(-1, self.nodes, self.neq), steps
+
     def _initial(self, exprs):
         """The state the solver builds from the given initial-condition strings."""
         text = replace_once(self.text, r'^\s*exprList\s*=\s*\[.*\]\s*$',

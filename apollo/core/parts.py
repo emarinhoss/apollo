@@ -17,6 +17,9 @@ The contracts. `q` is [..., Neq]; `xp` is numpy or jax.numpy; all are pure.
     source         source(q, x, y, t, xp) -> dq/dt, over the whole state
     boundary       ghost(q, nx, ny, x, y, t, xp) -> state outside, whole state
     discretization rhs(u, t, system) -> du/dt, u being [K, Np, Neq]
+                   fastest_wave(u, t, system) -> speed; size, a length: the
+                   timestep bound is made of these
+    integrator     step(f, u, t, dt) -> u, for du/dt = f(u, t)
 """
 
 import dataclasses
