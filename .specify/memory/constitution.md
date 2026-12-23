@@ -1,7 +1,7 @@
 # Apollo Constitution
 
-**Status: DRAFT 0.1.0 — not ratified.** Nothing below binds until the project
-owner approves it.
+**Status: RATIFIED — version 1.0.0.** The project owner approved it on
+2026-12-23 as drafted, without amendment. It binds all new work from that date.
 
 Apollo is being redesigned to be more flexible, faster, more accurate and easier
 to validate, so that it can carry more complex physics than it does today. This
@@ -258,4 +258,4 @@ owner, and recorded with a new version and date. A removed or redefined
 principle is a major version; an added or materially expanded one is a minor
 version; a clarification is a patch.
 
-**Version**: 0.1.0 (draft) | **Ratified**: pending | **Last amended**: 2026-12-23
+**Version**: 1.0.0 | **Ratified**: 2026-12-23 | **Last amended**: never

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | DRAFT — awaiting the project owner's review |
+| **Status** | ACCEPTED by the project owner on 2026-12-23. One added criterion and the calibration targets are still to be confirmed, by Gate G3 — see "Open items" |
 | **Created** | 2026-12-23 |
 | **Branch** | `claude/confident-ptolemy-3rpz92` |
 | **First showable milestone** | within about a month: target 2027-01-23 |
@@ -247,18 +247,20 @@ The outcome is not known and the run may still die. Either result is reported.
 
 ## Success criteria
 
-A criterion marked **[proposed]** stands once the owner accepts it. Two had a
-threshold that was deliberately left open until it could be set from a
-measurement; `research.md` §10 proposes one for each, with the measurement
-behind it. The third, under SC-007, is an added step that `research.md` §9
-recommends.
+Two criteria had a threshold that was deliberately left open until it could be
+set from a measurement. `research.md` §10 proposed one for each, with the
+measurement behind it, and the owner accepted both on 2026-12-23.
+
+One item is still marked **[proposed]**: the step added under SC-007, which
+`research.md` §9 recommends. It stands once the owner accepts it, by Gate G3.
 
 - **SC-001 Operator parity.** A single right-hand-side evaluation matches the
   frozen C++ operator on the Maxwell pulse, the Euler vortex and a two-fluid
-  formation state. **[proposed]**: at most 1e-11 of the largest residual on
-  random admissible states and 1e-9 on states a deck reaches, per component;
-  every seeded defect must exceed 1e-6. Measured on the Maxwell pulse at P1:
-  1e-14 and 6e-13, with the smallest seeded defect at 8e-4.
+  formation state. Threshold, accepted 2026-12-23: at most 1e-11 of the
+  largest residual on random admissible states and 1e-9 on states a deck
+  reaches, per component; every seeded defect must exceed 1e-6. Measured on
+  the Maxwell pulse at P1: 1e-14 and 6e-13, with the smallest seeded defect at
+  8e-4.
 - **SC-002 Design order.** The vortex converges at the design order at every
   supported order, and the antenna-in-vacuum case matches its closed form.
 - **SC-003 Defects not reproduced.** The reordered-equations, undamped
@@ -268,9 +270,10 @@ recommends.
   the reason it cannot is established and recorded.
 - **SC-005 Speed gate.** The formation run to 1.73 periods is timed on the C++
   solver on one core, on the new core on CPU, and on the new core on a GPU, with
-  the early-run agreement stated. **[proposed]**: a headline if the GPU run
-  takes under 41 minutes, 20 times faster than the 13.8 hours measured for the
-  C++ solver on one core; all three numbers are reported whatever they are.
+  the early-run agreement stated. Threshold, accepted 2026-12-23: a headline
+  if the GPU run takes under 41 minutes, 20 times faster than the 13.8 hours
+  measured for the C++ solver on one core; all three numbers are reported
+  whatever they are.
 - **SC-006 Gradient.** Gradients agree with two independent derivatives, and the
   simple inverse problem recovers its exact answer.
 - **SC-007 Calibration.** One fit to published RMF measurements, with
@@ -329,7 +332,22 @@ These are the project owner's answers, not inferences.
 | Maintainer's languages | Python and C++; Rust would be learned. Language should not limit the choice. |
 | Form of the showing | A results report in the repo, a runnable Colab notebook, a short technical paper. |
 
-## Assumptions made while writing this, for the owner to confirm or strike
+### Gate G0, also 2026-12-23
+
+The constitution, this specification, `research.md` and `plan.md` were put to
+the owner, who decided:
+
+| Topic | Decision |
+| --- | --- |
+| Constitution | Ratified as drafted: version 1.0.0. |
+| The five assumptions below | Confirmed, all five. |
+| Thresholds for SC-001 and SC-005 | Accepted as proposed in `research.md` §10. |
+| Compute stack | JAX in double precision, with NumPy as a second backend for the same operator source (`research.md` §8). Its condition, the GPU measurement of §6, still stands. |
+
+## Assumptions made while writing this — confirmed by the owner
+
+All five were put to the project owner and confirmed as written on 2026-12-23.
+They now carry the same weight as the decisions above.
 
 1. **A recovery test on synthetic data is included in Story 3** although the
    twin experiment was not chosen as a demonstration. It is there as the test
@@ -350,11 +368,12 @@ These are the project owner's answers, not inferences.
 
 ## Open items
 
-- The stack: `research.md` §8 recommends one, conditional on a GPU measurement
-  whose bar is fixed in §6. The owner runs that measurement.
-- The calibration dataset: `research.md` §9 recommends a published computation
-  first (an inverse problem whose answer is in print) and then the STX
-  experiment. The owner confirms or changes it.
+- The GPU measurement. The owner accepted the stack recommended in
+  `research.md` §8, whose condition is a measurement on a GPU against the bar
+  fixed in §6. The owner runs it; Milestone 3 does not start before it.
+- The calibration dataset, by Gate G3: `research.md` §9 recommends a published
+  computation first (an inverse problem whose answer is in print) and then the
+  STX experiment. The owner confirms or changes it, together with the one
+  added step still marked **[proposed]** under SC-007.
 - The cluster's GPU models, NVIDIA driver version, wall-clock limit, and
   whether compute nodes have internet access.
-- The two thresholds and the one added step marked **[proposed]**.

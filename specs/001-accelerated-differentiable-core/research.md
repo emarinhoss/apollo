@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete except for one measurement that needs a GPU (§6). The calibration target is recommended in §9 and is the owner's to confirm |
+| **Status** | Investigation complete except for one measurement that needs a GPU (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23. The calibration target is recommended in §9 and is the owner's to confirm |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -447,6 +447,8 @@ gradient was verified will be stated wherever one is used.
 nothing — the probe already runs on both — and it is an independent reference
 that involves no compiler.
 
+*Accepted by the project owner on 2026-12-23, condition included.*
+
 The reason is not CPU speed: §4 shows a rewritten C++ kernel would be four to
 ten times faster there. JAX is recommended for the three things the other
 candidates cannot supply at an acceptable cost — gradients through the whole
@@ -635,7 +637,9 @@ Milestone 4 does.
 
 ## 10. Thresholds proposed for the specification
 
-The two criteria marked **[proposed]** in `spec.md` — until this document
+*Both accepted by the project owner on 2026-12-23.*
+
+The two criteria whose threshold `spec.md` had left open — until this document
 they read "needs measurement":
 
 - **SC-001, operator parity.** Proposed: at most 1e-11 of the largest residual,

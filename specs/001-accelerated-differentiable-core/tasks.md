@@ -1,6 +1,8 @@
 # Tasks — specification 001
 
-**Status: DRAFT**, on the same conditions as `plan.md` (Gate G0).
+**Status: Milestone 1 is released for implementation** as of 2026-12-23:
+conditions 1 and 2 of Gate G0 in `plan.md` are met. Start at T101; stop at
+Gate G1.
 
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,

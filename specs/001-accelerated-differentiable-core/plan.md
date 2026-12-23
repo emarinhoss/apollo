@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | DRAFT. It binds when the three conditions under "Gate G0" are met |
+| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Milestone 3 waits for condition 3 |
 | **Created** | 2026-12-23 |
 | **Inputs** | `spec.md` (what and why), `research.md` (the evidence), `.specify/memory/constitution.md` |
 | **Output of this document** | how it will be built, in what order, and what each gate checks. `tasks.md` holds the tasks |
@@ -31,14 +31,17 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
 ## Gate G0 — before any implementation
 
 1. The owner ratifies the constitution, with any amendments.
+   **Met 2026-12-23**: ratified as drafted, version 1.0.0.
 2. The owner confirms or strikes the five assumptions at the end of `spec.md`
    and accepts, or changes, the stack recommendation in `research.md` §8.
+   **Met 2026-12-23**: all five confirmed, the recommendation accepted, and
+   with them the two thresholds of `research.md` §10.
 3. The GPU probe (`evidence/probe/gpu_probe.ipynb`, 5–15 minutes on Colab) has
    been run and its result file committed. Its bar is written down in advance
-   in `research.md` §6.
+   in `research.md` §6. **Open.**
 
-Milestone 1 may start once 1 and 2 are done: it runs entirely on CPU and is the
-same work whichever way 3 comes out. Milestone 3 may not start before 3.
+Milestone 1 may start, since 1 and 2 are done: it runs entirely on CPU and is
+the same work whichever way 3 comes out. Milestone 3 may not start before 3.
 
 One decision can wait longer. The calibration targets recommended in
 `research.md` §9, and the step they add under SC-007, are the owner's to

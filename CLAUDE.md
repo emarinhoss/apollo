@@ -6,6 +6,28 @@ two-fluid (five-moment) plasma model coupled to perfectly-hyperbolic Maxwell —
 eighteen components: electrons 0–4, ions 5–9, **E** 10–12, **B** 13–15, and the
 cleaning potentials φ and ψ at 16 and 17.
 
+## A redesign is in progress — read this before adding code
+
+A new solver core is being built beside the C++ one, as a Python package under
+`apollo/` that the first task creates. It is governed by
+`.specify/memory/constitution.md`, ratified on 2026-12-23, and specified in
+`specs/001-accelerated-differentiable-core/`: `spec.md` (what and why),
+`research.md` (the measurements behind every choice), `plan.md` (how, and in
+what order) and `tasks.md` (the tasks, each with its acceptance test and the
+mutation that proves the test).
+
+What that changes for anyone working here:
+
+- **`src/` is frozen.** The C++ solver is the reference the new core is checked
+  against. Read it, build it, run it; never edit it. `git diff --stat -- src`
+  is empty before every commit. Everything below about building and testing it
+  still applies, and its suites stay green.
+- **Work on the new core is done one task at a time from `tasks.md`**, and the
+  "Rules for every task" at its top are not optional. A task is finished when
+  its acceptance command passes and its mutation has been seen to fail.
+- **Implementation stops at each milestone gate** for review. Do not start the
+  next milestone on your own.
+
 ## Build and test
 
 ```bash
