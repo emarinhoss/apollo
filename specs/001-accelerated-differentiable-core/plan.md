@@ -43,9 +43,9 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
 Milestone 1 may start, since 1 and 2 are done: it runs entirely on CPU and is
 the same work whichever way 3 comes out. Milestone 3 may not start before 3.
 
-One decision can wait longer. The calibration targets recommended in
-`research.md` §9, and the step they add under SC-007, are the owner's to
-confirm or change by Gate G3; nothing before Milestone 4 depends on them.
+One decision could have waited until Gate G3: the calibration targets
+recommended in `research.md` §9, and the step they add under SC-007. The owner
+confirmed both on 2026-12-23. Nothing before Milestone 4 depends on them.
 
 ## Technical context
 

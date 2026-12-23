@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete except for one measurement that needs a GPU (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23. The calibration target is recommended in §9 and is the owner's to confirm |
+| **Status** | Investigation complete except for one measurement that needs a GPU (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -632,8 +632,11 @@ Five cautions.
   repository — only digitized values with their provenance. The thesis is
   under its author's copyright.
 
-This is the owner's decision. Tasks T404 and T405 depend on it; nothing before
-Milestone 4 does.
+*Accepted by the project owner on 2026-12-23: these targets, in this order,
+and the step they add under SC-007.* Tasks T404 and T405 follow from it;
+nothing before Milestone 4 does. The cautions stand. What was accepted is the
+choice of targets, not a finding that the experimental fit can be afforded:
+T405 still opens with a cost estimate.
 
 ## 10. Thresholds proposed for the specification
 
