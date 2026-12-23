@@ -104,6 +104,29 @@ jobs:
       - name: Conda link paths
         run: python test/test_conda_paths.py -v
 
+  # The new solver core (specs/001-accelerated-differentiable-core). No compiler
+  # and no solver. The expected counts are part of the check: a suite that
+  # found nothing, or skipped itself, exits 0 under plain unittest.
+  core:
+    name: Core (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the core's dependencies
+        run: python -m pip install --upgrade pip -r requirements-core.txt
+
+      - name: Core tests
+        run: python apollo/tests/run.py --expect-tests 10 --expect-skips 0
+
   # The SCons scripts are Python too, and a syntax error in one of them breaks
   # the build for everybody. Reading them requires no toolchain.
   build-scripts:

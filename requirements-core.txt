@@ -1,0 +1,14 @@
+# Runtime dependencies of the new solver core, the `apollo/` package.
+#
+#     pip install -r requirements-core.txt
+#
+# Separate from requirements.txt on purpose: the existing tooling needs numpy
+# alone and still runs on Python 3.11, while JAX 0.12 needs Python 3.12.
+#
+# jax is pinned because it is 0.x and changes monthly; this is the version the
+# evidence in specs/001-accelerated-differentiable-core/ was measured with.
+# An upgrade is a task of its own with the whole suite as its acceptance test.
+jax==0.12.2        # Apache-2.0
+numpy>=2.0         # BSD-3-Clause
+scipy>=1.14        # BSD-3-Clause
+pydantic>=2.0      # MIT
