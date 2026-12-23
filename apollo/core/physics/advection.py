@@ -4,6 +4,7 @@
 with max(|ux|, |uy|), which is below the wave speed for an oblique velocity.
 """
 
+from apollo.core.backend import root
 from apollo.core.parts import part
 
 
@@ -19,7 +20,7 @@ class Advection:
         return self.ux * q, self.uy * q
 
     def max_speed(self, q, xp):
-        return xp.hypot(xp.asarray(self.ux), xp.asarray(self.uy))
+        return root(xp.asarray(self.ux ** 2 + self.uy ** 2), xp)
 
 
 @part()

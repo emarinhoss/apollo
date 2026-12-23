@@ -25,6 +25,13 @@ def get(name):
     raise ValueError(f"unknown backend {name!r}: expected 'numpy' or 'jax'")
 
 
+def root(a, xp):
+    """sqrt(a) with the derivative 0 at a = 0, where sqrt's own is infinite and
+    turns every gradient through it into NaN. For a >= 0, such as a speed
+    squared; a NaN stays one."""
+    return xp.where(a == 0, 0.0, xp.sqrt(xp.where(a == 0, 1.0, a)))
+
+
 def require_float64(x, name='array'):
     """Return `x` unchanged, or refuse it if its dtype is not float64."""
     dtype = getattr(x, 'dtype', None)

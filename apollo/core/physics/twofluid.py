@@ -11,6 +11,7 @@ floors (see euler.py).
 
 from math import pi
 
+from apollo.core.backend import root
 from apollo.core.parts import part
 from apollo.core.physics.euler import mirror_momentum
 from apollo.core.physics.phmaxwell import mirror_fields
@@ -124,10 +125,10 @@ class RMFAntenna:
         """K [A/m]. A shell at s makes mu0 k (1 - s^2/b^2)/2, the second term
         being the wall's image current; the mean of s^2 over f is closed form."""
         mean_s2 = self.radius ** 2 + self.width ** 2 * (1 / 12 - 1 / (2 * pi ** 2))
-        return 2 * self.B_rmf / (self.mu0 * (1 - mean_s2 / self.conductor_radius ** 2))
+        return 2 * self.B_rmf / (self.mu0 * (1 - mean_s2 * (1 / self.conductor_radius) ** 2))
 
     def source(self, q, x, y, t, xp):
-        r = xp.sqrt(x * x + y * y)
+        r = root(x * x + y * y, xp)
         z = (r - self.radius) / self.width
         inside = xp.abs(z) <= 0.5
         profile = xp.where(inside, (1 + xp.cos(2 * pi * z)) / self.width, 0.0)

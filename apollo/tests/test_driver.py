@@ -5,11 +5,12 @@ import os
 import tempfile
 import unittest
 
+import jax
 import numpy as np
 
 from apollo.core import backend, dg, driver, mesh, timestep
 from apollo.core.parts import System, part
-from apollo.core.physics import euler, phmaxwell, twofluid
+from apollo.core.physics import advection, euler, phmaxwell, twofluid
 from apollo.verify import oracle, parity
 
 MESH = os.path.join(parity.EXAMPLES, 'maxwell', 'transverseMagnetic', 'square.msh')
@@ -128,14 +129,56 @@ class Loop(unittest.TestCase):
             f = self.frames(self.gas, self.still, times=(0.0, 7.5 * dt), fixed_dt=dt)[-1]
             self.assertEqual((f.fixed_dt, f.dt, f.steps, f.within_bound), (dt, dt, 8, ok))
             self.assertAlmostEqual(f.last_dt / dt, 0.5, delta=1e-12)
-        self.assertEqual(driver._fixed_steps(0.3, 0.1)[0], 3)      # 0.3/0.1 < 3 in float64
+        # shorter than one step: what is recorded is the step that was taken
+        f = self.frames(self.gas, self.still, times=(0.0, 0.1 * bound), fixed_dt=9 * bound)[-1]
+        self.assertEqual((f.steps, f.dt, f.last_dt, f.within_bound), (1, f.t, f.t, True))
+        # round-off in the times is not a step, however late the frame is
+        self.assertEqual(driver._fixed_steps(0.0, 0.1 * 3, 0.1)[0], 3)
+        for start in (0.0, 1e3, 1e6):
+            self.assertEqual(driver._fixed_steps(start + 0.01, start + 0.02, 1e-3)[0], 10)
+        self.assertEqual(driver._fixed_steps(0.0, 1.001, 0.1)[0], 11)
         with self.assertRaisesRegex(driver.RunFailure, 'not finite'):
             rng = np.random.default_rng(0)
             self.frames(self.gas, self.still * (1 + 0.1 * rng.uniform(-1, 1, self.still.shape)),
                         times=(0.0, 4000 * bound), fixed_dt=40 * bound)
 
+    def test_derivatives_exist_for_a_fluid_at_rest(self):
+        """|m| has no derivative at m = 0; the ones asked for here all exist, and
+        a deck starts from rest. Both modes against central differences."""
+        jnp = backend.get('jax')
+        advance = driver._compiled('ssprk33', 3)
+        system, q, _ = two_fluid(('electrons', 'ions', 'fields'))
+        antenna = twofluid.RMFAntenna(1.0, 0.1, 0.0, 1.0, 0.5, 0.3, np.inf, 1.0, 1.0)
+        plasma = np.tile(q, self.disc.x.shape + (1,))
+        push = np.zeros_like(self.still)
+        push[..., 1] = np.sin(np.asarray(self.disc.x))
+
+        def of_velocity(v):
+            u = advance(self.disc, self.gas, jnp.asarray(self.still) + v * push, 0.0, 1e-3, 1e-3)
+            return jnp.sum(u[..., 4] * push[..., 1]) + jnp.sum(u[..., 1])
+
+        def of_field(b):
+            driven = dataclasses.replace(system, sources=system.sources + (
+                dataclasses.replace(antenna, B_rmf=b),))
+            u = advance(self.disc, driven, jnp.asarray(plasma), 1.0, 1e-3, 1e-3)
+            return jnp.sum(u[..., 12] * push[..., 1])
+        for f, at in ((of_velocity, 0.0), (of_field, 0.1)):
+            with self.subTest(f.__name__):
+                central = (f(at + 1e-4) - f(at - 1e-4)) / 2e-4
+                self.assertGreater(abs(central), 1e-9)
+                for d in (jax.grad(f)(at), jax.jvp(f, (at,), (1.0,))[1]):
+                    self.assertAlmostEqual(float(d / central), 1, delta=1e-6)
+        # through the part itself, free space being an infinite conductor radius
+        tangent = dataclasses.replace(jax.tree.map(lambda v: 0.0, antenna), B_rmf=1.0)
+        x = jnp.asarray([0.0, 0.5, 0.9])
+        _, d = jax.jvp(lambda a, x: a.source(jnp.zeros((3, 18)), x, 0 * x, 1.0, jnp),
+                       (antenna, x), (tangent, jnp.ones(3)))
+        self.assertTrue(np.isfinite(np.asarray(d)).all())
+        g = jax.grad(lambda a: a.max_speed(None, jnp))(advection.Advection(0.0, 0.0))
+        self.assertEqual((float(g.ux), float(g.uy)), (0.0, 0.0))
+
     def test_bad_requests_are_refused(self):
-        for bad in (dict(times=(0.0,)), dict(times=(0.0, 0.0)), dict(times=(0.0, np.nan)),
+        for bad in (dict(times=(0.0,)), dict(times=(0.0, 0.0)), dict(times=(0.0, np.nan)), dict(times=(0.0, np.inf)),
                     dict(safety=0.0), dict(safety=1.1), dict(cfl=-1.0), dict(fixed_dt=0.0),
                     dict(fixed_dt=np.nan), dict(integrator='euler')):
             with self.subTest(bad), self.assertRaises(ValueError):

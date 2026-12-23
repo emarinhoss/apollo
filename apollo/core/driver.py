@@ -79,10 +79,12 @@ def _bound():
     return jax.jit(timestep.bound)
 
 
-def _fixed_steps(length, dt):
+def _fixed_steps(t0, t1, dt):
     """(number, size of the last) for steps of dt that end on the frame. A
-    remainder below 1e-9 dt is round-off in the times, not a step."""
-    n = max(1, math.ceil(length / dt - 1e-9))
+    remainder below 1e-9 dt, or the round-off of the times themselves, is not a
+    step."""
+    length, slack = t1 - t0, 1e-9 * dt + 4 * np.spacing(max(abs(t0), abs(t1)))
+    n = max(1, math.ceil((length - slack) / dt))
     return n, length - (n - 1) * dt
 
 
@@ -92,8 +94,9 @@ def _check(disc, u, loop):
     backend.require_float64(u, 'state')
     integrate.get(loop.integrator)
     t = np.asarray(loop.times, dtype=np.float64)
-    if len(t) < 2 or not np.all(np.diff(t) > 0):
-        raise ValueError('times must hold a start and at least one later time, increasing')
+    if len(t) < 2 or not np.isfinite(t).all() or not np.all(np.diff(t) > 0):
+        raise ValueError('times must hold a start and at least one later time, finite and '
+                         'increasing')
     if not 0 < loop.safety <= 1:
         raise ValueError(f'safety must be in (0, 1], got {loop.safety}')
     for name in ('cfl', 'fixed_dt'):
@@ -138,8 +141,8 @@ def run(disc, system, u0, loop):
                 steps = max(1, math.ceil((t1 - t0) / target))
                 dt = last = (t1 - t0) / steps
             else:
-                dt = loop.fixed_dt
-                steps, last = _fixed_steps(t1 - t0, dt)
+                steps, last = _fixed_steps(t0, t1, loop.fixed_dt)
+                dt = last if steps == 1 else loop.fixed_dt
             new = _compiled(loop.integrator, steps)(disc, system, u, t0, dt, last)
             after = limit(new, t1)
             sound = finite(new) and after > 0
