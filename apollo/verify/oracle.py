@@ -172,16 +172,32 @@ class Oracle:
             fh.write(text)
         return self.evaluate(inp=inp)[0]
 
-    def layout(self):
+    def layout(self, fluids=()):
         """Node coordinates in the solver's own order, found by running it with
-        the initial conditions "x", "y" and "component index"."""
-        k = self._initial([f'{c}.0' for c in range(self.neq)])
-        if not np.array_equal(k, np.broadcast_to(np.arange(float(self.neq)), k.shape)):
-            raise OracleError('the state vector is not [cell][node][component]')
-        x, y = self._initial(['x'] * self.neq), self._initial(['y'] * self.neq)
-        if (x != x[:, :, :1]).any() or (y != y[:, :, :1]).any():
-            raise OracleError('coordinates differ between components of one node')
-        x, y = x[:, :, 0], y[:, :, 0]
+        an initial condition that is x in one component, y in another and a
+        different constant in each of the rest. `fluids` holds the first
+        component of each five-moment fluid, which needs a positive density and
+        pressure: there x and y are the momenta."""
+        exprs = [f'{c + 1}.0' for c in range(self.neq)]
+        for s in fluids:
+            exprs[s + 4] = f'{s + 100}.0 + x*x + y*y'
+        at = fluids[0] + 1 if fluids else 0
+        probes = [(at, 'x'), (at + 1, 'y')]
+        if self.neq == 1:
+            states = [self._initial([e]) for _, e in probes]
+            x, y = (u[:, :, 0] for u in states)
+        else:
+            for c, e in probes:
+                exprs[c] = e
+            u = self._initial(exprs)
+            x, y = u[:, :, at], u[:, :, at + 1]
+            for c in range(self.neq):
+                want = {at: x, at + 1: y}.get(c, c + 1.0)
+                if c - 4 in fluids:
+                    want = c + 96.0 + x * x + y * y
+                if np.abs(u[:, :, c] - want).max() > 1e-12 * np.abs(want).max():
+                    raise OracleError('the state vector is not [cell][node][component]: '
+                                      f'component {c} is out of place')
         triangles = np.ptp(x, axis=1) + np.ptp(y, axis=1) > 0
         if not triangles[:triangles.sum()].all():
             raise OracleError('line cells are not all at the end of the vector')

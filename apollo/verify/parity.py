@@ -13,6 +13,7 @@ the solver's own coordinates before anything is compared.
 import argparse
 import functools
 import os
+import re
 import tempfile
 from typing import Callable, NamedTuple
 
@@ -20,7 +21,7 @@ import numpy as np
 
 from apollo.core import backend, dg, mesh
 from apollo.core.parts import System
-from apollo.core.physics import phmaxwell
+from apollo.core.physics import advection, euler, phmaxwell
 from apollo.verify.oracle import REPO, Oracle, replace_once
 
 EXAMPLES = os.path.join(REPO, 'examples', 'unstructuredDG')
@@ -39,6 +40,40 @@ def _pulse_system(o):
                   boundaries={1: phmaxwell.ConductingWall()})
 
 
+def _vortex_system(o):
+    return System(equations=(euler.Euler(_first(o, 'gas_gamma')),),
+                  boundaries={1: euler.IsentropicVortex(
+                      *(_first(o, k) for k in ('u0', 'v0', 'x0', 'y0', 'gas_gamma')),
+                      beta=_first(o, 'beta'))})
+
+
+def _first(o, key):
+    """A number the deck may state in several blocks, all of which must agree."""
+    values = {float(v) for v in re.findall(rf'(?m)^\s*{key}\s*=\s*(\S+)\s*$', o.text)}
+    if len(values) != 1:
+        raise RuntimeError(f'{key} has the values {sorted(values)} in the deck')
+    return values.pop()
+
+
+def scaled(rng, u0):
+    """Each component of the base state times 1 + 0.1 xi, xi uniform on
+    [-1, 1]: positive density and pressure, with a jump at every edge."""
+    return u0 * (1 + 0.1 * rng.uniform(-1, 1, u0.shape))
+
+
+def _fluid_state(rng, u0):
+    """`scaled`, plus a z momentum: the vortex has none, so scaling leaves it 0."""
+    u = scaled(rng, u0)
+    u[..., 3] = 0.1 * rng.uniform(-1, 1, u.shape[:-1]) * u[..., 0]
+    return u
+
+
+def _advection_system(o):
+    # the solver applies the first condition to every tag (notes/T102.md)
+    return System(equations=(advection.Advection(_first(o, 'ux'), _first(o, 'uy')),),
+                  boundaries={t: advection.FixedValue(_first(o, 'value')) for t in (1, 2, 3, 4)})
+
+
 def _more_frames(pattern, per_order):
     """Write output earlier at higher order, where the solver takes minutes to
     reach the deck's own first frame. The trajectory is the deck's; only the
@@ -53,6 +88,18 @@ CASES = {
     'pulse': Case(os.path.join(EXAMPLES, 'maxwell', 'circularPulse', 'circularPulse.pin'),
                   _more_frames(r'^ *Output_files = 5\b.*$', {1: 5, 2: 25, 3: 100}),
                   _pulse_system, lambda rng, u0: rng.standard_normal(u0.shape)),
+    'vortex': Case(os.path.join(EXAMPLES, 'euler', 'isentropicVortex', 'isentropicVortex.pin'),
+                   _more_frames(r'^ *Output_files = 1\b.*$', {1: 4, 2: 10, 3: 25}),
+                   _vortex_system, _fluid_state),
+    # the same deck between impermeable walls
+    'vortex-in-a-box': Case(
+        os.path.join(EXAMPLES, 'euler', 'isentropicVortex', 'isentropicVortex.pin'),
+        lambda order: lambda text: replace_once(
+            text, r'Kind = isentropicVortexBC', 'Kind = eulerWallBC'),
+        lambda o: System(equations=(euler.Euler(_first(o, 'gas_gamma')),),
+                         boundaries={1: euler.SlipWall()}), scaled),
+    'advection': Case(os.path.join(EXAMPLES, 'advection', 'advection.pin'),
+                      None, _advection_system, lambda rng, u0: rng.standard_normal(u0.shape)),
 }
 
 
@@ -74,7 +121,8 @@ class Parity:
         self.order, self.k = order, len(self.mesh.area)
         self.disc = {b: dg.cubature(self.mesh, order, self.system.boundaries, b)
                      for b in ('numpy', 'jax')}
-        lay = self.oracle.layout()
+        lay = self.oracle.layout(tuple(
+            s.start for e, s in self.system.slices() if isinstance(e, euler.Euler)))
         self.cells = len(lay.triangles)
         d = self.disc['numpy']
         size = max(np.ptp(d.x), np.ptp(d.y))
@@ -109,6 +157,13 @@ def differences(ours, theirs):
     d = np.abs(ours - theirs).max(axis=(0, 1))
     own = np.abs(theirs).max(axis=(0, 1))
     return d / own.max(), np.where(own > 0, d / np.where(own > 0, own, 1), np.nan)
+
+
+def worst(ours, theirs, scale=0):
+    """The largest of `differences`; NaN in our residual counts as infinite."""
+    if not np.isfinite(ours).all():
+        return np.inf
+    return np.nanmax(differences(ours, theirs)[scale])
 
 
 def main():

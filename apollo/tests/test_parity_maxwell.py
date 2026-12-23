@@ -3,7 +3,6 @@
 import dataclasses
 import importlib.util
 import os
-import tempfile
 import unittest
 
 import numpy as np
@@ -11,9 +10,8 @@ import numpy as np
 from apollo.core import dg, mesh
 from apollo.core.parts import System
 from apollo.core.physics.phmaxwell import ConductingWall, PHMaxwell
+from apollo.tests.parity_checks import ParityChecks
 from apollo.verify import oracle, parity
-
-RANDOM, REACHED, BACKENDS, DEFECT = 1e-11, 1e-9, 1e-13, 1e-6
 
 
 class LowDissipation(PHMaxwell):
@@ -32,60 +30,37 @@ class LeakyWall(ConductingWall):
         return super().ghost(q, nx, ny, x, y, t, xp) * np.array([1, 1, 1, 1, 1, 1, -1, 1.])
 
 
+def defects(c):
+    d, s = c.disc['numpy'], c.system
+    eq = dataclasses.astuple(s.equations[0])
+    k, ng3 = d.outside.shape
+    ng = ng3 // 3
+    inside = d.outside < k * ng3
+    turned = d.outside.reshape(k, 3, ng)[:, :, ::-1].reshape(k, ng3)
+    # the neighbour's next edge instead of the shared one
+    cell, edge, point = d.outside // ng3, (d.outside % ng3) // ng, d.outside % ng
+    shifted = cell * ng3 + (edge + 1) % 3 * ng + point
+    return {
+        'dissipation 0.1 % low': (d, dataclasses.replace(s, equations=(LowDissipation(*eq),))),
+        'one flux sign': (d, dataclasses.replace(s, equations=(WrongSign(*eq),))),
+        'wall leaves phi unreflected': (d, dataclasses.replace(s, boundaries={1: LeakyWall()})),
+        'neighbour points in own direction': (dataclasses.replace(
+            d, outside=np.where(inside, turned, d.outside)), s),
+        'wrong edge of the neighbour': (dataclasses.replace(
+            d, outside=np.where(inside, shifted, d.outside)), s),
+    }
+
+
 @unittest.skipIf(oracle.unavailable(), oracle.unavailable())
-class MaxwellParity(unittest.TestCase):
-    def check_order(self, p):
-        with tempfile.TemporaryDirectory() as work:
-            c = parity.Parity('pulse', p, work)
-            u0, *_ = first = c.reference()
-            cases = [('initial', REACHED, first), ('frame 1', REACHED, c.reference(at=1))]
-            cases += [(f'random {s}', RANDOM, c.reference(state=c.random_state(s, u0)))
-                      for s in range(3)]
-            for label, tolerance, (u, f, meta) in cases:
-                ours = {b: c.rhs(b, u, meta['time']) for b in ('numpy', 'jax')}
-                for b, r in ours.items():
-                    with self.subTest(label, order=p, backend=b):
-                        self.assertLessEqual(parity.differences(r, f)[0].max(), tolerance)
-                with self.subTest(label, order=p, between='numpy and jax'):
-                    self.assertLessEqual(
-                        parity.differences(ours['jax'], ours['numpy'])[0].max(), BACKENDS)
-            self.check_defects(c, u, f)
-
-    def check_defects(self, c, u, f):
-        """Each seeded defect must be far above the tolerance."""
-        d, s = c.disc['numpy'], c.system
-        eq = dataclasses.astuple(s.equations[0])
-        k, ng3 = d.outside.shape
-        ng = ng3 // 3
-        inside = d.outside < k * ng3
-        turned = d.outside.reshape(k, 3, ng)[:, :, ::-1].reshape(k, ng3)
-        # the neighbour's previous edge instead of the shared one
-        cell, edge, point = d.outside // ng3, (d.outside % ng3) // ng, d.outside % ng
-        shifted = cell * ng3 + (edge + 1) % 3 * ng + point
-        defects = {
-            'dissipation 0.1 % low': (d, dataclasses.replace(s, equations=(LowDissipation(*eq),))),
-            'one flux sign': (d, dataclasses.replace(s, equations=(WrongSign(*eq),))),
-            'wall leaves phi unreflected': (d, dataclasses.replace(s, boundaries={1: LeakyWall()})),
-            'neighbour points in own direction': (dataclasses.replace(
-                d, outside=np.where(inside, turned, d.outside)), s),
-            'wrong edge of the neighbour': (dataclasses.replace(
-                d, outside=np.where(inside, shifted, d.outside)), s),
-        }
-        for label, (disc, system) in defects.items():
-            with self.subTest(label, order=c.order):
-                seen = parity.differences(c.rhs('numpy', u, 0.0, disc, system), f)[0].max()
-                self.assertGreater(seen, DEFECT)
-                if os.environ.get('APOLLO_SHOW'):
-                    print(f'P{c.order} {label}: {seen:.1e}')
-
+class MaxwellParity(ParityChecks, unittest.TestCase):
     def test_p1(self):
-        self.check_order(1)
+        self.check_parity('pulse', 1, defects=defects)
 
     def test_p2(self):
-        self.check_order(2)
+        self.check_parity('pulse', 2, defects=defects)
 
     def test_p3(self):
-        self.check_order(3)
+        self.check_parity('pulse', 3, defects=defects)
 
 
 class Operator(unittest.TestCase):
@@ -108,8 +83,7 @@ class Operator(unittest.TestCase):
         d = dg.cubature(mesh.load(self.MESH), 1, self.SYSTEM.boundaries, 'numpy')
         u = np.random.default_rng(5).standard_normal(d.x.shape + (8,))
         theirs = probe.rhs(u, m, dict(c0=1.5, chi=1.1, gamma=0.9), np)
-        self.assertLessEqual(parity.differences(d.rhs(u, 0.0, self.SYSTEM), theirs)[0].max(),
-                             1e-12)
+        self.assertLessEqual(parity.worst(d.rhs(u, 0.0, self.SYSTEM), theirs), 1e-12)
 
     def test_refusals(self):
         m = mesh.load(self.MESH)
