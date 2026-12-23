@@ -170,9 +170,12 @@ choice of γ above on a full text instead of an abstract. It states the conditio
 penetration as (ν_ei/ω_ce)(R/δ) < 1 — here, γ/λ > 1 — and reproduces two computed penetration
 histories from Hugrass, Jones and Phillips for a column at this deck's own density and RMF
 frequency (R = 2.5 cm, T_e = 7 eV): γ/λ = 0.59 penetrates partially, γ/λ = 3.1 completely and
-within about 1.5 µs. This deck's 2.63 sits beside the second. That is a criterion and two
-points, not the threshold curve: nothing between 0.59 and 3.1 is given there, and the
-Hugrass–Grimm and Milroy coefficient is still unsourced and still not quoted. The arithmetic is
+within about 1.5 µs. This deck's 2.63 sits beside the second. K. E. Miller's thesis on the Star
+Thrust Experiment (University of Washington, 2001; a scan, read by OCR and the quotations checked
+against the page image) has the same form in the notation used here — "penetration tends to occur for γ > λ" — with ω_ce "the electron cyclotron
+frequency or gyration rate about the RMF". That is a criterion and two points, not the threshold
+curve: nothing between 0.59 and 3.1 is given in either, and the Hugrass–Grimm and Milroy
+coefficient is still unsourced and still not quoted. The arithmetic is
 `specs/001-accelerated-differentiable-core/evidence/calibration/penetration_parameter.py`; what
 was read, and how much of it, is in `specs/001-accelerated-differentiable-core/research.md` §9.
 
@@ -1102,6 +1105,7 @@ items 2 and 4, but nothing about the sign.
 - Jones, I. R. & Hugrass, W. N., "Steady-state solutions for the penetration of a rotating magnetic field into a plasma column", *J. Plasma Phys.* 26, 441 (1981). https://www.cambridge.org/core/journals/journal-of-plasma-physics/article/abs/steadystate-solutions-for-the-penetration-of-a-rotating-magnetic-field-into-a-plasma-column/27A1A38DCB4E3819FF1DD153C6FBD641
 - Hugrass, W. N. & Grimm, R. C., "A numerical study of the generation of an azimuthal current in a plasma cylinder using a transverse rotating magnetic field", *J. Plasma Phys.* 26, 455 (1981).
 - McKenna, K. F., "The RMF Concept: A Rotating-Magnetic-Field Technique for Driving Steady Plasma Currents in Compact Toroid Devices", Los Alamos Scientific Laboratory report LA-8516-MS (1980). Read in full on 2026-12-23. https://www.osti.gov/servlets/purl/5041035
+- Miller, K. E., "The Star Thrust Experiment, Rotating Magnetic Field Current Drive in the Field Reversed Configuration", PhD dissertation, University of Washington (2001). A scan without a text layer; read in part by OCR on 2026-12-23. http://hdl.handle.net/1773/9996
 - Milroy, R. D., "A numerical study of rotating magnetic fields as a current drive for field reversed configurations", *Phys. Plasmas* 6, 2771 (1999). https://pubs.aip.org/aip/pop/article-abstract/6/7/2771/464976
 - Milroy, R. D., "A magnetohydrodynamic model of rotating magnetic field current drive in a field-reversed configuration", *Phys. Plasmas* 7, 4135 (2000). https://pubs.aip.org/aip/pop/article-abstract/7/10/4135/264692
 - Guo, H. Y., Hoffman, A. L., Brooks, R. D., et al., "Formation and steady-state maintenance of field reversed configuration using rotating magnetic field current drive", *Phys. Plasmas* 9, 185 (2002). https://pubs.aip.org/aip/pop/article/9/1/185/264956

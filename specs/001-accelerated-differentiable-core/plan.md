@@ -40,6 +40,10 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
 Milestone 1 may start once 1 and 2 are done: it runs entirely on CPU and is the
 same work whichever way 3 comes out. Milestone 3 may not start before 3.
 
+One decision can wait longer. The calibration targets recommended in
+`research.md` §9, and the step they add under SC-007, are the owner's to
+confirm or change by Gate G3; nothing before Milestone 4 depends on them.
+
 ## Technical context
 
 | | |
@@ -268,6 +272,7 @@ The bar is in `research.md` §6. If the JAX operator on a GPU does not clear it:
 | GPU round trips stall the schedule | a session waits on a result | Four sessions only, each prepared in advance; CPU work is ordered ahead of each |
 | Gradients over ~10⁵ steps are ill-conditioned whatever the tool | reverse and forward agree with each other but the fit does not converge | Fit over short windows first; state the horizon in the report. `research.md` §7 |
 | The edge-driven column of the published-answer fit cannot be run stably | T404 not closed in two days | The C++ boundary for it is defective (known-issues §13), so the boundary is new work. If it does not close, drive the same column with the antenna and say what that changes. If neither reproduces the published histories, the experimental fit is reported as not validated on RMF physics, and that statement leads the result (Article IV) |
+| The experimental fit costs more than the month has | the cost estimate that opens T405 | It is the least certain item (`research.md` §9): 70 RMF periods in a column 0.2 m in radius. Shorten the window to the first penetration, coarsen with the resolution stated, or report the fit as not done and why. T404 does not depend on it |
 | JAX API churn (0.x, monthly) | a new release breaks the pin | Pin the minor version; one task per upgrade, with the whole suite as its acceptance test |
 | The cluster's NVIDIA driver is older than JAX's wheels need | install fails on the cluster | Ask for the driver version now; fall back to the last release that supports it |
 | The month is too short for six milestones | M3 gate later than 14 Jan | The order is the priority. M5 and M6 are prototypes by constitution; they shrink first, and the report says what was not done |
@@ -323,4 +328,9 @@ About the RMF problem (`research.md` §9):
   `evidence/calibration/penetration_parameter.py` is the arithmetic.
 - The long-cylinder experiments are open access: the STX thesis (University of
   Washington, 2001) and the TCS conference paper (IAEA, 2002). The thesis is a
-  184-page scan with no text layer — render pages to read it.
+  184-page scan with no text layer. `tesseract` reads it (`apt-get install
+  tesseract-ocr`, then `pdftoppm -r 200 -gray` and `--psm 6`, a page at a
+  time); check any number against the page image.
+- The thesis gives the answer its own data should be fitted to — 130 µΩ·m
+  (upper bound) and 112 µΩ·m in a two-dimensional simulation, during the flux
+  build-up — and says that a two-dimensional model fails after it.

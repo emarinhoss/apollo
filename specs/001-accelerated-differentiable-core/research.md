@@ -46,8 +46,15 @@ Three kinds of statement appear here and are kept apart:
    amplifies every undamped oscillation; SSPRK(10,4) does not, and costs the
    same per unit of simulated time (§7).
 
-Recommendation: §8. Calibration data, and what a published computation says
-about the shipped deck: §9.
+8. **Both calibration targets have their answer in print.** A published
+   computation at the formation deck's own density and RMF frequency implies a
+   resistivity of 5.2e-5 Ω·m, and the thesis on the STX experiment reports 130
+   and 112 µΩ·m for the phase a two-dimensional model can describe. The deck's
+   own penetration parameter is 0.38, where complete penetration needs less
+   than 1. The experimental fit is the least certain item of the month: its
+   cost is not known (§9).
+
+Recommendation: §8.
 
 ## 2. The baseline: the C++ solver as shipped
 
@@ -480,14 +487,16 @@ The owner's rule: published figures only, open-access sources first, the
 dataset recommended after a survey. The survey took two passes on 2026-12-23.
 The first could open one family of papers. The second, after the owner allowed
 five more hosts, read the long-cylinder sources this section first listed as
-unopened.
+unopened. One of them, a thesis, is a scan with no text layer; it was read by
+OCR, and every number and phrase quoted from it below was then checked against
+the page image.
 
 ### What was read
 
 | Source | Kind | What it offers | How it matches the model | Read |
 | --- | --- | --- | --- | --- |
 | The computation of Hugrass, Jones and Phillips, as reproduced in McKenna, Los Alamos report LA-8516-MS (1980), Figs. 4–5 | code-to-code | The depth of the axial-field well against time, ΔB_z(t), and the rotating field's line pattern at four times, for B_ω = 30 G (partial penetration, to 15 µs) and 160 G (complete, to 4 µs) | An infinitely long column in the r–θ plane with stationary ions and the Hall and resistive terms: a subset of Apollo's model. Its density, 1e20 m⁻³, and its ω, 5e6 s⁻¹, are **the shipped formation deck's own**; its radius is 2.5 cm against 3.0 | in full |
-| STX — Miller, PhD thesis, University of Washington (2001) | experiment | A 24-coil internal probe. RMF amplitude against time at seven radii (Figs. 5.5–5.6); B_z, B_θ, B_r and density against radius at 300 µs, with error bars (5.13); penetration radius against time (5.14); profile histories (5.15, 5.25); scans of bias field, fill pressure and RMF amplitude (6.16–6.25); the probe's uncertainty (4.3) | Fully ionized deuterium, 2 m long and 0.2 m in radius, 25 G at 350 kHz, 100 G bias, peak density 5e18 m⁻³, 60 eV. A long cylinder — but its abstract reports strong radial and axial flows, and an r–θ model has no axis to flow along | abstract, contents, figure list and four figure pages. It is a 184-page scan with no text layer and was **not read through** |
+| STX — Miller, PhD thesis, University of Washington (2001) | experiment | A 24-coil internal probe. RMF amplitude against time at seven radii (Figs. 5.5–5.6); B_z, B_θ, B_r and density against radius at 300 µs (5.13); penetration radius against time (5.14); profile histories (5.15, 5.25); scans of bias field, fill pressure and RMF amplitude (6.13–6.25). Stated uncertainties: ±5 G on the axial field, ±3 G on the rotating field, 25 % on the interferometer's density. **Its own resistivity**, and that of a two-dimensional simulation matched to it | Fully ionized deuterium, 2 m long and 0.2 m in radius, 25 G at 350 kHz, 100 G bias, peak density 5e18 m⁻³, 60 eV. A long cylinder — but the standard shot starts from a pre-formed FRC, the density profile is derived from the probe and not measured, and the thesis itself finds that a two-dimensional model stops describing the shot once the flux has built up | abstract, contents and figure list; by OCR the theory chapter and the sections on probe uncertainty, the standard shot, the comparison with simulation, plasma resistivity and the scans; six figure pages. A 184-page scan, **not read through** |
 | TCS — Hoffman et al., IAEA Fusion Energy Conference 2002, EX/P2-15 | experiment | B_z and rotating-field amplitude against radius from a 31-coil probe, with an analytic model's curves (Fig. 3); time traces of one pulse (Fig. 2); inferred resistivity against density (Fig. 4) | Flux-conserver radius 0.47 m, 64 G at 80 kHz, sustained for milliseconds. No error bars; the scatter of repeated points is visible. The gas is not stated in this paper | in full |
 | RMFv2 thruster — Sercel, Gill and Jorns (2023); Gill, Sercel and Jorns (2024) | experiment | Induced current density on an r–z plane against time, total induced current, antenna current with and without plasma, density and temperature against time. Scatter stated for the field data; an assumed 50 % on density and temperature | A conical xenon thruster that ionizes its propellant during the pulse and ejects a plasmoid. One caption gives a 120 G bias where two conference versions of what appears to be the same case give 180 G | in full. The figshare page of its raw data answered automated requests with an empty reply; that was not pursued |
 | Rotamak — McKenna, Figs. 9–12 | experiment | Field profiles against radius and along the axis at several times (Figs. 9–10); rotating-field amplitude against radius, with plasma over vacuum (Fig. 12) | A sphere, in argon | in full |
@@ -527,10 +536,11 @@ Two consequences.
 
 - The assessment took ω_ce in the rotating field on the strength of an
   abstract, and records that the threshold "could not be sourced at all". The
-  first now rests on a full text. For the second there is a source for the
-  inequality and one computed case on each side of it — not a sharper
-  coefficient: nothing between 0.59 and 3.1 is published there. A dated note
-  in the assessment's §3.2 says so.
+  first now rests on two full texts. For the second there are two sources for
+  the inequality — the STX thesis has it as "penetration tends to occur for
+  γ > λ" — and one computed case on each side of it. That is not a
+  sharper coefficient: nothing between 0.59 and 3.1 is published in either. A
+  dated note in the assessment's §3.2 says so.
 - The shipped run dies at 1.73 periods (known-issues §19). If the deck behaves
   as the published case does, its penetration transient lies inside those 1.73
   periods, and the early window of the speed gate (`spec.md`, assumption 3)
@@ -559,15 +569,30 @@ In this order:
    term is responsible is itself a result. And the column is driven at its
    edge: the shipped edge-driven boundary has a known defect (known-issues
    §13), so this step includes writing that boundary correctly.
-3. **The experiment: STX shot 4957.** Fit the early penetration history (Figs.
-   5.5–5.6), check the result against the profile at 300 µs (Fig. 5.13), then
-   predict one of the thesis's scans without refitting. The build-up takes of
-   the order of 100 µs, some 35 RMF periods at 350 kHz — the same order as the
-   formation deck's 20. What is fitted is an *effective* resistivity: the
-   thesis's abstract says the field penetrated only partially, and the TCS
-   paper infers such a resistivity from its own profiles (its Fig. 4). The
-   result must say what that number could be absorbing: the radial and axial
-   flows the thesis's abstract reports, and the density profile.
+3. **The experiment: the flux build-up of the STX standard shot** (shot 4957
+   in the thesis's chapter 5). The RMF comes on at 100 µs and the flux builds
+   until about 300 µs; fit the penetration history over that window (Figs.
+   5.5–5.6, 5.14) and check the profile at 300 µs (Fig. 5.13). What is fitted
+   is an *effective* resistivity, and **the thesis says what it should come
+   to**: its energy balance gives 130 µΩ·m for the build-up, as an upper
+   bound, and the two-dimensional resistive-MHD simulation that was matched to
+   the same build-up used 112. It puts the classical value at 1.6. So this,
+   too, is an inverse problem with an answer in print — and a two-dimensional
+   precedent.
+
+   The thesis is as clear about where a two-dimensional model stops. After
+   300 µs it measures 20 µΩ·m, and with that value its simulation "predicts a
+   much higher density and field equilibrium" than observed; it suggests the
+   cause is axial flows that screen the RMF, which no r–θ model contains. The
+   window therefore ends at 300 µs, and that is fixed here, before any fit.
+
+   The prediction test is the thesis's RMF-amplitude scan (Figs. 6.24–6.25);
+   there is little else, because the machine ran "at essentially only a single
+   point in parameter space". Expect the test to be hard: the thesis reports
+   that the RMF's penetration depth and profile were independent of what was
+   scanned, the amplitude included, and offers axial flows as the explanation.
+   A model that fails that test has found its own limit, and the result says
+   so.
 4. **TCS Fig. 3** as a second device, in dimensionless form, if time allows.
    The RMFv2 thruster is not recommended as a first target.
 
@@ -575,12 +600,30 @@ Step 2 is where it is found out cheaply whether the model reproduces RMF
 penetration at all. If it cannot be made to, a fit to an experiment would be
 absorbing a model error of unknown size, and the report has to lead with that.
 
-Four cautions.
+Where the experiment sits: with the thesis's build-up resistivities the
+penetration parameter of STX comes to 0.80–0.86, and the field is observed to
+penetrate partially. With the 20 µΩ·m of the decay phase it comes to 0.34,
+which in a uniform column would penetrate completely; in the experiment it
+does not. Both numbers put the experiment's peak density into a formula for a
+uniform column, so they are orders of magnitude and no more — but the second
+is the thesis's own point, in one number.
 
-- The STX thesis has been sampled, not read. Its chapters 4 and 5 are to be
-  read, and the choice confirmed, before the experimental fit starts.
-- What an STX-sized run costs in the new core is not known. The column is 0.2 m
-  in radius against the deck's 0.03, at a twentieth of its density.
+Five cautions.
+
+- **The experimental fit is the least certain item in the month.** The
+  build-up is 70 RMF periods in a column 0.2 m in radius; the formation deck
+  is 20 periods in one of 0.03 m. What such a run costs in the new core is not
+  known, and a fit needs many of them. Step 2 costs 3 to 12 periods in a
+  column of 0.025 m.
+- The standard shot starts from a pre-formed FRC, not a uniform column, and
+  its density profile is derived from the probe under two assumptions
+  (electrons co-rotating where the RMF has penetrated, and a uniform electron
+  temperature). The thesis does not know whether its high build-up resistivity
+  comes from continuing ionization or from the dynamics; a fitted number
+  cannot tell either.
+- The thesis has still not been read through, and what was read came through
+  OCR of a scan. Every number taken from it into a fit is checked against the
+  page image first, as the ones quoted here were.
 - Every target here is digitized from a scan. Each is digitized twice,
   independently, and the difference is carried as part of the uncertainty.
 - Sources are cited, not copied. No page image and no PDF goes into the
@@ -625,14 +668,15 @@ they read "needs measurement":
   documented to stop supporting CUDA 12 on A100-class and newer cards.
 - What JAX version Colab ships today (documented as 0.11.1 with a CUDA 13
   plugin; the notebook prints what it finds).
-- The STX thesis beyond the pages listed in §9, and so whether its chapter-6
-  scans are usable as the prediction test.
+- The STX thesis beyond the parts listed in §9.
 - The raw field data of the RMFv2 thruster: the figshare page did not answer
   an automated request.
 - Whether the edge-driven column of §9 can be run stably in the new core. The
   C++ boundary for it has a known defect (known-issues §13).
-- What an STX-sized run costs, and whether the formation deck's penetration
-  transient is complete by 1.73 periods (§9).
+- What a run of the STX build-up costs — 70 RMF periods in a column 0.2 m in
+  radius — and so whether the experimental fit fits in the month.
+- Whether the formation deck's penetration transient is complete by 1.73
+  periods (§9).
 - Everything marked † below.
 
 ## 12. Sources

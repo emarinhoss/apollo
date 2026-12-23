@@ -12,6 +12,13 @@ the same parameter as
 
 and its Eq. (12) the condition for complete penetration: parameter < 1.
 
+K. E. Miller's thesis on the Star Thrust Experiment (University of Washington,
+2001) states the same form - "penetration tends to occur for gamma > lambda",
+gamma = omega_ce/nu_ei, lambda = r_p/delta - and reports the resistivities it
+inferred for that experiment: 130 micro-ohm-metres while the flux built up
+(an upper bound), 20 while it decayed, 112 in the two-dimensional simulation
+that was matched to the build-up, and 1.6 classically.
+
 This script does arithmetic on those numbers and on the shipped formation deck.
 It runs no simulation. It exists so that every number quoted in research.md
 section 9 has a command behind it:
@@ -23,7 +30,10 @@ section 9 has a command behind it:
   * the largest well the column can carry, mu0 n e omega R^2 / 2, against the
     dashed line the two figures draw;
   * the same parameter for examples/.../03-formation/formation.pin, read from
-    the deck's own preamble.
+    the deck's own preamble;
+  * the same parameter for the Star Thrust Experiment at each of the thesis's
+    resistivities. This one is an order of magnitude and no more: it puts the
+    experiment's PEAK density in a formula for a column of UNIFORM density.
 
     python3 penetration_parameter.py [--out results.json]
 """
@@ -123,12 +133,34 @@ def main():
     print('  largest possible well                         : %.0f G against a bias of %.0f G'
           % (deck_well * 1e4, d['bias'] * 1e4))
 
+    # --- the Star Thrust Experiment, to an order of magnitude ----------------
+    # Abstract of the thesis: 25 G at 350 kHz, 0.2 m radius, peak density
+    # 5e18 m^-3. Resistivities: its section "Plasma Resistivity" and its
+    # account of the simulation matched to the flux build-up.
+    stx_in = dict(n_peak=5.0e18, b_omega=25.0e-4, radius=0.2, freq_hz=350.0e3)
+    stx_w = 2.0 * math.pi * stx_in['freq_hz']
+    stx = {}
+    print('\nStar Thrust Experiment (Miller 2001), order of magnitude only - peak density in a '
+          '\nuniform-column formula: B_omega = 25 G, 350 kHz, R = 0.2 m, n = 5e18 m^-3')
+    for label, micro in (('flux build-up, energy balance (upper bound)', 130.0),
+                         ('flux build-up, 2-D simulation matched to it', 112.0),
+                         ('flux decay', 20.0), ('classical', 1.6)):
+        r = parameter(stx_in['n_peak'], stx_in['b_omega'], stx_in['radius'], stx_w, micro * 1e-6)
+        stx[label] = dict(eta=micro * 1e-6, **r)
+        print('  %5.1f micro-ohm-m  %-45s: parameter %.2f, skin depth %.1f mm'
+              % (micro, label, r['parameter'], r['skin_depth_m'] * 1e3))
+    print('  RMF periods in the 200 microseconds of flux build-up: %.0f'
+          % (200.0e-6 * stx_in['freq_hz']))
+
     if a.out:
-        out = dict(source='LA-8516-MS (1980), Eqs. (12)-(13), Figs. 4-5; formation.pin',
+        out = dict(source='LA-8516-MS (1980), Eqs. (12)-(13), Figs. 4-5; formation.pin; '
+                          'Miller, PhD thesis, University of Washington (2001)',
                    published=dict(n=n, radius=radius, omega=omega, te_ev=7.0,
                                   eta_implied=eta, partial=partial, complete=complete,
                                   eq13=by_eq13, well_max_gauss=well_max * 1e4),
-                   deck=dict(inputs=d, omega=w, well_max_gauss=deck_well * 1e4, **deck))
+                   deck=dict(inputs=d, omega=w, well_max_gauss=deck_well * 1e4, **deck),
+                   stx=dict(inputs=stx_in, omega=stx_w, cases=stx,
+                            note='order of magnitude: peak density in a uniform-column formula'))
         with open(a.out, 'w') as f:
             json.dump(out, f, indent=1)
         print('\nwrote', a.out)

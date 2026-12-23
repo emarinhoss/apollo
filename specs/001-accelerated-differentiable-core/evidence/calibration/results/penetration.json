@@ -1,5 +1,5 @@
 {
- "source": "LA-8516-MS (1980), Eqs. (12)-(13), Figs. 4-5; formation.pin",
+ "source": "LA-8516-MS (1980), Eqs. (12)-(13), Figs. 4-5; formation.pin; Miller, PhD thesis, University of Washington (2001)",
  "published": {
   "n": 1e+20,
   "radius": 0.025,
@@ -55,5 +55,53 @@
   "gamma": 62.415090744607625,
   "lam": 23.76838563971804,
   "parameter": 0.3808115209985739
+ },
+ "stx": {
+  "inputs": {
+   "n_peak": 5e+18,
+   "b_omega": 0.0025,
+   "radius": 0.2,
+   "freq_hz": 350000.0
+  },
+  "omega": 2199114.857512855,
+  "cases": {
+   "flux build-up, energy balance (upper bound)": {
+    "eta": 0.00013,
+    "nu_ei": 18316612.110360123,
+    "omega_ce": 439705002.6930408,
+    "skin_depth_m": 0.009699688460941085,
+    "gamma": 24.005804132541392,
+    "lam": 20.619218937326114,
+    "parameter": 0.8589264006105696
+   },
+   "flux build-up, 2-D simulation matched to it": {
+    "eta": 0.000112,
+    "nu_ei": 15780465.818156414,
+    "omega_ce": 439705002.6930408,
+    "skin_depth_m": 0.00900316316157106,
+    "gamma": 27.863879796699834,
+    "lam": 22.214414690791834,
+    "parameter": 0.7972477218848354
+   },
+   "flux decay": {
+    "eta": 1.9999999999999998e-05,
+    "nu_ei": 2817940.324670788,
+    "omega_ce": 439705002.6930408,
+    "skin_depth_m": 0.0038045308260084127,
+    "gamma": 156.03772686151908,
+    "lam": 52.56889985823386,
+    "parameter": 0.3368986521117928
+   },
+   "classical": {
+    "eta": 1.6e-06,
+    "nu_ei": 225435.22597366304,
+    "omega_ce": 439705002.6930408,
+    "skin_depth_m": 0.0010760838185215223,
+    "gamma": 1950.4715857689885,
+    "lam": 185.8591278463685,
+    "parameter": 0.0952893285923425
+   }
+  },
+  "note": "order of magnitude: peak density in a uniform-column formula"
  }
 }
