@@ -125,7 +125,7 @@ jobs:
         run: python -m pip install --upgrade pip -r requirements-core.txt
 
       - name: Core tests
-        run: python apollo/tests/run.py --expect-tests 10 --expect-skips 0
+        run: python apollo/tests/run.py --expect-tests 19 --expect-skips 0
 
   # The SCons scripts are Python too, and a syntax error in one of them breaks
   # the build for everybody. Reading them requires no toolchain.
