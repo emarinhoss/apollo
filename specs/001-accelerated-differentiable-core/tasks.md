@@ -427,7 +427,7 @@ that the factor is for runs of some seconds and more.
 ## Milestone 3 — fast and robust
 
 Runs at tier 2. Exit: Gate G3. **Does not start before the GPU probe result is
-in.** Refined at G2.
+in.** Refined at G2. *The result came in on 2026-12-24: go (`research.md` §6).*
 
 | Task | Tier | Deliverable | Acceptance | Mutation |
 | --- | --- | --- | --- | --- |
@@ -477,6 +477,18 @@ formation right-hand side costs 235 to 275 ns per unknown, the C++ 166, the
 core's own Maxwell operator 94 on the pulse deck and the research probe's 38 on
 that mesh. Where the differences go has not been measured. Start there.
 
+**T306, the same figure on a GPU, 2026-12-24.** On a Colab T4 the formation
+right-hand side costs 22.7 ns per unknown (14.7 ms; 0.147 s a step) and the
+research probe's 1.37 at 17,216 triangles: 16.5 times, where one CPU core shows
+2.5 to 2.9. The core's own Maxwell operator on the pulse deck costs 7.6 times
+the probe's on the same mesh, where a CPU core shows 2.5. The headline of
+SC-005 needs 0.036 s a step, a quarter of what the T4 takes; at the proportion
+a CPU core shows the T4 would take 0.022 to 0.026 s (estimated). So the
+condition T306 states, a bottleneck, is met on this card before T305 is run,
+and the first thing to find is where the core's operator loses that factor on
+a GPU. A larger card comes after that. (`research.md` §6;
+`evidence/probe/results/gpu-Tesla-T4-core-estimate.json`.)
+
 ### Carried into Milestone 3 from Gate G2
 
 **T301 builds on what Milestone 2 delivered, not beside it.** `python3 -m
@@ -516,6 +528,15 @@ Runs at tier 3. Exit: Gate G5. Refined at G4.
 | T501 | 3 | A batched driver over parameter sets, grouped by step count | Each member equals the same member run alone, to the bound of T302 | Share one parameter across the batch by mistake: the test fails |
 | T502 | 3 | A dataset: one row per member with its provenance; resumable | An interrupted sweep resumes to a dataset identical to an uninterrupted one; a row with an incomplete provenance block is refused | Drop the configuration hash from a row: refused |
 | T503 | 3 | Throughput in members per GPU-hour (owner-run) | A results file naming the hardware | — |
+
+### Carried into Milestone 5 from the GPU probe, 2026-12-24
+
+**T503 is now a measured-optimisation task**, by the rule of `research.md` §6:
+bar (c) failed. On a T4 sixteen members took 22.5 times as long as one, and
+one run already fills that card: a right-hand side costs 34 to 41 ns per
+triangle at every size from 4,304 triangles to 1.1 million. Its first
+measurement is the same benchmark on the card the sweeps will use. Nothing yet
+says whether batching gains on an L4 or an A100.
 
 ### Carried into Milestone 5 from Gate G2
 

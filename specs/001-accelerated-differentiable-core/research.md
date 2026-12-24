@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete except for one measurement that needs a GPU (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
+| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4, the one GPU Colab would grant that day: (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -42,6 +42,11 @@ Three kinds of statement appear here and are kept apart:
    GPU.** On the CPU the JAX operator becomes memory-bound above about 10⁴
    triangles and batching does not pay. A GPU run of the committed benchmark
    settles it in minutes, against a bar written down here in advance (§6).
+   *Measured on 2026-12-24, on a Colab T4:* the same answers as on the CPU to
+   round-off, a right-hand side in 0.57 ms where the bar allows 2.4, and no
+   gain from batching, because one run already fills that card. The real core
+   is another matter: its formation step takes 0.147 s there, four times what
+   the headline of SC-005 needs (§6).
 7. **The discretization stays; the time integrator changes.** The C++ default
    amplifies every undamped oscillation; SSPRK(10,4) does not, and costs the
    same per unit of simulated time (§7).
@@ -345,6 +350,75 @@ most. The file also reports the cost at 4,304 triangles, which shows that
 floor, and at 1.1 million, which shows the asymptote; and single precision
 beside double, because the L4's double-precision arithmetic is reported at
 1/64 of its single†.
+
+**The result, 2026-12-24: go, with (c) failed.** One GPU could be had that
+day: a Tesla T4 on Colab (driver 580.82.07, 15 GB), with the JAX 0.11.1 that
+Colab ships, which saw the card with nothing installed. An L4 and an A100 were
+each asked for seven times between 16:34 and 18:39 UTC while no other GPU was
+held, and a G4 once, and Colab answered every one of those requests with HTTP
+503 after 30 seconds, while it granted a T4 in 3
+(`evidence/probe/results/colab-requests-2026-12-24.txt`). The run was made
+from a session with no browser by `evidence/probe/colab_probe.py`, which does
+the notebook's steps, at commit 5672ce7. `python3 judge.py
+results/gpu-Tesla-T4.json results/gpu-Tesla-T4-core-estimate.json` reads the
+bars off the file:
+
+| | on the T4 | bar | |
+| --- | --- | --- | --- |
+| (a) JAX against NumPy, the worst of five mesh sizes | 4.8e-16 | 1e-12 | pass |
+| (a) a batched member against itself alone | 0 | 1e-12 | pass |
+| (a) reverse against forward gradient | 2.8e-15 | 1e-9 | pass |
+| (a) reverse gradient against differences | 1.8e-10 | 1e-6 | pass |
+| (b) one right-hand side inside the loop, 17,216 triangles | 0.567 ms | 2.4 ms | pass |
+| (c) sixteen members against one, 17,216 triangles | 22.5 times as long | 4 times | **fail** |
+
+By the rule above that is (a) with (b) only: go, and batched throughput becomes
+a measured-optimisation task (T503).
+
+What the same file says about (c), and what it does not:
+
+- **One run already fills a T4.** Inside the loop a right-hand side costs 34,
+  33, 38, 39 and 41 ns per triangle at 4,304, 17,216, 68,864, 275,456 and
+  1,101,824 triangles. The fixed cost per kernel launch that this section
+  expected to dominate the small sizes is not seen: the cost is in proportion
+  to the work from the smallest mesh up. Sixteen members are then sixteen
+  runs' work on a card with no idle share, and took the time of 22.5 runs;
+  sixty-four took the time of 91. Batching multiplies this card's throughput
+  by 0.71.
+- **Whether a larger card has room is not measured.** Nothing here says that
+  (c) passes on an L4 or an A100, and nothing says that it fails.
+- Single precision is 3.1 times faster than double at 17,216 triangles and 3.6
+  times at 1.1 million on this card, for one right-hand side called singly.
+  Why it is that, and neither more nor less, was not measured.
+- The reverse gradient through 1,000 steps costs 7.3 forward runs and 1,057 MB
+  of temporaries with checkpointing. The most memory in use on the card at any
+  time in the benchmark, as JAX reports it, was 2,496 MB.
+
+**The number without a bar, which matters more.** The same session timed the
+real core with `python3 -m apollo estimate`, three times for each deck. The
+command takes its time per step inside the compiled loop a run uses; no run on
+a GPU has yet been timed against it (`gates/G2.md` §7).
+
+| | seconds per step | one right-hand side, at ten a step | against the probe |
+| --- | --- | --- | --- |
+| formation deck: two-fluid, 11,989 triangles, 647,406 unknowns | 0.1467 (0.1462 to 0.1480) | 14.7 ms, 22.7 ns per unknown | 16.5 times the probe's 1.37 ns per unknown at 17,216 triangles. One CPU core: 2.5 to 2.9 times |
+| pulse deck: Maxwell, 4,304 triangles | 0.0112 | 1.12 ms | 7.6 times the probe's 0.146 ms on the same mesh. One CPU core: 2.5 times |
+
+- **The formation run to 1.73 periods, 67,700 steps, would take 2.76 hours on
+  this card.** That is 5.0 times faster than the 13.8 hours of §2, where SC-005
+  asks for 20: the headline needs 0.036 s per step and the T4 takes 4.0 times
+  that, or 2.0 times if the step can be doubled (`gates/G1.md` §5).
+- **A GPU does not keep the proportion a CPU shows.** `gates/G1.md` §5 warned
+  that the probe could pass and the headline stay out of reach, and gave 9 to
+  11 ms for the real right-hand side on a card that just cleared the bar, if
+  the GPU kept the CPU's proportion between the real operator and the probe's.
+  The T4 clears the bar four times over and the real right-hand side costs
+  14.7 ms: 26 times the probe's 0.567 ms, where one CPU core shows 3.9 to 4.6.
+  *Estimated:* at the CPU's proportion the T4 would take 2.2 to 2.6 ms, a step
+  of 0.022 to 0.026 s, which is inside the 0.036 the headline needs.
+- **So the distance to the headline is in the core's operator on a GPU before
+  it is in the card.** Where that factor of about six goes has not been
+  measured. It is what T305 and T306 have to find.
 
 ## 7. Numerics: what stays, what changes, what waits
 
@@ -662,7 +736,10 @@ they read "needs measurement":
 ## 11. Not established
 
 - **Anything on a GPU**: speed, float64 behaviour, batching gain, gradient cost
-  and memory. §6.
+  and memory. §6. *Measured on a T4 on 2026-12-24 (§6). Still not established:
+  any of it on an L4 or an A100; whether batching gains on a card that one run
+  does not fill; where the real core's cost on a GPU goes; and how good
+  `apollo estimate` is on a GPU, where no run has been timed against it.*
 - **Parity for Euler and the two-fluid system, and above P1.**
 - The C++ cost on a refined mesh (one figure in §4 is an estimate).
 - Whether the formation run survives longer in the new core. Known-issues §19
@@ -674,7 +751,9 @@ they read "needs measurement":
   525 or newer and its CUDA 13 wheels 580 or newer; the next JAX release is
   documented to stop supporting CUDA 12 on A100-class and newer cards.
 - What JAX version Colab ships today (documented as 0.11.1 with a CUDA 13
-  plugin; the notebook prints what it finds).
+  plugin; the notebook prints what it finds). *Seen on 2026-12-24 on a T4
+  machine: JAX 0.11.1, NumPy 2.4.6, Python 3.13.18, driver 580.82.07. Which
+  CUDA plugin it carries was not looked at.*
 - The STX thesis beyond the parts listed in §9.
 - The raw field data of the RMFv2 thruster: the figshare page did not answer
   an automated request.

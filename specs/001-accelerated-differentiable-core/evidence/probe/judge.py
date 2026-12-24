@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Score one GPU result of bench.py against the bars of research.md section 6.
+
+    python3 judge.py results/gpu-<card>.json [results/gpu-<card>-core-estimate.json]
+
+The bars were fixed before any GPU result existed. This file only reads them
+off a result, so that the verdict is a command and not a reading of a table:
+
+  (a) correct on the device   JAX equals NumPy to 1e-12 at every mesh size; a
+                              batched member equals itself alone to 1e-12;
+                              reverse and forward gradients agree to 1e-9 and
+                              with finite differences to 1e-6
+  (b) fast, one run           inside the compiled loop at 17,216 triangles one
+                              right-hand side takes at most 2.4 ms
+  (c) fast, batched           at 17,216 triangles sixteen members together take
+                              at most four times as long as one
+
+(a) with (b) and (c): go. (a) with one of them: go, and the one that failed
+becomes a measured-optimisation task. (a) with neither: the fallback in
+plan.md. Without (a) nothing else counts.
+
+It refuses, with exit status 2, a result it cannot score: one from a CPU, one
+whose sections did not all finish, one without the rows a bar names. A missing
+row is not a pass.
+
+After the verdict it prints two things that have no bar. The cost of one
+right-hand side per triangle at each mesh size: where that is the same from the
+smallest mesh to the largest, one run already fills the card, and members run
+together can only share it. And, given the second file, the seconds per step
+of the real core on each deck (`python3 -m apollo estimate`), the middle one of
+the runs.
+
+Exit status: 0 go, 1 no go, 2 not scored.
+"""
+import json
+import math
+import sys
+
+TRIANGLES = 17216
+RHS_MS = 2.4
+BATCH = 16
+BATCH_FACTOR = 4.0
+
+
+class NotScored(Exception):
+    pass
+
+
+def need(condition, why):
+    if not condition:
+        raise NotScored(why)
+
+
+def worst(values):
+    """The largest of `values`, or NaN if any of them is not a finite number.
+
+    max() alone keeps or drops a NaN by its position in the list, so a row
+    that measured nothing could pass by standing second. NaN fails every bar.
+    """
+    values = [float(v) for v in values]
+    return max(values) if all(math.isfinite(v) for v in values) else float('nan')
+
+
+def judge(result):
+    """[(bar, passed, what was measured)] for bars a, b and c, in that order."""
+    prov = result.get('provenance', {})
+    need(prov.get('backend') == 'gpu',
+         'this is not a GPU result: backend is %r' % prov.get('backend'))
+    missing = [s for s in ('rhs', 'loop', 'gradient', 'batch')
+               if s not in result.get('sections_completed', [])]
+    need(not missing, 'sections that did not finish: %s' % ', '.join(missing))
+    for section in ('rhs', 'loop', 'batch'):
+        for row in result[section]:
+            if 'error' in row:
+                raise NotScored('a %s row was not run: %s' % (section, str(row['error'])[:120]))
+
+    # (a) correct on the device, at every mesh size the file holds
+    need(any(r['triangles'] == TRIANGLES for r in result['rhs']),
+         'no right-hand-side row at %d triangles' % TRIANGLES)
+    rhs = worst(r['jax_vs_numpy'] for r in result['rhs'])
+    member = worst(r['last_member_vs_alone'] for r in result['batch'])
+    g = result['gradient']
+    a = (rhs <= 1e-12 and member <= 1e-12
+         and worst([g['reverse_vs_forward']]) <= 1e-9 and worst([g['reverse_vs_fd']]) <= 1e-6)
+    a_text = ('JAX vs NumPy %.1e over %d mesh sizes (bar 1e-12); batched member vs alone %.1e (1e-12); '
+              'reverse vs forward gradient %.1e (1e-9); reverse vs differences %.1e (1e-6)'
+              % (rhs, len(result['rhs']), member, g['reverse_vs_forward'], g['reverse_vs_fd']))
+
+    # (b) fast, one run: every integrator's row at the named size
+    loop = [r for r in result['loop'] if r['triangles'] == TRIANGLES]
+    need(loop, 'no compiled-loop row at %d triangles' % TRIANGLES)
+    slowest = worst(r['ms_per_rhs'] for r in loop)
+    b = slowest <= RHS_MS
+    b_text = ('%.3f ms per right-hand side at %d triangles, the slower of %d integrators (bar %.1f ms)'
+              % (slowest, TRIANGLES, len(loop), RHS_MS))
+
+    # (c) fast, batched
+    rows = {r['batch']: r for r in result['batch'] if r['triangles'] == TRIANGLES}
+    need(1 in rows and BATCH in rows, 'no batch rows for 1 and %d members at %d triangles' % (BATCH, TRIANGLES))
+    factor = worst([rows[BATCH]['wall_s']]) / worst([rows[1]['wall_s']])
+    c = factor <= BATCH_FACTOR
+    c_text = ('%d members take %.1f times as long as one, so throughput is multiplied by %.2f (bar: at most %.0f '
+              'times as long, throughput by at least %.0f)'
+              % (BATCH, factor, BATCH / factor, BATCH_FACTOR, BATCH / BATCH_FACTOR))
+    return [('a', a, a_text), ('b', b, b_text), ('c', c, c_text)]
+
+
+def verdict(bars):
+    a, b, c = [passed for _, passed, _ in bars]
+    if not a:
+        return False, 'NO GO: without (a) nothing else counts'
+    if b and c:
+        return True, 'GO: (a) with (b) and (c)'
+    if b or c:
+        failed = 'c' if b else 'b'
+        task = 'T503, batched throughput' if b else 'T306, a single run'
+        return True, 'GO: (a) with (%s) only; (%s) becomes a measured-optimisation task (%s)' % (
+            'b' if b else 'c', failed, task)
+    return False, 'NO GO: (a) with neither (b) nor (c): the fallback in plan.md'
+
+
+def per_triangle(result):
+    """Lines: nanoseconds per triangle for one right-hand side inside the loop, by mesh size."""
+    sizes = sorted({r['triangles'] for r in result['loop']})
+    cells = ['%d: %.0f' % (k, 1e6 * worst(r['ms_per_rhs'] for r in result['loop'] if r['triangles'] == k) / k)
+             for k in sizes]
+    return ['no bar: ns per triangle for one right-hand side inside the loop, by triangles (the slower integrator)',
+            '        ' + ' | '.join(cells)]
+
+
+def core_estimate(estimate):
+    """Lines: the middle seconds per step of each deck in a core-estimate file."""
+    lines = ['no bar: the real core, seconds per step (commit %s)' % str(estimate.get('commit'))[:7]]
+    for deck in sorted(k for k in estimate if k != 'commit'):
+        runs = estimate[deck]
+        bad = [r for r in runs if 'seconds_per_step' not in r]
+        if bad or not runs:
+            lines.append('        %s: NOT MEASURED, %d of %d runs failed' % (deck, len(bad), len(runs)))
+            continue
+        per_step = sorted(float(r['seconds_per_step']) for r in runs)
+        need(all(math.isfinite(v) for v in per_step), 'a %s run has no finite seconds per step' % deck)
+        middle = per_step[len(per_step) // 2] if len(per_step) % 2 else 0.5 * sum(per_step[len(per_step) // 2 - 1:][:2])
+        lines.append('        %s: %.4f (of %d runs, %.4f to %.4f), %d steps for the whole deck, on %s'
+                     % (deck, middle, len(per_step), per_step[0], per_step[-1], runs[0]['steps'], runs[0]['device']))
+    return lines
+
+
+def main(argv):
+    if len(argv) not in (2, 3):
+        print(__doc__.split('\n\n')[1])
+        return 2
+    try:
+        with open(argv[1]) as fh:
+            result = json.load(fh)
+        bars = judge(result)
+        extra = per_triangle(result)
+        if len(argv) == 3:
+            with open(argv[2]) as fh:
+                extra += core_estimate(json.load(fh))
+    except (OSError, ValueError, KeyError, TypeError, NotScored) as err:
+        print('NOT SCORED: %s: %s' % (type(err).__name__, err))
+        return 2
+    prov = result['provenance']
+    print('%s | jax %s | commit %s | %s' % (prov.get('nvidia_smi') or prov.get('device_kind'), prov.get('jax'),
+                                         str(prov.get('repo_commit'))[:7], prov.get('date_utc')))
+    for name, passed, text in bars:
+        print('(%s) %s  %s' % (name, 'pass' if passed else 'FAIL', text))
+    go, line = verdict(bars)
+    print(line)
+    for text in extra:
+        print(text)
+    return 0 if go else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

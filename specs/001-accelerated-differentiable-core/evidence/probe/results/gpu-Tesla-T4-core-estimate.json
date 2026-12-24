@@ -1,0 +1,85 @@
+{
+ "commit": "5672ce726c8b28475c3f22268b2160a454757f26",
+ "formation": [
+  {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "gpu Tesla T4",
+   "cores": 2,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 210758648,
+   "seconds_per_step": 0.14800214000001688,
+   "seconds": 115857.4985382932,
+   "version": 1
+  },
+  {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "gpu Tesla T4",
+   "cores": 2,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 210758648,
+   "seconds_per_step": 0.1461740364000434,
+   "seconds": 114426.91526582495,
+   "version": 1
+  },
+  {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "gpu Tesla T4",
+   "cores": 2,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 210758648,
+   "seconds_per_step": 0.14665020579996052,
+   "seconds": 114799.64859227209,
+   "version": 1
+  }
+ ],
+ "pulse": [
+  {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "gpu Tesla T4",
+   "cores": 2,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25468632,
+   "seconds_per_step": 0.01118305787037099,
+   "seconds": 16.936215418538026,
+   "version": 1
+  },
+  {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "gpu Tesla T4",
+   "cores": 2,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25468632,
+   "seconds_per_step": 0.01117968388888989,
+   "seconds": 16.242373372889865,
+   "version": 1
+  },
+  {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "gpu Tesla T4",
+   "cores": 2,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25468632,
+   "seconds_per_step": 0.011222838796297933,
+   "seconds": 16.22246249613137,
+   "version": 1
+  }
+ ]
+}

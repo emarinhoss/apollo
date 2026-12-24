@@ -56,6 +56,12 @@ step 3 with larger sizes), or on a cluster node run step 3 with
 and is rewritten after every section; commit it under `probe/results/`.
 `../research.md` §6 states, in advance, what result would count as a pass.
 
+Where there is no browser, `python3 probe/colab_probe.py` on the GPU machine
+does the notebook's steps and ends with `PROBE DONE` and the two files it
+wrote, or `PROBE FAILED` and why. `python3 probe/judge.py results/gpu-<card>.json
+[results/gpu-<card>-core-estimate.json]` reads the bars off a result file; it
+refuses one from a CPU or one that did not finish.
+
 ## The parity hook in one paragraph
 
 The solver calls PETSc's `TSSolve` through the dynamic linker. `oracle/oracle_shim.c`
@@ -81,7 +87,10 @@ limited to states a deck happens to reach.
 | `probe/results/cpu-container-1thread.json` | `taskset -c 0 probe/bench.py --skip gradient batch` | same, pinned to one core |
 | `probe/results/stability.json` | `probe/stability.py` | anywhere; it is arithmetic |
 | `calibration/results/penetration.json` | `calibration/penetration_parameter.py` | anywhere; it is arithmetic |
-| `probe/results/gpu-*.json` | `probe/bench.py` on a GPU, or `probe/gpu_probe.ipynb` | **not yet measured** - owner-run |
+| `probe/results/gpu-Tesla-T4.json` | `probe/colab_probe.py`, which runs `probe/bench.py` with the sizes of `../research.md` §6 | a Colab T4, driver 580.82.07, JAX 0.11.1, on 2026-12-24 |
+| `probe/results/gpu-Tesla-T4-core-estimate.json` | the same run: `python3 -m apollo estimate`, three times for each of two decks | same |
+| `probe/results/colab-requests-2026-12-24.txt` | read from the log of the Colab command-line tool | which machine types Colab granted and refused that day |
+| `probe/results/gpu-*.json` for an L4 or an A100 | `probe/colab_probe.py`, or `probe/gpu_probe.ipynb` | **not yet measured**: Colab refused both on 2026-12-24 |
 
 Timings on a shared container move by several percent between runs; the
 baseline file keeps all three repeats so the spread can be read off it.

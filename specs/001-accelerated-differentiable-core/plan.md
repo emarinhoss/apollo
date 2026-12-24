@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Milestone 3 waits for condition 3 of "Gate G0", and for the small actions of `gates/G2.md` §6 |
+| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 (`research.md` §6). Milestone 3 waits for the small actions of `gates/G2.md` §6 |
 | **Created** | 2026-12-23 |
 | **Inputs** | `spec.md` (what and why), `research.md` (the evidence), `.specify/memory/constitution.md` |
 | **Output of this document** | how it will be built, in what order, and what each gate checks. `tasks.md` holds the tasks |
@@ -38,7 +38,13 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
    with them the two thresholds of `research.md` §10.
 3. The GPU probe (`evidence/probe/gpu_probe.ipynb`, 5–15 minutes on Colab) has
    been run and its result file committed. Its bar is written down in advance
-   in `research.md` §6. **Open.**
+   in `research.md` §6. **Met 2026-12-24**, on a Colab T4: (a) and (b) pass and
+   (c) fails, which the rule of `research.md` §6 reads as go, with batched
+   throughput (T503) a measured-optimisation task. The run was made without a
+   browser by `evidence/probe/colab_probe.py`, and `evidence/probe/judge.py`
+   reads the bars off the file. Colab granted no L4 and no A100 that day. The
+   same command on one of them adds a file; it is still wanted, for (c) and
+   for the core's seconds per step, and it does not reopen this condition.
    *Added at Gate G1, 2026-12-24:* the notebook's last cell also runs
    `python3 -m apollo estimate` on the formation deck and on the pulse deck and
    writes a second file, `gpu-<GPU-name>-core-estimate.json`: the seconds per
@@ -50,6 +56,7 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
 
 Milestone 1 may start, since 1 and 2 are done: it runs entirely on CPU and is
 the same work whichever way 3 comes out. Milestone 3 may not start before 3.
+*3 was met on 2026-12-24.*
 
 One decision could have waited until Gate G3: the calibration targets
 recommended in `research.md` §9, and the step they add under SC-007. The owner
