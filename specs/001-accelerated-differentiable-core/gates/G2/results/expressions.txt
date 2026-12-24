@@ -1,0 +1,47 @@
+the test's table: 31 of 31 rows are what the solver's parser gives at x = 2
+by hand:
+  DIFFERENT    asinh(b*1e-9) (largest relative difference 8.3e-08)
+  DIFFERENT    asinh(x*1e-4) (largest relative difference 1.3e-12)
+  DIFFERENT    atanh(b*1e-9) (largest relative difference 8.2e-08)
+  DIFFERENT    acosh(1 + b*1e-9) (largest relative difference 5.8e-11)
+  same         asinh(x) + acosh(c*x) + atanh(b*x) (largest relative difference 0.0e+00)
+  DIFFERENT    a = a + 1 | a (largest relative difference 6.7e-01)
+  LENIENT      _pi = 3 | _pi
+  same         x = 2*x | x (largest relative difference 0.0e+00)
+  same         q = k*x;q = q + 1 | q*q (largest relative difference 0.0e+00)
+  stricter     q = q + 1 | q
+  stricter     r = q;q = x | r
+  both refuse  en = pn/c | en
+  stricter     max(0, sqrt(1 - x^2))
+  not finite   max(sqrt(1 - x^2), 0)
+  not finite   max(1, sqrt(-1))
+  stricter     max(sqrt(-1), 1)
+  same         if(max(sqrt(1 - x^2), 0.5) > 0.25, 1, 2) (largest relative difference 0.0e+00)
+  hidden NaN   if(min(0.5, sqrt(1 - x^2)) < 0.75, 1, 2)
+  stricter     sign(sqrt(1 - x^2)) + 1
+  stricter     a-_pi
+  stricter     x + z
+  stricter     rint(x) + sum(x, y) + avg(x, y)
+  stricter     x and y
+the 50 decks use:
+    3  >
+    5  ^
+    1  a statement that reads a name before anything gave it a value
+    5  exp()
+    3  if()
+    1  sin()
+   12  sqrt()
+    1  tanh()
+  of the 29 the core runs, 0 give a NaN to something that hides it
+20000 cases at random, seed 1
+  same         16171
+  not finite   1038
+  both refuse  2113
+  stricter     657
+         652  put a space between ... and ...
+           5  component 0 is not finite everywhere
+  LENIENT      0
+  hidden NaN   20
+          20  
+  DIFFERENT    1
+           1  

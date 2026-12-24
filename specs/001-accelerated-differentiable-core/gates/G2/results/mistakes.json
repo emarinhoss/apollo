@@ -1,0 +1,549 @@
+{
+ "decks": 50,
+ "counts": {
+  "key": {
+   "named": 3005,
+   "missing": 1254,
+   "refused": 129,
+   "later": 250,
+   "unused": 38,
+   "no change": 153
+  },
+  "name": {
+   "refused": 143,
+   "named": 480,
+   "no change": 14
+  },
+  "kind": {
+   "named": 602,
+   "no change": 27
+  }
+ },
+ "equals": {
+  "lines": 4829,
+  "refused_with_the_line": 4829,
+  "not_refused": []
+ },
+ "not_named": [
+  {
+   "sort": "key",
+   "answer": "missing",
+   "what": "Kind",
+   "times": 602
+  },
+  {
+   "sort": "key",
+   "answer": "missing",
+   "what": "Type",
+   "times": 602
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "gamma",
+   "times": 60
+  },
+  {
+   "sort": "key",
+   "answer": "missing",
+   "what": "exprList",
+   "times": 50
+  },
+  {
+   "sort": "name",
+   "answer": "refused",
+   "what": "in PerStep",
+   "times": 50
+  },
+  {
+   "sort": "name",
+   "answer": "refused",
+   "what": "in SubSolvers",
+   "times": 50
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "progn",
+   "times": 47
+  },
+  {
+   "sort": "name",
+   "answer": "refused",
+   "what": "in Simulation",
+   "times": 43
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "coilRadius",
+   "times": 4
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "numberOfHarmonics",
+   "times": 4
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "atom_sym",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "filterCutoff",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "filterOrder",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "fxdNe_bool",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "intNe_bool",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "intTe_bool",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "intTh_bool",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "ird_bool",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "plasma_radius",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "print_spectra",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "rad_bool",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "relative_permeability",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "relative_permittivity",
+   "times": 1
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "what": "rise_time",
+   "times": 1
+  }
+ ],
+ "examples": [
+  {
+   "sort": "key",
+   "answer": "named",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "warpx",
+     "was": "Simulation",
+     "mistyped": "Simultion",
+     "answer": "advection/advection.pin, block <warpx>: unknown key 'Simultion'; did you mean 'Simulation'? Valid: Simulation, Verbosity, GlobalVerbosity"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "warpx",
+     "was": "Verbosity",
+     "mistyped": "Verbsity",
+     "answer": "advection/advection.pin, block <warpx>: unknown key 'Verbsity'; did you mean 'Verbosity'? Valid: Simulation, Verbosity, GlobalVerbosity"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "advection1d",
+     "was": "Time",
+     "mistyped": "Tie",
+     "answer": "advection/advection.pin, block <advection1d>: unknown key 'Tie'; did you mean 'Time'? Valid: Type, Kind, Time, Output_files, Dt, Dimensions, Gridname, NumFields"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "advection1d",
+     "was": "Output_files",
+     "mistyped": "Outputfiles",
+     "answer": "advection/advection.pin, block <advection1d>: unknown key 'Outputfiles'; did you mean 'Output_files'? Valid: Type, Kind, Time, Output_files, Dt, Dimensions, Gridname, NumFields"
+    }
+   ]
+  },
+  {
+   "sort": "name",
+   "answer": "refused",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "warpx",
+     "was": "advection1d",
+     "mistyped": "advecion1d",
+     "answer": "advection/advection.pin, block <warpx>: Simulation names 'advecion1d', but there is no such block"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "stepHyper",
+     "was": "hyperbolic",
+     "mistyped": "hyperolic",
+     "answer": "advection/advection.pin, block <SolverSequence>: the subsolver 'hyperolic' has no block"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "SolverSequence",
+     "was": "stepHyper",
+     "mistyped": "stepyper",
+     "answer": "advection/advection.pin, block <SolverSequence>: PerStep names 'stepyper', but there is no such block"
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "warpx",
+     "was": "bfstep",
+     "mistyped": "bfsep",
+     "answer": "euler/backwardFacingStep/backwardFacingStep.pin, block <warpx>: Simulation names 'bfsep', but there is no such block"
+    }
+   ]
+  },
+  {
+   "sort": "key",
+   "answer": "missing",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "advection1d",
+     "was": "Type",
+     "mistyped": "Tye",
+     "answer": "advection/advection.pin, block <advection1d>: Type is None, expected 'WxSolver'"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "advection1d",
+     "was": "Kind",
+     "mistyped": "Kid",
+     "answer": "advection/advection.pin, block <advection1d>: Kind is None, expected 'comboSolver'"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "Type",
+     "mistyped": "Tye",
+     "answer": "advection/advection.pin, block <hyperbolic>: Type is None, expected 'ApSubSolver'"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "Kind",
+     "mistyped": "Kid",
+     "answer": "advection/advection.pin, block <hyperbolic>: Kind is None, expected 'nodalDG2d'"
+    }
+   ]
+  },
+  {
+   "sort": "kind",
+   "answer": "named",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "advection1d",
+     "was": "comboSolver",
+     "mistyped": "comboolver",
+     "answer": "advection/advection.pin, block <advection1d>: Kind is 'comboolver', expected 'comboSolver'"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "nodalDG2d",
+     "mistyped": "nodaDG2d",
+     "answer": "advection/advection.pin, block <hyperbolic>: Kind is 'nodaDG2d', expected 'nodalDG2d'"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "InitialCondition",
+     "was": "exprFunc",
+     "mistyped": "exprunc",
+     "answer": "advection/advection.pin, block <InitialCondition>: Kind is 'exprunc', expected 'exprFunc'"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "advection",
+     "was": "advectionEqn",
+     "mistyped": "advectonEqn",
+     "answer": "advection/advection.pin, block <advection>: unknown Kind 'advectonEqn'; did you mean 'advectionEqn'? Valid: advectionEqn, eulerEqn, eulerEntropyEqn, phMaxwellEqn"
+    }
+   ]
+  },
+  {
+   "sort": "name",
+   "answer": "named",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "advection",
+     "mistyped": "advetion",
+     "answer": "advection/advection.pin, block <hyperbolic>: names 'advetion', but there is no block <advetion>; did you mean 'advection'? Valid: advection"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "wall1",
+     "mistyped": "wal1",
+     "answer": "advection/advection.pin, block <hyperbolic>: names 'wal1', but there is no block <wal1>; did you mean 'wall1'? Valid: wall1, wall2, wall3, wall4"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "wall2",
+     "mistyped": "wal2",
+     "answer": "advection/advection.pin, block <hyperbolic>: names 'wal2', but there is no block <wal2>; did you mean 'wall2'? Valid: wall1, wall2, wall3, wall4"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "wall3",
+     "mistyped": "wal3",
+     "answer": "advection/advection.pin, block <hyperbolic>: names 'wal3', but there is no block <wal3>; did you mean 'wall3'? Valid: wall1, wall2, wall3, wall4"
+    }
+   ]
+  },
+  {
+   "sort": "key",
+   "answer": "refused",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "filterOrder",
+     "mistyped": "filteOrder",
+     "answer": "advection/advection.pin, block <hyperbolic>: unknown key 'filteOrder'. Valid: Type, Kind, Equations, boundaryConditions, polynomialOrder, cfl, DataStructure, Sources, Limiter, AreaIntegrals"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "hyperbolic",
+     "was": "filterCutoff",
+     "mistyped": "filterutoff",
+     "answer": "advection/advection.pin, block <hyperbolic>: unknown key 'filterutoff'. Valid: Type, Kind, Equations, boundaryConditions, polynomialOrder, cfl, DataStructure, Sources, Limiter, AreaIntegrals"
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "InitialCondition",
+     "was": "progn",
+     "mistyped": "prgn",
+     "answer": "advection/advection.pin, block <InitialCondition>: key 'constants.prgn': expected a number, got ['pulse = exp(-10.0*((x-XC)*(x-XC)+(y-YC)*(y-YC)))'] (it is ['pulse = exp(-10.0*((x-XC)*(x-XC)+(y-YC)*(y-YC)))'])"
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "InitialCondition",
+     "was": "progn",
+     "mistyped": "prgn",
+     "answer": "euler/backwardFacingStep/backwardFacingStep.pin, block <InitialCondition>: key 'constants.prgn': expected a number, got ['rho = gm', 'a=sqrt(gm*pres/rho)', 'rhou= if(x>0.5,0.0,rho*M*a)', 'rhov= 0.0', 'rhow= 0.0', 'energy = pres/(gm-1.)+0.5*(rhou*rhou+rhov*rhov+rhow*rhow)/rho'] (it is ['rho = gm', 'a=sqrt(gm*pres/rho)', 'rhou= if(x>0.5,0.0,rho*M*a)', 'rhov= 0.0', 'rhow= 0.0', 'energy = pres/(gm-1.)"
+    }
+   ]
+  },
+  {
+   "sort": "key",
+   "answer": "later",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "InitialCondition",
+     "was": "XC",
+     "mistyped": "X",
+     "answer": "nothing defines 'XC' in the expression \" exp(-10.0*((x-XC)*(x-XC)+(y-YC)*(y-YC)))\""
+    },
+    {
+     "deck": "advection/advection.pin",
+     "block": "InitialCondition",
+     "was": "YC",
+     "mistyped": "Y",
+     "answer": "nothing defines 'YC' in the expression \" exp(-10.0*((x-XC)*(x-XC)+(y-YC)*(y-YC)))\""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "InitialCondition",
+     "was": "gm",
+     "mistyped": "g",
+     "answer": "nothing defines 'gm' in the expression \" gm\""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "InitialCondition",
+     "was": "M",
+     "mistyped": "MM",
+     "answer": "nothing defines 'M' in the expression \" if(x>0.5,0.0,rho*M*a)\""
+    }
+   ]
+  },
+  {
+   "sort": "key",
+   "answer": "unused",
+   "cases": [
+    {
+     "deck": "advection/advection.pin",
+     "block": "InitialCondition",
+     "was": "pi",
+     "mistyped": "p",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "InitialCondition",
+     "was": "XC",
+     "mistyped": "X",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "InitialCondition",
+     "was": "YC",
+     "mistyped": "Y",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+     "block": "InitialCondition",
+     "was": "XC",
+     "mistyped": "X",
+     "answer": ""
+    }
+   ]
+  },
+  {
+   "sort": "key",
+   "answer": "no change",
+   "cases": [
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "topWall",
+     "was": "Type",
+     "mistyped": "Tye",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "topWall",
+     "was": "Kind",
+     "mistyped": "Kid",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+     "block": "bottomWall",
+     "was": "Type",
+     "mistyped": "Tye",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+     "block": "bottomWall",
+     "was": "Kind",
+     "mistyped": "Kid",
+     "answer": ""
+    }
+   ]
+  },
+  {
+   "sort": "kind",
+   "answer": "no change",
+   "cases": [
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep.pin",
+     "block": "topWall",
+     "was": "eulerWallBC",
+     "mistyped": "eulerallBC",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+     "block": "bottomWall",
+     "was": "eulerWallBC",
+     "mistyped": "eulerallBC",
+     "answer": ""
+    },
+    {
+     "deck": "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+     "block": "topWall",
+     "was": "eulerWallBC",
+     "mistyped": "eulerallBC",
+     "answer": ""
+    },
+    {
+     "deck": "euler/eulerPulse/eulerCircularPulse.pin",
+     "block": "eulerLimit",
+     "was": "eulerLimiterHW",
+     "mistyped": "eulerLiiterHW",
+     "answer": ""
+    }
+   ]
+  },
+  {
+   "sort": "name",
+   "answer": "no change",
+   "cases": [
+    {
+     "deck": "euler/eulerPulse/eulerCircularPulse.pin",
+     "block": "eulerLimit",
+     "was": "Wall",
+     "mistyped": "Wal",
+     "answer": ""
+    },
+    {
+     "deck": "multifluid/rmf_frc/frc2d.pin",
+     "block": "twoFluidLimiter",
+     "was": "eulerE",
+     "mistyped": "eulrE",
+     "answer": ""
+    },
+    {
+     "deck": "multifluid/rmf_frc/frc2d.pin",
+     "block": "twoFluidLimiter",
+     "was": "maxwell",
+     "mistyped": "maxell",
+     "answer": ""
+    },
+    {
+     "deck": "multifluid/rmf_frc/frc2d.pin",
+     "block": "twoFluidLimiter",
+     "was": "coil1",
+     "mistyped": "col1",
+     "answer": ""
+    }
+   ]
+  }
+ ]
+}

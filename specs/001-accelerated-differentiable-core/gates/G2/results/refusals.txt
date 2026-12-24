@@ -1,0 +1,48 @@
+50 decks, 29 the core runs, 21 it refuses
+
+| deck | the reason given | everything it needs |
+| --- | --- | --- |
+| euler/backwardFacingStep/backwardFacingStep.pin | Numerical_Flux HLL | boundary eulerInflowBC, boundary eulerZeroGradientBC, flux HLL, limiter eulerLimiterHW |
+| euler/backwardFacingStep/backwardFacingStep_entropy.pin | Kind eulerEntropyEqn | boundary eulerInflowEntropyBC, boundary eulerZeroGradientBC, equation eulerEntropyEqn, flux HLL |
+| euler/eulerPulse/eulerCircularPulse.pin | Numerical_Flux HLL | flux HLL |
+| euler/explosionTest/explosion.pin | Kind eulerDirichletBC | boundary eulerDirichletBC, limiter eulerLimiterHW |
+| euler/forwardFacingStep/HLLflux/forwardFacingStep.pin | Numerical_Flux HLL | boundary eulerInflowBC, boundary eulerZeroGradientBC, flux HLL, limiter eulerLimiterHW |
+| euler/forwardFacingStep/Roeflux/forwardFacingStep.pin | Numerical_Flux Roe | boundary eulerInflowBC, boundary eulerZeroGradientBC, flux Roe, limiter eulerLimiterHW |
+| euler/forwardFacingStep/forwardFacingStep.pin | Numerical_Flux HLL | boundary eulerInflowBC, boundary eulerZeroGradientBC, flux HLL, limiter eulerLimiterHW |
+| euler/isentropicVortex/newIsentropicVortes.pin | Kind eulerZeroGradientBC | boundary eulerZeroGradientBC |
+| euler/scramjet/scramjet_inlet.pin | Numerical_Flux HLL | boundary eulerInflowBC, boundary eulerZeroGradientBC, flux HLL, limiter eulerLimiterHW |
+| euler/test/runtestcase.pin | Kind eulerDirichletBC | boundary eulerDirichletBC, limiter eulerLimiterHW |
+| maxwell/2DTM_withSource/TM2DwithSource.pin | Kind tranverseMagneticSrc | source tranverseMagneticSrc |
+| maxwell/frc_rmf_coils2d/cylindrical_frcX.pin | Kind maxwellRMFAntennaBC | boundary maxwellRMFAntennaBC |
+| maxwell/frc_rmf_coils2d/field_by_coild.pin | Kind maxwellRMFHarmonicsBC | boundary maxwellRMFHarmonicsBC |
+| maxwell/transverseMagnetic/transverseMagnetic.pin | Kind maxwellTransverseMagneticBC | boundary maxwellTransverseMagneticBC |
+| multifluid/Xperiment/frc2d.pin | Kind twoFluidAntennaBC | boundary twoFluidAntennaBC, boundary twoFluidDielectricBC, integral MagneticFlux |
+| multifluid/collisionalRadiative/collisonalRadiative.pin | Kind threeFluidConstantBC | boundary threeFluidConstantBC, source CRmodel |
+| multifluid/rmf_frc/frc2d.pin | Kind twoFluidSimplifiedRMFBC | boundary twoFluidSimplifiedRMFBC, integral MagneticFlux |
+| multifluid/rmf_frc/heavyIons/frc2d.pin | Kind twoFluidSimplifiedRMFBC | boundary twoFluidSimplifiedRMFBC, integral MagneticFlux |
+| multifluid/rmf_frc/phase3/00-divergence-gate/edge-cleaning-off.pin | Kind twoFluidSimplifiedRMFBC | boundary twoFluidSimplifiedRMFBC, integral MagneticFlux |
+| multifluid/rmf_frc/phase3/00-divergence-gate/edge-cleaning-on.pin | Kind twoFluidSimplifiedRMFBC | boundary twoFluidSimplifiedRMFBC, integral MagneticFlux |
+| multifluid/rmf_frc/vacuum.pin | Kind twoFluidSimplifiedRMFBC | boundary twoFluidSimplifiedRMFBC |
+
+| what is needed | decks |
+| --- | --- |
+| boundary eulerZeroGradientBC | 7 |
+| limiter eulerLimiterHW | 7 |
+| flux HLL | 6 |
+| boundary eulerInflowBC | 5 |
+| boundary twoFluidSimplifiedRMFBC | 5 |
+| integral MagneticFlux | 5 |
+| boundary eulerDirichletBC | 2 |
+| boundary eulerInflowEntropyBC | 1 |
+| boundary maxwellRMFAntennaBC | 1 |
+| boundary maxwellRMFHarmonicsBC | 1 |
+| boundary maxwellTransverseMagneticBC | 1 |
+| boundary threeFluidConstantBC | 1 |
+| boundary twoFluidAntennaBC | 1 |
+| boundary twoFluidDielectricBC | 1 |
+| equation eulerEntropyEqn | 1 |
+| flux Roe | 1 |
+| source CRmodel | 1 |
+| source tranverseMagneticSrc | 1 |
+
+runnable decks with more than one boundary condition: advection/advection.pin: 4 conditions, 1 kind(s)

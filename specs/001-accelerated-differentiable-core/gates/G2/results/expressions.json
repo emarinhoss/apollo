@@ -1,0 +1,796 @@
+{
+ "the_table": {
+  "2^3^2": "same",
+  "-x^2": "same",
+  "2^-1": "same",
+  "2^-x^2": "same",
+  "8/2/2": "same",
+  "8/2*x": "same",
+  "1-2-3": "same",
+  "3*-x": "same",
+  "- _pi": "same",
+  "-x*3+1": "same",
+  "log(100)": "same",
+  "ln(_e)": "same",
+  "1+x>2": "same",
+  "if(x>2, 5, 7)": "same",
+  "if(x>=2, 5, 7)": "same",
+  "if(x, 5, 7)": "same",
+  "if(x-1, 5, 7)": "same",
+  "x<2": "same",
+  "x<=2": "same",
+  "x==2": "same",
+  "x!=2": "same",
+  "sinh(asinh(x))": "same",
+  "t+x": "same",
+  "cosh(acosh(x))": "same",
+  "min(3,x,4)": "same",
+  "max(3, x)": "same",
+  "1.5e-1*x": "same",
+  ".5": "same",
+  "abs(-x)": "same",
+  "if(x>1, x, 1/0)": "same",
+  "sqrt(k)": "same"
+ },
+ "by_hand": [
+  {
+   "statements": "",
+   "expression": "asinh(b*1e-9)",
+   "note": "the solver has log(v + sqrt(v*v + 1)) for asinh",
+   "kind": "DIFFERENT",
+   "relative_difference": 8.261536409285842e-08,
+   "solver": [
+    "2.5000002065384275e-10",
+    "2.5000002065384275e-10",
+    "2.5000002065384275e-10",
+    "2.5000002065384275e-10",
+    "2.5000002065384275e-10"
+   ],
+   "core": [
+    "2.5e-10",
+    "2.5e-10",
+    "2.5e-10",
+    "2.5e-10",
+    "2.5e-10"
+   ]
+  },
+  {
+   "statements": "",
+   "expression": "asinh(x*1e-4)",
+   "note": "",
+   "kind": "DIFFERENT",
+   "relative_difference": 1.3359177818721292e-12,
+   "solver": [
+    "4.9999999979154345e-05",
+    "9.999999983330444e-05",
+    "0.0001999999986667231",
+    "0.0001499999994377004",
+    "0.000299999995499818"
+   ],
+   "core": [
+    "4.999999997916667e-05",
+    "9.999999983333334e-05",
+    "0.0001999999986666667",
+    "0.00014999999943750002",
+    "0.0002999999955000002"
+   ]
+  },
+  {
+   "statements": "",
+   "expression": "atanh(b*1e-9)",
+   "note": "and 0.5*log((1 + v)/(1 - v)) for atanh",
+   "kind": "DIFFERENT",
+   "relative_difference": 8.249036409484522e-08,
+   "solver": [
+    "2.5000002062259274e-10",
+    "2.5000002062259274e-10",
+    "2.5000002062259274e-10",
+    "2.5000002062259274e-10",
+    "2.5000002062259274e-10"
+   ],
+   "core": [
+    "2.5e-10",
+    "2.5e-10",
+    "2.5e-10",
+    "2.5e-10",
+    "2.5e-10"
+   ]
+  },
+  {
+   "statements": "",
+   "expression": "acosh(1 + b*1e-9)",
+   "note": "and log(v + sqrt(v*v - 1)) for acosh",
+   "kind": "DIFFERENT",
+   "relative_difference": 5.808908456488511e-11,
+   "solver": [
+    "2.236068069829859e-05",
+    "2.236068069829859e-05",
+    "2.236068069829859e-05",
+    "2.236068069829859e-05",
+    "2.236068069829859e-05"
+   ],
+   "core": [
+    "2.23606806995975e-05",
+    "2.23606806995975e-05",
+    "2.23606806995975e-05",
+    "2.23606806995975e-05",
+    "2.23606806995975e-05"
+   ]
+  },
+  {
+   "statements": "",
+   "expression": "asinh(x) + acosh(c*x) + atanh(b*x)",
+   "note": "the same three where they are of size 1",
+   "kind": "same",
+   "relative_difference": 0.0,
+   "solver": [
+    "1.5692926893192636",
+    "2.8995335729416243",
+    "4.47083034980134",
+    "3.773635689074353",
+    "5.678672484117344"
+   ],
+   "core": [
+    "1.5692926893192636",
+    "2.8995335729416243",
+    "4.47083034980134",
+    "3.773635689074353",
+    "5.678672484117344"
+   ]
+  },
+  {
+   "statements": "a = a + 1",
+   "expression": "a",
+   "note": "a statement that gives a constant a new value",
+   "kind": "DIFFERENT",
+   "relative_difference": 0.6666666666666666,
+   "solver": [
+    "3.5",
+    "4.5",
+    "5.5",
+    "6.5",
+    "7.5"
+   ],
+   "core": [
+    "2.5",
+    "2.5",
+    "2.5",
+    "2.5",
+    "2.5"
+   ]
+  },
+  {
+   "statements": "_pi = 3",
+   "expression": "_pi",
+   "note": "and one that gives it to _pi",
+   "kind": "LENIENT",
+   "relative_difference": null,
+   "solver": "Unexpected operator \"=\" found at position 10",
+   "core": [
+    "3.0",
+    "3.0",
+    "3.0",
+    "3.0",
+    "3.0"
+   ]
+  },
+  {
+   "statements": "x = 2*x",
+   "expression": "x",
+   "note": "and to a coordinate",
+   "kind": "same",
+   "relative_difference": 0.0,
+   "solver": [
+    "1.0",
+    "2.0",
+    "4.0",
+    "3.0",
+    "6.0"
+   ],
+   "core": [
+    "1.0",
+    "2.0",
+    "4.0",
+    "3.0",
+    "6.0"
+   ]
+  },
+  {
+   "statements": "q = k*x;q = q + 1",
+   "expression": "q*q",
+   "note": "a name of a statement given a new value",
+   "kind": "same",
+   "relative_difference": 0.0,
+   "solver": [
+    "4.0",
+    "9.0",
+    "25.0",
+    "16.0",
+    "49.0"
+   ],
+   "core": [
+    "4.0",
+    "9.0",
+    "25.0",
+    "16.0",
+    "49.0"
+   ]
+  },
+  {
+   "statements": "q = q + 1",
+   "expression": "q",
+   "note": "a name read before anything gave it a value",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "2.0",
+    "3.0",
+    "4.0",
+    "5.0",
+    "6.0"
+   ],
+   "core": "nothing defines 'q'"
+  },
+  {
+   "statements": "r = q;q = x",
+   "expression": "r",
+   "note": "",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "0.0",
+    "0.5",
+    "1.0",
+    "2.0",
+    "1.5"
+   ],
+   "core": "nothing defines 'q'"
+  },
+  {
+   "statements": "en = pn/c",
+   "expression": "en",
+   "note": "a name nothing gives a value: collisonalRadiative.pin has pn for its p2",
+   "kind": "both refuse",
+   "relative_difference": null,
+   "solver": "Undefined name 'pn' in expression. Every name must be a coordinate (t, x, y, z), a constant declared in this block, or assigned by an earlier entry of progn. Check the spelling, and note that a constant written without a decimal point is read as an integer and is not exported to expressions. ",
+   "core": "nothing defines 'pn'"
+  },
+  {
+   "statements": "",
+   "expression": "max(0, sqrt(1 - x^2))",
+   "note": "a NaN that max drops, in this order of its arguments",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "0.8660254037844386",
+    "0.0",
+    "0.0",
+    "0.0",
+    "0.0"
+   ],
+   "core": "component 0 is not finite everywhere"
+  },
+  {
+   "statements": "",
+   "expression": "max(sqrt(1 - x^2), 0)",
+   "note": "and does not drop in this one",
+   "kind": "not finite",
+   "relative_difference": null,
+   "solver": [
+    "0.8660254037844386",
+    "0.0",
+    "nan",
+    "nan",
+    "nan"
+   ],
+   "core": "component 0 is not finite everywhere"
+  },
+  {
+   "statements": "",
+   "expression": "max(1, sqrt(-1))",
+   "note": "the same of numbers alone, where the solver has it the other way round",
+   "kind": "not finite",
+   "relative_difference": null,
+   "solver": [
+    "nan",
+    "nan",
+    "nan",
+    "nan",
+    "nan"
+   ],
+   "core": "component 0 is not finite everywhere"
+  },
+  {
+   "statements": "",
+   "expression": "max(sqrt(-1), 1)",
+   "note": "",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "1.0",
+    "1.0",
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "core": "component 0 is not finite everywhere"
+  },
+  {
+   "statements": "",
+   "expression": "if(max(sqrt(1 - x^2), 0.5) > 0.25, 1, 2)",
+   "note": "such a NaN, compared",
+   "kind": "same",
+   "relative_difference": 0.0,
+   "solver": [
+    "1.0",
+    "1.0",
+    "2.0",
+    "2.0",
+    "2.0"
+   ],
+   "core": [
+    "1.0",
+    "1.0",
+    "2.0",
+    "2.0",
+    "2.0"
+   ]
+  },
+  {
+   "statements": "",
+   "expression": "if(min(0.5, sqrt(1 - x^2)) < 0.75, 1, 2)",
+   "note": "",
+   "kind": "hidden NaN",
+   "relative_difference": null,
+   "solver": [
+    "1.0",
+    "1.0",
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "core": [
+    "1.0",
+    "1.0",
+    "2.0",
+    "2.0",
+    "2.0"
+   ]
+  },
+  {
+   "statements": "",
+   "expression": "sign(sqrt(1 - x^2)) + 1",
+   "note": "the solver's sign of a NaN is 0",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "2.0",
+    "1.0",
+    "1.0",
+    "1.0",
+    "1.0"
+   ],
+   "core": "component 0 is not finite everywhere"
+  },
+  {
+   "statements": "",
+   "expression": "a-_pi",
+   "note": "a minus and a name that begins with _",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "-1.6415926535897931",
+    "-1.6415926535897931",
+    "-1.6415926535897931",
+    "-1.6415926535897931",
+    "-1.6415926535897931"
+   ],
+   "core": "put a space between '-' and '_'"
+  },
+  {
+   "statements": "",
+   "expression": "x + z",
+   "note": "the third coordinate",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "0.5",
+    "1.0",
+    "2.0",
+    "1.5",
+    "3.0"
+   ],
+   "core": "nothing defines 'z'"
+  },
+  {
+   "statements": "",
+   "expression": "rint(x) + sum(x, y) + avg(x, y)",
+   "note": "functions the core does not have",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "3.625",
+    "4.0",
+    "6.125",
+    "8.75",
+    "10.5"
+   ],
+   "core": "no function 'rint' of 1 argument(s)"
+  },
+  {
+   "statements": "",
+   "expression": "x and y",
+   "note": "and operators it does not have",
+   "kind": "stricter",
+   "relative_difference": null,
+   "solver": [
+    "0.0",
+    "1.0",
+    "0.0",
+    "1.0",
+    "2.0"
+   ],
+   "core": "unexpected 'and'"
+  }
+ ],
+ "the_decks": {
+  "decks": 50,
+  "use": {
+   ">": [
+    "euler/backwardFacingStep/backwardFacingStep.pin",
+    "euler/explosionTest/explosion.pin",
+    "euler/test/runtestcase.pin"
+   ],
+   "^": [
+    "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+    "euler/eulerPulse/eulerCircularPulse.pin",
+    "euler/isentropicVortex/isentropicVortex.pin",
+    "euler/isentropicVortex/newIsentropicVortes.pin",
+    "maxwell/circularPulse/circularPulse.pin"
+   ],
+   "a statement that reads a name before anything gave it a value": [
+    "multifluid/collisionalRadiative/collisonalRadiative.pin"
+   ],
+   "exp()": [
+    "advection/advection.pin",
+    "euler/eulerPulse/eulerCircularPulse.pin",
+    "euler/isentropicVortex/isentropicVortex.pin",
+    "euler/isentropicVortex/newIsentropicVortes.pin",
+    "maxwell/circularPulse/circularPulse.pin"
+   ],
+   "if()": [
+    "euler/backwardFacingStep/backwardFacingStep.pin",
+    "euler/explosionTest/explosion.pin",
+    "euler/test/runtestcase.pin"
+   ],
+   "sin()": [
+    "maxwell/transverseMagnetic/transverseMagnetic.pin"
+   ],
+   "sqrt()": [
+    "euler/backwardFacingStep/backwardFacingStep.pin",
+    "euler/backwardFacingStep/backwardFacingStep_entropy.pin",
+    "euler/explosionTest/explosion.pin",
+    "euler/forwardFacingStep/HLLflux/forwardFacingStep.pin",
+    "euler/forwardFacingStep/Roeflux/forwardFacingStep.pin",
+    "euler/forwardFacingStep/forwardFacingStep.pin",
+    "euler/isentropicVortex/isentropicVortex.pin",
+    "euler/isentropicVortex/newIsentropicVortes.pin",
+    "euler/scramjet/scramjet_inlet.pin",
+    "euler/test/runtestcase.pin",
+    "maxwell/circularPulse/circularPulse.pin",
+    "multifluid/rmf_frc/phase3/04-vacuum-gap/frc2d.pin"
+   ],
+   "tanh()": [
+    "multifluid/rmf_frc/phase3/04-vacuum-gap/frc2d.pin"
+   ]
+  },
+  "runnable": 29,
+  "runnable_that_hide_a_nan": []
+ },
+ "cases": 20000,
+ "seed": 1,
+ "counts": {
+  "same": 16171,
+  "both refuse": 2113,
+  "stricter": 657,
+  "not finite": 1038,
+  "hidden NaN": 20,
+  "DIFFERENT": 1
+ },
+ "reasons": {
+  "stricter": {
+   "put a space between ... and ...": 652,
+   "component 0 is not finite everywhere": 5
+  },
+  "hidden NaN": {
+   "": 20
+  },
+  "DIFFERENT": {
+   "": 1
+  }
+ },
+ "examples": [
+  {
+   "kind": "stricter",
+   "reason": "put a space between ... and ...",
+   "cases": [
+    {
+     "statements": "",
+     "expression": "1e1>=acos((t <= sqrt(3^1e1*_e))>cos(if(c * a>=0, _e - 1e1<2, c+_e^2.)^b) == (min(_pi, _pi^_e-2, x-_pi < 7 + y) ^ - x - - k)^-if(k != 2.>c, c, _pi ^ _pi>.25)) == a",
+     "solver": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "core": "put a space between '-' and '_'"
+    },
+    {
+     "statements": "q = max(c < 7 + t, 2 >= c>=_pi)>=log(c);r = -2",
+     "expression": "max(acos(4<=q*x)>=0, (b ^ 0.5)==c <= 1!=k, (c-_e)) / acosh(- r>acos(t<=r * x))--sign(1.5 ^ r)==t",
+     "solver": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "core": "put a space between '-' and '_'"
+    },
+    {
+     "statements": "",
+     "expression": "a == y == b < (if(min(.25, x >= 1+c) * log(b<=y), max(k<c, 4 + 2)>=(_e*x == y)<=k, sign(0 - 1.5-_pi)))",
+     "solver": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "core": "put a space between '-' and '_'"
+    },
+    {
+     "statements": "",
+     "expression": "b>=(t)^max(t > - a, sign(_pi <= x) == - t^4 - cosh(2. * 4 + a), - 4<=1e1>t != if(_pi-_e - c, _pi/_e+c / 4, 0))",
+     "solver": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": "put a space between '-' and '_'"
+    },
+    {
+     "statements": "",
+     "expression": "max((t - 3<=1), 2 / log10(c <= 1.5), sign(a * 2 == 7!=1.5e-1)<=_e != if(_pi == 1.5 < _pi+b, y<4, c == _pi)) >= tanh(x) <= if((1 >= t<=0.5) ^ a==atan(t ^ 2), if(t, 4/0.5-_pi, 3 * 1.5), log10(_e*b^x)^-c+exp(0.5))",
+     "solver": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": "put a space between '-' and '_'"
+    },
+    {
+     "statements": "",
+     "expression": "exp(1e1<=1e1^a)^-0/a / if(b^7-_e-3, 1, 4*c+x^k)",
+     "solver": [
+      0.05442176870748299,
+      0.05128205128205128,
+      0.041666666666666664,
+      0.04678362573099415,
+      0.031746031746031744
+     ],
+     "core": "put a space between '-' and '_'"
+    }
+   ]
+  },
+  {
+   "kind": "hidden NaN",
+   "reason": "",
+   "cases": [
+    {
+     "statements": "",
+     "expression": "1e1 ^ if(acosh(_pi^2*x)^max(1.5e-1 == y, t/t, x) >= -1.5e-1, c ^ min(7 >= 1.5e-1>a, a>=1.5 > x), 3 + -1.5e-1)",
+     "solver": [
+      10.0,
+      10.0,
+      10.0,
+      10.0,
+      10.0
+     ],
+     "core": [
+      707.945784384138,
+      707.945784384138,
+      707.945784384138,
+      707.945784384138,
+      707.945784384138
+     ]
+    },
+    {
+     "statements": "",
+     "expression": "min(1 >= 3 ^ max(1<a != .25, _e>=1 * 2)^-1.5, k) != max(if(2.^_pi^y>4, y <= t, t^k) / (2*c<4), 1>ln(y!=k) / - _e <= (y/x)) <= atan(y - if(t, b > 1.5e-1*b, 2./1.5<=b))",
+     "solver": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "core": [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "statements": "",
+     "expression": "min(-y*min(k<2<=7, _e^x, k^7^y) + _pi/c, - c > b / sin(7*2-1.5e-1), 1.5e-1 ^ (a < k^1.5)*- a+asin(y + _pi + b)) - max(acosh(t ^ k) > c, log10(c<4))>=sinh(1.5e-1*log10(_pi <= _e-a ^ .25)+min(t, a/a < 3, 0.5 ^ 1-t))",
+     "solver": [
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "statements": "",
+     "expression": "max(k--1.5, acos(x ^ 1e1-1.5e-1)^abs(a), tan(b<=1>=1.5)^max(1.5, t, 1e1-a)<(_pi)) / max(b!=.25, 1e1)*-1.5e-1<a",
+     "solver": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": [
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "statements": "",
+     "expression": "max(_pi == min(a<x<_e, t), asin(c^b), 3 != t)>=max(sign(b <= 3) ^ 4 > k, -b)",
+     "solver": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "statements": "",
+     "expression": "(if(y>b, b<(2>a+2. + 0) <= 1, log2(2 >= a) < 0.5) - min(_pi + (t / k > 1.5e-1) / acosh(y^t / c != .25), 0.5, y) * -sinh(t >= 1.5 < k)>=1.5e-1)",
+     "solver": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "core": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "stricter",
+   "reason": "component 0 is not finite everywhere",
+   "cases": [
+    {
+     "statements": "",
+     "expression": "min(_e / log10(x - 1 ^ c), ln(a - b==_pi)^- _e, ln(_e == b < x)*sinh(4 ^ .25 * .25)^a)/1.5e-1",
+     "solver": [
+      0.0,
+      -0.0,
+      0.0,
+      -60.19957850519928,
+      0.0
+     ],
+     "core": "component 0 is not finite everywhere"
+    },
+    {
+     "statements": "",
+     "expression": "3-sin(sign(- b^if(_e != x * _pi, 1 ^ 1.5e-1, t) + acosh(1.5e-1/3==t ^ 1.5))) + b",
+     "solver": [
+      3.25,
+      3.25,
+      3.25,
+      3.25,
+      3.25
+     ],
+     "core": "component 0 is not finite everywhere"
+    },
+    {
+     "statements": "",
+     "expression": "min(7, min(3, min(0.5, _e==k, 1.5e-1*_e<k)<sqrt(_e>=y >= y<1.5e-1)^abs(4!=_e))-(log2(b-t)^min(.25 ^ c > 0.5 + _e, b-4^b-4, 1.5e-1 >= _pi/_pi) * sqrt(t*b * 2)), t)-x * 2",
+     "solver": [
+      -1.0,
+      -2.0,
+      -4.0,
+      -3.0,
+      -6.0
+     ],
+     "core": "component 0 is not finite everywhere"
+    },
+    {
+     "statements": "",
+     "expression": "min(k>=_e, if(2.>=k, k, _e<b <= a) >= 4, _pi)-max(1.5^-x ^ 2, asinh(a-y ^ y) ^ a ^ max(1.5e-1-1.5e-1 >= 7, _pi >= k), (t-1.5e-1))",
+     "solver": [
+      -0.9036020036098449,
+      -0.6666666666666666,
+      -0.5213931089968075,
+      -0.40160089049326436,
+      -0.02601229487374892
+     ],
+     "core": "component 0 is not finite everywhere"
+    },
+    {
+     "statements": "q = x!=if(b > a * b, k ^ y>=c, _pi * t) < x;r = -4",
+     "expression": "max(a-t != 0.5, x/t-atanh(1.5/t*7) / c, 4^r/1)",
+     "solver": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": "component 0 is not finite everywhere"
+    }
+   ]
+  },
+  {
+   "kind": "DIFFERENT",
+   "reason": "",
+   "cases": [
+    {
+     "statements": "",
+     "expression": "cos(x / _pi==cos(1.5<k<y)) / asinh(min(1 ^ x>=c, _pi<2.) / (1 ^ _e - 3)) >= ln(1.5)+(7--2)",
+     "solver": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "core": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ]
+}

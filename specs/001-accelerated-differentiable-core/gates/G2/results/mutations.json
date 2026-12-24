@@ -1,0 +1,1531 @@
+{
+ "commit": "dcf72f4",
+ "defects": 88,
+ "seen_by_the_modules_named_with_the_defect_without_the_solver": 74,
+ "seen_only_by_all_five_modules_with_the_solver": [
+  "T201: the serialiser drops a key (safety)",
+  "T201: the serialiser drops a key (integrator)",
+  "expressions: exp is 2^x"
+ ],
+ "unseen": [
+  "problem: the integrator of the configuration is not passed on",
+  "expressions: min and max look at their first two arguments only",
+  "expressions: sin is cos",
+  "expressions: sign is abs",
+  "expressions: atan is atanh",
+  "expressions: log2 is log10",
+  "runs: resume holds the whole estimate against the budget, not what is left",
+  "runs: compare says identical for runs that differ",
+  "runs: diagnose gives the place of the largest value, not of the largest size",
+  "runs: a key given twice in a configuration file keeps the last",
+  "runs: the notes of the deck are not stored with the run"
+ ],
+ "of_the_tasks_own_mutations": {
+  "planted": 19,
+  "unseen": []
+ },
+ "note": "First pass: each defect against the test modules named with it in mutate.py, APOLLO_BIN unset. Second pass: each defect the first did not see, against test_config, test_problem, test_estimate, test_runs and test_server with the frozen solver present (G2_ALL=1). The control changes nothing and came out unseen. Run on a machine doing other work, two workers at a time: the seconds are not timings.",
+ "first_pass": {
+  "control: nothing is changed": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 105,
+   "with_the_solver": false
+  },
+  "T201: the serialiser drops a key (safety)": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config",
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 40,
+   "with_the_solver": false
+  },
+  "T201: the serialiser drops a key (integrator)": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config",
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 40,
+   "with_the_solver": false
+  },
+  "T201: the serialiser drops a key that has no default (cfl)": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=62, errors=64)",
+   "failing": [
+    "test_a_key_lost_in_writing_is_noticed",
+    "test_a_run_resumed_twice_after_a_failure",
+    "test_all_fifty_convert_and_round_trip",
+    "test_an_interrupted_run_resumes_to_the_same_answer",
+    "test_compare_against_a_known_difference",
+    "test_compare_names_what_was_changed",
+    "test_comparisons",
+    "test_configurations",
+    "test_diagnose",
+    "test_estimate",
+    "test_folders",
+    "test_nothing_is_dropped_without_a_note"
+   ],
+   "failing_count": 18,
+   "seconds": 3,
+   "with_the_solver": false
+  },
+  "deck: an unknown key is passed over": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2)",
+   "failing": [
+    "test_each_names_the_file_the_place_and_the_fix"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "T202: the word that was meant is not suggested": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config",
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=3, skipped=2)",
+   "failing": [
+    "test_each_names_the_file_the_place_and_the_fix"
+   ],
+   "failing_count": 1,
+   "seconds": 17,
+   "with_the_solver": false
+  },
+  "T202: the file is left out of an error of the deck": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config",
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=30, skipped=2)",
+   "failing": [
+    "test_each_names_the_file_the_place_and_the_fix",
+    "test_other_values_are_refused_with_key_and_file"
+   ],
+   "failing_count": 2,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "deck: 1.5 is taken for the polynomial order 1": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_other_values_are_refused_with_key_and_file"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "deck: the size in DataStructure is not checked": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_each_names_the_file_the_place_and_the_fix"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "deck: a line of the .pin that is neither block nor key = value is passed over": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_lines_the_preprocessor_would_drop"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "deck: a key set twice in a block keeps the last value": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_each_names_the_file_the_place_and_the_fix"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "deck: a block that nothing names gets no note": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=7)",
+   "failing": [
+    "test_a_block_nobody_reads_is_noted_wherever_it_is",
+    "test_an_unused_block_and_an_unread_key_are_noted",
+    "test_blocks_are_looked_for_where_the_solver_looks",
+    "test_nothing_is_dropped_without_a_note",
+    "test_what_the_notes_say"
+   ],
+   "failing_count": 5,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "deck: a key the solver does not read gets no note": {
+   "file": "apollo/config/deck.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=83)",
+   "failing": [
+    "test_an_unused_block_and_an_unread_key_are_noted",
+    "test_nothing_is_dropped_without_a_note",
+    "test_what_the_notes_say"
+   ],
+   "failing_count": 3,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "schema: NaN and infinity are accepted for a real": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=3)",
+   "failing": [
+    "test_other_values_are_refused_with_key_and_file"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "schema: 6.5 is accepted for an integer, as 6": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_other_values_are_refused_with_key_and_file"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "schema: true is accepted for a number": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_other_values_are_refused_with_key_and_file"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "schema: -0.0 is kept, and changes the hash": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_integers_and_reals_stand_for_each_other"
+   ],
+   "failing_count": 1,
+   "seconds": 2,
+   "with_the_solver": false
+  },
+  "schema: an unknown key of a configuration file is passed over": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=3, errors=1)",
+   "failing": [
+    "test_a_configuration_with_an_unknown_key_is_refused",
+    "test_configurations"
+   ],
+   "failing_count": 2,
+   "seconds": 41,
+   "with_the_solver": false
+  },
+  "problem: of several boundary conditions the k-th goes to tag k + 1": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_which_edge_gets_which_condition"
+   ],
+   "failing_count": 1,
+   "seconds": 17,
+   "with_the_solver": false
+  },
+  "problem: a conductor radius of 0 is a conductor on the axis, not free space": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (errors=1, skipped=2)",
+   "failing": [
+    "test_the_antenna"
+   ],
+   "failing_count": 1,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "problem: the initial state is evaluated at the start time, not at 0": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_time"
+   ],
+   "failing_count": 1,
+   "seconds": 17,
+   "with_the_solver": false
+  },
+  "problem: the frames between the first and the last come too early": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2, skipped=2)",
+   "failing": [
+    "test_a_built_problem_runs",
+    "test_an_interrupted_run_resumes_to_the_same_answer"
+   ],
+   "failing_count": 2,
+   "seconds": 63,
+   "with_the_solver": false
+  },
+  "problem: a limiter is not refused": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_a_limiter_is_refused"
+   ],
+   "failing_count": 1,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "problem: an area integral is not refused": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_does_not_fit_together"
+   ],
+   "failing_count": 1,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "problem: an HLL flux is run as the LF flux": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2, skipped=2)",
+   "failing": [
+    "test_each_deck_builds_or_says_what_is_missing",
+    "test_the_configurations_beside_the_decks"
+   ],
+   "failing_count": 2,
+   "seconds": 13,
+   "with_the_solver": false
+  },
+  "problem: the floors are not among the stated differences": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_the_differences_from_the_solver_are_said"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: the slip wall is not among the stated differences": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_the_differences_from_the_solver_are_said"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: the integrator is not among the stated differences": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_the_differences_from_the_solver_are_said"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: a source may read other components than its part does": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_does_not_fit_together"
+   ],
+   "failing_count": 1,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "problem: a source may write other components than its part does": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_does_not_fit_together"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: the charge source gets chi and epsilon0 exchanged": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_every_number_goes_where_it_is_named"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: the resistivity gets the ion mass for the electron mass": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_every_number_goes_where_it_is_named"
+   ],
+   "failing_count": 1,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "problem: the safety factor of the configuration is not passed on": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_time"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: the integrator of the configuration is not passed on": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem",
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 48,
+   "with_the_solver": false
+  },
+  "problem: the cfl number of the configuration is not passed on": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem",
+    "test_estimate"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, errors=5, skipped=2)",
+   "failing": [
+    "test_a_built_problem_runs",
+    "test_a_state_that_is_not_admissible",
+    "test_steps_are_exact_where_the_speed_is_constant",
+    "test_time_and_memory_grow_with_the_run",
+    "test_what_the_numbers_are_made_of"
+   ],
+   "failing_count": 5,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: a boundary condition of another equation set is accepted": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_does_not_fit_together"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "problem: the numbers of components and of initial expressions may differ": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_does_not_fit_together"
+   ],
+   "failing_count": 1,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "expressions: ^ goes from right to left": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_muparsers_rules"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: log is the natural logarithm": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_muparsers_rules"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: if takes every number but 0 for true": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_muparsers_rules"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: min and max look at their first two arguments only": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "expressions: tanh is tan": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2, skipped=2)",
+   "failing": [
+    "test_each_deck_builds_or_says_what_is_missing"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: sin is cos": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: exp is 2^x": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "expressions: sign is abs": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: atan is atanh": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "expressions: log2 is log10": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 0,
+   "verdict": "OK (skipped=2)",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 16,
+   "with_the_solver": false
+  },
+  "expressions: _e is 2.7": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_muparsers_rules"
+   ],
+   "failing_count": 1,
+   "seconds": 15,
+   "with_the_solver": false
+  },
+  "expressions: a result that is not finite is passed on": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_cannot_be_evaluated"
+   ],
+   "failing_count": 1,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "expressions: a constant may have the name of a coordinate": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_cannot_be_evaluated"
+   ],
+   "failing_count": 1,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "expressions: a minus directly before _ is not refused": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_problem"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, skipped=2)",
+   "failing": [
+    "test_what_cannot_be_evaluated"
+   ],
+   "failing_count": 1,
+   "seconds": 14,
+   "with_the_solver": false
+  },
+  "estimate: the steps of a frame are rounded down": {
+   "file": "apollo/core/driver.py",
+   "tests": [
+    "test_estimate",
+    "test_driver"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, errors=1, skipped=1)",
+   "failing": [
+    "test_a_source_that_depends_on_time_is_asked_at_the_right_one",
+    "test_steps_end_on_the_frame_within_the_bound"
+   ],
+   "failing_count": 2,
+   "seconds": 158,
+   "with_the_solver": false
+  },
+  "T203: the score does not look at the device": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_another_device_or_configuration_is_refused"
+   ],
+   "failing_count": 1,
+   "seconds": 50,
+   "with_the_solver": false
+  },
+  "estimate: the score does not look at the configuration": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_another_device_or_configuration_is_refused"
+   ],
+   "failing_count": 1,
+   "seconds": 48,
+   "with_the_solver": false
+  },
+  "estimate: the score does not look at the number of cores": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_another_device_or_configuration_is_refused"
+   ],
+   "failing_count": 1,
+   "seconds": 47,
+   "with_the_solver": false
+  },
+  "estimate: the memory leaves out what the program needs for itself": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_what_the_numbers_are_made_of"
+   ],
+   "failing_count": 1,
+   "seconds": 20,
+   "with_the_solver": false
+  },
+  "estimate: the compilation is left out of the time": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_what_the_numbers_are_made_of"
+   ],
+   "failing_count": 1,
+   "seconds": 18,
+   "with_the_solver": false
+  },
+  "estimate: the time is that of the first frame only": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_what_the_numbers_are_made_of"
+   ],
+   "failing_count": 1,
+   "seconds": 51,
+   "with_the_solver": false
+  },
+  "estimate: steps are called exact with a fluid nearly as fast as light": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_the_fastest_set_is_named"
+   ],
+   "failing_count": 1,
+   "seconds": 20,
+   "with_the_solver": false
+  },
+  "estimate: an initial state without a timestep bound gets an estimate": {
+   "file": "apollo/config/estimate.py",
+   "tests": [
+    "test_estimate"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_a_state_that_is_not_admissible"
+   ],
+   "failing_count": 1,
+   "seconds": 21,
+   "with_the_solver": false
+  },
+  "T204: a folder that is not empty is run into": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_run"
+   ],
+   "failing_count": 1,
+   "seconds": 38,
+   "with_the_solver": false
+  },
+  "T204: two runs may go on in one folder": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=3)",
+   "failing": [
+    "test_two_at_once_in_one_folder"
+   ],
+   "failing_count": 1,
+   "seconds": 41,
+   "with_the_solver": false
+  },
+  "T204: the budget is not held against the estimate": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2, errors=1)",
+   "failing": [
+    "test_run",
+    "test_zz_every_code_was_seen"
+   ],
+   "failing_count": 2,
+   "seconds": 23,
+   "with_the_solver": false
+  },
+  "T204: a budget of 0 or less is accepted": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=5, errors=1)",
+   "failing": [
+    "test_run"
+   ],
+   "failing_count": 1,
+   "seconds": 45,
+   "with_the_solver": false
+  },
+  "T204: resume does not look at the budget": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_run"
+   ],
+   "failing_count": 1,
+   "seconds": 33,
+   "with_the_solver": false
+  },
+  "runs: resume holds the whole estimate against the budget, not what is left": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 41,
+   "with_the_solver": false
+  },
+  "T204: compare does not look at the meshes": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_comparisons"
+   ],
+   "failing_count": 1,
+   "seconds": 35,
+   "with_the_solver": false
+  },
+  "T204: compare does not look at the orders": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (errors=1)",
+   "failing": [
+    "test_comparisons"
+   ],
+   "failing_count": 1,
+   "seconds": 37,
+   "with_the_solver": false
+  },
+  "T204: compare does not look at the times": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2)",
+   "failing": [
+    "test_comparisons"
+   ],
+   "failing_count": 1,
+   "seconds": 33,
+   "with_the_solver": false
+  },
+  "T204: compare does not look at the components": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_comparisons"
+   ],
+   "failing_count": 1,
+   "seconds": 39,
+   "with_the_solver": false
+  },
+  "runs: compare takes the relative difference over the second run": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_compare_against_a_known_difference"
+   ],
+   "failing_count": 1,
+   "seconds": 38,
+   "with_the_solver": false
+  },
+  "runs: compare says identical for runs that differ": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 42,
+   "with_the_solver": false
+  },
+  "T204: a mesh changed since the run began is accepted": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2)",
+   "failing": [
+    "test_folders"
+   ],
+   "failing_count": 1,
+   "seconds": 41,
+   "with_the_solver": false
+  },
+  "T204: a frame of another configuration is accepted": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_folders"
+   ],
+   "failing_count": 1,
+   "seconds": 46,
+   "with_the_solver": false
+  },
+  "T204: a frame under another number is accepted": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_folders"
+   ],
+   "failing_count": 1,
+   "seconds": 44,
+   "with_the_solver": false
+  },
+  "runs: diagnose calls every run complete": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_diagnose"
+   ],
+   "failing_count": 1,
+   "seconds": 40,
+   "with_the_solver": false
+  },
+  "runs: the integral in diagnose leaves out the weights": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_diagnose"
+   ],
+   "failing_count": 1,
+   "seconds": 34,
+   "with_the_solver": false
+  },
+  "runs: diagnose gives the place of the largest value, not of the largest size": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 46,
+   "with_the_solver": false
+  },
+  "runs: a key given twice in a configuration file keeps the last": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 36,
+   "with_the_solver": false
+  },
+  "runs: a run that failed stays recorded as running": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_run"
+   ],
+   "failing_count": 1,
+   "seconds": 37,
+   "with_the_solver": false
+  },
+  "runs: a source that is neither deck nor configuration is read as a deck": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_sources"
+   ],
+   "failing_count": 1,
+   "seconds": 38,
+   "with_the_solver": false
+  },
+  "runs: the estimate is not stored with the run": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_run_leaves_everything_needed"
+   ],
+   "failing_count": 1,
+   "seconds": 38,
+   "with_the_solver": false
+  },
+  "runs: the notes of the deck are not stored with the run": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 43,
+   "with_the_solver": false
+  },
+  "T205: a budget above the limit of the server is accepted": {
+   "file": "apollo/tools/server.py",
+   "tests": [
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1, errors=1)",
+   "failing": [
+    "test_compare_at_a_frame_and_resume",
+    "test_refusals"
+   ],
+   "failing_count": 2,
+   "seconds": 43,
+   "with_the_solver": false
+  },
+  "server: a path outside the root is accepted": {
+   "file": "apollo/tools/server.py",
+   "tests": [
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=2)",
+   "failing": [
+    "test_nothing_outside_the_root_is_read",
+    "test_refusals"
+   ],
+   "failing_count": 2,
+   "seconds": 46,
+   "with_the_solver": false
+  },
+  "server: a link out of a run folder is followed": {
+   "file": "apollo/tools/server.py",
+   "tests": [
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_nothing_outside_the_root_is_read"
+   ],
+   "failing_count": 1,
+   "seconds": 38,
+   "with_the_solver": false
+  },
+  "server: a mesh outside the root is read": {
+   "file": "apollo/tools/server.py",
+   "tests": [
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_nothing_outside_the_root_is_read"
+   ],
+   "failing_count": 1,
+   "seconds": 55,
+   "with_the_solver": false
+  },
+  "server: run writes .vtu files as well": {
+   "file": "apollo/tools/server.py",
+   "tests": [
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "test_validate_estimate_run_compare"
+   ],
+   "failing_count": 1,
+   "seconds": 35,
+   "with_the_solver": false
+  },
+  "command line: a refusal ends with status 0": {
+   "file": "apollo/tools/cli.py",
+   "tests": [
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=40, errors=3)",
+   "failing": [
+    "test_comparisons",
+    "test_configurations",
+    "test_folders",
+    "test_run",
+    "test_sources",
+    "test_two_at_once_in_one_folder",
+    "test_zz_every_code_was_seen"
+   ],
+   "failing_count": 7,
+   "seconds": 31,
+   "with_the_solver": false
+  }
+ },
+ "second_pass": {
+  "T201: the serialiser drops a key (safety)": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=29)",
+   "failing": [
+    "test_the_configurations_beside_the_decks"
+   ],
+   "failing_count": 1,
+   "seconds": 121,
+   "with_the_solver": true
+  },
+  "T201: the serialiser drops a key (integrator)": {
+   "file": "apollo/config/schema.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=29)",
+   "failing": [
+    "test_the_configurations_beside_the_decks"
+   ],
+   "failing_count": 1,
+   "seconds": 133,
+   "with_the_solver": true
+  },
+  "problem: the integrator of the configuration is not passed on": {
+   "file": "apollo/config/problem.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 120,
+   "with_the_solver": true
+  },
+  "expressions: min and max look at their first two arguments only": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 122,
+   "with_the_solver": true
+  },
+  "expressions: sin is cos": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 123,
+   "with_the_solver": true
+  },
+  "expressions: exp is 2^x": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=3)",
+   "failing": [
+    "test_decks_with_different_physics"
+   ],
+   "failing_count": 1,
+   "seconds": 136,
+   "with_the_solver": true
+  },
+  "expressions: sign is abs": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 143,
+   "with_the_solver": true
+  },
+  "expressions: atan is atanh": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 123,
+   "with_the_solver": true
+  },
+  "expressions: log2 is log10": {
+   "file": "apollo/config/expressions.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 138,
+   "with_the_solver": true
+  },
+  "runs: resume holds the whole estimate against the budget, not what is left": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 133,
+   "with_the_solver": true
+  },
+  "runs: compare says identical for runs that differ": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 138,
+   "with_the_solver": true
+  },
+  "runs: diagnose gives the place of the largest value, not of the largest size": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 131,
+   "with_the_solver": true
+  },
+  "runs: a key given twice in a configuration file keeps the last": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 133,
+   "with_the_solver": true
+  },
+  "runs: the notes of the deck are not stored with the run": {
+   "file": "apollo/tools/runs.py",
+   "tests": [
+    "test_config",
+    "test_problem",
+    "test_estimate",
+    "test_runs",
+    "test_server"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "failing_count": 0,
+   "seconds": 130,
+   "with_the_solver": true
+  }
+ }
+}

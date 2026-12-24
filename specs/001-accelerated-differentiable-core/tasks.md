@@ -367,6 +367,52 @@ planting a defect or by reading the evidence:
   modified under `src/` in that checkout, or take the file again from a clean
   one.
 
+### From the review at Gate G2, to close before Milestone 3 starts
+
+`gates/G2.md` passed the milestone and asks for five small things, each with
+the measurement behind it. The three items above are still open: the session
+that has the code finished before that review was pushed. They go with these.
+
+- **A refused run leaves the folder it refused as it found it.** `run` into a
+  folder that is not empty answers `folder_in_use` and leaves an empty `.lock`
+  there, or empties a file of that name: `_new_folder` opens the lock before it
+  looks. Acceptance: `python3 specs/001-accelerated-differentiable-core/gates/G2/runs.py`
+  exits 0. Mutation: the present code.
+- **Expressions refuse what they cannot read as the solver does.** An
+  assignment to a declared constant, to `_pi` or to `_e`; a NaN wherever it
+  arises in an evaluation, not only in the result. And when a deck uses
+  `asinh`, `acosh` or `atanh`, `Problem.differences` says that the solver's are
+  formulas (known-issues §29). Acceptance:
+  `python3 specs/001-accelerated-differentiable-core/gates/G2/expressions.py OUT.json`
+  reports no `LENIENT` and no `hidden NaN`, by hand or at random. Mutation for
+  each refusal: take it out.
+- **A mistyped constant of an initial condition is answered at conversion**,
+  with the nearest name: a constant no expression reads beside a name an
+  expression reads and nothing defines. And a mistyped entry of `PerStep`,
+  `SubSolvers` or `Simulation` is answered with the nearest block that exists.
+  Mutation: leave the nearest name out, as T202's.
+- **A test for each defect the review planted and nothing saw**, by the names
+  they have in `gates/G2/mutate.py`: five functions of the expression evaluator
+  exchanged or cut short (a row for each function, the values from the solver's
+  parser, which `gates/G2/expressions.py` prints); the `integrator` of a
+  configuration not handed to the time loop; `compare` calling close runs
+  identical; a key given twice in a configuration file; the notes of the
+  conversion not stored with the run; `resume` holding the whole estimate
+  against its budget; `diagnose` giving the place of the largest value where
+  the largest magnitude is meant. And one round trip of a configuration with
+  every optional key off its default: T201's own mutation is seen for `safety`
+  and `integrator` only because T206's files are compared as text.
+- **Each sentence of `Problem.differences` names its section of
+  `docs/known-issues.md`** (Article VI): §24 the boundary conditions, §27 the
+  advection speed, §20 the integrator, §16 the step, §26 the floors, §25 the
+  slip wall, §29 the expressions.
+
+And one sentence in a note. `notes/T203.md` has the estimate's time "within a
+factor of 1.25" on the machine it was measured on. On another, 18 scorings of
+runs of three seconds and more were between 0.92 and 1.18, and a run of one
+second scored 0.89 to 1.63 in ten (`gates/G2.md` §3.6). The note should say
+that the factor is for runs of some seconds and more.
+
 ## Milestone 3 — fast and robust
 
 Runs at tier 2. Exit: Gate G3. **Does not start before the GPU probe result is
@@ -420,6 +466,24 @@ formation right-hand side costs 235 to 275 ns per unknown, the C++ 166, the
 core's own Maxwell operator 94 on the pulse deck and the research probe's 38 on
 that mesh. Where the differences go has not been measured. Start there.
 
+### Carried into Milestone 3 from Gate G2
+
+**T301 builds on what Milestone 2 delivered, not beside it.** `python3 -m
+apollo run` and `estimate` are the "one command"; the run folder, with
+`run.json` and the provenance in each frame, is the stamped file. What T301
+adds is the request for a device, with its refusal, and the notebook.
+
+**T301, added.** On the GPU the memory an estimate names is compared with the
+peak the device itself reports. On a CPU the process grew by 0.75 to 1.34 times
+the estimate while the compiled run ran (`gates/G2.md` §3.6); on a GPU nothing
+has been measured, and that is where memory decides whether a batch fits. The
+time estimate is scored there too: `gates/G2.md` §7.
+
+**T302 rests on the word `identical`.** One thread against four, one device
+against another and one batch position against another are compared with
+`compare`. No test yet shows that `compare` denies the word to runs that
+differ (`gates/G2.md` §3.4), so that test, asked for above, comes first.
+
 ## Milestone 4 — differentiable
 
 Runs at tier 2. Exit: Gate G4. Refined at G3.
@@ -442,6 +506,15 @@ Runs at tier 3. Exit: Gate G5. Refined at G4.
 | T502 | 3 | A dataset: one row per member with its provenance; resumable | An interrupted sweep resumes to a dataset identical to an uninterrupted one; a row with an incomplete provenance block is refused | Drop the configuration hash from a row: refused |
 | T503 | 3 | Throughput in members per GPU-hour (owner-run) | A results file naming the hardware | — |
 
+### Carried into Milestone 5 from Gate G2
+
+**T502, added.** A row carries the SHA-256 of its mesh, and a row without it is
+refused with the others. A frame has the commit, the configuration's hash, the
+hardware, the precision, the versions and the date; the configuration names the
+mesh by file name only, so two meshes of one name give one hash. `run.json` has
+the mesh's hash and `compare` uses it, but a frame taken out of its run folder,
+which is what a row is, has lost it (`gates/G2.md` §5).
+
 ## Milestone 6 — an agent study, and the showing
 
 Exit: Gate G6. Refined at G5.
@@ -453,3 +526,29 @@ Exit: Gate G6. Refined at G5.
 | T603 | 3 | A notebook that reproduces the headline numbers on a Colab GPU from a clean checkout | Runs top to bottom on a fresh runtime (owner-run) | — |
 | T604 | 2, reviewed at 1 | A short technical paper | Every figure and number traceable to T602 | — |
 | T605 | 2 | Stretch: the winding-resolution ladder of `phase3/05-winding-resolution` | The decision rule its README states in advance is applied to the result, whichever way it goes | — |
+
+### Carried into Milestone 6 from Gate G2
+
+T601 is a study "completed by an agent through the tools of T205 alone". With
+the tools as Milestone 2 delivered them that cannot be done, for reasons the
+milestone was not asked to remove (`gates/G2.md` §5). Before T601:
+
+- **A tool that stores a configuration.** Every tool takes the path of a file
+  that is already under the server's root, and a study varies something. The
+  tool takes a configuration as JSON, validates it against the schema and
+  writes it under the root; nothing else may write there.
+- **A stop when the clock passes the budget.** The budget is held against the
+  estimate only. A run is stopped at the end of the frame in which the clock
+  passes it, with a refusal code that says how far it came; it can be resumed.
+  Mutation: take the stop out, and a run whose step shrinks outlives its budget.
+- **A budget for the study.** The server's `--limit` is for one run. The server
+  adds up what a client has spent and refuses a run that would take the study
+  past its budget, with what is left in the answer.
+- **Configurations only, where a client can write.** Converting a `.pin` runs
+  its preamble as Python, and the server's own text says to start it only for
+  clients one trusts. With the first item a client can write, so a server
+  started with that tool takes `.json` and refuses a deck.
+
+T601's own mutation, an over-budget request that is refused and from which the
+agent recovers unaided, stands, and now has a second case: a run that is
+stopped at its budget.

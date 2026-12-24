@@ -1,0 +1,51 @@
+runs     advection/advection.pin: initial state 5.6e-17, residual 2.3e-15
+refused  euler/backwardFacingStep/backwardFacingStep.pin: Numerical_Flux HLL
+refused  euler/backwardFacingStep/backwardFacingStep_entropy.pin: Kind eulerEntropyEqn
+refused  euler/eulerPulse/eulerCircularPulse.pin: Numerical_Flux HLL
+refused  euler/explosionTest/explosion.pin: Kind eulerDirichletBC
+refused  euler/forwardFacingStep/HLLflux/forwardFacingStep.pin: Numerical_Flux HLL
+refused  euler/forwardFacingStep/Roeflux/forwardFacingStep.pin: Numerical_Flux Roe
+refused  euler/forwardFacingStep/forwardFacingStep.pin: Numerical_Flux HLL
+runs     euler/isentropicVortex/isentropicVortex.pin: initial state 2.5e-16, residual 1.1e-15
+refused  euler/isentropicVortex/newIsentropicVortes.pin: Kind eulerZeroGradientBC
+refused  euler/scramjet/scramjet_inlet.pin: Numerical_Flux HLL
+refused  euler/test/runtestcase.pin: Kind eulerDirichletBC
+refused  maxwell/2DTM_withSource/TM2DwithSource.pin: Kind tranverseMagneticSrc
+runs     maxwell/circularPulse/circularPulse.pin: initial state 1.1e-16, residual 3.1e-15
+refused  maxwell/frc_rmf_coils2d/cylindrical_frcX.pin: Kind maxwellRMFAntennaBC
+refused  maxwell/frc_rmf_coils2d/field_by_coild.pin: Kind maxwellRMFHarmonicsBC
+refused  maxwell/transverseMagnetic/transverseMagnetic.pin: Kind maxwellTransverseMagneticBC
+refused  multifluid/Xperiment/frc2d.pin: Kind twoFluidAntennaBC
+refused  multifluid/collisionalRadiative/collisonalRadiative.pin: Kind threeFluidConstantBC
+runs     multifluid/rmf_frc/antenna/frc2d.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/antenna/vacuum.pin: initial state 0.0e+00, residual 4.0e-15
+refused  multifluid/rmf_frc/frc2d.pin: Kind twoFluidSimplifiedRMFBC
+refused  multifluid/rmf_frc/heavyIons/frc2d.pin: Kind twoFluidSimplifiedRMFBC
+runs     multifluid/rmf_frc/phase3/00-divergence-gate/antenna-cleaning-off.pin: initial state 0.0e+00, residual 4.8e-15
+runs     multifluid/rmf_frc/phase3/00-divergence-gate/antenna-cleaning-on.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/00-divergence-gate/antenna-long-cleaning-half.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/00-divergence-gate/antenna-long-cleaning-off.pin: initial state 0.0e+00, residual 4.8e-15
+runs     multifluid/rmf_frc/phase3/00-divergence-gate/antenna-long-cleaning-on.pin: initial state 0.0e+00, residual 3.8e-15
+refused  multifluid/rmf_frc/phase3/00-divergence-gate/edge-cleaning-off.pin: Kind twoFluidSimplifiedRMFBC
+refused  multifluid/rmf_frc/phase3/00-divergence-gate/edge-cleaning-on.pin: Kind twoFluidSimplifiedRMFBC
+runs     multifluid/rmf_frc/phase3/01-c-sensitivity/c-3vTe.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/01-c-sensitivity/c-as-shipped.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_100G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_10G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_150G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_15G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_20G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_30G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_50G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_5G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/02-threshold-scan/Bomega_75G.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/03-formation/formation-probe.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/03-formation/formation.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/04-vacuum-gap/frc2d.pin: initial state 2.8e-16, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/05-winding-resolution/fine40.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/05-winding-resolution/reference.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/05-winding-resolution/resolved40.pin: initial state 0.0e+00, residual 3.8e-15
+runs     multifluid/rmf_frc/phase3/05-winding-resolution/ring40.pin: initial state 0.0e+00, residual 3.5e-15
+runs     multifluid/rmf_frc/phase3/05-winding-resolution/rotated60.pin: initial state 0.0e+00, residual 4.1e-15
+refused  multifluid/rmf_frc/vacuum.pin: Kind twoFluidSimplifiedRMFBC
+29 decks run, 21 are refused; worst initial state 2.8e-16, worst residual over its terms 4.8e-15

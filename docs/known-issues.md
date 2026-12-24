@@ -33,6 +33,13 @@ that is where to start. (The directory *creation* path in the same file was
 rewritten separately — see the git history — but the data *reading* path was
 not.)
 
+Behind that failure there is a second one, which nobody has seen yet because
+the run does not get that far. The deck's initial condition has the statement
+`"en = pn/gm1"`, and the constant its block declares is `p2`. The check for
+undefined names refuses `pn`: given that statement, the solver's parser
+compiled on its own answers `Undefined name 'pn' in expression.` (§29 has how
+to run it). Whoever repairs the atomic data will meet it next.
+
 ---
 
 ## 2. The two-fluid slope limiter produces NaN energy
@@ -1673,4 +1680,94 @@ weights are about two thirds of what separates the two codes at P1 and P3.
 python3 specs/001-accelerated-differentiable-core/gates/G1/checks.py     # item 4: the table
 # the comparison on the formation deck (about 35 minutes, one core)
 python3 specs/001-accelerated-differentiable-core/gates/G1/developed.py WORK OUT.json
+```
+
+---
+
+## 29. Deck expressions keep state from one node to the next, and two more things the parser does
+
+An initial condition is a list of statements (`progn`) and one expression per
+component (`exprList`), evaluated at every node by the muParser 1.x that is
+vendored under `src/lib/mup`. Three things it does that the author of a deck
+would not expect. **No shipped deck depends on any of them** (the scan is at the
+end); a new deck easily could.
+
+**1. A name keeps its value from the node before.** Every name the parser has
+not seen is given a static double, set to zero once
+(`addVariable`, `src/lib/wxexprparser.cc:16-28`), and every declared constant
+is handed to the parser as a variable (`parser.DefineVar(citr->first,
+&citr->second)`, line 80), so a statement may assign to it. The statements run
+again at each node. Whatever reads its own earlier value therefore accumulates
+over the mesh, in the order the solver visits the nodes:
+
+| on `advection/advection.pin`, 1046 triangles, 3138 nodes | the initial state |
+| --- | --- |
+| `progn = ["XC = XC + 1"]`, `exprList = ["XC"]`; the deck declares `XC = 0.0` | 3138 different values, 2 to 3139 |
+| `progn = ["n = n + 1"]`, `exprList = ["n"]`; nothing declares `n` | the same |
+| `progn = ["r = q", "q = x"]`, `exprList = ["r"]` | at 3137 of the 3137 nodes after the first, the x of the node before |
+
+The check for undefined names (`wxexprparser.cc:132-175`) does not catch the
+second and third: it accepts every name that some statement assigns, wherever
+in the list that statement stands. The first node already has 2, so the
+statements have run once before it.
+
+**2. `min` and `max` drop a NaN, or keep it, by the order of their arguments.**
+Both start from their first argument and fold the rest in with `std::min` and
+`std::max` (`src/lib/mup/muParser.cpp:107-131`), which return their first
+argument when the comparison is false. A NaN in the first place survives; one
+in a later place is dropped:
+
+| on the same deck | the initial state |
+| --- | --- |
+| `max(0.0, sqrt(1 - x*x - y*y))` | 0 at each of the 620 nodes outside the unit circle, where the root is NaN |
+| `max(sqrt(1 - x*x - y*y), 0.0)` | the solver stops: `NAN/INF in initialization!` |
+
+With constant arguments it is the other way round: in the parser compiled on
+its own, `max(1, sqrt(-1))` is NaN and `max(sqrt(-1), 1)` is 1. `sign` of a NaN
+is 0 (`muParser.cpp:70`), and a comparison with a NaN is false, so `if` takes
+its third argument. A NaN that arises inside an expression can in these ways
+become an ordinary number, and the check on the initial state
+(`wxnodaldg2dmethod.cc:222`) then has nothing to see.
+
+**3. `asinh`, `acosh` and `atanh` are formulas that lose digits at small
+arguments** (`muParser.cpp:54-56`): `log(v + sqrt(v*v + 1))`,
+`log(v + sqrt(v*v - 1))` and `0.5*log((1 + v)/(1 - v))`.
+
+| on the same deck | largest relative difference from the function |
+| --- | --- |
+| `asinh(1e-9*(x + 20))` | 7.5e-9 |
+| `atanh(1e-9*(x + 20))` | 5.2e-9 |
+| `acosh(1 + 1e-9*(x + 20))` | 5.5e-13 |
+| `asinh(x + 20)` | 2.2e-16 |
+
+**What the 50 shipped decks use**: `>`, `^`, `exp`, `if`, `sin`, `sqrt` and
+`tanh`. None assigns to a constant, none uses `min`, `max`, `sign` or an inverse
+hyperbolic function, and of the 29 the new core can run none passes a NaN to
+anything that would hide it. One reads a name nothing defines:
+`multifluid/collisionalRadiative/collisonalRadiative.pin` has
+`"en = pn/gm1"` where the constant it declares is `p2`. The check for undefined
+names refuses that, as it should, in the parser compiled on its own. In the
+solver the run stops before the initial condition is reached (§1).
+
+**The new core** refuses a name that is read before anything gave it a value,
+and refuses an initial state that is not finite. In four places it does
+something else than the solver and does not say so; `gates/G2.md` of
+`specs/001-accelerated-differentiable-core/` has them with what is to be done:
+a statement that assigns to a constant is applied once, a NaN goes through
+`min`, `max`, `sign` and a comparison by NumPy's rules, `_pi = 3` is accepted
+where the solver refuses it, and the inverse hyperbolic functions are the
+accurate ones.
+
+### repro
+
+```
+G=specs/001-accelerated-differentiable-core/gates/G2
+
+# the three tables, in the solver itself (under a minute)
+APOLLO_BIN=src/build-opt/apollo python3 $G/in_the_solver.py
+
+# the solver's parser on its own (the program compiles muparser_driver.cc
+# against src/lib, outside src/), against the new core's evaluator: the scan of
+# the 50 decks, the cases by hand and 20,000 expressions at random
+python3 $G/expressions.py OUT.json --cases 20000 --seed 1
 ```

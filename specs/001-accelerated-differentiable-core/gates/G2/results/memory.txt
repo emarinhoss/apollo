@@ -1,0 +1,6 @@
+| deck | unknowns | estimate | of which arguments | results + temporaries | resident before the run | rise of resident memory while it ran | rise / (results + temporaries) | rise / estimate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| advection | 3138 | 1.0 MB | 0.5 MB | 0.6 MB | 320.9 MB | 0.8 MB | 1.38 | 0.75 |
+| pulse | 103296 | 25.2 MB | 2.7 MB | 22.5 MB | 390.9 MB | 28.8 MB | 1.28 | 1.14 |
+| vortex | 15450 | 4.5 MB | 0.6 MB | 3.9 MB | 439.6 MB | 6.0 MB | 1.53 | 1.34 |
+| formation | 647406 | 287.8 MB | 12.6 MB | 275.2 MB | 807.1 MB | 276.6 MB | 1.00 | 0.96 |

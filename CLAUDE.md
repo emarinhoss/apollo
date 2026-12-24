@@ -219,6 +219,14 @@ result. The ones that bite hardest while editing:
   or counts it, and the frames store the unfloored state. A run that is still
   going may be going on floors. At the formation deck's first frame nothing is
   within a factor 49 of one; when they first engage was not established. (§26)
+- **A deck expression can carry a value from one mesh node to the next.** A
+  `progn` statement that reads its own earlier value (`"n = n + 1"`), or assigns
+  to a constant its block declares, accumulates over the mesh in the order the
+  solver visits the nodes: 3138 different values at the 3138 nodes of the
+  advection deck. And `min` and `max` drop a NaN or keep it by the order of
+  their arguments, so `max(0.0, sqrt(...))` is quietly 0 where the root is NaN,
+  and with the arguments exchanged the run stops. No shipped deck does either;
+  a new one easily could. (§29)
 
 ## Conventions this codebase has settled on
 

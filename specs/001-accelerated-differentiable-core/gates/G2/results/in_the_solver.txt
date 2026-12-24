@@ -1,0 +1,16 @@
+the advection deck: 1046 triangles, 3138 nodes; x from -1 to 1, y from -1 to 1
+
+1. a statement that gives a declared constant a new value (XC is 0.0 in the deck)
+   progn = ["XC = XC + 1"], exprList = ["XC"]: 3138 different values at 3138 nodes, from 2 to 3139; in the order of the nodes the first five are [2.0, 3.0, 4.0, 5.0, 6.0]
+   progn = ["n = n + 1"], exprList = ["n"], a name nothing declares: 3138 different values, from 2 to 3139
+   progn = ["r = q", "q = x"], exprList = ["r"]: at 3137 of 3137 nodes after the first the value is the x of the node before
+
+2. a NaN in max: the order of the arguments decides
+   exprList = ["max(0.0, sqrt(1 - x*x - y*y))"]: 0 NaN at the 620 nodes outside the unit circle, 620 zeros there
+   exprList = ["max(sqrt(1 - x*x - y*y), 0.0)"]: the solver stops; its last line is "NAN/INF in initialization!"
+
+3. asinh, atanh and acosh by formula
+   exprList = ["asinh(1e-9*(x + 20))"]: largest relative difference from the function itself 7.5e-09
+   exprList = ["atanh(1e-9*(x + 20))"]: largest relative difference from the function itself 5.2e-09
+   exprList = ["acosh(1 + 1e-9*(x + 20))"]: largest relative difference from the function itself 5.5e-13
+   exprList = ["asinh(x + 20)"]: largest relative difference from the function itself 2.2e-16
