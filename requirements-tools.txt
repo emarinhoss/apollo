@@ -1,0 +1,2 @@
+# The prototype tool server, apollo/tools/server.py, on top of requirements-core.txt.
+mcp>=2.3,<3        # MIT
