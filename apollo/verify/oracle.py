@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from apollo.config.deck import DeckError, preprocess
+from apollo.config.deck import DeckError, from_text, preprocess
 from apollo.core.backend import require_float64
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -109,6 +109,7 @@ class Deck:
             self.inp = preprocess(copy, self.work)
         except DeckError as e:
             raise OracleError(str(e)) from None
+        self.pin = pin
         with open(self.inp) as fh:
             self.text = fh.read()
         mesh = deck_value(self.text, 'Gridname')
@@ -123,6 +124,10 @@ class Deck:
 
     def value(self, key):
         return deck_value(self.text, key)
+
+    @property
+    def configuration(self):
+        return from_text(self.text, self.pin).configuration
 
 
 class Oracle(Deck):

@@ -4,7 +4,6 @@ import dataclasses
 import tempfile
 import unittest
 
-from apollo.core.parts import part
 from apollo.core.physics.advection import Advection
 from apollo.core.physics.euler import IsentropicVortex
 from apollo.tests.parity_checks import ParityChecks
@@ -14,13 +13,6 @@ from apollo.verify import oracle, parity
 class FrozenVortex(IsentropicVortex):
     def ghost(self, q, nx, ny, x, y, t, xp):
         return self.state(x, y, 0.0, xp)
-
-
-@part()
-class SolverAdvection(Advection):
-    """The dissipation speed of wxadvectioneqn.cc."""
-    def max_speed(self, q, xp):
-        return xp.maximum(xp.abs(self.ux), xp.abs(self.uy))
 
 
 class OneSidedSpeed:
@@ -83,12 +75,8 @@ class EulerParity(ParityChecks, unittest.TestCase):
         """Ours dissipates with |(ux, uy)|, the C++ with the larger component:
         the operators differ by that speed and by nothing else."""
         case = parity.CASES['advection']
-
-        def system(o):
-            s = case.system(o)
-            return dataclasses.replace(s, equations=(
-                SolverAdvection(*dataclasses.astuple(s.equations[0])),))
-        parity.CASES['advection-as-solver'] = case._replace(system=system)
+        parity.CASES['advection-as-solver'] = case._replace(
+            system=lambda o: parity.as_solver(case.system(o)))
         self.addCleanup(parity.CASES.pop, 'advection-as-solver')
         self.check_parity('advection-as-solver', 1, defects=lambda c: {
             'the full speed': (c.disc['numpy'], dataclasses.replace(

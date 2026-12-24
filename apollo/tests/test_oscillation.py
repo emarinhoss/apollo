@@ -26,7 +26,7 @@ class Oscillation(unittest.TestCase):
     def setUpClass(cls):
         with tempfile.TemporaryDirectory() as work:
             deck = Deck(parity.CASES['formation'].pin, work)
-            system = parity.two_fluid_system(deck)
+            system = parity.configured_system(deck)
             density = float(deck.value('num_dens'))
         cls.sources = [s for s in system.sources if isinstance(s, (LorentzForce, Current))]
         currents = {s.fluid: s for s in cls.sources if isinstance(s, Current)}

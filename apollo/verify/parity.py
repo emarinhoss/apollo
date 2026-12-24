@@ -11,6 +11,7 @@ the solver's own coordinates before anything is compared.
 """
 
 import argparse
+import dataclasses
 import functools
 import os
 import re
@@ -19,9 +20,11 @@ from typing import Callable, NamedTuple
 
 import numpy as np
 
+from apollo.config import problem
 from apollo.core import backend, dg, mesh
-from apollo.core.parts import System
-from apollo.core.physics import advection, euler, phmaxwell, twofluid
+from apollo.core.parts import part
+from apollo.core.physics import euler
+from apollo.core.physics.advection import Advection
 from apollo.verify.oracle import REPO, Oracle, replace_once
 
 EXAMPLES = os.path.join(REPO, 'examples', 'unstructuredDG')
@@ -34,25 +37,26 @@ class Case(NamedTuple):
     random_state: Callable   # (rng, deck's initial state) -> state
 
 
-def _pulse_system(o):
-    return System(equations=(phmaxwell.PHMaxwell(*(float(o.value(k))
-                                                   for k in ('c0', 'chi', 'gamma'))),),
-                  boundaries={1: phmaxwell.ConductingWall()})
+@part()
+class SolverAdvection(Advection):
+    """The dissipation speed of wxadvectioneqn.cc."""
+    def max_speed(self, q, xp):
+        return xp.maximum(xp.abs(self.ux), xp.abs(self.uy))
 
 
-def _vortex_system(o):
-    return System(equations=(euler.Euler(_first(o, 'gas_gamma')),),
-                  boundaries={1: euler.IsentropicVortex(
-                      *(_first(o, k) for k in ('u0', 'v0', 'x0', 'y0', 'gas_gamma')),
-                      beta=_first(o, 'beta'))})
+def as_solver(system):
+    """The system with the solver's own dissipation speed for advection, the one
+    place where the core knowingly differs in an operator (notes/T106.md)."""
+    return dataclasses.replace(system, equations=tuple(
+        SolverAdvection(*dataclasses.astuple(e)) if type(e) is Advection else e
+        for e in system.equations))
 
 
-def _first(o, key):
-    """A number the deck may state in several blocks, all of which must agree."""
-    values = {float(v) for v in re.findall(rf'(?m)^\s*{key}\s*=\s*(\S+)\s*$', o.text)}
-    if len(values) != 1:
-        raise RuntimeError(f'{key} has the values {sorted(values)} in the deck')
-    return values.pop()
+def configured_system(o):
+    """The system of a deck by way of its configuration, on the deck's own mesh,
+    with the first boundary condition on every edge as the C++ solver has it."""
+    tags = set(np.unique(mesh.load(o.mesh_path).tag).tolist()) - {mesh.INTERIOR}
+    return problem.system(o.configuration, tags, first_everywhere=True)
 
 
 def scaled(rng, u0):
@@ -68,59 +72,8 @@ def _fluid_state(rng, u0):
     return u
 
 
-def _advection_system(o):
-    # the solver applies the first condition to every tag (notes/T102.md)
-    return System(equations=(advection.Advection(_first(o, 'ux'), _first(o, 'uy')),),
-                  boundaries={t: advection.FixedValue(_first(o, 'value')) for t in (1, 2, 3, 4)})
-
-
 SOURCES = ('lorentzElc', 'lorentzIon', 'ionCurrents', 'elcCurrents', 'ionCharge', 'elcCharge',
            'Resistivity', 'rmfAntenna')
-
-
-def block(text, name):
-    """The key = value pairs of one <name> block of a deck."""
-    m = re.findall(rf'(?s)<{name}>(.*?)</{name}>', text)
-    if len(m) != 1:
-        raise RuntimeError(f'the deck has {len(m)} blocks <{name}>, not one')
-    return dict(re.findall(r'(?m)^\s*(\w+)\s*=\s*(.*?)\s*$', m[0]))
-
-
-def two_fluid_system(o):
-    """The two-fluid system of a deck, with the sources its list enables."""
-    def numbers(name, *keys):
-        b = block(o.text, name)
-        return [float(b[k]) for k in keys]
-
-    def build(name):
-        b = block(o.text, name)
-        read = [int(c) for c in re.findall(r'\d+', b.get('InpRange', ''))]
-        to = [int(c) for c in re.findall(r'\d+', b['OutRange'])]
-        kind = b['Kind']
-        if kind == 'lorentzForces':
-            return twofluid.LorentzForce(*numbers(name, 'charge', 'mass'), read[0], read[4])
-        if kind == 'currents':
-            return twofluid.Current(*numbers(name, 'charge', 'mass', 'epsilon0'),
-                                    read[0] - 1, to[0])
-        if kind == 'charges':
-            return twofluid.Charge(*numbers(name, 'charge', 'mass', 'epsilon0', 'chi'),
-                                   read[0], to[0] - 6)
-        if kind == 'constantResistivity':
-            return twofluid.Resistivity(
-                *numbers(name, 'charge', 'me', 'mi', 'gas_gamma', 'resistivity'), read[0], read[5])
-        if kind == 'maxwellRMFAntenna':
-            conductor = float(b.get('conductor_radius', 'inf'))
-            return twofluid.RMFAntenna(
-                *numbers(name, 'frequency', 'B_rmf', 'phase', 'rise_time', 'radius', 'width'),
-                conductor, *numbers(name, 'epsilon0', 'mu0'), to[0] - 2)
-        raise RuntimeError(f'no source of the kind {kind}')
-
-    enabled = re.findall(r'\w+', o.value('Sources'))
-    return System(
-        equations=(euler.Euler(*numbers('eulerElc', 'gas_gamma')),
-                   euler.Euler(*numbers('eulerIon', 'gas_gamma')),
-                   phmaxwell.PHMaxwell(*numbers('maxwell', 'c0', 'chi', 'gamma'))),
-        boundaries={1: twofluid.ConductingWall()}, sources=tuple(build(n) for n in enabled))
 
 
 def two_fluid_state(rng, u0):
@@ -153,7 +106,7 @@ def _formation(sources=SOURCES, frames=None):
                                 f'Sources = [{", ".join(sources)}]')
         return change
     return Case(os.path.join(EXAMPLES, 'multifluid', 'rmf_frc', 'phase3', '03-formation',
-                             'formation.pin'), edit, two_fluid_system, two_fluid_state)
+                             'formation.pin'), edit, configured_system, two_fluid_state)
 
 
 def _more_frames(pattern, per_order):
@@ -169,19 +122,18 @@ def _more_frames(pattern, per_order):
 CASES = {
     'pulse': Case(os.path.join(EXAMPLES, 'maxwell', 'circularPulse', 'circularPulse.pin'),
                   _more_frames(r'^ *Output_files = 5\b.*$', {1: 5, 2: 25, 3: 100}),
-                  _pulse_system, lambda rng, u0: rng.standard_normal(u0.shape)),
+                  configured_system, lambda rng, u0: rng.standard_normal(u0.shape)),
     'vortex': Case(os.path.join(EXAMPLES, 'euler', 'isentropicVortex', 'isentropicVortex.pin'),
                    _more_frames(r'^ *Output_files = 1\b.*$', {1: 4, 2: 10, 3: 25}),
-                   _vortex_system, _fluid_state),
+                   configured_system, _fluid_state),
     # the same deck between impermeable walls
     'vortex-in-a-box': Case(
         os.path.join(EXAMPLES, 'euler', 'isentropicVortex', 'isentropicVortex.pin'),
         lambda order: lambda text: replace_once(
-            text, r'Kind = isentropicVortexBC', 'Kind = eulerWallBC'),
-        lambda o: System(equations=(euler.Euler(_first(o, 'gas_gamma')),),
-                         boundaries={1: euler.SlipWall()}), scaled),
+            text, r'Kind = isentropicVortexBC(?s:.*?)(?=</allSides>)', 'Kind = eulerWallBC\n'),
+        configured_system, scaled),
     'advection': Case(os.path.join(EXAMPLES, 'advection', 'advection.pin'),
-                      None, _advection_system, lambda rng, u0: rng.standard_normal(u0.shape)),
+                      None, configured_system, lambda rng, u0: rng.standard_normal(u0.shape)),
 }
 CASES['formation'] = _formation()
 

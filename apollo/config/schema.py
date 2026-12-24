@@ -174,6 +174,8 @@ class Configuration(Model):
     frames: Annotated[Int, Field(ge=1)]     # output frames after the first
     dt: Annotated[Real, Field(gt=0)]        # the C++ solver's first try
     cfl: Annotated[Real, Field(gt=0)]
+    integrator: Literal['ssprk104', 'ssprk33', 'rks2'] = 'ssprk104'
+    safety: Annotated[Real, Field(gt=0, le=1)] = 0.9    # of the step the bound allows
     equations: List[Equation] = Field(min_length=1)
     boundaries: List[Boundary]
     sources: List[Source] = []

@@ -128,7 +128,7 @@ def parse(text, where):
 def nearest(word, valid):
     """'; did you mean ...' and the list of what is valid."""
     close = difflib.get_close_matches(str(word), valid, 1, 0.5)
-    return (f"; did you mean '{close[0]}'?" if close else '') + f" Valid: {', '.join(valid)}"
+    return (f"; did you mean '{close[0]}'?" if close else '.') + f" Valid: {', '.join(valid)}"
 
 
 class _Reader:

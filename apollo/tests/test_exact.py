@@ -121,7 +121,7 @@ def interior(deck_test, change=lambda antenna: antenna):
     which nodes are inside the winding) for every frame."""
     with tempfile.TemporaryDirectory() as work:
         deck = Deck(ANTENNA, work)
-        system = parity.two_fluid_system(deck)
+        system = parity.configured_system(deck)
         rho, energy = float(deck.value('rho0')), float(deck.value('p0')) / float(deck.value('gm1'))
         disc = dg.cubature(mesh.load(deck.mesh_path), deck.order, system.boundaries, 'jax')
     antenna, = system.sources
@@ -164,7 +164,7 @@ class AntennaInVacuum(_shipped.TestRMFAntennaField):
         """The field is linear in the amplitude, so scaling it is a run with the
         defect; the magnitude check has to fail on it."""
         with tempfile.TemporaryDirectory() as work:
-            antenna, = parity.two_fluid_system(Deck(ANTENNA, work)).sources
+            antenna, = parity.configured_system(Deck(ANTENNA, work)).sources
         half = HalfImage(*(getattr(antenna, f.name) for f in dataclasses.fields(antenna)))
         scale = half.amplitude() / antenna.amplitude()
 
