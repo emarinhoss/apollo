@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "advection1d",
+ "mesh": "square.msh",
+ "order": 1,
+ "start": 0.0,
+ "end": 1.0,
+ "frames": 5,
+ "dt": 0.01,
+ "cfl": 0.16666666666666666,
+ "integrator": "ssprk104",
+ "safety": 0.9,
+ "equations": [
+  {
+   "kind": "phMaxwellEqn",
+   "name": "maxwell",
+   "c0": 1.0,
+   "chi": 1.0,
+   "gamma": 1.0
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "phmConductingWallBC",
+   "name": "boundary"
+  }
+ ],
+ "sources": [],
+ "limiters": [],
+ "integrals": [],
+ "initial": {
+  "constants": {
+   "XC": 0.35,
+   "YC": 0.25,
+   "pi": 3.141592653589793
+  },
+  "statements": [
+   "r = sqrt((x-XC)^2 + (y-YC)^2)",
+   "bz = exp(-r*r/(0.1*0.1))"
+  ],
+  "expressions": [
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "bz",
+   "0.0",
+   "0.0"
+  ]
+ }
+}

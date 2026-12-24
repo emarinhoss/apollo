@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "name": "advection1d",
+ "mesh": "square.msh",
+ "order": 1,
+ "start": 0.0,
+ "end": 0.5,
+ "frames": 10,
+ "dt": 10.0,
+ "cfl": 0.3333333333333333,
+ "integrator": "ssprk104",
+ "safety": 0.9,
+ "equations": [
+  {
+   "kind": "advectionEqn",
+   "name": "advection",
+   "ux": -1.0,
+   "uy": -1.0
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "gridFixedBC",
+   "name": "wall1",
+   "value": 0.0
+  },
+  {
+   "kind": "gridFixedBC",
+   "name": "wall2",
+   "value": 0.0
+  },
+  {
+   "kind": "gridFixedBC",
+   "name": "wall3",
+   "value": 0.0
+  },
+  {
+   "kind": "gridFixedBC",
+   "name": "wall4",
+   "value": 0.0
+  }
+ ],
+ "sources": [],
+ "limiters": [],
+ "integrals": [],
+ "initial": {
+  "constants": {
+   "XC": 0.0,
+   "YC": 0.0,
+   "pi": 3.141592653589793
+  },
+  "statements": [
+   "pulse = exp(-10.0*((x-XC)*(x-XC)+(y-YC)*(y-YC)))"
+  ],
+  "expressions": [
+   "pulse"
+  ]
+ }
+}

@@ -8,6 +8,7 @@ import numpy as np
 
 from apollo.config import deck, expressions, problem, schema
 from apollo.tests.test_config import EXAMPLES, formation, texts
+from apollo.tools import runs
 from apollo.verify import decks, oracle
 
 ROOT = os.path.join(EXAMPLES, 'unstructuredDG')
@@ -49,6 +50,19 @@ class Shipped(unittest.TestCase):
                                      (c.start, c.end, c.frames + 1))
                     built.append(name)
         self.assertEqual(len(built), RUNS)
+
+    def test_the_configurations_beside_the_decks(self):
+        """python3 -m apollo.verify.decks --write"""
+        kept = {p for f, _, names in os.walk(ROOT) for n in names
+                if (p := os.path.join(f, n)).endswith('.json')}
+        self.assertEqual(kept, {path for path, _ in decks.configurations().values()})
+        self.assertEqual(len(kept), RUNS)
+        for pin, (path, text) in decks.configurations().items():
+            with self.subTest(pin):
+                self.assertEqual(runs.read_configuration(path).hash(),
+                                 deck.convert(pin).configuration.hash())
+                with open(path) as fh:
+                    self.assertEqual(fh.read(), text)
 
     def test_a_built_problem_runs(self):
         c = configuration('maxwell/circularPulse/circularPulse.pin')

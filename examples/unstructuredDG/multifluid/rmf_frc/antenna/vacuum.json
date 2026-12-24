@@ -1,0 +1,92 @@
+{
+ "version": 1,
+ "name": "vacuum",
+ "mesh": "vacuumDisc.msh",
+ "order": 1,
+ "start": 0.0,
+ "end": 3e-07,
+ "frames": 12,
+ "dt": 0.01,
+ "cfl": 0.3333333333333333,
+ "integrator": "ssprk104",
+ "safety": 0.9,
+ "equations": [
+  {
+   "kind": "eulerEqn",
+   "name": "eulerElc",
+   "gas_gamma": 1.66666666667,
+   "minPressure": 1e-30,
+   "minDensity": 1e-30
+  },
+  {
+   "kind": "eulerEqn",
+   "name": "eulerIon",
+   "gas_gamma": 1.66666666667,
+   "minPressure": 1e-30,
+   "minDensity": 1e-30
+  },
+  {
+   "kind": "phMaxwellEqn",
+   "name": "maxwell",
+   "c0": 3000000.0,
+   "chi": 1.0,
+   "gamma": 1.0
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "twoFluidConductingWallBC",
+   "name": "wall"
+  }
+ ],
+ "sources": [
+  {
+   "kind": "maxwellRMFAntenna",
+   "name": "rmfAntenna",
+   "frequency": 795000.0,
+   "B_rmf": 0.005,
+   "phase": 0.0,
+   "rise_time": 1e-07,
+   "radius": 0.036,
+   "width": 0.005,
+   "epsilon0": 8.841941282883074e-08,
+   "mu0": 1.2566370614359173e-06,
+   "conductor_radius": 0.05,
+   "OutRange": [
+    12
+   ]
+  }
+ ],
+ "limiters": [],
+ "integrals": [],
+ "initial": {
+  "constants": {
+   "gm1": 0.6666666666700001,
+   "rho0": 1e-20,
+   "p0": 1e-20
+  },
+  "statements": [
+   "energy = p0/gm1"
+  ],
+  "expressions": [
+   "rho0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "energy",
+   "rho0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "energy",
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0",
+   "0.0"
+  ]
+ }
+}

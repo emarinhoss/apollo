@@ -1,6 +1,7 @@
 """Every shipped deck the core can run, against the frozen C++ solver.
 
     python3 -m apollo.verify.decks [--only TEXT] [--jobs 4] [--work DIR]
+    python3 -m apollo.verify.decks --write      # their configurations, beside them
 
 For each deck: the initial state, and the residual at that state and at a random
 one, at a time when the antenna is on, on the deck's own mesh and at its own
@@ -12,6 +13,7 @@ refuses is listed with the reason.
 import argparse
 import concurrent.futures
 import glob
+import json
 import os
 import tempfile
 
@@ -68,12 +70,38 @@ def _line(pin, parent):
     return f'runs     {name}: initial state {state:.1e}, residual {residual:.1e}', state, residual
 
 
+def beside(pin):
+    """Where the converted configuration of a deck is kept."""
+    return os.path.splitext(pin)[0] + '.json'
+
+
+def configurations():
+    """{deck: (path of its configuration, the text that belongs there)}."""
+    found = {}
+    for pin in shipped():
+        c = deck.convert(pin).configuration
+        try:
+            problem.check(c)
+        except problem.Unsupported:
+            continue
+        found[pin] = beside(pin), json.dumps(c.canonical(), indent=1) + '\n'
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--only', default='', help='decks whose path contains this')
+    ap.add_argument('--write', action='store_true',
+                    help='write the configurations and compare nothing')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--work')
     a = ap.parse_args()
+    if a.write:
+        for path, text in configurations().values():
+            with open(path, 'w') as fh:
+                fh.write(text)
+            print(os.path.relpath(path, parity.EXAMPLES))
+        return
     pins = [p for p in shipped() if a.only in os.path.relpath(p, parity.EXAMPLES)]
     with concurrent.futures.ProcessPoolExecutor(a.jobs) as pool:
         lines = []
