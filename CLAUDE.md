@@ -28,6 +28,33 @@ What that changes for anyone working here:
 - **Implementation stops at each milestone gate** for review. Do not start the
   next milestone on your own.
 
+## GPU runs happen on Colab, driven from a session like this one
+
+This container has no GPU. The redesign's GPU evidence is produced on the
+owner's Google Colab subscription, with Google's `colab` command-line tool run
+from the session. `.claude/skills/colab-runtime/` holds the procedure that
+worked on 2026-12-24 and the two scripts it uses: a sign-in in two steps, and a
+helper that runs a long job detached on the Colab machine and copies its files
+back. What cost an afternoon that day:
+
+- **A sign-in left waiting dies with the container.** The container was
+  restarted while the owner fetched the one-time code, and a code works only
+  with the link it came from. The skill's sign-in keeps the pending half in a
+  file instead of a process.
+- **Each Colab machine has an address of its own**, which the environment must
+  allow before anything can run there, and Colab takes back a GPU machine that
+  nothing is connected to: one was gone after about 20 minutes. Either
+  `*.prod.r.colab.dev` is in the environment's allowed domains, which only the
+  owner can add, or the owner answers the card for that machine's address
+  within about 15 minutes.
+- **The card you ask for may not be there.** That day Colab refused every
+  request for an L4, an A100 and a G4, and granted a T4 in 3 seconds
+  (`specs/001-accelerated-differentiable-core/evidence/probe/results/colab-requests-2026-12-24.txt`).
+
+`specs/001-accelerated-differentiable-core/evidence/probe/colab_probe.py` is
+the job that produced the GPU probe's result, and `judge.py` beside it scores a
+result file against the bars of `research.md` §6.
+
 ## Build and test
 
 ```bash

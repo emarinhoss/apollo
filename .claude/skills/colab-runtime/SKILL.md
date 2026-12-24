@@ -1,0 +1,157 @@
+---
+name: "colab-runtime"
+description: "Run a program on a Google Colab machine (GPU or CPU) from a cloud session with Google's colab command-line tool: sign in without a browser, start a machine, run a long job detached, copy the results back, stop the machine. Use when the user asks to run something on Colab, on a Colab GPU, with the Colab CLI, or says colab-runtime."
+---
+
+# colab-runtime
+
+Run a program on a Colab machine from a session that has no browser, and bring its files back.
+
+The two scripts are in the `scripts` folder beside this file. Paths below are relative to this file's folder, and `$SCRATCH` stands for the session's scratchpad folder.
+
+Not for a notebook a person will run by hand in the browser, and not for Hugging Face Jobs.
+
+## What is known to work
+
+Checked on 24 December 2026 with `google-colab-cli` 0.8.1, from a cloud session behind the session proxy.
+
+- **The whole route**: sign-in, a machine in 4 seconds, code run on it, a 17-minute job run detached on a T4, files copied back, machine stopped. Commands to the machine's kernel are WebSocket traffic and they do pass the session proxy.
+- **Sign-in survives restarts.** The token is kept in `~/.local/share/python_keyring/keyring_pass.cfg` and was still valid after three restarts of the session's container.
+- **Machine types** the owner's subscription may ask for: `T4`, `L4`, `A100`, `G4` (and no `--gpu` for a CPU machine). Only the T4 and the CPU machine were granted on the day of the test.
+- **Cost seen**: CPU machine 0.08 compute units an hour, T4 1.32 an hour. A CPU machine for 52 minutes and two T4 machines for about 50 minutes together took the balance from 200.00 to 198.94. Read the rate from `colab usage` once the machine exists; do not quote these for another type.
+- **The machine**: Python 3.13, JAX 0.11.1 and git were there, and JAX saw the T4 with nothing installed. It reaches GitHub and PyPI.
+
+Do not spend time on these, which failed when tested in December 2026:
+
+- **Leaving a process waiting for the sign-in code.** The tool's own sign-in prints a link and waits on its terminal. The container was restarted while the owner fetched the code, the process died, and the code could not be used ("Invalid code verifier"). `scripts/signin.py` splits the sign-in into two short steps and keeps the pending part in a file.
+- **Leaving a machine unattended while an approval card waits.** One T4 with nothing connected was gone when its card was answered after 29 minutes; by the units it had used it lasted about 20. Another was still there after 12 minutes. The container is stopped while a card waits, so nothing here can keep the machine alive. See step 4.
+- **A second GPU machine while one is held.** Refused at once with "Allocation refused (precondition failed)". Stop the first one.
+- **L4, A100 and G4.** Every request failed with HTTP 503 after 30 seconds, eight times each for the L4 and the A100 over two hours, while a T4 and a CPU machine were granted in 3 seconds. The tool's message suggests accepting the Terms of Service; the account had used Colab before, so that was not the cause. Whether the browser would have been given one at the same moment was not tested: the owner can check under Runtime, Change runtime type. Try another type, or try again later with `COLAB_CLI_ASSIGN_RETRIES=0` so that one attempt takes 30 seconds and not 3 minutes.
+- **The Drive API through the proxied Google credential** (`curl https://www.googleapis.com/drive/v3/...`): HTTP 403, `ACCESS_DENIED`. Use the Google Drive connector tools for Drive.
+- **`colab auth` and `colab drivemount` for the tool's own sign-in.** They sign the *machine* in to Google Cloud or mount Drive on it. They are not the tool's sign-in.
+
+## Steps
+
+### 1. Check the network
+
+The tool talks to two kinds of host.
+
+| Host | What for | How it gets allowed |
+|---|---|---|
+| `colab.research.google.com` | start, list and stop machines | `update_environment`, one approval card, once |
+| `8080-<machine>-<x>.<region>.prod.r.colab.dev` | run code and copy files on one machine | see step 4 |
+
+Google's sign-in hosts (`oauth2.googleapis.com` and others under `googleapis.com`) are in the default list when the environment's "Allow package managers" box is ticked.
+
+Call `get_environment` first. If `*.prod.r.colab.dev` is already in the allowed hosts, step 4 needs no card.
+
+### 2. Install the tool
+
+```bash
+python3 -m venv "$SCRATCH/colab-env"
+"$SCRATCH/colab-env/bin/pip" install -q google-colab-cli keyrings.alt
+export COLAB="$SCRATCH/colab-env/bin/colab"
+```
+
+`keyrings.alt` gives the tool a keyring that works without a desktop. Without it the tool asks for a new code on every command.
+
+Run every `colab` command from `/tmp` or another folder that holds none of your own Python files.
+
+### 3. Sign in
+
+```bash
+"$SCRATCH/colab-env/bin/python" scripts/signin.py status     # already signed in? then skip this step
+"$SCRATCH/colab-env/bin/python" scripts/signin.py start      # prints PKCE: yes, and LINK: ...
+```
+
+Give the owner the link. Tell them, in a few lines:
+
+- to open it with the Google account that has the Colab subscription, and approve
+- that Google then shows a one-time code, and that you need that code
+- what the approval covers: Colab, Google Cloud, Drive files the tool creates, their email and profile
+- that the code works once and only together with a file kept on this machine (this is what `PKCE: yes` means; if the script prints `PKCE: NO`, stop and do not ask for the code)
+- that the sign-in is stored in plain text in this session's container only, and that they can remove it under third-party access in their Google account
+
+When the code arrives:
+
+```bash
+printf '%s\n' 'THE-CODE' | "$SCRATCH/colab-env/bin/python" scripts/signin.py finish   # SIGNED IN: ...
+```
+
+If Google refuses the code, run `start` again and send the new link. A code never works with a link other than the one it came from.
+
+### 4. Start a machine and get its address allowed
+
+Say what the run will cost before the first machine: the type, the expected time, and the balance from `colab usage`. The owner asking for a Colab run is the approval for that run; a larger or different run is a new question.
+
+```bash
+cd /tmp
+"$COLAB" usage                                   # balance, and the types the account may use
+COLAB_CLI_ASSIGN_RETRIES=0 timeout 120 "$COLAB" new -s NAME --gpu T4     # "Session READY." in about 4 s
+python3 -I -c "import json,os; d=json.load(open(os.path.expanduser('~/.config/colab-cli/sessions.json'))); print(d['NAME']['url'])"
+```
+
+The last line prints the machine's own address. That file also holds the machine's access token: print the `url` field only.
+
+If `*.prod.r.colab.dev` is not allowed in the environment, the address needs a card now:
+
+1. Call `get_environment`, then `update_environment` with the exact host in `add_allowed_hosts`. Remove the hosts of machines that are gone in the same call. The last machine's address stays in the list when the work ends: tell the owner, and remove it with the next change.
+2. **Before the call, tell the owner that the card must be answered within about 15 minutes**, because Colab takes back a machine that nothing is connected to. If the card waits longer, the machine is gone when you come back: `colab sessions` says "No active sessions found", and you start again with a new machine and a new card.
+3. `update_environment` refuses a pattern such as `*.prod.r.colab.dev`. Only the owner can add it, in the environment's settings (the environment menu in the session's title bar, Edit, Network access, Allowed domains). With it there are no cards and no time limit. Recommend it when more than one machine is expected.
+
+### 5. Run the job
+
+Short code, which ends within the time limit you give:
+
+```bash
+timeout 150 "$COLAB" exec -s NAME -f short.py --timeout 120
+```
+
+Always put an outer `timeout` around `colab`, a little longer than `--timeout`. `--timeout` counts seconds without output, and its default is 30.
+
+A job of minutes or hours runs as its own process on the machine:
+
+```bash
+bash scripts/vm_job.sh start NAME job.py [ARGS...]    # uploads job.py, starts it, returns at once
+bash scripts/vm_job.sh poll  NAME                     # end of its log, then RUNNING or STOPPED <status>
+bash scripts/vm_job.sh wait  NAME 3000                # one line a minute until it stops
+```
+
+- The job's output is in `/content/job.log` on the machine, its exit status in `/content/job.status`.
+- `STOPPED 0` means the job ended well. `STOPPED without a status` means it was killed or never started.
+- A single poll can fail with "Connection was lost". The next one works.
+- Poll every few minutes. The job that worked was polled every one to three minutes; the other session kept its machines with one small `colab exec` every five.
+- `wait` ends with status 3 if the job is still running at the limit, and 4 if the machine is gone. Do not pipe it into `tail` or `cut` when you want to watch it: the pipe holds the lines back until the end.
+- Make the job print its own last line (`DONE <files>` or `FAILED <why>`), and write its result files as it goes. Copy a result file back as soon as the log says it is written, so that a lost machine costs only what was still running.
+
+A public repository is cloned by the job itself, on the machine. Do not upload a checkout file by file.
+
+### 6. Copy the results back
+
+```bash
+bash scripts/vm_job.sh fetch NAME /content/path/on/machine.json local/path.json
+```
+
+One file per call. For many files, make the job pack them into one archive first. Open what comes back as data, not as code.
+
+### 7. Stop the machine and check
+
+```bash
+timeout 120 "$COLAB" stop -s NAME
+"$COLAB" sessions        # "No active sessions found on server."
+"$COLAB" usage           # Usage rate: 0.00/hr
+```
+
+Colab bills for as long as the machine exists, whether a job runs on it or not. A machine that is not stopped keeps spending compute units until Colab takes it back. Report the balance before and after.
+
+When the work is finished, run `"$COLAB" logout` unless the owner asked to keep the sign-in for a later run, and say which you did.
+
+## Google Drive on the machine
+
+Not needed to bring back a few files: step 6 does that. Drive is for a queue or for results too large to copy.
+
+This part worked in another session in November 2026 and was not run again in December:
+
+- `colab drivemount -s NAME` prints a second Google link. The owner approves it; there is no code. The command then waits for Enter on its standard input.
+- If the command then fails with a timeout after "Credentials propagated", mount from the machine instead: run `from google.colab import drive; drive.mount('/content/drive', timeout_ms=300000)` with `colab exec ... --timeout 330`.
+- The approval is needed again on every new machine.
