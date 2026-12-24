@@ -46,14 +46,30 @@ back. What cost an afternoon that day:
   nothing is connected to: one was gone after about 20 minutes. Either
   `*.prod.r.colab.dev` is in the environment's allowed domains, which only the
   owner can add, or the owner answers the card for that machine's address
-  within about 15 minutes.
-- **The card you ask for may not be there.** That day Colab refused every
-  request for an L4, an A100 and a G4, and granted a T4 in 3 seconds
+  within about 15 minutes. The owner added the pattern to the `apollo`
+  environment that evening, and a new machine was then reachable at once.
+- **The card you ask for may not be there, and one refusal is not the
+  answer.** That day Colab refused an L4 nine times running over three hours
+  and then granted one on three of the next seven requests, every answer
+  taking 30 seconds. It refused an A100 all fourteen times, and granted a T4
+  in 3 seconds whenever one was asked for
   (`specs/001-accelerated-differentiable-core/evidence/probe/results/colab-requests-2026-12-24.txt`).
+- **A lost connection can make an old job look like the new one.** Twice the
+  call that starts a job ended with "Connection was lost". The second time
+  the files of the job before it were still on the machine, and the next poll
+  reported that job's `STOPPED 0` for a job that had never begun. The helper
+  now gives each job an id, starts it at most once however often it has to
+  ask, and prints the id with every poll.
 
 `specs/001-accelerated-differentiable-core/evidence/probe/colab_probe.py` is
 the job that produced the GPU probe's result, and `judge.py` beside it scores a
-result file against the bars of `research.md` §6.
+result file against the bars of `research.md` §6. `core_pieces.py`, in the
+same folder, says where one right-hand side of the real core spends its time
+on the device it is run on, a CPU included, and times a step with the
+operator written in other ways. Read `research.md` §6 before changing how the
+operator puts its arrays together: what is faster on one card is slower on
+another, and a time for the right-hand side alone does not rank two forms the
+way a step does.
 
 ## Build and test
 

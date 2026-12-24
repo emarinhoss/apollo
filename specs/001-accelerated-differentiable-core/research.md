@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4, the one GPU Colab would grant that day: (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
+| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4 and, later that day, on an L4: on both, (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. An A100 was refused every time it was asked for. The same day's measurements say where the real core's right-hand side spends its time on each device, and give a form of it with which the formation step on the L4 is 0.0292 s, measured, where the core's is 0.0455 and the headline of SC-005 needs 0.036; the core does not have that form (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -42,11 +42,17 @@ Three kinds of statement appear here and are kept apart:
    GPU.** On the CPU the JAX operator becomes memory-bound above about 10⁴
    triangles and batching does not pay. A GPU run of the committed benchmark
    settles it in minutes, against a bar written down here in advance (§6).
-   *Measured on 2026-12-24, on a Colab T4:* the same answers as on the CPU to
-   round-off, a right-hand side in 0.57 ms where the bar allows 2.4, and no
-   gain from batching, because one run already fills that card. The real core
-   is another matter: its formation step takes 0.147 s there, four times what
-   the headline of SC-005 needs (§6).
+   *Measured on 2026-12-24, on a Colab T4 and an L4:* the same answers as on
+   the CPU to round-off, a right-hand side in 0.57 and 0.22 ms where the bar
+   allows 2.4, and no gain from batching, because one run already fills either
+   card. The real core is another matter: its formation step takes 0.147 s on
+   the T4 and 0.046 s on the L4, 4.1 and 1.3 times what the headline of SC-005
+   needs. Part of that distance is in how the operator puts its arrays
+   together and takes its products, and not in the cards: written another
+   way, and giving the same numbers to round-off, it steps in 0.029 s on the
+   L4, which is inside the headline, and in 0.076 s on the T4, which is twice
+   it. These are measured candidates, the best form differs from one device
+   to the next, and the core has none of them yet (§6).
 7. **The discretization stays; the time integrator changes.** The C++ default
    amplifies every undamped oscillation; SSPRK(10,4) does not, and costs the
    same per unit of simulated time (§7).
@@ -351,74 +357,245 @@ floor, and at 1.1 million, which shows the asymptote; and single precision
 beside double, because the L4's double-precision arithmetic is reported at
 1/64 of its single†.
 
-**The result, 2026-12-24: go, with (c) failed.** One GPU could be had that
-day: a Tesla T4 on Colab (driver 580.82.07, 15 GB), with the JAX 0.11.1 that
-Colab ships, which saw the card with nothing installed. An L4 and an A100 were
-each asked for seven times between 16:34 and 18:39 UTC while no other GPU was
-held, and a G4 once, and Colab answered every one of those requests with HTTP
-503 after 30 seconds, while it granted a T4 in 3
-(`evidence/probe/results/colab-requests-2026-12-24.txt`). The run was made
+**The result, 2026-12-24: go, with (c) failed, on two cards.** The first GPU
+Colab would grant that day was a Tesla T4 (driver 580.82.07, 15 GB), with the
+JAX 0.11.1 that Colab ships, which saw the card with nothing installed. An L4
+and an A100 were each asked for nine times between 16:34 and 19:45 UTC while
+no other GPU was held, and a G4 twice, and Colab answered every one of those
+requests with HTTP 503 after 30 seconds, while it granted a T4 in 3. From
+19:49 an L4 (23 GB, the same driver and JAX) was granted on three of seven
+requests, each answer taking 30 seconds. An A100 was refused five more times
+and was never granted
+(`evidence/probe/results/colab-requests-2026-12-24.txt`). The runs were made
 from a session with no browser by `evidence/probe/colab_probe.py`, which does
-the notebook's steps, at commit 5672ce7. `python3 judge.py
-results/gpu-Tesla-T4.json results/gpu-Tesla-T4-core-estimate.json` reads the
-bars off the file:
+the notebook's steps, at commit 5672ce7 on the T4 and 38c7b0f on the L4; no
+file of the core or of the benchmark differs between the two. `python3
+judge.py results/gpu-<card>.json results/gpu-<card>-core-estimate.json` reads
+the bars off a card's files:
 
-| | on the T4 | bar | |
-| --- | --- | --- | --- |
-| (a) JAX against NumPy, the worst of five mesh sizes | 4.8e-16 | 1e-12 | pass |
-| (a) a batched member against itself alone | 0 | 1e-12 | pass |
-| (a) reverse against forward gradient | 2.8e-15 | 1e-9 | pass |
-| (a) reverse gradient against differences | 1.8e-10 | 1e-6 | pass |
-| (b) one right-hand side inside the loop, 17,216 triangles | 0.567 ms | 2.4 ms | pass |
-| (c) sixteen members against one, 17,216 triangles | 22.5 times as long | 4 times | **fail** |
+| | on the T4 | on the L4 | bar | |
+| --- | --- | --- | --- | --- |
+| (a) JAX against NumPy, the worst of five mesh sizes | 4.8e-16 | 4.8e-16 | 1e-12 | pass |
+| (a) a batched member against itself alone | 0 | 4.7e-15 | 1e-12 | pass |
+| (a) reverse against forward gradient | 2.8e-15 | 2.7e-15 | 1e-9 | pass |
+| (a) reverse gradient against differences | 1.8e-10 | 1.8e-10 | 1e-6 | pass |
+| (b) one right-hand side inside the loop, 17,216 triangles | 0.567 ms | 0.216 ms | 2.4 ms | pass |
+| (c) sixteen members against one, 17,216 triangles | 22.5 times as long | 26.3 times as long | 4 times | **fail** |
 
-By the rule above that is (a) with (b) only: go, and batched throughput becomes
-a measured-optimisation task (T503).
+By the rule above that is (a) with (b) only, on both cards: go, and batched
+throughput becomes a measured-optimisation task (T503).
 
-What the same file says about (c), and what it does not:
+What the same files say about (c), and what they do not:
 
-- **One run already fills a T4.** Inside the loop a right-hand side costs 34,
-  33, 38, 39 and 41 ns per triangle at 4,304, 17,216, 68,864, 275,456 and
-  1,101,824 triangles. The fixed cost per kernel launch that this section
-  expected to dominate the small sizes is not seen: the cost is in proportion
-  to the work from the smallest mesh up. Sixteen members are then sixteen
-  runs' work on a card with no idle share, and took the time of 22.5 runs;
-  sixty-four took the time of 91. Batching multiplies this card's throughput
-  by 0.71.
-- **Whether a larger card has room is not measured.** Nothing here says that
-  (c) passes on an L4 or an A100, and nothing says that it fails.
+- **One run already fills either card.** Inside the loop a right-hand side
+  costs 34, 33, 38, 39 and 41 ns per triangle on the T4 at 4,304, 17,216,
+  68,864, 275,456 and 1,101,824 triangles, and 19, 13, 15, 21 and 20 on the
+  L4. The fixed cost per kernel launch that this section expected to dominate
+  the small sizes is not seen on the T4, where the cost is in proportion to
+  the work from the smallest mesh up. On the L4 the smallest mesh does cost
+  half as much again per triangle as the next, and above 17,216 triangles the
+  cost per triangle is higher again. Sixteen members are then sixteen runs'
+  work on a card with no idle share: they took the time of 22.5 runs on the
+  T4 and of 26.3 on the L4, and sixty-four took the time of 91 and of 94.5.
+  Batching multiplies the T4's throughput by 0.71 and the L4's by 0.61.
+- **A batch costs what one mesh of the same size costs.** On the L4 a single
+  run on 275,456 triangles, sixteen times 17,216, takes 27.5 times as long as
+  the run on 17,216, and sixteen members of 17,216 take 26.3 times as long as
+  one. On the T4 the two figures are 19.0 and 22.5.
+- **With a member small enough, batching gains a little.** The same benchmark
+  with the smallest mesh as the member
+  (`results/gpu-NVIDIA-L4-batch-4304.json`): on the L4 four members of 4,304
+  triangles go through 1.71 times as many member-steps in a second as one,
+  sixteen 1.33 times, and sixty-four 0.75 times. The most is had where the
+  batch is as large as the mesh this card takes best. The formation mesh,
+  11,989 triangles of 18 components, has 1.6 times the unknowns of that mesh.
+- **An A100 has not been measured.** Nothing here says that (c) passes there,
+  and nothing says that it fails.
 - Single precision is 3.1 times faster than double at 17,216 triangles and 3.6
-  times at 1.1 million on this card, for one right-hand side called singly.
-  Why it is that, and neither more nor less, was not measured.
-- The reverse gradient through 1,000 steps costs 7.3 forward runs and 1,057 MB
-  of temporaries with checkpointing. The most memory in use on the card at any
-  time in the benchmark, as JAX reports it, was 2,496 MB.
+  times at 1.1 million on the T4, and 1.9 and 1.5 times on the L4, where it is
+  3.9 times at 68,864; all for one right-hand side called singly. Why it is
+  that, and neither more nor less, was not measured.
+- The reverse gradient through 1,000 steps costs 7.3 forward runs on the T4
+  and 9.2 on the L4, and 1,057 and 1,064 MB of temporaries with checkpointing.
+  The most memory in use on the card at any time in the benchmark, as JAX
+  reports it, was 2,496 MB and 2,126 MB.
 
-**The number without a bar, which matters more.** The same session timed the
+**The number without a bar, which matters more.** The same sessions timed the
 real core with `python3 -m apollo estimate`, three times for each deck. The
-command takes its time per step inside the compiled loop a run uses; no run on
-a GPU has yet been timed against it (`gates/G2.md` §7).
+command takes its time per step inside the compiled loop a run uses.
 
 | | seconds per step | one right-hand side, at ten a step | against the probe |
 | --- | --- | --- | --- |
-| formation deck: two-fluid, 11,989 triangles, 647,406 unknowns | 0.1467 (0.1462 to 0.1480) | 14.7 ms, 22.7 ns per unknown | 16.5 times the probe's 1.37 ns per unknown at 17,216 triangles. One CPU core: 2.5 to 2.9 times |
-| pulse deck: Maxwell, 4,304 triangles | 0.0112 | 1.12 ms | 7.6 times the probe's 0.146 ms on the same mesh. One CPU core: 2.5 times |
+| formation deck: two-fluid, 11,989 triangles, 647,406 unknowns, on the T4 | 0.1467 (0.1462 to 0.1480) | 14.7 ms, 22.7 ns per unknown | 16.5 times the probe's 1.37 ns per unknown at 17,216 triangles. One CPU core: 2.5 to 2.9 times |
+| the same on the L4 | 0.0458 (0.0454 to 0.0463) | 4.58 ms, 7.1 ns per unknown | 13.6 times the probe's 0.52 ns per unknown |
+| pulse deck: Maxwell, 4,304 triangles, on the T4 | 0.0112 | 1.12 ms | 7.6 times the probe's 0.146 ms on the same mesh. One CPU core: 2.5 times |
+| the same on the L4 | 0.00195 | 0.195 ms | 2.3 times the probe's 0.083 ms |
 
 - **The formation run to 1.73 periods, 67,700 steps, would take 2.76 hours on
-  this card.** That is 5.0 times faster than the 13.8 hours of §2, where SC-005
-  asks for 20: the headline needs 0.036 s per step and the T4 takes 4.0 times
-  that, or 2.0 times if the step can be doubled (`gates/G1.md` §5).
+  the T4 and 52 minutes on the L4.** That is 5.0 and 16.0 times faster than
+  the 13.8 hours of §2, where SC-005 asks for 20. The headline needs 0.036 s
+  per step: the T4 takes 4.1 times that and the L4 1.27 times, or 2.0 and
+  0.63 times if the step can be doubled (`gates/G1.md` §5).
 - **A GPU does not keep the proportion a CPU shows.** `gates/G1.md` §5 warned
   that the probe could pass and the headline stay out of reach, and gave 9 to
   11 ms for the real right-hand side on a card that just cleared the bar, if
   the GPU kept the CPU's proportion between the real operator and the probe's.
   The T4 clears the bar four times over and the real right-hand side costs
   14.7 ms: 26 times the probe's 0.567 ms, where one CPU core shows 3.9 to 4.6.
+  On the L4 it costs 4.58 ms, 21 times the probe's 0.216.
   *Estimated:* at the CPU's proportion the T4 would take 2.2 to 2.6 ms, a step
   of 0.022 to 0.026 s, which is inside the 0.036 the headline needs.
 - **So the distance to the headline is in the core's operator on a GPU before
-  it is in the card.** Where that factor of about six goes has not been
-  measured. It is what T305 and T306 have to find.
+  it is in the card.** Where it goes is measured below.
+- **The estimate against a run, on both cards.**
+  `evidence/probe/timed_runs.py` ran the pulse deck to its end three times
+  with `python3 -m apollo run`, which makes its estimate and then runs. On
+  the L4 the 1,045 steps took 2.59 to 2.60 s where the estimates said 6.48
+  to 6.54: the runs took 0.40 of their estimates. On the T4 they took 12.7 to
+  13.0 s against 16.6 to 17.2: 0.74 to 0.78. On this container's CPU the same
+  script gave 0.96 to 0.99, and the step count was exact everywhere. The
+  steps are right: at the time per step the estimate measured they come to
+  2.03 s on the L4 and 12.0 to 12.3 s on the T4, and each run took 0.6 to 0.8
+  s more than that. What is wrong is the compiler's share, 4.5 s on the L4
+  and 4.4 to 5.2 s on the T4, which the estimate adds and the run did not
+  spend. The estimate compiles the loop of the run's first interval itself,
+  to read its memory, and a run in the same process uses that loop again:
+  on this container's CPU the first call of that loop after an estimate cost
+  0.4 s more than the calls after it, where a loop one step longer cost 1.7 s
+  more, the same loop with no estimate before it 1.8 s, and the estimate
+  counted 1.5 s for the compiler (`evidence/probe/compile_reuse.py`; not run
+  on a card). So the share is paid once, before the run's clock starts, and
+  counted in the estimate the run is scored against. On a run of hours it is
+  nothing, and on the short runs of a notebook it is the whole error. The
+  formation deck has not been run on a GPU: that is T305. The memory
+  `estimate` names for that deck is 211 MB in the T4's file and 155 MB in the
+  L4's, and neither was compared with what the card itself reports (T301).
+
+**Where the real core's right-hand side spends its time, and a form of it that
+is faster.** Measured the same day. `evidence/probe/core_pieces.py` takes
+`Cubature.rhs` apart at the seams its own source has and times each piece,
+and the whole, inside a compiled loop, on the state the deck reaches after 20
+steps. It times the whole operator written in other ways too, and before any
+time is taken each of them has to give `Cubature.rhs` itself, to 1e-12 of the
+size of each component's terms: the worst difference in the five files is
+2.4e-16. (Over the largest value of the right-hand side itself, which is
+what is left where large terms cancel, the worst is 2.1e-12, for the products
+taken by columns; the files keep both figures and only the first has a
+bound.) Then it times a step: the driver's own compiled loop, compiled again
+with one of the forms standing where it calls `Cubature.rhs`. For the core's
+own form that step is 0.0455 s on the L4 and 0.1450 s on the T4, where
+`estimate` had said 0.0458 and 0.1467. Twenty-nine defects were planted in
+the program, in its forms and in how it times a step. Twenty-eight stopped
+it. The other was in a line that nothing called, and the line was taken out.
+No defect was planted in the form called `finished arrays`.
+`python3 judge.py --pieces results/<device>-core-pieces.json` prints a file,
+and refused each of ten files spoiled for it.
+
+The formation deck on three devices. One right-hand side inside the loop, in
+ms, and one step of `ssprk104` in the driver's loop, in seconds; in brackets,
+the share of the core's own form on that device. The CPU's column is the
+second of three runs of the program:
+
+| one right-hand side, ms | L4 | T4 | four CPU threads |
+| --- | --- | --- | --- |
+| `Cubature.rhs`, as the core has it | 5.26 | 16.17 | 62.69 |
+| the pieces put together again | 5.26 (1.00) | 16.18 (1.00) | 61.60 (0.98) |
+| products taken column by column | 8.07 (1.53) | 11.09 (0.69) | 78.40 (1.25) |
+| sources added up component by component | 5.32 (1.01) | 17.03 (1.05) | 55.66 (0.89) |
+| sources put together component first | 3.64 (0.69) | 14.50 (0.90) | 55.90 (0.89) |
+| component first in what the physics makes | 3.08 (0.59) | 16.20 (1.00) | 64.80 (1.03) |
+| the same, sources by component | 3.02 (0.57) | 16.81 (1.04) | 59.06 (0.94) |
+| component first throughout | 2.82 (0.54) | 13.17 (0.81) | 59.45 (0.95) |
+| **component first throughout, sources by component** | 2.76 (0.52) | 13.20 (0.82) | 49.02 (0.78) |
+| component first throughout, products by columns | 2.75 (0.52) | 15.94 (0.99) | 74.15 (1.18) |
+| component first throughout, sources by component, products by columns | 2.49 (0.47) | 13.94 (0.86) | 48.85 (0.78) |
+| `Cubature.rhs` with every array finished before it is put together | 4.97 (0.94) | 17.18 (1.06) | 125.3 (2.00) |
+
+| one step, s | L4 | T4 | four CPU threads |
+| --- | --- | --- | --- |
+| as the core has it | 0.0455 | 0.1450 | 0.535 |
+| products taken column by column | 0.0713 (1.57) | 0.0862 (0.59) | 0.454 (0.85) |
+| **component first throughout, sources by component** | 0.0292 (0.64) | 0.1224 (0.84) | 0.470 (0.88) |
+| the same, products by columns | 0.0351 (0.77) | 0.0760 (0.52) | 0.672 (1.26) |
+
+The pulse deck (Maxwell alone, 4,304 triangles, 8 components, no sources),
+steps only:
+
+| one step, s | L4 | T4 | four CPU threads |
+| --- | --- | --- | --- |
+| as the core has it | 0.00195 | 0.0116 | 0.0545 |
+| products taken column by column | 0.00214 (1.10) | 0.00543 (0.47) | 0.0257 (0.47) |
+| component first throughout | 0.00247 (1.27) | 0.0172 (1.48) | 0.0351 (0.64) |
+| the same, products by columns | 0.00468 (2.40) | 0.00679 (0.58) | 0.0322 (0.59) |
+
+- **On the L4 the time is in how an array over the whole state is put
+  together.** The eight sources, timed alone with their product, cost 3.0 of
+  the 5.3 ms. Each is a few multiplications, yet each costs 0.19 to 0.72 ms
+  alone with its product, and the cheapest, one multiplication into one
+  component, costs as much as interpolating the whole state (0.20 ms). Put
+  together with the component as the first index of the array, and not the
+  last as the core has it, the same eight with the same product cost 0.54 ms.
+  Adding them up component by component first, and then putting them together
+  with the component last, changes nothing (3.1 ms). On an array of the size
+  of the state at the cubature points the card does a multiplication and an
+  addition in 0.10 ms.
+- **Carried through the whole operator, that halves the right-hand side on the
+  L4.** With the component first in everything the physics makes and through
+  every product, one transposition on the way in and one on the way out, it
+  costs 2.5 to 2.8 ms where the core's costs 5.3. No line of the physics is
+  different: it is handed a namespace whose `stack` puts the components
+  first, and a state that answers `q[..., i]` from an array held the other
+  way round.
+- **In a step it is 0.64 of the core's on the L4: 0.0292 s against 0.0455.**
+  That is inside the 0.036 the headline needs. At 67,700 steps it is 33
+  minutes, 25 times faster than the 13.8 hours of §2, where SC-005 asks for
+  20. *This is a step, measured from a state 20 steps into the run and
+  multiplied. It is not a run: T305 times the run, with the core as it then
+  is.*
+- **On the T4 the time is somewhere else: in the products with the small
+  matrices.** The same form's step there is 0.84 of the core's, 0.122 s
+  against 0.145. What the T4 pays for is each product of a matrix of the
+  basis with an array over the mesh: the two with the basis gradients cost
+  3.8 ms alone and 0.83 ms taken column by column, the lift and the inverse
+  mass 2.0 and 0.46, and every source costs 1.7 to 2.9 ms alone with its
+  product, the charge source, one multiplication into one component, 1.7.
+  With the products by columns in the core's own layout the T4's step is
+  0.086 s, and with the component first as well 0.076 s, 0.52 of the core's.
+  At 67,700 steps that is 86 minutes, 9.7 times faster than the 13.8 hours
+  of §2, and 2.1 times what the headline needs.
+- **On four CPU threads both help, and the columns help more.** The core's
+  own step moved between three runs of the program within forty minutes
+  (0.50, 0.53 and 0.59 s), so the shares are ranges over the three: the
+  component first throughout with the sources by component 0.81 to 0.90 of
+  the core's, the products by columns in the core's own layout 0.76 to 0.85,
+  and the two together 1.08 to 1.26.
+- **No form is the best on all three devices, and what gains on one deck
+  loses on the other.** For the formation deck the best step is the
+  component first on the L4, the component first with the products by
+  columns on the T4, and the products by columns alone on the CPU. One form
+  is faster than the core's on all three: the component first throughout
+  with the sources by component (0.64, 0.84, 0.81 to 0.90). For the pulse
+  deck the component first is slower than the core's on both cards, 1.27 and
+  1.48 times, and faster on the CPU; on the L4 nothing measured beats the
+  core's own form for that deck, and on the T4 the products by columns
+  halve its step. Whether the two decks differ by their size, by their 8 and
+  18 components or by the sources was not separated.
+- **The pieces do not add up to the whole, and the order of two forms by
+  their right-hand side alone is not their order by step.** On the L4 the
+  form with the cheapest right-hand side (2.49 ms) gives a slower step
+  (0.0351 s) than the one next to it (2.76 ms, 0.0292 s). On the T4 that
+  form's right-hand side is 0.86 of the core's and its step 0.52. So a
+  change to the operator is decided on a step timed in the driver's loop, on
+  every device it is claimed for, and on both decks.
+- **Not established.** Why an array put together along its last index costs
+  so much on the L4, and why a product with a small matrix costs so much on
+  the T4: for the first, a kernel in which neighbouring elements of the
+  output are computed by different code is the suspicion, and nothing here
+  tested it. Whether a faster form changes the memory of the compiled loop,
+  the cost of the reverse gradient, or what a batch costs. Anything on an
+  A100. And the core has none of these forms: they are candidates for T306,
+  whose own acceptance, parity and a timing before and after, is still owed
+  for whichever it takes.
 
 ## 7. Numerics: what stays, what changes, what waits
 
@@ -736,10 +913,14 @@ they read "needs measurement":
 ## 11. Not established
 
 - **Anything on a GPU**: speed, float64 behaviour, batching gain, gradient cost
-  and memory. §6. *Measured on a T4 on 2026-12-24 (§6). Still not established:
-  any of it on an L4 or an A100; whether batching gains on a card that one run
-  does not fill; where the real core's cost on a GPU goes; and how good
-  `apollo estimate` is on a GPU, where no run has been timed against it.*
+  and memory. §6. *Measured on a T4 and on an L4 on 2026-12-24 (§6), with
+  where the real core's cost goes on each, and with `apollo estimate` scored
+  against runs of the pulse deck on both. Still not established: any of it
+  on an A100; why an array put together along its last index costs what it
+  does on the L4, and a product with a small matrix what it does on the T4;
+  the estimate against a run of the formation deck on a GPU, and its memory
+  against the card's own count; what the faster forms of the operator do to
+  the gradient's cost and to a batch.*
 - **Parity for Euler and the two-fluid system, and above P1.**
 - The C++ cost on a refined mesh (one figure in §4 is an estimate).
 - Whether the formation run survives longer in the new core. Known-issues §19
@@ -752,8 +933,8 @@ they read "needs measurement":
   documented to stop supporting CUDA 12 on A100-class and newer cards.
 - What JAX version Colab ships today (documented as 0.11.1 with a CUDA 13
   plugin; the notebook prints what it finds). *Seen on 2026-12-24 on a T4
-  machine: JAX 0.11.1, NumPy 2.4.6, Python 3.13.18, driver 580.82.07. Which
-  CUDA plugin it carries was not looked at.*
+  machine and on an L4 machine: JAX 0.11.1, NumPy 2.4.6, Python 3.13.18,
+  driver 580.82.07. Which CUDA plugin they carry was not looked at.*
 - The STX thesis beyond the parts listed in §9.
 - The raw field data of the RMFv2 thruster: the figshare page did not answer
   an automated request.

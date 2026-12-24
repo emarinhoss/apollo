@@ -1,6 +1,9 @@
 # Requests for a Colab machine on 2026-12-24 (UTC), read from the log of google-colab-cli 0.8.1:
 # time of the request, machine type asked for, HTTP status of the answer, seconds until the answer.
-# 200: granted. 503: refused after the service waited 30 s. 412: refused at once, another GPU machine was held.
+# NONE is a machine without a GPU. "hm" after a type is the high-memory shape, which the tool
+# sends for an A100 or a G4 when asked to and does not send for an L4.
+# 200: granted. 503: refused after the service waited 30 s. 412: refused at once, another GPU machine
+# was held. 400: rejected at once, "Backend rejected accelerator".
 2026-12-24 16:34:05  L4          503   30 s
 2026-12-24 16:34:45  L4          503   30 s
 2026-12-24 16:35:35  L4          503   30 s
@@ -23,3 +26,24 @@
 2026-12-24 18:37:42  A100        503   31 s
 2026-12-24 18:38:14  L4          503   30 s
 2026-12-24 18:39:02  G4          503   30 s
+2026-12-24 18:47:41  A100        503   30 s
+2026-12-24 18:48:13  L4          503   30 s
+2026-12-24 19:44:25  A100        503   31 s
+2026-12-24 19:44:57  L4          503   30 s
+2026-12-24 19:45:28  G4          503   30 s
+2026-12-24 19:46:35  NONE        200    2 s
+2026-12-24 19:49:00  A100 hm     503   31 s
+2026-12-24 19:49:31  G4 hm       400    1 s
+2026-12-24 19:49:33  L4          200   29 s
+2026-12-24 20:30:31  A100        503   30 s
+2026-12-24 20:31:02  A100 hm     503   30 s
+2026-12-24 20:33:28  L4          200   30 s
+2026-12-24 20:40:24  T4          200    3 s
+2026-12-24 21:00:47  A100        503   30 s
+2026-12-24 21:01:18  L4          503   30 s
+2026-12-24 21:02:04  L4          503   30 s
+2026-12-24 21:02:55  L4          503   30 s
+2026-12-24 21:03:47  L4          503   30 s
+2026-12-24 21:04:38  L4          200   30 s
+2026-12-24 21:31:40  T4          200    3 s
+2026-12-24 21:58:30  A100        503   30 s

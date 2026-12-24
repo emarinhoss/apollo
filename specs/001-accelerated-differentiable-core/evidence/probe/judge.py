@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Score one GPU result of bench.py against the bars of research.md section 6.
 
-    python3 judge.py results/gpu-<card>.json [results/gpu-<card>-core-estimate.json]
+    python3 judge.py results/gpu-<card>.json [results/gpu-<card>-core-estimate.json
+                                              [results/gpu-<card>-core-pieces.json]]
+    python3 judge.py --pieces results/<device>-core-pieces.json [a core-estimate file]
 
 The bars were fixed before any GPU result existed. This file only reads them
 off a result, so that the verdict is a command and not a reading of a table:
@@ -28,7 +30,14 @@ right-hand side per triangle at each mesh size: where that is the same from the
 smallest mesh to the largest, one run already fills the card, and members run
 together can only share it. And, given the second file, the seconds per step
 of the real core on each deck (`python3 -m apollo estimate`), the middle one of
-the runs.
+the runs. Given the third file as well, the time of one right-hand side of the
+real core in each form that `core_pieces.py` timed, over the time of the form
+the core has, and what a step would take at that proportion. That last figure
+is an estimate, and says so. Where the file has them, the steps that were
+timed in the driver's own loop with a form in the place of the core's are
+printed after it, and those are measurements. The third file is refused if its own checks did
+not pass, if it is not finished, or if it is from another device. `--pieces`
+reads such a file alone, from a CPU as well, and scores nothing.
 
 Exit status: 0 go, 1 no go, 2 not scored.
 """
@@ -128,25 +137,107 @@ def per_triangle(result):
             '        ' + ' | '.join(cells)]
 
 
+def step_seconds(estimate, deck):
+    """(the sorted seconds per step of a deck's runs, the middle one), or None if a run failed."""
+    runs = estimate[deck]
+    if not runs or any('seconds_per_step' not in r for r in runs):
+        return None
+    per_step = sorted(float(r['seconds_per_step']) for r in runs)
+    need(all(math.isfinite(v) for v in per_step), 'a %s run has no finite seconds per step' % deck)
+    n = len(per_step)
+    return per_step, per_step[n // 2] if n % 2 else 0.5 * (per_step[n // 2 - 1] + per_step[n // 2])
+
+
 def core_estimate(estimate):
     """Lines: the middle seconds per step of each deck in a core-estimate file."""
     lines = ['no bar: the real core, seconds per step (commit %s)' % str(estimate.get('commit'))[:7]]
     for deck in sorted(k for k in estimate if k != 'commit'):
-        runs = estimate[deck]
-        bad = [r for r in runs if 'seconds_per_step' not in r]
-        if bad or not runs:
+        runs, found = estimate[deck], step_seconds(estimate, deck)
+        if found is None:
+            bad = [r for r in runs if 'seconds_per_step' not in r]
             lines.append('        %s: NOT MEASURED, %d of %d runs failed' % (deck, len(bad), len(runs)))
             continue
-        per_step = sorted(float(r['seconds_per_step']) for r in runs)
-        need(all(math.isfinite(v) for v in per_step), 'a %s run has no finite seconds per step' % deck)
-        middle = per_step[len(per_step) // 2] if len(per_step) % 2 else 0.5 * sum(per_step[len(per_step) // 2 - 1:][:2])
+        per_step, middle = found
         lines.append('        %s: %.4f (of %d runs, %.4f to %.4f), %d steps for the whole deck, on %s'
                      % (deck, middle, len(per_step), per_step[0], per_step[-1], runs[0]['steps'], runs[0]['device']))
     return lines
 
 
+# rows whose piece ends in the timing loop's sum and not, as in the operator, in a product
+UNLIKE_THE_OPERATOR = ('volume fluxes', 'numerical flux', 'the sources added up, no product')
+
+
+def core_pieces(pieces, estimate, result=None):
+    """Lines: one right-hand side of the real core in each form that was timed.
+    With `result`, the pieces have to be from the device the result is from."""
+    prov = pieces['provenance']
+    need(pieces.get('finished') is True, 'the pieces file is not finished')
+    if result is not None:
+        card = str(result['provenance'].get('nvidia_smi'))
+        need(str(prov.get('nvidia_smi')).split(',')[0] == card.split(',')[0],
+             'the pieces are from %s, the result from %s' % (prov.get('nvidia_smi'), card))
+    lines = ['no bar: one right-hand side of the real core, ms inside a compiled loop, on %s (commit %s, '
+             'core_pieces.py %s)' % (prov.get('nvidia_smi') or '%s, %s cores' % (prov.get('cpu'), prov.get('cores')),
+                                     str(prov.get('repo_commit'))[:7], str(prov.get('this_file_sha256'))[:8])]
+    for deck in sorted(pieces['decks']):
+        d = pieces['decks'][deck]
+        checks = d['pieces_against_rhs']
+        need(checks and worst(checks.values()) <= float(pieces['bound']),
+             'a form of %s is not the operator: %s' % (deck, checks))
+        whole = [r for r in d['rows'] if r['kind'] == 'whole']
+        base = [r['ms'] for r in whole if r['what'] == 'Cubature.rhs' and r['form'] == 'core']
+        need(len(base) == 1 and math.isfinite(base[0]) and base[0] > 0,
+             '%s has no time for Cubature.rhs as the core has it' % deck)
+        need(all(math.isfinite(float(r['ms'])) for r in d['rows']), 'a row of %s has no finite time' % deck)
+        step = step_seconds(estimate, deck) if deck in estimate else None
+        lines.append('        %s: %d triangles, %d components; every form is the operator to %.1e of the size of its terms'
+                     % (deck, d['triangles'], d['components'], worst(checks.values())))
+        for r in whole:
+            text = '          %-20s %-54s %8.3f' % (r['what'], r['form'], r['ms'])
+            if not (r['what'] == 'Cubature.rhs' and r['form'] == 'core'):
+                text += '   %.2f of the core\'s' % (r['ms'] / base[0])
+                if step is not None:
+                    text += '; at that proportion a step of %.4f s (estimated)' % (step[1] * r['ms'] / base[0])
+            lines.append(text)
+        steps = [r for r in d['rows'] if r['kind'] == 'step']
+        if steps:
+            own = [r['ms'] for r in steps if r['form'] == 'core']
+            need(len(own) == 1 and own[0] > 0, '%s has no step timed with the core\'s own form' % deck)
+            lines.append('          a step in the driver\'s own loop, seconds, measured')
+            for r in steps:
+                text = '            %-64s %8.4f' % (r['form'], r['ms'] / 1e3)
+                if r['form'] != 'core':
+                    text += '   %.2f of the core\'s' % (r['ms'] / own[0])
+                elif step is not None:
+                    text += '   (the estimate file: %.4f)' % step[1]
+                lines.append(text)
+        for kind, title in (('piece', 'pieces'), ('source', 'the sources')):
+            rows = [r for r in d['rows'] if r['kind'] == kind]
+            if rows:
+                lines.append('          %s, alone; ~ marks a row that does not end as in the operator and '
+                             'can read low or high' % title)
+            for r in rows:
+                lines.append('            %-48s %-18s %s%7.3f' % (r['what'], r['form'],
+                             '~' if r['what'] in UNLIKE_THE_OPERATOR else ' ', r['ms']))
+    return lines
+
+
 def main(argv):
-    if len(argv) not in (2, 3):
+    if len(argv) in (3, 4) and argv[1] == '--pieces':
+        try:
+            with open(argv[2]) as fh:
+                pieces = json.load(fh)
+            estimate = {}
+            if len(argv) == 4:
+                with open(argv[3]) as fh:
+                    estimate = json.load(fh)
+            lines = core_pieces(pieces, estimate)
+        except (OSError, ValueError, KeyError, TypeError, NotScored) as err:
+            print('NOT READ: %s: %s' % (type(err).__name__, err))
+            return 2
+        print('\n'.join(lines))
+        return 0
+    if len(argv) not in (2, 3, 4):
         print(__doc__.split('\n\n')[1])
         return 2
     try:
@@ -154,9 +245,13 @@ def main(argv):
             result = json.load(fh)
         bars = judge(result)
         extra = per_triangle(result)
-        if len(argv) == 3:
+        if len(argv) >= 3:
             with open(argv[2]) as fh:
-                extra += core_estimate(json.load(fh))
+                estimate = json.load(fh)
+            extra += core_estimate(estimate)
+        if len(argv) == 4:
+            with open(argv[3]) as fh:
+                extra += core_pieces(json.load(fh), estimate, result)
     except (OSError, ValueError, KeyError, TypeError, NotScored) as err:
         print('NOT SCORED: %s: %s' % (type(err).__name__, err))
         return 2

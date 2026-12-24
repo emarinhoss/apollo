@@ -1,0 +1,61 @@
+{
+ "commit": "38c7b0f1e96333bb05d7d10a735c29f1c0389fdc",
+ "deck": "examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin",
+ "command": "/content/job.py --root /content/apollo --out /content/gpu-Tesla-T4-pulse-runs.json",
+ "runs": [
+  {
+   "estimate_seconds": 17.212999505144793,
+   "estimate_seconds_per_step": 0.011455688481478151,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "gpu Tesla T4",
+    "cores": 2,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 12.685570244000019
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.7369761580605652
+   },
+   "frames": 6
+  },
+  {
+   "estimate_seconds": 16.61124462642723,
+   "estimate_seconds_per_step": 0.011673214759260494,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "gpu Tesla T4",
+    "cores": 2,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 12.974030732000074
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.7810390505813981
+   },
+   "frames": 6
+  },
+  {
+   "estimate_seconds": 16.68377212689958,
+   "estimate_seconds_per_step": 0.011751834896554571,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "gpu Tesla T4",
+    "cores": 2,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 12.987219142999948
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.7784342200443024
+   },
+   "frames": 6
+  }
+ ]
+}

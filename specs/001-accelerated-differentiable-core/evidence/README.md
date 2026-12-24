@@ -62,6 +62,20 @@ wrote, or `PROBE FAILED` and why. `python3 probe/judge.py results/gpu-<card>.jso
 [results/gpu-<card>-core-estimate.json]` reads the bars off a result file; it
 refuses one from a CPU or one that did not finish.
 
+Three more programs run on any device, a CPU included, and have no bar.
+`python3 probe/core_pieces.py --out results/<device>-core-pieces.json` times
+one right-hand side of the real core piece by piece, the whole of it in
+several forms, and a step of the driver's own loop with the leading forms in
+the place of the core's; every form is first checked against `Cubature.rhs`.
+`python3 probe/judge.py --pieces results/<device>-core-pieces.json` prints
+such a file, and as a third argument after a GPU's two files it is printed
+with them. `python3 probe/timed_runs.py --out results/<device>-pulse-runs.json`
+runs the pulse deck to its end three times with `python3 -m apollo run` and
+keeps what each run says of its estimate. `python3 probe/compile_reuse.py
+--out results/<device>-compile-reuse.json` times the first call of a run's
+loop after an estimate and without one, which says whether the run pays
+again for what its estimate compiled.
+
 ## The parity hook in one paragraph
 
 The solver calls PETSc's `TSSolve` through the dynamic linker. `oracle/oracle_shim.c`
@@ -90,7 +104,12 @@ limited to states a deck happens to reach.
 | `probe/results/gpu-Tesla-T4.json` | `probe/colab_probe.py`, which runs `probe/bench.py` with the sizes of `../research.md` §6 | a Colab T4, driver 580.82.07, JAX 0.11.1, on 2026-12-24 |
 | `probe/results/gpu-Tesla-T4-core-estimate.json` | the same run: `python3 -m apollo estimate`, three times for each of two decks | same |
 | `probe/results/colab-requests-2026-12-24.txt` | read from the log of the Colab command-line tool | which machine types Colab granted and refused that day |
-| `probe/results/gpu-*.json` for an L4 or an A100 | `probe/colab_probe.py`, or `probe/gpu_probe.ipynb` | **not yet measured**: Colab refused both on 2026-12-24 |
+| `probe/results/gpu-NVIDIA-L4.json`, `gpu-NVIDIA-L4-core-estimate.json` | `probe/colab_probe.py`, as for the T4 | a Colab L4, driver 580.82.07, JAX 0.11.1, on 2026-12-24 |
+| `probe/results/gpu-NVIDIA-L4-core-pieces.json`, `gpu-Tesla-T4-core-pieces.json`, `cpu-container-core-pieces-1.json` to `-3.json` | `probe/core_pieces.py` | a Colab L4, a Colab T4 and, three times within forty minutes, the development container's four threads, on 2026-12-24 |
+| `probe/results/gpu-NVIDIA-L4-pulse-runs.json`, `gpu-Tesla-T4-pulse-runs.json`, `cpu-container-pulse-runs.json` | `probe/timed_runs.py` | the L4, the T4 and the development container: three runs of the pulse deck against their estimates |
+| `probe/results/cpu-container-compile-reuse.json` | `probe/compile_reuse.py` | the development container |
+| `probe/results/gpu-NVIDIA-L4-batch-4304.json` | `probe/bench.py --refine 0 --steps 400 --batch 1 4 16 64 --batch-level 0 --batch-steps 100 --skip rhs gradient` | the L4: the batch section with the smallest mesh as the member. `judge.py` does not score it: the bars name 17,216 triangles |
+| `probe/results/gpu-*.json` for an A100 | `probe/colab_probe.py`, or `probe/gpu_probe.ipynb` | **not yet measured**: Colab refused an A100 every time it was asked for on 2026-12-24 |
 
 Timings on a shared container move by several percent between runs; the
 baseline file keeps all three repeats so the spread can be read off it.

@@ -1,0 +1,85 @@
+{
+ "commit": "38c7b0f1e96333bb05d7d10a735c29f1c0389fdc",
+ "formation": [
+  {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 154796024,
+   "seconds_per_step": 0.04541169164286073,
+   "seconds": 35562.83132803552,
+   "version": 1
+  },
+  {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 154796024,
+   "seconds_per_step": 0.04582151653845848,
+   "seconds": 35883.85495214615,
+   "version": 1
+  },
+  {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 154796024,
+   "seconds_per_step": 0.046311547307692096,
+   "seconds": 36267.16203550314,
+   "version": 1
+  }
+ ],
+ "pulse": [
+  {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 19628248,
+   "seconds_per_step": 0.0019502478478258304,
+   "seconds": 6.652568182977986,
+   "version": 1
+  },
+  {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 19628248,
+   "seconds_per_step": 0.0019502627292421089,
+   "seconds": 6.5674898220580635,
+   "version": 1
+  },
+  {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 19628248,
+   "seconds_per_step": 0.00195042140287749,
+   "seconds": 6.549431070006965,
+   "version": 1
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "provenance": {
+  "jax": "0.11.1",
+  "numpy": "2.4.6",
+  "backend": "gpu",
+  "device": "cuda:0",
+  "device_kind": "NVIDIA L4",
+  "x64": true,
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "cores": 12,
+  "xla_flags": "",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "nvidia_smi": "NVIDIA L4, 580.82.07, 23034 MiB",
+  "repo_commit": "38c7b0f1e96333bb05d7d10a735c29f1c0389fdc",
+  "date_utc": "2026-12-24T21:30:12Z",
+  "command": "bench.py --out /content/gpu-NVIDIA-L4-batch-4304.json --refine 0 --steps 400 --batch 1 4 16 64 --batch-level 0 --batch-steps 100 --skip rhs gradient"
+ },
+ "mesh": "examples/unstructuredDG/maxwell/circularPulse/square.msh",
+ "sections_completed": [
+  "loop",
+  "batch"
+ ],
+ "loop": [
+  {
+   "level": 0,
+   "triangles": 4304,
+   "integrator": "rks2",
+   "stages": 5,
+   "steps": 400,
+   "first_call_s": 2.76,
+   "ms_per_step": 0.4161322974999848,
+   "ms_per_rhs": 0.08322645949999696,
+   "max_abs": 0.3589470018123692
+  },
+  {
+   "level": 0,
+   "triangles": 4304,
+   "integrator": "ssprk104",
+   "stages": 10,
+   "steps": 400,
+   "first_call_s": 5.12,
+   "ms_per_step": 0.835217837500295,
+   "ms_per_rhs": 0.0835217837500295,
+   "max_abs": 0.35895672612195056
+  }
+ ],
+ "peak_rss_mb": 1582.8,
+ "device_peak_mb": 502.3,
+ "batch": [
+  {
+   "batch": 1,
+   "triangles": 4304,
+   "steps": 100,
+   "wall_s": 0.07371181799999249,
+   "member_steps_per_s": 1356.6345629951793,
+   "ms_per_member_step": 0.7371181799999249,
+   "last_member_vs_alone": 0.0,
+   "throughput_vs_first_row": 1.0
+  },
+  {
+   "batch": 4,
+   "triangles": 4304,
+   "steps": 100,
+   "wall_s": 0.17285127400009515,
+   "member_steps_per_s": 2314.1281562077456,
+   "ms_per_member_step": 0.43212818500023786,
+   "last_member_vs_alone": 0.0,
+   "throughput_vs_first_row": 1.7057859347904354
+  },
+  {
+   "batch": 16,
+   "triangles": 4304,
+   "steps": 100,
+   "wall_s": 0.8836688970000068,
+   "member_steps_per_s": 1810.6329253319727,
+   "ms_per_member_step": 0.5522930606250043,
+   "last_member_vs_alone": 0.0,
+   "throughput_vs_first_row": 1.3346504465686435
+  },
+  {
+   "batch": 64,
+   "triangles": 4304,
+   "steps": 100,
+   "wall_s": 6.300761899999998,
+   "member_steps_per_s": 1015.750174593965,
+   "ms_per_member_step": 0.9844940468749996,
+   "last_member_vs_alone": 6.415977176149453e-15,
+   "throughput_vs_first_row": 0.7487279200313094
+  }
+ ]
+}

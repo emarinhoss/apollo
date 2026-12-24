@@ -1,0 +1,61 @@
+{
+ "commit": "38c7b0f1e96333bb05d7d10a735c29f1c0389fdc",
+ "deck": "examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin",
+ "command": "/content/job.py --root /content/apollo --out /content/gpu-NVIDIA-L4-pulse-runs.json",
+ "runs": [
+  {
+   "estimate_seconds": 6.540394491127399,
+   "estimate_seconds_per_step": 0.0019469726537103553,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "gpu NVIDIA L4",
+    "cores": 12,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 2.5889883940001255
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.3958459076913951
+   },
+   "frames": 6
+  },
+  {
+   "estimate_seconds": 6.478402278701239,
+   "estimate_seconds_per_step": 0.0019465137805752466,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "gpu NVIDIA L4",
+    "cores": 12,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 2.602110254000081
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.40165925826417503
+   },
+   "frames": 6
+  },
+  {
+   "estimate_seconds": 6.508177775126809,
+   "estimate_seconds_per_step": 0.0019458333876810764,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "gpu NVIDIA L4",
+    "cores": 12,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 2.5872809210000014
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.39754306203622247
+   },
+   "frames": 6
+  }
+ ]
+}

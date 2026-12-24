@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 (`research.md` §6). Milestone 3 waits for the small actions of `gates/G2.md` §6 |
+| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 and, later that day, on an L4 (`research.md` §6). Milestone 3 waits for the small actions of `gates/G2.md` §6 |
 | **Created** | 2026-12-23 |
 | **Inputs** | `spec.md` (what and why), `research.md` (the evidence), `.specify/memory/constitution.md` |
 | **Output of this document** | how it will be built, in what order, and what each gate checks. `tasks.md` holds the tasks |
@@ -42,9 +42,10 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
    (c) fails, which the rule of `research.md` §6 reads as go, with batched
    throughput (T503) a measured-optimisation task. The run was made without a
    browser by `evidence/probe/colab_probe.py`, and `evidence/probe/judge.py`
-   reads the bars off the file. Colab granted no L4 and no A100 that day. The
-   same command on one of them adds a file; it is still wanted, for (c) and
-   for the core's seconds per step, and it does not reopen this condition.
+   reads the bars off the file. Later that day Colab granted an L4, and the
+   same command there gave the same verdict; both of its files are committed.
+   Colab granted no A100. The same command on one adds a file; it is still
+   wanted, for (c), and it does not reopen this condition.
    *Added at Gate G1, 2026-12-24:* the notebook's last cell also runs
    `python3 -m apollo estimate` on the formation deck and on the pulse deck and
    writes a second file, `gpu-<GPU-name>-core-estimate.json`: the seconds per
@@ -296,7 +297,7 @@ The bar is in `research.md` §6. If the JAX operator on a GPU does not clear it:
 | Risk | Sign | Response |
 | --- | --- | --- |
 | Operator parity for the two-fluid system takes longer than Maxwell did | T107 not closed in two days | It is isolated per source term through the hook: each source is compared on its own, so the search is linear, not combinatorial |
-| The GPU clears the probe's bar and the formation run still misses 41 minutes | the formation right-hand side on the GPU takes more than 3.6 ms (`gates/G1.md` §5) | Found at Gate G1: on one CPU core the real two-fluid operator costs 2.5 to 2.9 times the probe's per unknown and 3.9 to 4.6 times per right-hand side, and the core takes 2.2 times the right-hand sides the C++ does. Measured in the same GPU session as the probe (Gate G0, condition 3), by the notebook's last cell. If it misses: T306, one measured change at a time, first the step `ssprk104` can take on this system, then the operator; the three numbers of SC-005 are reported whatever they are |
+| The GPU clears the probe's bar and the formation run still misses 41 minutes | the formation right-hand side on the GPU takes more than 3.6 ms (`gates/G1.md` §5) | Found at Gate G1: on one CPU core the real two-fluid operator costs 2.5 to 2.9 times the probe's per unknown and 3.9 to 4.6 times per right-hand side, and the core takes 2.2 times the right-hand sides the C++ does. Measured in the same GPU session as the probe (Gate G0, condition 3), by the notebook's last cell. If it misses: T306, one measured change at a time, first the step `ssprk104` can take on this system, then the operator; the three numbers of SC-005 are reported whatever they are. *Seen on 2026-12-24:* 14.7 ms on a T4 and 4.58 ms on an L4. Where the time goes was measured the same day on both, and one form of the operator, giving the same numbers to round-off, brings the L4's measured step to 0.0292 s where 0.036 is needed (`research.md` §6). The core does not have that form; T306 starts from it |
 | The formation run is unstable in the new core as well | NaN or refusal before 1.73 periods | Expected to be possible: §19 attributes the C++ failure to resolution at the winding, not to the integrator. Reported as measured; the speed gate compares the early, resolved part (spec assumption 3) |
 | GPU round trips stall the schedule | a session waits on a result | Four sessions only, each prepared in advance; CPU work is ordered ahead of each |
 | Gradients over ~10⁵ steps are ill-conditioned whatever the tool | reverse and forward agree with each other but the fit does not converge | Fit over short windows first; state the horizon in the report. `research.md` §7 |

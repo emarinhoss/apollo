@@ -1,0 +1,61 @@
+{
+ "commit": "38c7b0f1e96333bb05d7d10a735c29f1c0389fdc",
+ "deck": "examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin",
+ "command": "specs/001-accelerated-differentiable-core/evidence/probe/timed_runs.py --out specs/001-accelerated-differentiable-core/evidence/probe/results/cpu-container-pulse-runs.json",
+ "runs": [
+  {
+   "estimate_seconds": 60.759090459059735,
+   "estimate_seconds_per_step": 0.05622073154551221,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 59.985674151999774
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.9872707721393378
+   },
+   "frames": 6
+  },
+  {
+   "estimate_seconds": 61.533956872997805,
+   "estimate_seconds_per_step": 0.056886071909089383,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 59.205281308999474
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.9621562518918689
+   },
+   "frames": 6
+  },
+  {
+   "estimate_seconds": 60.584579598655786,
+   "estimate_seconds_per_step": 0.05631344966665589,
+   "estimate_steps": 1045,
+   "actual": {
+    "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+    "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "steps": 1045,
+    "refusals": 0,
+    "seconds": 58.92199944799904
+   },
+   "score": {
+    "steps": 1.0,
+    "seconds": 0.9725577009583866
+   },
+   "frames": 6
+  }
+ ]
+}

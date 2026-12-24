@@ -489,6 +489,53 @@ and the first thing to find is where the core's operator loses that factor on
 a GPU. A larger card comes after that. (`research.md` §6;
 `evidence/probe/results/gpu-Tesla-T4-core-estimate.json`.)
 
+**T306, where the factor goes, and a first candidate, 2026-12-24.** On a Colab
+L4 the same right-hand side costs 4.58 ms (0.0458 s a step), 1.27 times what
+the headline needs. `evidence/probe/core_pieces.py` then timed it piece by
+piece on the L4, the T4 and four CPU threads, and timed a step of the driver's
+own loop with the operator written in other ways, each of which has to give
+`Cubature.rhs` to round-off before it is timed (`research.md` §6, the tables;
+`python3 evidence/probe/judge.py --pieces <file>` prints a file). What T306
+starts from:
+
+- **On the L4 the time is in how arrays over the whole state are put
+  together, not in the arithmetic.** The eight sources are 3.0 of the 5.3 ms.
+  With the component as the first index of every array inside the operator,
+  and the sources added up component by component, a step is 0.0292 s where
+  the core's is 0.0455: inside the 0.036 s the headline needs. The physics is
+  not rewritten for it: `core_pieces.py` hands the physics a namespace whose
+  `stack` puts the components first and a state that answers `q[..., i]`.
+- **The same form is faster on all three devices for the formation deck**, and
+  it is the only one measured that is: 0.64 of the core's step on the L4, 0.84
+  on the T4 (0.122 s against 0.145), 0.81 to 0.90 on the CPU.
+- **Products taken column by column are a choice per device.** Added to that
+  form they bring the T4's step to 0.076 s, 0.52 of the core's, and they make
+  the L4's 0.0351 s, a fifth longer than without them, and the CPU's 1.08 to
+  1.26 times the core's. In the core's own layout they are the CPU's best
+  (0.76 to 0.85) and the L4's worst (1.57).
+- **The small Maxwell deck loses on both cards with the component first**:
+  on the L4 0.0025 s a step against the core's 0.0020, on the T4 0.0172
+  against 0.0116. It gains on the CPU (0.62 to 0.66 of the core's). Products
+  by columns halve its step on the T4 and on the CPU and add a tenth on the
+  L4. Whether the two decks differ by their size, by their 8 and 18
+  components or by the sources was not separated. `core_pieces.py` knows
+  these two decks by name (`DECKS`, at its top); a third goes there, and
+  that is the first thing to separate.
+
+So the first measured optimisation is the component first through the
+operator for the two-fluid system, with the state `[K, Np, Neq]` as it is at
+the operator's boundary so that nothing outside changes, and with the
+Maxwell-only case either left as it is or shown not to lose. Its acceptance
+is T306's own: T105 to T107 still pass, and before and after are reported as
+a step in the driver's loop (`core_pieces.py`'s step rows, or `apollo
+estimate`), on each device it is claimed for and for both decks. A time for
+the right-hand side alone does not decide it: on the L4 the form with the
+cheapest right-hand side has the slower step. Whether products go by columns
+is decided per device by a measurement the code makes or the deck states,
+never by the card this note happened to be written on. Not measured for any
+candidate: the memory of the compiled loop, the cost of the reverse gradient
+(T401), and a batch (T503).
+
 ### Carried into Milestone 3 from Gate G2
 
 **T301 builds on what Milestone 2 delivered, not beside it.** `python3 -m
@@ -501,6 +548,29 @@ peak the device itself reports. On a CPU the process grew by 0.75 to 1.34 times
 the estimate while the compiled run ran (`gates/G2.md` §3.6); on a GPU nothing
 has been measured, and that is where memory decides whether a batch fits. The
 time estimate is scored there too: `gates/G2.md` §7.
+
+**T301, the estimate against a run on a GPU, 2026-12-24.** The pulse deck,
+run to its end three times with `python3 -m apollo run` by
+`evidence/probe/timed_runs.py`, took 0.40 of its estimate on an L4 (2.59 to
+2.60 s against 6.48 to 6.54) and 0.74 to 0.78 on a T4 (12.7 to 13.0 s against
+16.6 to 17.2). `notes/T203.md` records a factor of 1.25 on a CPU, and the
+same script on this container's four threads gave 0.96 to 0.99. The step
+count was exact every time, and so, nearly, was the time per step: the runs
+took 0.6 to 0.8 s more than their steps at the estimate's own figure. The
+error is the compiler's share, 4.4 to 5.2 s on either card, which the
+estimate adds and the run did not spend. The estimate compiles the loop of
+the run's first interval, to read its memory (`apollo/config/estimate.py`),
+and `run`, which makes its estimate in the process that then runs, uses that
+loop again: `evidence/probe/compile_reuse.py` shows it on the CPU, where the
+first call of that loop after an estimate cost 0.4 s more than the calls
+after it and 1.7 to 1.8 s more when the estimate had not compiled it. So the
+share is paid once, before the run's clock starts, and counted in the
+estimate the run is scored against. On a run of hours the difference is
+nothing. On the notebook's short case it is the whole error, so T301 says
+which time the estimate is of, the command's or the run loop's, and scores
+it against that one. The memory an estimate names for the formation deck was
+211 MB in the T4's file and 155 MB in the L4's, for one deck and one core;
+neither was compared with the device's own peak.
 
 **T302 rests on the word `identical`.** One thread against four, one device
 against another and one batch position against another are compared with
@@ -532,11 +602,24 @@ Runs at tier 3. Exit: Gate G5. Refined at G4.
 ### Carried into Milestone 5 from the GPU probe, 2026-12-24
 
 **T503 is now a measured-optimisation task**, by the rule of `research.md` §6:
-bar (c) failed. On a T4 sixteen members took 22.5 times as long as one, and
-one run already fills that card: a right-hand side costs 34 to 41 ns per
-triangle at every size from 4,304 triangles to 1.1 million. Its first
-measurement is the same benchmark on the card the sweeps will use. Nothing yet
-says whether batching gains on an L4 or an A100.
+bar (c) failed, on a T4 and on an L4. Sixteen members of 17,216 triangles took
+22.5 and 26.3 times as long as one, and one run already fills either card: on
+the L4 a single run on sixteen times the triangles takes 27.5 times as long.
+With the smallest mesh as the member the L4 does gain, a little: four members
+of 4,304 triangles go through 1.7 times the member-steps of one in a second,
+sixteen 1.3 times, sixty-four 0.75 times
+(`evidence/probe/results/gpu-NVIDIA-L4-batch-4304.json`). So on the L4 a
+batch pays only while all of it together is no larger than the mesh the card
+takes best, about 17,000 triangles of the probe's eight components, and a
+formation member has 1.6 times the unknowns of that. On the T4, where a
+right-hand side costs the same per triangle from the smallest mesh up,
+nothing says it pays at all. All of this is the
+probe's Maxwell operator. For the task it means: its first measurement is
+with the core's own operator and the sweep's own member, on the card the
+sweeps will use; it reports members per GPU-hour run one after another beside
+members per GPU-hour run together; and where the two agree, the sweep is one
+member to a card and its throughput is the number of cards. Nothing yet says
+whether batching gains on an A100.
 
 ### Carried into Milestone 5 from Gate G2
 
