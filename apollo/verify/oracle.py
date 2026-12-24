@@ -19,11 +19,11 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 from typing import NamedTuple
 
 import numpy as np
 
+from apollo.config.deck import DeckError, preprocess
 from apollo.core.backend import require_float64
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -102,16 +102,13 @@ class Deck:
             text = replace_once(text, r'^P_ORDER\s*=\s*\d+', f'P_ORDER = {int(order)}')
         if edit is not None:
             text = edit(text)
-        name = os.path.basename(pin)
-        with open(os.path.join(self.work, name), 'w') as fh:
+        copy = os.path.join(self.work, os.path.basename(pin))
+        with open(copy, 'w') as fh:
             fh.write(text)
-        scripts = os.path.join(REPO, 'scripts')
-        r = subprocess.run([sys.executable, os.path.join(scripts, 'wxinpparse.py'), '-i', name],
-                           cwd=self.work, env=dict(os.environ, PYTHONPATH=scripts),
-                           capture_output=True, text=True)
-        self.inp = os.path.join(self.work, os.path.splitext(name)[0] + '.inp')
-        if r.returncode != 0 or not os.path.exists(self.inp):
-            raise OracleError(f'preprocessing {pin} failed:\n{r.stdout}{r.stderr}')
+        try:
+            self.inp = preprocess(copy, self.work)
+        except DeckError as e:
+            raise OracleError(str(e)) from None
         with open(self.inp) as fh:
             self.text = fh.read()
         mesh = deck_value(self.text, 'Gridname')

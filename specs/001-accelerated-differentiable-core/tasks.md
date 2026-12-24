@@ -1,8 +1,8 @@
 # Tasks — specification 001
 
-**Status: Milestone 1 is released for implementation** as of 2026-12-23:
-conditions 1 and 2 of Gate G0 in `plan.md` are met. Start at T101; stop at
-Gate G1.
+**Status: Gate G1 was accepted by the project owner on 2026-12-24** on
+`gates/G1-evidence.md`. Milestone 2 is released for implementation. Start at
+T201; stop at Gate G2.
 
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
@@ -303,6 +303,45 @@ Runs at tier 3. Exit: Gate G2. Refined at G1.
 | T204 | 3 | `validate`, `estimate`, `run`, `resume`, `compare`, `diagnose` as functions with typed refusals, and `python -m apollo …` | Each works on the pulse deck from the command line; `compare` refuses two runs on different meshes | Remove a refusal: its test fails |
 | T205 | 3 | The same functions as an MCP server (prototype, labeled) | A scripted client lists the tools and completes validate → estimate → run → compare; an over-budget run is refused with a reason code | Raise the budget check's limit to infinity: the refusal test fails |
 | T206 | 4 | Converted configurations for all runnable decks, committed beside the decks | Each re-converts to the same hash | — |
+
+### Milestone 2, refined at G1
+
+The deliverables, acceptance tests and mutations in the table stand. What
+follows adds what an inventory of the decks and Milestone 1 settled.
+
+**Facts already established**
+- Preprocessed, all 50 decks are plain nested blocks of `key = value` lines
+  with integers, reals, words, and lists of integers, words or quoted strings.
+- 43 pairs of `Type` and `Kind` occur. `wxinpparse.py` runs a deck's preamble
+  as Python: only convert a deck that you would run.
+- `euler/forwardFacingStep/grid5.msh` is not in the repository, so converting a
+  deck must not need its mesh. Building its `Problem` does.
+- Some keys in shipped decks are read by nothing in `src/` (`gamma` of
+  `charges`, `filterOrder` of `nodalDG2d`), and `Xperiment/frc2d.pin` leaves out
+  `B_axial`, which `twoFluidAntennaBC` reads unconditionally.
+
+**T201.** `apollo/config/`: `deck.py` (preprocess, parse, convert) and
+`schema.py` (one pydantic model per `Kind`, keys taken from the C++ readers; an
+unknown key is refused with the block, the file and the nearest valid key). A
+key the C++ does not read, a block no list names and a key the C++ would miss
+are returned as notes beside the configuration, never dropped silently. The hash
+is `provenance.configuration_hash` of the dumped model, so T111's files accept
+it. The configuration is independent of where the deck lies.
+
+**T202.** `Problem` is the discretization, the `System`, the initial state and a
+`TimeLoop`. It replaces `parity.two_fluid_system` and its neighbours, and the
+parity suite then runs on systems built from configurations, which is its
+strongest test. The initial state is compared with the C++ solver's frame 0.
+Expressions are parsed, not passed to `eval`. The core has no density or
+pressure floor, limiter, HLL or Roe flux: a deck that asks for one is refused or
+built with a stated difference, and the note says which and why.
+
+**T203.** Steps cannot be exact where the wave speed changes during a run: exact
+is required where it is constant (Maxwell, and the formation deck while light is
+fastest), and the note records the factor elsewhere.
+
+**T204, T205, T206** as in the table. `resume` builds the problem from the
+stored configuration, which closes the gap T111 recorded.
 
 ## Milestone 3 — fast and robust
 
