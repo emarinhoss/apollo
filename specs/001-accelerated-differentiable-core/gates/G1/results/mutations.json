@@ -1,0 +1,520 @@
+{
+ "commit": "5675766",
+ "defects": 25,
+ "seen": 23,
+ "unseen": [
+  "mesh: tags of the line elements taken in reverse order",
+  "driver: the safety factor is not applied after a refusal"
+ ],
+ "caught_by_a_comparison_with_the_solver": [
+  "dg: sources evaluated at the nodes of the wrong axis (x and y exchanged)",
+  "euler: z momentum left out of the kinetic energy",
+  "euler: z momentum left out of the wave speed",
+  "maxwell: the wall reverses psi",
+  "two-fluid: heat exchange with 2 instead of 3",
+  "two-fluid: friction heats the ions instead of the electrons",
+  "two-fluid: E.m_z left out of the work of the field",
+  "two-fluid: antenna rises twice as slowly",
+  "two-fluid: antenna profile not normalised by its width"
+ ],
+ "note": "The nine above were caught in a pass that stops at the first failing test, with the parity tests first. Whether the tests that need no solver would also catch them was not measured, except that test_driver without the solver passes with either Euler defect.",
+ "results": {
+  "mesh: inscribed radius halved": {
+   "file": "apollo/core/mesh.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_mesh",
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=1, skipped=1)",
+     "failing": [
+      "test_pulse_mesh_equals_the_evidence_probe"
+     ],
+     "seconds": 136
+    }
+   ]
+  },
+  "mesh: tags of the line elements taken in reverse order": {
+   "file": "apollo/core/mesh.py",
+   "seen": false,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_mesh",
+      "test_driver"
+     ],
+     "verdict": "OK (skipped=1)",
+     "failing": [],
+     "seconds": 126
+    },
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_oracle"
+     ],
+     "verdict": "OK",
+     "failing": [],
+     "seconds": 14
+    }
+   ]
+  },
+  "element: P2 integrates with the P3 cubature": {
+   "file": "apollo/core/element.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_element"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_sizes_are_those_of_the_solver"
+     ],
+     "seconds": 0
+    }
+   ]
+  },
+  "element: one edge point fewer weight (Gauss rule of 2P+1 points)": {
+   "file": "apollo/core/element.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_element"
+     ],
+     "verdict": "FAILED (failures=4)",
+     "failing": [
+      "test_edge_rule_is_exact_to_degree_4p_plus_3",
+      "test_sizes_are_those_of_the_solver"
+     ],
+     "seconds": 0
+    }
+   ]
+  },
+  "dg: sources evaluated at the nodes of the wrong axis (x and y exchanged)": {
+   "file": "apollo/core/dg.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid",
+      "test_exact"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_all_sources_p1"
+     ],
+     "seconds": 134
+    }
+   ]
+  },
+  "dg: the timestep bound ignores the states outside the boundary": {
+   "file": "apollo/core/dg.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=1, skipped=1)",
+     "failing": [
+      "test_the_bound_sees_the_outside_at_the_right_time"
+     ],
+     "seconds": 119
+    }
+   ]
+  },
+  "euler: z momentum left out of the kinetic energy": {
+   "file": "apollo/core/physics/euler.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver"
+     ],
+     "verdict": "OK (skipped=1)",
+     "failing": [],
+     "seconds": 127
+    },
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid",
+      "test_parity_euler",
+      "test_exact"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_Resistivity_alone"
+     ],
+     "seconds": 39
+    },
+    {
+     "pass": "with the solver, the Euler parity tests alone",
+     "tests": [
+      "test_parity_euler"
+     ],
+     "verdict": "FAILED (failures=24)",
+     "failing": [
+      "test_vortex_moving_and_placed_obliquely",
+      "test_vortex_p1",
+      "test_vortex_p2",
+      "test_vortex_p3"
+     ],
+     "seconds": 42
+    }
+   ]
+  },
+  "euler: z momentum left out of the wave speed": {
+   "file": "apollo/core/physics/euler.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver"
+     ],
+     "verdict": "OK (skipped=1)",
+     "failing": [],
+     "seconds": 137
+    },
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid",
+      "test_parity_euler"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_Resistivity_alone"
+     ],
+     "seconds": 43
+    },
+    {
+     "pass": "with the solver, the Euler parity tests alone",
+     "tests": [
+      "test_parity_euler"
+     ],
+     "verdict": "FAILED (failures=24)",
+     "failing": [
+      "test_vortex_moving_and_placed_obliquely",
+      "test_vortex_p1",
+      "test_vortex_p2",
+      "test_vortex_p3"
+     ],
+     "seconds": 42
+    }
+   ]
+  },
+  "maxwell: the wall reverses psi": {
+   "file": "apollo/core/physics/phmaxwell.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_maxwell"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_p1"
+     ],
+     "seconds": 32
+    }
+   ]
+  },
+  "two-fluid: heat exchange with 2 instead of 3": {
+   "file": "apollo/core/physics/twofluid.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_Resistivity_alone"
+     ],
+     "seconds": 26
+    }
+   ]
+  },
+  "two-fluid: friction heats the ions instead of the electrons": {
+   "file": "apollo/core/physics/twofluid.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_Resistivity_alone"
+     ],
+     "seconds": 40
+    }
+   ]
+  },
+  "two-fluid: E.m_z left out of the work of the field": {
+   "file": "apollo/core/physics/twofluid.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid",
+      "test_oscillation"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_all_sources_p1"
+     ],
+     "seconds": 134
+    }
+   ]
+  },
+  "two-fluid: antenna rises twice as slowly": {
+   "file": "apollo/core/physics/twofluid.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid",
+      "test_exact"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_all_sources_p1"
+     ],
+     "seconds": 111
+    }
+   ]
+  },
+  "two-fluid: antenna profile not normalised by its width": {
+   "file": "apollo/core/physics/twofluid.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "with the solver, stopping at the first failure",
+     "tests": [
+      "test_parity_twofluid",
+      "test_exact"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_all_sources_p1"
+     ],
+     "seconds": 102
+    }
+   ]
+  },
+  "integrate: ssprk104 second loop one stage time late": {
+   "file": "apollo/core/integrate.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_integrate",
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=5, skipped=1)",
+     "failing": [
+      "test_a_source_that_depends_on_time_is_asked_at_the_right_one",
+      "test_order"
+     ],
+     "seconds": 133
+    }
+   ]
+  },
+  "integrate: ssprk33 last stage at the end of the step": {
+   "file": "apollo/core/integrate.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_integrate",
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=1, skipped=1)",
+     "failing": [
+      "test_order"
+     ],
+     "seconds": 125
+    }
+   ]
+  },
+  "integrate: rks2 final weights 0.75 / 0.25": {
+   "file": "apollo/core/integrate.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_integrate",
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=2, skipped=1)",
+     "failing": [
+      "test_order",
+      "test_stability_limits_are_the_measured_ones"
+     ],
+     "seconds": 151
+    }
+   ]
+  },
+  "timestep: 1/2 instead of 2/3": {
+   "file": "apollo/core/timestep.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=2, skipped=1)",
+     "failing": [
+      "test_bound_is_the_formula",
+      "test_the_node_spacing_and_cfl_of_each_order"
+     ],
+     "seconds": 115
+    }
+   ]
+  },
+  "driver: the bound at the end of a frame is not looked at": {
+   "file": "apollo/core/driver.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver",
+      "test_io"
+     ],
+     "verdict": "FAILED (failures=2, skipped=1)",
+     "failing": [
+      "test_a_state_that_outruns_the_bound_is_refused_and_redone",
+      "test_resumed_equals_straight_bit_for_bit"
+     ],
+     "seconds": 131
+    }
+   ]
+  },
+  "driver: every step one step late in time": {
+   "file": "apollo/core/driver.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver"
+     ],
+     "verdict": "FAILED (failures=4, skipped=1)",
+     "failing": [
+      "test_a_source_that_depends_on_time_is_asked_at_the_right_one"
+     ],
+     "seconds": 122
+    }
+   ]
+  },
+  "driver: the safety factor is not applied after a refusal": {
+   "file": "apollo/core/driver.py",
+   "seen": false,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver",
+      "test_io"
+     ],
+     "verdict": "OK (skipped=1)",
+     "failing": [],
+     "seconds": 125
+    }
+   ]
+  },
+  "driver: a refused frame continues from the refused state": {
+   "file": "apollo/core/driver.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_driver",
+      "test_io"
+     ],
+     "verdict": "FAILED (failures=1, skipped=1)",
+     "failing": [
+      "test_a_state_that_outruns_the_bound_is_refused_and_redone"
+     ],
+     "seconds": 135
+    }
+   ]
+  },
+  "frames: resume accepts another integrator": {
+   "file": "apollo/io/frames.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_io"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_refusals"
+     ],
+     "seconds": 12
+    }
+   ]
+  },
+  "provenance: a modified checkout is not marked dirty": {
+   "file": "apollo/io/provenance.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_io"
+     ],
+     "verdict": "FAILED (failures=1)",
+     "failing": [
+      "test_a_changed_tree_is_marked"
+     ],
+     "seconds": 9
+    }
+   ]
+  },
+  "vtu: the byte count before a block counts values, not bytes": {
+   "file": "apollo/io/vtu.py",
+   "seen": true,
+   "runs": [
+    {
+     "pass": "without the solver",
+     "tests": [
+      "test_io"
+     ],
+     "verdict": "FAILED (failures=4)",
+     "failing": [
+      "test_p1_nodes_through_deckrun",
+      "test_read_back"
+     ],
+     "seconds": 9
+    }
+   ]
+  }
+ }
+}

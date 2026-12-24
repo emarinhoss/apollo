@@ -262,6 +262,17 @@ the calibration targets, later the same day.
   reaches, per component; every seeded defect must exceed 1e-6. Measured on
   the Maxwell pulse at P1: 1e-14 and 6e-13, with the smallest seeded defect at
   8e-4.
+  *Amended at T107 on 2026-12-23, recorded here at Gate G1:* for the formation
+  deck, on states the deck reaches, the bound is 1e-13 of the size of the terms
+  that add up to each component's residual, in place of 1e-9 of the residual;
+  on random states that deck is held to 1e-11 of each component's own largest
+  residual, which is stricter than the criterion above.
+  The owner decided this on 2026-12-23, when T107 stopped on the criterion as
+  first written (`notes/T107.md`; `gates/G1.md` §4). Measured at the
+  gate on the deck's own first output frame, at P1 to P3: the residual is
+  2e-7 to 6e-2 of its terms, the two codes differ by up to 2.6e-9 of the
+  residual and by at most 3.1e-14 of the terms, and each of ten planted
+  defects stands at 4.5e-8 of the terms or more.
 - **SC-002 Design order.** The vortex converges at the design order at every
   supported order, and the antenna-in-vacuum case matches its closed form.
 - **SC-003 Defects not reproduced.** The reordered-equations, undamped
@@ -348,6 +359,18 @@ the owner, who decided:
 | Calibration targets (decided later the same day) | Confirmed as recommended in `research.md` §9, in its order: closed forms; the published computation of LA-8516-MS, Figs. 4–5; the flux build-up of the STX standard shot, 100–300 µs and no later; TCS as a second device if time allows. |
 | The step added under SC-007 (likewise) | Accepted: the published computation's resistivity is recovered from its digitized history before the experimental fit. |
 
+### Gate G1, 2026-12-24
+
+Milestone 1 was reviewed and passed: `gates/G1.md`. What that changes here:
+
+| Topic | Outcome |
+| --- | --- |
+| SC-001 | Met for the three systems at P1 to P3. The amendment the owner made at T107 is recorded under the criterion, with what the review measured on a developed state |
+| SC-002 | Met: the design order on the vortex and on a cavity at P1 to P3 (observed 1.97 to 4.01, against P + 0.75 needed), and the shipped antenna-in-vacuum test asked of the core |
+| SC-003 | The reordered-equations and undamped-oscillation tests pass, each with its mutation seen to fail. Batch independence belongs to Milestone 3 (T302) |
+| SC-005 | Not judged before Milestone 3. The first timings of the real operator say that the GPU session before it has to time the formation deck through the real core as well as the probe (`gates/G1.md` §5); the notebook now does both |
+| Differences from the C++ solver | Five defects of the frozen solver that the milestone found are now `docs/known-issues.md` §24 to §28 |
+
 ## Assumptions made while writing this — confirmed by the owner
 
 All five were put to the project owner and confirmed as written on 2026-12-23.
@@ -374,6 +397,8 @@ They now carry the same weight as the decisions above.
 
 - The GPU measurement. The owner accepted the stack recommended in
   `research.md` §8, whose condition is a measurement on a GPU against the bar
-  fixed in §6. The owner runs it; Milestone 3 does not start before it.
+  fixed in §6. The owner runs it; Milestone 3 does not start before it. Since
+  Gate G1 the same notebook also times the formation deck through the real
+  core and writes a second file (`plan.md`, Gate G0, condition 3).
 - The cluster's GPU models, NVIDIA driver version, wall-clock limit, and
   whether compute nodes have internet access.

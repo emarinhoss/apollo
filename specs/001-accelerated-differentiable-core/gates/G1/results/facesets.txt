@@ -1,0 +1,21 @@
+PETSc 3.19.6, examples/unstructuredDG/advection/plain_square_reg.msh
+interpolate=FALSE: after reading and DMPlexInterpolate the label "Face Sets" is absent
+              after DMPlexConstructGhostCells it exists, with 1 distinct values; 208 faces, 0 with one cell, 32 tagged
+              faces carrying the value 1, 2, 3, 4: 32, 0, 0, 0
+interpolate=TRUE : after reading and DMPlexInterpolate the label "Face Sets" exists
+              after DMPlexConstructGhostCells it exists, with 4 distinct values; 208 faces, 0 with one cell, 32 tagged
+              faces carrying the value 1, 2, 3, 4: 8, 8, 8, 8
+PETSc 3.19.6, examples/unstructuredDG/euler/backwardFacingStep/grid2.msh
+interpolate=FALSE: after reading and DMPlexInterpolate the label "Face Sets" is absent
+              after DMPlexConstructGhostCells it exists, with 1 distinct values; 95246 faces, 0 with one cell, 652 tagged
+              faces carrying the value 1, 2, 3, 4: 652, 0, 0, 0
+interpolate=TRUE : after reading and DMPlexInterpolate the label "Face Sets" exists
+              after DMPlexConstructGhostCells it exists, with 3 distinct values; 95246 faces, 0 with one cell, 652 tagged
+              faces carrying the value 1, 2, 3, 4: 84, 196, 372, 0
+PETSc 3.19.6, examples/unstructuredDG/euler/scramjet/grid.msh
+interpolate=FALSE: after reading and DMPlexInterpolate the label "Face Sets" is absent
+              after DMPlexConstructGhostCells it exists, with 1 distinct values; 15912 faces, 0 with one cell, 582 tagged
+              faces carrying the value 1, 2, 3, 4: 582, 0, 0, 0
+interpolate=TRUE : after reading and DMPlexInterpolate the label "Face Sets" exists
+              after DMPlexConstructGhostCells it exists, with 4 distinct values; 15912 faces, 0 with one cell, 582 tagged
+              faces carrying the value 1, 2, 3, 4: 322, 204, 40, 16

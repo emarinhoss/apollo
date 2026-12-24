@@ -203,6 +203,22 @@ result. The ones that bite hardest while editing:
   `-ts_view` shows `Scheme:`. (§21)
 - **`Numerical_Flux = Wave` aborts**, and `eigenSystem()` is dead code that is
   also wrong where it can be read. (§3, §4)
+- **Only the first boundary condition in a deck's list is applied, and it is
+  applied to every boundary edge.** The mesh is read with
+  `interpolate = PETSC_FALSE`, so PETSc never copies the Gmsh tags into its
+  "Face Sets" label; `DMPlexConstructGhostCells` then creates that label with
+  the value 1 on every boundary face. Measured: 652 edges with tags 1, 2 and 3
+  in `backwardFacingStep/grid2.msh` come back as 652 with value 1, and one
+  right-hand side is bit for bit the same with `[inflow,bottomWall,noGrad]` as
+  with `[inflow]`. Ten shipped decks list more than one condition - the step
+  decks have inflow where their walls are, the scramjet inlet is a closed box.
+  No deck under `rmf_frc/` is among them: each lists one. (§24)
+- **Density and pressure floors are applied without a word.** 32 of the 50
+  decks set `minDensity`/`minPressure`, the formation deck among them. Three
+  pieces of code each decide differently when to replace a value, none prints
+  or counts it, and the frames store the unfloored state. A run that is still
+  going may be going on floors. At the formation deck's first frame nothing is
+  within a factor 49 of one; when they first engage was not established. (§26)
 
 ## Conventions this codebase has settled on
 

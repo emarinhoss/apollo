@@ -39,6 +39,14 @@ it on a GPU, differentiate it, batch it, and expose it as typed tools.
 3. The GPU probe (`evidence/probe/gpu_probe.ipynb`, 5–15 minutes on Colab) has
    been run and its result file committed. Its bar is written down in advance
    in `research.md` §6. **Open.**
+   *Added at Gate G1, 2026-12-24:* the notebook's last cell also runs
+   `python3 -m apollo estimate` on the formation deck and on the pulse deck and
+   writes a second file, `gpu-<GPU-name>-core-estimate.json`: the seconds per
+   step of the real core on that GPU, inside the compiled loop a run uses. Both
+   files are committed. The bar is not changed and this number has none; it is
+   the one the 41 minutes of SC-005 turn on (0.036 s per step at the step the
+   core takes, 0.073 s at twice it: `gates/G1.md` §5), and the probe does not
+   measure it.
 
 Milestone 1 may start, since 1 and 2 are done: it runs entirely on CPU and is
 the same work whichever way 3 comes out. Milestone 3 may not start before 3.
@@ -208,6 +216,13 @@ together with the account in known-issues §19 and §20 of where and when that
 run departs, commits the window and the reason for it, and only then compares.
 The gate checks the order of those two commits.
 
+*Added at Gate G1:* the window also ends before the first frame at which the
+C++ solver's own state is below one of the deck's density or pressure floors.
+The solver applies those without saying so and the new core has none
+(known-issues §26), so from that frame on the two solve different equations.
+At each frame inside the window one right-hand side is compared as well as the
+state, over the size of its terms, as `gates/G1/developed.py` does at the first.
+
 ### What each gate checks
 
 Every gate: the existing suites are green and their counts are what they were
@@ -271,6 +286,7 @@ The bar is in `research.md` §6. If the JAX operator on a GPU does not clear it:
 | Risk | Sign | Response |
 | --- | --- | --- |
 | Operator parity for the two-fluid system takes longer than Maxwell did | T107 not closed in two days | It is isolated per source term through the hook: each source is compared on its own, so the search is linear, not combinatorial |
+| The GPU clears the probe's bar and the formation run still misses 41 minutes | the formation right-hand side on the GPU takes more than 3.6 ms (`gates/G1.md` §5) | Found at Gate G1: on one CPU core the real two-fluid operator costs 2.5 to 2.9 times the probe's per unknown and 3.9 to 4.6 times per right-hand side, and the core takes 2.2 times the right-hand sides the C++ does. Measured in the same GPU session as the probe (Gate G0, condition 3), by the notebook's last cell. If it misses: T306, one measured change at a time, first the step `ssprk104` can take on this system, then the operator; the three numbers of SC-005 are reported whatever they are |
 | The formation run is unstable in the new core as well | NaN or refusal before 1.73 periods | Expected to be possible: §19 attributes the C++ failure to resolution at the winding, not to the integrator. Reported as measured; the speed gate compares the early, resolved part (spec assumption 3) |
 | GPU round trips stall the schedule | a session waits on a result | Four sessions only, each prepared in advance; CPU work is ordered ahead of each |
 | Gradients over ~10⁵ steps are ill-conditioned whatever the tool | reverse and forward agree with each other but the fit does not converge | Fit over short windows first; state the horizon in the report. `research.md` §7 |

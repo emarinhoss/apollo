@@ -47,6 +47,9 @@ with its neighbours.
 
 ## Milestone 1 — a verified core, on CPU
 
+**Gate G1 passed on 2026-12-24** (`gates/G1.md`). Its five actions are in §6 of
+that file; those that belong to a later task are repeated under it below.
+
 Runs at tier 2. Exit: Gate G1.
 
 ### T101 — Package skeleton, pinned environment, a runner that proves it ran
@@ -343,6 +346,27 @@ fastest), and the note records the factor elsewhere.
 **T204, T205, T206** as in the table. `resume` builds the problem from the
 stored configuration, which closes the gap T111 recorded.
 
+### From the review at Gate G1, to close before Gate G2
+
+The refinement above was written by the session that ran the milestone. The
+review endorses it as written, T203's exact step count "where the wave speed is
+constant" included (`gates/G1.md` §4). It adds three small things, each found by
+planting a defect or by reading the evidence:
+
+- **A test that every boundary edge carries the tag of its own Gmsh line**, on a
+  mesh with several tags (`advection/plain_square_reg.msh` has four). The C++
+  solver ignores the tags (known-issues §24), so parity cannot check this, and
+  the present tests never place two different tags: they compare tag for tag
+  only on the pulse mesh, which has one. Mutation:
+  in `mesh.py`, pair the sorted lines with their tags in reverse order. Today
+  that passes `test_mesh`, `test_problem`, `test_runs` and `test_config`.
+- **A test that a refused frame is redone below the bound by the safety
+  factor.** Mutation: leave `loop.safety` out of the new step in `driver.py`.
+- **`evidence/baseline/results/container-4core-xeon-2.3GHz.json` records
+  `"src_tree_clean": false`.** Say in `notes/T112.md` what was untracked or
+  modified under `src/` in that checkout, or take the file again from a clean
+  one.
+
 ## Milestone 3 — fast and robust
 
 Runs at tier 2. Exit: Gate G3. **Does not start before the GPU probe result is
@@ -356,6 +380,45 @@ in.** Refined at G2.
 | T304 | 2 | The plasma-edge case of known-issues §22 (ramp to 1e-4) | Runs to its end time positive, **or** the reason it cannot is established and written up. Either is a pass; an unexplained death is not | — |
 | T305 | 2 | The formation run to 1.73 periods: the new core on CPU and on a GPU (owner-run), against the C++ solver on one core | The three timings with hardware and baselines named. The C++ figure may be its measured cost per step times the step count — its dt is constant — and is labelled as such if so; C++ frames are needed only over the early window. Agreement with those frames over the window, with the window committed before the comparison is made (`plan.md`) | Compare against frames from a different deck: the comparison refuses |
 | T306 | 2 | Only if T305 shows a bottleneck: one measured optimisation at a time | Each keeps parity (T105–T107) and reports before and after | — |
+
+### Carried into Milestone 3 from Gate G1
+
+`gates/G1.md` §5 has the measurements behind these.
+
+**The GPU session before the milestone brings back two files.** The probe's,
+which is judged against the bar of `research.md` §6, and
+`gpu-<GPU-name>-core-estimate.json`, which the notebook's last cell writes with
+Milestone 2's `python3 -m apollo estimate` on the formation and pulse decks:
+the seconds per step of the real core on that GPU. The second has no bar. It is
+what T305 will be read against, and it is known before the milestone starts.
+
+**What that number is read against.** To 1.73 periods the core takes about
+67,700 steps of `ssprk104`, 677,000 right-hand sides, where the C++ takes 61,000
+steps and 305,000. Forty-one minutes is 0.036 s per step at that step, 3.6 ms
+per right-hand side, and twice that at twice the step.
+
+**T301, added.** Its notebook starts from `evidence/probe/gpu_probe.ipynb`,
+whose last cell already runs a command of the core on a GPU. Its acceptance
+gains one line: on a CPU, the time per step it reports for the formation deck
+is consistent with `gates/G1/results/estimate-cpu.json` (0.62 to 0.76 s on
+four cores and 1.5 to 1.9 s on one, at 2.30 GHz), or the difference is
+explained.
+
+**T305, added.** (a) The comparison window ends before the first C++ frame in
+which a density or a pressure is below the deck's floor (known-issues §26);
+that frame's number goes in the note with the window. (b) At each C++ frame
+inside the window, one right-hand side of the core is compared with the
+solver's at that state, over the size of its terms, bound 1e-13
+(`gates/G1/developed.py` is the pattern and did it for the first frame).
+(c) The step: before the timed run, find by measurement the largest `cfl` at
+which `ssprk104` runs the first 0.1 period of this deck with the same answer to
+the tolerance the comparison uses, and time the run at the deck's `cfl` and at
+that one. Both go in the table.
+
+**T306, a figure to aim at.** On one CPU core of the 2.30 GHz machine the
+formation right-hand side costs 235 to 275 ns per unknown, the C++ 166, the
+core's own Maxwell operator 94 on the pulse deck and the research probe's 38 on
+that mesh. Where the differences go has not been measured. Start there.
 
 ## Milestone 4 — differentiable
 

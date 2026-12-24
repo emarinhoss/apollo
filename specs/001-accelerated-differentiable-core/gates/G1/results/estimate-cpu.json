@@ -1,0 +1,92 @@
+{
+ "what": "python3 -m apollo estimate DECK under taskset, on an idle machine, 2026-12-24; seconds_per_step of every run, and the whole output of the first run of each",
+ "commit": "dcf72f4cbe9c4e966888e188f2e589e3a4e25253",
+ "formation_seconds_per_step": {
+  "one core (taskset -c 0)": [
+   1.9348456295001597,
+   1.5686614729997927,
+   1.4926114479999342,
+   1.736716058499951
+  ],
+  "four cores (taskset -c 0-3)": [
+   0.7597942854999928,
+   0.6784996960000171,
+   0.7237152395000521,
+   0.6483048734999102
+  ],
+  "four cores, as the notebook cell runs it (no taskset)": [
+   0.6307037849996959,
+   0.6232908329998281,
+   0.6367232529996727,
+   0.6590934465002647
+  ]
+ },
+ "pulse_seconds_per_step": {
+  "one core (taskset -c 0)": [
+   0.10085735349988074
+  ],
+  "four cores (taskset -c 0-3)": [
+   0.055401015999981006
+  ],
+  "four cores, as the notebook cell runs it (no taskset)": [
+   0.053028814727275116,
+   0.054931086454499484,
+   0.05329506458330494,
+   0.05447807045452051
+  ]
+ },
+ "first_runs": {
+  "formation, four cores": {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 287819576,
+   "seconds_per_step": 0.7597942854999928,
+   "seconds": 594652.8419526883,
+   "version": 1
+  },
+  "formation, one core": {
+   "configuration_hash": "847f5050644ed241125ef6cb40ff1a81a7f2d9d12ed386737b6c2b45f1e8d336",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 1,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 287819576,
+   "seconds_per_step": 1.9348456295001597,
+   "seconds": 1514297.945170043,
+   "version": 1
+  },
+  "pulse, four cores": {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25191704,
+   "seconds_per_step": 0.055401015999981006,
+   "seconds": 59.379849162980086,
+   "version": 1
+  },
+  "pulse, one core": {
+   "configuration_hash": "26eb69de0b72e4e4d848a2e0081715e348d754bc6402a74dc80421a4fd82b4cc",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 1,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25191704,
+   "seconds_per_step": 0.10085735349988074,
+   "seconds": 107.38999212237543,
+   "version": 1
+  }
+ }
+}

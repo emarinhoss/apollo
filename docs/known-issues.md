@@ -1388,3 +1388,289 @@ cd examples/unstructuredDG/multifluid/rmf_frc/phase3/04-vacuum-gap
 python3 ../../../../../../scripts/winding_anatomy.py frc2d.pin frc2d_*.vtu
 #   max(lam_e)/c0 column: 2.61  2.62  2.98;  gauss_resid/divE: 0.058 0.052 0.062
 ```
+
+---
+
+## 24. Only the first boundary condition in a deck's list is applied
+
+A deck lists its boundary conditions in the order of the mesh's physical tags,
+and the DG step picks one per boundary edge from the tag it finds there:
+
+```c
+// src/subsolvers/wxnodaldg2dmethod.cc:448 and :604
+applyBc(abs(edgeNum), xc, nx, qM, qauxM, _AgregateAreaIntegral, qP);
+ApSubSolver<REAL>* ss = this->getParent()->getSubSolver( _bcSubSolvers.at(bcNum-1) );
+```
+
+`edgeNum` is minus the value PETSc's "Face Sets" label holds for the edge
+(`src/lib/wxnodaldggeometry2d.cc:412-416`). **That label never holds the mesh's
+tags. It holds 1 on every boundary edge**, so every boundary edge of every mesh
+gets `boundaryConditions[0]`.
+
+The cause is the way the mesh is read:
+
+```c
+// src/solvers/apsolver.cc:344, :361, :377
+DMPlexCreateGmsh(comm, viewer, PETSC_FALSE, dm);     // interpolate = PETSC_FALSE
+DMPlexInterpolate(*dm, &dmInterp);
+DMPlexConstructGhostCells(*dm, NULL, NULL, &gdm);
+```
+
+PETSc's Gmsh reader copies the tags of the boundary lines into "Face Sets" only
+when it is asked to interpolate (`if (interpolate && elem->dim == dim - 1)`,
+`plexgmsh.c`), because only then are there faces to label. Asked not to, it
+creates no such label. Interpolating afterwards makes the faces, but the tags
+were dropped with the lines. `DMPlexConstructGhostCells`, given no label name,
+looks for "Face Sets", does not find it, creates it and marks every boundary
+face with the value 1 (`DMPlexMarkBoundaryFaces(dm, 1, label)`,
+`plexsubmesh.c`).
+
+Measured on PETSc 3.19.6 with a program that makes the same three calls and then
+reads the label, once as the solver calls the reader and once with
+`interpolate = PETSC_TRUE`:
+
+| mesh | edges per tag in the file | as the solver reads it | with `interpolate = PETSC_TRUE` |
+| --- | --- | --- | --- |
+| `advection/plain_square_reg.msh` | 8, 8, 8, 8 | 32 with value 1 | 8, 8, 8, 8 |
+| `euler/backwardFacingStep/grid2.msh` | 84, 196, 372 | 652 with value 1 | 84, 196, 372 |
+| `euler/scramjet/grid.msh` | 322, 204, 40, 16 | 582 with value 1 | 322, 204, 40, 16 |
+
+And on the solver itself: one right-hand side of the backward-facing step at its
+initial condition is **bit for bit the same** with
+`boundaryConditions = [inflow,bottomWall,noGrad]` and with `[inflow]` alone, and
+changes by 4.4e5, the size of the largest residual, when the wall is listed
+first.
+
+The two pieces of PETSc source read the same in 3.11.0, 3.15.0 and 3.22.5. Those
+were read, not run; the measurement is on 3.19.6 only.
+
+**What it does to the shipped decks.** Forty of the fifty list one condition and
+are not affected: all 31 under `multifluid/rmf_frc/` among them, so nothing in
+`docs/rmf-frc-model-assessment.md` depends on this. The other ten:
+
+| deck | what every boundary edge gets | so |
+| --- | --- | --- |
+| `euler/backwardFacingStep/backwardFacingStep.pin`, `backwardFacingStep_entropy.pin` | `inflow` | no wall, no outflow: the step is an inflow boundary |
+| `euler/forwardFacingStep/HLLflux/` and `Roeflux/forwardFacingStep.pin` | `inflow` | the same |
+| `euler/forwardFacingStep/forwardFacingStep.pin` | `inflow` | the same, if it ran: its mesh `grid5.msh` is not in the repository |
+| `euler/scramjet/scramjet_inlet.pin` | `outWall`, a slip wall | a closed box: no inflow, no outflow |
+| `maxwell/frc_rmf_coils2d/cylindrical_frcX.pin` | `antA` | all eight antenna segments and the wall driven as segment A, with one phase |
+| `multifluid/Xperiment/frc2d.pin` | `antA` | the same, if it ran: it stops at start-up with `Value B_axial not found` |
+| `multifluid/collisionalRadiative/collisonalRadiative.pin` | `coldWalls` | does not run (§1) |
+| `advection/advection.pin` | `wall1` | nothing: its four conditions are the same |
+
+A picture of the flow over a step, or into the scramjet inlet, made from these
+decks is a picture of something else. No suite runs them: the smoke tests cover
+the advection, vortex and pulse decks, which have one condition or four alike.
+
+**A second defect behind the first.** Where a face does carry a tag,
+`FacePair2d` writes it over all six slots of the element, not into the slot of
+that face:
+
+```c
+// src/lib/wxnodaldggeometry2d.cc:413-417
+if(value!=-1){
+    DMPlexGetSupport(dm, face, &cells);
+    for(unsigned f1=0; f1<2*_NfE; f1++)
+        _ETETF[cells[0]][f1] = -value;
+}
+```
+
+The interior faces are written afterwards and survive. A corner triangle with
+two boundary edges of different tags keeps whichever tag was written last, for
+both. With every value equal to 1 this cannot show today. It would the day the
+reader is asked to interpolate: `advection/plain_square_reg.msh` has 4 such
+triangles, `multifluid/collisionalRadiative/small_square_4bc.msh` 2 and
+`euler/scramjet/grid.msh` 1.
+
+### repro
+
+```
+# the label, as PETSc builds it from the solver's three calls
+mpicc -O1 -I/usr/lib/petsc/include \
+    specs/001-accelerated-differentiable-core/gates/G1/facesets.c -o /tmp/facesets \
+    -L/usr/lib/petsc/lib -lpetsc -Wl,-rpath,/usr/lib/petsc/lib
+/tmp/facesets examples/unstructuredDG/euler/backwardFacingStep/grid2.msh
+
+# the solver: the same right-hand side with three conditions and with the first alone
+python3 specs/001-accelerated-differentiable-core/gates/G1/checks.py
+
+# pinned in the new core's suite, on the advection deck
+python3 -m unittest apollo.tests.test_oracle.Hook.test_the_solver_applies_only_the_first_boundary_condition
+```
+
+**Not fixed here**: `src/` is frozen. Passing `PETSC_TRUE` at `apsolver.cc:344`
+and dropping the `DMPlexInterpolate` that follows would be the repair, together
+with the six-slot loop; it changes the answer of the six decks above that run
+and list conditions that differ, and of no other. The new core gives each tag
+its own condition and says so for every deck it builds (`Problem.differences`);
+where it is compared with the solver it puts the first condition on every edge,
+as the solver does.
+
+---
+
+## 25. The Euler slip wall removes z momentum
+
+```c
+// src/hyperapps/euler/wxeulerwallbc.cc:17-21
+qBC[0] = q[0];
+qBC[1] = q[1]-2.*(nx[0]*q[1]+nx[1]*q[2])*nx[0];
+qBC[2] = q[2]-2.*(nx[0]*q[1]+nx[1]*q[2])*nx[1];
+qBC[3] = 0.0;
+qBC[4] = q[4];
+```
+
+The mirror state reverses the normal momentum, as a slip wall should, and then
+sets the z momentum to zero while keeping the energy. In a 2-D domain z is
+tangential to every wall, so a slip wall has no business with it: against a
+ghost with none, the Lax-Friedrichs flux drags the z momentum of the wall cells
+towards zero. The two-fluid wall in the same tree copies it
+(`wxtwofluidconductingwallbc.cc:21` and `:28`).
+
+Measured on the vortex deck between slip walls, on a random admissible state:
+with no z momentum the new core, which copies it, and the solver agree to
+7e-14 of each component's residual. With a z momentum up to 10 % of the density
+they differ by 31 % of the z-momentum residual, and only in elements on the
+wall (2.5 there, 1.7e-12 elsewhere).
+
+**No shipped deck is affected.** Seven use `eulerWallBC`; all seven start with
+zero z momentum and nothing in them drives one. It would matter in the first
+Euler run with an out-of-plane flow.
+
+### repro
+
+```
+python3 specs/001-accelerated-differentiable-core/gates/G1/checks.py     # item 3
+```
+
+---
+
+## 26. Density and pressure floors are applied without a word, by three different rules
+
+A deck may set `minDensity` and `minPressure` on an Euler block, and
+`elcMinDensity`, `ionMinPressure` and the like on a resistivity source.
+Thirty-two of the fifty shipped decks set the first pair and 29 the second, the
+formation deck among them, at 1 % of the initial density and of the initial
+electron pressure. Without them a non-positive density or pressure stops the
+run with a message. With them the run goes on, and three pieces of code each
+decide differently when to replace a value:
+
+| where | density replaced when | pressure replaced when |
+| --- | --- | --- |
+| the flux, `wxeulereqn.cc:845-864` | below the floor | zero or negative; a pressure between zero and the floor is kept |
+| the wave speed of the numerical flux, `primitiveVariables`, `wxeulereqn.cc:1337-1348` | zero or negative | zero or negative |
+| the resistivity source, `apconstantresistivity.h:91-133` | below the floor | below the floor |
+
+(`ap2dmomentumxfer.h` and `apanisotropicresistivitysrc.h` floor the pressure by
+the third rule.)
+
+`primitiveVariables` also writes the floored density and the matching energy
+back into the trace it was given, and `applyLax_FriedrichsFluxes` calls it
+before forming `lambda*(qM-qP)` (`wxeulereqn.cc:1106-1116`), so the dissipation
+term is taken on a state that the two flux evaluations just above it did not
+see.
+
+None of the three prints or counts anything. From the first evaluation in which
+a floor engages the run solves different equations from the ones in its deck,
+and neither its log nor its frames say so: the stored state is the unfloored
+one.
+
+**What was measured.** At the formation deck's first output frame, 2934 steps
+in, nothing is near a floor: the least density is 99 times its floor and the
+least pressure 49 times. **When the floors first engage on that deck was not
+established.** Every statement about how far the formation run gets (§19) is a
+statement about a run with the floors in it.
+
+**The new core has no floor.** A state that is not admissible stops the run with
+its place and time; a deck that sets floors is built with that difference
+stated (`Problem.differences`). A comparison of the two codes on a long run is
+therefore meaningful only up to the first frame at which the solver's own state
+goes below a floor, which has to be found before the comparison is read.
+
+### repro
+
+```
+# the first frame of the formation deck against its floors (about 30 minutes, one core)
+python3 specs/001-accelerated-differentiable-core/gates/G1/developed.py WORK OUT.json
+```
+
+The three rules are read off the source lines given.
+
+---
+
+## 27. Advection takes its dissipation and its time step from max(|ux|, |uy|)
+
+```c
+// src/hyperapps/advection/wxadvectioneqn.cc:203-209
+REAL lambda = dmax(fabs(_ux),fabs(_uy));
+...
+*maxSpeed = lambda;
+```
+
+The wave speed of linear advection is |(ux, uy)|, and through an edge with
+normal n it is |ux nx + uy ny|. For a velocity along an axis `lambda` is both.
+For an oblique one it is below the first, and below the second on the edges
+that face the flow. The shipped `advection/advection.pin` has ux = uy = -1:
+`lambda` is 1 where the speed is 1.41, and less than the normal speed on every
+edge whose normal is within 45° of the flow. Two things follow. On those edges
+the flux is less dissipative than upwinding, and the time step
+(`wxnodaldg2dmethod.cc:553`) is 1.41 times what the deck's `cfl` asks for. The
+shipped deck runs. Whether it still would nearer the stability limit was not
+tried.
+
+One deck uses `advectionEqn`. The new core uses |(ux, uy)| for both, and its
+suite shows that this is the only difference: with the solver's speed
+substituted, one right-hand side agrees to round-off.
+
+### repro
+
+```
+python3 -m unittest apollo.tests.test_parity_euler.EulerParity.test_advection_with_the_solvers_dissipation
+```
+
+---
+
+## 28. The edge Gauss weights come from the last-but-one Newton iterate
+
+`gauleg` (`src/lib/wxmath.h:171-206`) finds each Gauss-Legendre node by Newton's
+method and then computes the weight from the derivative it last evaluated,
+which belongs to the iterate before the final correction:
+
+```c
+// src/lib/wxmath.h:196-203
+      pp = n*(z*p1-p2)/(z*z-1.0);
+      z1 = z;
+      z = z1-p1/pp;
+    }
+    while( fabs(z-z1) > EPS );          // EPS = 3.0e-13
+    ...
+    w[i] = 2.0*xl/((1.0-z*z)*pp*pp);
+```
+
+The nodes are right to 1e-16. The weights are wrong by as much as the last
+correction was large, and the loop stops as soon as that is under 3e-13:
+
+| order | edge points | nodes differ by | weights, relative | largest last correction |
+| --- | --- | --- | --- | --- |
+| P1 | 4 | 6e-17 | 1.7e-14 | 1.3e-15 |
+| P2 | 6 | 1e-16 | 4.6e-14 | 3.5e-15 |
+| P3 | 8 | 1e-16 | **6.7e-13** | 2.3e-13 |
+
+against `numpy.polynomial.legendre.leggauss`, from a line-for-line
+transcription of the routine.
+
+**It changes no result anyone would look at**: 6.7e-13 is far below the
+discretization error of any run. It is here because it limits how closely
+anything can be compared with this solver. On the formation deck's first frame
+the new core and the solver differ by 2.4e-15, 2.9e-15 and 3.1e-14 of the size
+of the terms at P1, P2 and P3. Given the solver's weights in place of
+Gauss-Legendre's, the new core differs by 8.5e-16, 2.2e-15 and 1.1e-14: the
+weights are about two thirds of what separates the two codes at P1 and P3.
+
+### repro
+
+```
+python3 specs/001-accelerated-differentiable-core/gates/G1/checks.py     # item 4: the table
+# the comparison on the formation deck (about 35 minutes, one core)
+python3 specs/001-accelerated-differentiable-core/gates/G1/developed.py WORK OUT.json
+```

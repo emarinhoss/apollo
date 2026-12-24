@@ -1,0 +1,36 @@
+Gate G1 review: seconds per right-hand side, taken on 2026-12-24 on an idle
+machine (load average 0.5 to 1.1), Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores,
+Python 3.13.18, jax 0.12.2, numpy 2.5.3, at commit dcf72f4. Each line is the
+output of the command above it, run from the repository root with
+APOLLO_BIN=src/build-opt/apollo.
+
+taskset -c 0 python3 -m apollo.verify.gate_g1 --time formation
+0.16835626699994463
+0.17467676199994459
+
+taskset -c 0-3 python3 -m apollo.verify.gate_g1 --time formation
+0.08122996758334011
+0.08220661363636529
+
+taskset -c 0 python3 -m apollo.verify.gate_g1 --time pulse
+0.00972005634781928
+
+taskset -c 0 python3 -m apollo.verify.gate_g1 --time vortex
+0.0012258239956831236
+
+taskset -c 0 python3 specs/001-accelerated-differentiable-core/evidence/probe/bench.py \
+    --out specs/001-accelerated-differentiable-core/gates/G1/results/probe-cpu-1core.json --skip gradient batch
+rhs
+  level 0:     4304 triangles  numpy     5.577 ms  jax     3.876 ms  agree 3.9e-16   [float32     2.773 ms, differs 1.6e-07]
+  level 1:    17216 triangles  numpy    69.400 ms  jax    38.955 ms  agree 3.8e-16   [float32    13.657 ms, differs 1.6e-07]
+loop
+  level 0:     4304 triangles  rks2         16.711 ms/step    3.3421 ms/RHS
+  level 0:     4304 triangles  ssprk104     34.411 ms/step    3.4411 ms/RHS
+  level 1:    17216 triangles  rks2        159.834 ms/step   31.9668 ms/RHS
+  level 1:    17216 triangles  ssprk104    331.187 ms/step   33.1187 ms/RHS
+
+The frozen solver to the formation deck's first frame, 2934 steps of 5 stages,
+as developed.py runs it, on a machine doing other work: 1688 s and 1763 s.
+
+Seconds per step inside the compiled loop, from `python3 -m apollo estimate` on
+the formation and pulse decks under taskset: estimate-cpu.json, every run.
