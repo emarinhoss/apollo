@@ -184,6 +184,26 @@ CASES = {
                       None, _advection_system, lambda rng, u0: rng.standard_normal(u0.shape)),
 }
 CASES['formation'] = _formation()
+
+
+def _with_values(case, values):
+    """A case whose deck has other values for some keys, wherever it states them.
+    The shipped decks have 0 or 1 for these, which hides a defect in their use."""
+    def edit(order):
+        def change(text):
+            text = case.edit(order)(text)
+            for key, value in values.items():
+                text, n = re.subn(rf'(?m)^(\s*{key}\s*=\s*)[^\s#]+', rf'\g<1>{value}', text)
+                if not n:
+                    raise RuntimeError(f'the deck does not set {key}')
+            return text
+        return change
+    return case._replace(edit=edit)
+
+
+CASES['formation-other-values'] = _with_values(
+    _formation(frames={1: 24000}), {'DIVE_SPEED': 2.0, 'DIVB_SPEED': 3.0, 'PHASE': 0.4})
+CASES['vortex-oblique'] = _with_values(CASES['vortex'], {'v0': 0.5, 'y0': 1.0})
 CASES.update({f'formation-{name}': _formation((name,), {1: 24000}) for name in SOURCES})
 
 

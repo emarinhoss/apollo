@@ -80,17 +80,22 @@ class TwoFluidParity(unittest.TestCase):
                     self.assertLessEqual(parity.worst(ours['jax'], ours['numpy'], 1), BACKENDS)
             for label, system in defects(c.system).items():
                 with self.subTest(label, case=name, order=order):
-                    self.assertGreater(
-                        parity.worst(c.rhs('numpy', u, TIME, system=system), f, 1), DEFECT)
+                    drawn = parity.worst(c.rhs('numpy', u, TIME, system=system), f, 1)
+                    self.assertGreater(drawn, DEFECT)
                 if os.environ.get('APOLLO_SHOW'):
                     v, g, meta = later
                     size = parity.term_size(c.disc['numpy'], v, meta['time'], c.system)
                     seen = parity.over_terms(
                         c.rhs('numpy', v, meta['time'], system=system), g, size)
-                    print(f'P{order} later frame, {label}: {seen:.1e} of the terms')
+                    print(f'P{order} {label}: random {drawn:.1e} of its own, later frame '
+                          f'{seen:.1e} of the terms')
 
     def test_all_sources_p1(self):
         self.check('formation', 1)
+
+    def test_values_the_deck_leaves_at_zero_or_one(self):
+        """chi = 2, gamma = 3 and an antenna phase of 0.4."""
+        self.check('formation-other-values', 1, seeds=1)
 
     def test_all_sources_p2(self):
         self.check('formation', 2)

@@ -27,6 +27,42 @@ class Heating:
                                     + [xp.ones_like(q[..., 0])], axis=-1)
 
 
+@part()
+class Beating:
+    """Energy at the rate w cos(w t)."""
+    w: float
+
+    def source(self, q, x, y, t, xp):
+        return Heating(self.w * xp.cos(self.w * t)).source(q, x, y, t, xp)
+
+
+@part()
+class HotterOutside:
+    """A ghost state whose energy grows with time: 1 + rate t times the inner."""
+    rate: float
+
+    def ghost(self, q, nx, ny, x, y, t, xp):
+        return xp.concatenate([q[..., :4], q[..., 4:] * (1 + self.rate * t)], axis=-1)
+
+
+@part()
+class Undefined:
+    """NaN after t = 0, in a system whose wave speed does not depend on it."""
+    def source(self, q, x, y, t, xp):
+        return xp.where(t > 0, xp.nan, 0.0) * xp.ones_like(q)
+
+
+@part()
+class SpeedIsTheState:
+    neq = 1
+
+    def flux(self, q, xp):
+        return q, q
+
+    def max_speed(self, q, xp):
+        return q[..., 0]
+
+
 def two_fluid(order, light=3.0):
     """Electrons of mass 0.01, ions of mass 1 and fields, listed in `order`, with
     the state each set starts from. The electrons are the fastest wave."""
@@ -73,6 +109,85 @@ class Loop(unittest.TestCase):
             u[k, :, 4] *= 100
             got = float(timestep.bound(self.disc, u, 0.0, self.gas, 1.0))
             self.assertAlmostEqual(got / slow, 0.1, delta=1e-12)
+
+    def test_the_node_spacing_and_cfl_of_each_order(self):
+        """Edge nodes are the Gauss-Lobatto points: 2, 1 and 1 - 1/sqrt(5) apart."""
+        m, speed = mesh.load(MESH), np.sqrt(GAMMA * (GAMMA - 1))
+        for order, gap in ((1, 2.0), (2, 1.0), (3, 1 - 1 / np.sqrt(5))):
+            disc = dg.cubature(m, order, (1,), 'jax')
+            still = np.tile(self.still[0, 0], disc.x.shape + (1,))
+            start = next(driver.run(disc, self.gas, still, driver.TimeLoop(times=(0.0, 1.0))))
+            self.assertEqual(start.cfl, 1 / (2 * order + 1))
+            want = 2 / 3 * start.cfl * m.inradius.min() * gap / speed
+            self.assertAlmostEqual(start.bound / want, 1, delta=1e-12)
+
+    def test_the_bound_looks_at_every_flux_point(self):
+        """A cubic bubble, 1 at the centre of one triangle and 0 on its edges:
+        its top is seen only by the volume points, its lowest only by the edges."""
+        disc = dg.cubature(mesh.load(MESH), 3, (1,), 'numpy')
+        system = System(equations=(SpeedIsTheState(),), boundaries={1: advection.FixedValue(0.0)})
+        x, y = disc.x[7], disc.y[7]
+        corners = [np.argmax(np.hypot(x - x.mean(), y - y.mean()))]
+        for _ in range(2):
+            corners.append(np.argmax(np.min([np.hypot(x - x[c], y - y[c]) for c in corners], 0)))
+        area = np.stack([x[corners], y[corners], np.ones(3)])
+        bubble = np.zeros(disc.x.shape + (1,))
+        bubble[7, :, 0] = 27 * np.prod(np.linalg.solve(area, np.stack([x, y, np.ones(10)])), 0)
+        self.assertGreater(disc.fastest_wave(1 + bubble, 0.0, system), 1.5)
+        low = np.full_like(bubble, -9.0)
+        low[7] = -bubble[7]                # 0 on the edges, negative inside
+        dry = dataclasses.replace(system, boundaries={1: advection.FixedValue(-9.0)})
+        self.assertAlmostEqual(disc.fastest_wave(low, 0.0, dry), 0, delta=1e-12)
+
+    def test_the_bound_sees_the_outside_at_the_right_time(self):
+        """Energy a hundredfold outside at t = 1: a tenth of the bound."""
+        system = dataclasses.replace(self.gas, boundaries={1: HotterOutside(99.0)})
+        early, late = (float(timestep.bound(self.disc, self.still, t, system, 1.0))
+                       for t in (0.0, 1.0))
+        self.assertAlmostEqual(late / early, 0.1, delta=1e-12)
+        end = self.frames(system, self.still, times=(0.0, 1e-3))[-1]
+        self.assertEqual(end.bound, float(timestep.bound(self.disc, end.u, end.t, system, end.cfl)))
+
+    def test_a_source_that_depends_on_time_is_asked_at_the_right_one(self):
+        """The energy is 1 + sin(w t): over two frames, each with several steps
+        and a shorter last one, with fixed and with chosen steps."""
+        system = dataclasses.replace(self.gas, sources=(Beating(3.0),))
+        for how in ({'fixed_dt': 0.008}, {}):
+            for f in self.frames(system, self.still, times=(0.0, 0.05, 0.1), **how)[1:]:
+                with self.subTest(how=how, t=f.t):
+                    self.assertGreater(f.steps, 2)
+                    self.assertLess(np.abs(np.asarray(f.u)[..., 4] - 1 - np.sin(3 * f.t)).max(),
+                                    1e-8)
+
+    def test_a_step_above_the_bound_at_its_start_is_recorded(self):
+        """Cooling raises the bound: 1.5 times the first, below the last."""
+        system = dataclasses.replace(self.gas, sources=(Heating(-9.0),))
+        first = self.frames(system, self.still, times=(0.0, 1e-3))[0].bound
+        end = self.frames(system, self.still, times=(0.0, 0.1), fixed_dt=1.5 * first)[-1]
+        self.assertLess(end.dt, end.bound)
+        self.assertFalse(end.within_bound)
+
+    def test_nan_is_noticed_where_the_wave_speed_is_constant(self):
+        system = System(equations=(phmaxwell.PHMaxwell(1.0, 1.0, 1.0),),
+                        boundaries={1: phmaxwell.ConductingWall()}, sources=(Undefined(),))
+        u = np.zeros(self.disc.x.shape + (8,))
+        for how in ({'fixed_dt': 0.001}, {'max_refusals': 1}):
+            with self.assertRaisesRegex(driver.RunFailure, 'not finite'):
+                self.frames(system, u, times=(0.0, 0.01), **how)
+
+    def test_boundaries_belong_to_their_tags(self):
+        """Conditions listed in another order than the discretization's tags."""
+        m = mesh.load(MESH)
+        edge = m.tag != mesh.INTERIOR
+        disc = dg.cubature(m._replace(tag=np.where(edge & (m.nx < -0.5), 2, np.where(
+            edge, 1, m.tag))), 1, (1, 2), 'numpy')
+        u, kinds = np.zeros(disc.x.shape + (1,)), {1: 0.0, 2: 5.0}
+        a, b = (disc.rhs(u, 0.0, System(
+            equations=(advection.Advection(1.0, 0.0),),
+            boundaries={t: advection.FixedValue(kinds[t]) for t in order}))
+            for order in ((1, 2), (2, 1)))
+        self.assertGreater(np.abs(a).max(), 1)
+        np.testing.assert_array_equal(a, b)
 
     def test_order_of_the_equations_does_not_matter(self):
         """docs/known-issues.md, section 16: the same dt, and the same answer."""

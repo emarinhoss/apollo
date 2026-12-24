@@ -61,6 +61,10 @@ class EulerParity(ParityChecks, unittest.TestCase):
     def test_vortex_p3(self):
         self.check_vortex(3)
 
+    def test_vortex_moving_and_placed_obliquely(self):
+        """v0 = 0.5 and y0 = 1; the deck has 0 for both."""
+        self.check_parity('vortex-oblique', 1, frames=(0, 1), times=(0.7, 4.0), defects=defects)
+
     def test_boundary_state_moves_with_time(self):
         """A boundary frozen at t = 0 must be seen at t = 4, when the vortex
         is centred at x = 9 and crosses the edge of the domain at x = 10."""
