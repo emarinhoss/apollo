@@ -11,8 +11,9 @@ Every function returns a dict of plain JSON values. What cannot be done is a
 """
 
 import collections
+import contextlib
 import dataclasses
-import glob
+import fcntl
 import hashlib
 import json
 import os
@@ -24,7 +25,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from apollo.config import deck, estimate as costs, expressions, problem as problems, schema
-from apollo.core import driver, mesh as meshes_
+from apollo.core import backend, driver, mesh as meshes_, timestep
 from apollo.io import frames as frames_, provenance, vtu as vtu_
 
 CODES = {
@@ -37,7 +38,10 @@ CODES = {
     'invalid_mesh': 'the mesh cannot be read',
     'no_estimate': 'the cost cannot be estimated',
     'over_budget': 'the run would take longer than was allowed',
-    'folder_in_use': 'the folder for the run is not empty',
+    'invalid_budget': 'a budget is a number of seconds above zero',
+    'folder_in_use': 'the folder is not empty, or another run is going on in it',
+    'cannot_write': 'the folder or a file in it cannot be written',
+    'no_provenance': 'the commit or the device cannot be recorded, so no result can be',
     'not_a_run': 'the folder does not hold a run',
     'cannot_resume': 'the run is finished, or its files are not those it wrote',
     'run_failed': 'the solver could not go on; the frames written so far are kept',
@@ -49,6 +53,9 @@ CODES = {
     # of the server only
     'outside_root': 'a path is not in the folder the server works in',
     'over_limit': 'the budget is above what the server allows for one run'}
+
+
+LOCK = '.lock'
 
 
 class Refusal(ValueError):
@@ -79,25 +86,36 @@ _TABLES = {'equations': schema.EQUATIONS, 'boundaries': schema.BOUNDARIES,
 
 def _explain(error, data):
     """One pydantic error as 'where: what; the fix'."""
-    e = error.errors()[0]
-    loc, table = e['loc'], _TABLES.get(e['loc'][0] if e['loc'] else None)
+    # a misspelt key is also a missing one: name the misspelling
+    e = min(error.errors(), key=lambda e: e['type'] != 'extra_forbidden')
+    loc = e['loc']
+    # the block that is wrong, and the table of what it could have been
+    block, table, model = data, None, schema.Configuration
+    for part in loc:
+        if isinstance(block, dict) and part in block and part != loc[-1]:
+            block = block[part]
+            table = (schema.EQUATIONS if part == 'Equations' else
+                     schema.Initial if part == 'initial' else _TABLES.get(part, table))
+        elif isinstance(block, list) and isinstance(part, int) and part < len(block):
+            block = block[part]
+    if table is schema.Initial:
+        table, model = None, schema.Initial
+    kind = block.get('kind') if isinstance(block, dict) else None
     where = '.'.join(str(p) for p in loc) or 'the whole'
     if e['type'] == 'extra_forbidden':
-        model = (table[loc[2]].model if table and len(loc) > 3 and loc[2] in table
-                 else schema.Initial if loc[0] == 'initial' and len(loc) == 2
-                 else schema.Configuration)
+        if table:
+            model = table[kind if isinstance(kind, str) and kind in table else list(table)[0]].model
         return f"unknown key '{loc[-1]}' at {where}" + deck.nearest(loc[-1], list(model.model_fields))
     if e['type'] == 'union_tag_invalid' and table:
-        kind = data[loc[0]][loc[1]].get('kind')
         return f"unknown kind '{kind}' at {where}" + deck.nearest(kind, list(table))
     return f"{where}: {e['msg'].removeprefix('Value error, ')}"
 
 
 def read_configuration(path):
-    with open(path) as fh:
+    with open(path, encoding='utf-8') as fh:
         try:
             data = json.load(fh, object_pairs_hook=_no_repeats)
-        except ValueError as e:
+        except (ValueError, RecursionError) as e:
             raise Refusal('invalid_configuration', f'{path}: not JSON: {e}') from None
     try:
         return schema.Configuration.model_validate(data)
@@ -119,6 +137,11 @@ def _load(source):
         return deck.convert(source)
     except deck.DeckError as e:
         raise Refusal('invalid_deck', str(e)) from None
+
+
+def mesh_of(source):
+    """The file name of the mesh that a source asks for."""
+    return _load(source)[0].mesh
 
 
 def _build(c, folder, where, check_only=False):
@@ -165,6 +188,11 @@ def validate(source, meshes=None):
     """Check a source completely, its mesh and initial state included."""
     p, notes, _ = _problem(source, meshes, check_only=True)
     c = p.configuration
+    with np.errstate(all='ignore'):
+        bound = timestep.bound(p.disc, p.u0, c.start, p.system, c.cfl)
+    if not bound > 0:
+        raise Refusal('inconsistent', f'{source}: the initial state is not admissible: a density '
+                                      'or pressure is not positive')
     return {'configuration': c.canonical(), 'configuration_hash': c.hash(),
             'triangles': len(p.mesh.area), 'unknowns': int(p.u0.size),
             'components': _names(c, p.system), 'notes': list(notes),
@@ -187,40 +215,105 @@ def _frame_path(folder, index):
     return os.path.join(folder, f'frame_{index:04d}.npz')
 
 
+@contextlib.contextmanager
+def _claimed(folder):
+    """Nobody else runs in `folder` meanwhile. The system gives the lock back
+    when the process ends, however it ends."""
+    try:
+        fh = open(os.path.join(folder, LOCK), 'w')
+    except OSError as e:
+        raise Refusal('cannot_write', str(e)) from None
+    with fh:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Refusal('folder_in_use', f'another run is going on in {folder}') from None
+        yield
+
+
+@contextlib.contextmanager
+def _new_folder(folder):
+    """An empty folder of our own; gone again if nothing was put into it."""
+    made = not os.path.exists(folder)
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError as e:
+        raise Refusal('folder_in_use' if os.path.exists(folder) else 'cannot_write',
+                      str(e)) from None
+    with _claimed(folder):
+        if set(os.listdir(folder)) - {LOCK}:
+            raise Refusal('folder_in_use', f'{folder} exists and is not empty')
+        try:
+            yield
+        finally:
+            if set(os.listdir(folder)) == {LOCK}:
+                os.remove(os.path.join(folder, LOCK))
+                if made:
+                    os.rmdir(folder)
+
+
+def _recordable(p):
+    """Refuse now what the writer of the first frame would refuse."""
+    try:
+        provenance.require_complete(provenance.gather(
+            p.configuration.canonical(), backend.get('jax').asarray(p.u0[:1])))
+    except provenance.ProvenanceError as e:
+        raise Refusal('no_provenance', str(e)) from None
+
+
+def _budget(seconds):
+    if seconds is not None and not seconds > 0:
+        raise Refusal('invalid_budget', f'a budget has to be above 0 s, not {seconds}')
+
+
+def _within(budget_seconds, seconds):
+    if budget_seconds is not None and seconds > budget_seconds:
+        raise Refusal('over_budget', f'the run is estimated at {seconds:.3g} s, the budget is '
+                      f'{budget_seconds:g} s', estimated_seconds=seconds,
+                      budget_seconds=budget_seconds)
+
+
 def _go_on(p, frames, folder, vtu, status, start):
-    """Write the frames as they come, and run.json at the end or on failure."""
+    """Write the frames as they come, and run.json on failure; returns run.json
+    as it should be at the end and what was taken. The .vtu goes first, since
+    `resume` starts from the last .npz."""
     c = p.configuration.canonical()
     steps = refusals = 0
     path = os.path.join(folder, 'run.json')
     try:
         for f in frames:
             block = provenance.gather(c, f.u)
-            frames_.write(_frame_path(folder, f.index), f, c, block)
             if vtu:
                 vtu_.write(_frame_path(folder, f.index)[:-4] + '.vtu', p.mesh, f.u, c, block)
+            frames_.write(_frame_path(folder, f.index), f, c, block)
             steps, refusals, last = steps + f.steps, refusals + f.refusals, f
     except driver.RunFailure as e:
         _write_json(path, dict(status, status='failed', reason=str(e)))
         raise Refusal('run_failed', str(e), folder=folder) from None
+    except OSError as e:                # a full disk; run.json still says running
+        raise Refusal('cannot_write', str(e), folder=folder) from None
+    except provenance.ProvenanceError as e:
+        raise Refusal('no_provenance', str(e), folder=folder) from None
     device, cores = costs.here(last.u)
     actual = costs.Actual(p.configuration.hash(), device, cores, steps, refusals,
                           time.perf_counter() - start)
-    return dict(status, status='finished', actual=dataclasses.asdict(actual)), actual
+    return dict(status, status='finished'), actual
 
 
 def run(source, folder, meshes=None, budget_seconds=None, vtu=True):
     """Run a source in a new folder. With `budget_seconds`, refuse if the
     estimate is above it."""
     folder = os.path.abspath(folder)
-    if os.path.exists(folder) and (not os.path.isdir(folder) or os.listdir(folder)):
-        raise Refusal('folder_in_use', f'{folder} exists and is not an empty folder')
+    _budget(budget_seconds)
     p, notes, mesh = _problem(source, meshes)
-    e = _estimate(p)
-    if budget_seconds is not None and not e.seconds <= budget_seconds:
-        raise Refusal('over_budget', f'the run is estimated at {e.seconds:.3g} s, the budget is '
-                      f'{budget_seconds:g} s', estimated_seconds=e.seconds,
-                      budget_seconds=budget_seconds)
-    os.makedirs(folder, exist_ok=True)
+    _recordable(p)
+    with _new_folder(folder):
+        e = _estimate(p)
+        _within(budget_seconds, e.seconds)
+        return _run(p, notes, mesh, folder, vtu, e)
+
+
+def _run(p, notes, mesh, folder, vtu, e):
     c = p.configuration
     copy = os.path.join(folder, c.mesh)
     shutil.copy(mesh, copy)
@@ -231,7 +324,7 @@ def run(source, folder, meshes=None, budget_seconds=None, vtu=True):
               list(p.differences)}
     _write_json(os.path.join(folder, 'run.json'), status)
     done, actual = _go_on(p, p.run(), folder, vtu, status, time.perf_counter())
-    done['score'] = costs.score(e, actual)
+    done.update(actual=dataclasses.asdict(actual), score=costs.score(e, actual))
     _write_json(os.path.join(folder, 'run.json'), done)
     return dict(done, folder=folder, frames=c.frames + 1)
 
@@ -242,11 +335,19 @@ class _Run:
     def __init__(self, folder):
         self.folder = os.path.abspath(folder)
         self.configuration = read_configuration(self._need('configuration.json'))
-        with open(self._need('run.json')) as fh:
-            self.status = json.load(fh)
+        path = self._need('run.json')
+        try:
+            with open(path, encoding='utf-8') as fh:
+                self.status = json.load(fh)
+        except (ValueError, RecursionError):
+            self.status = None
+        kinds = {'status': str, 'mesh_sha256': str, 'vtu': bool, 'resumed': list}
+        if not isinstance(self.status, dict) or not all(
+                isinstance(self.status.get(k), t) for k, t in kinds.items()):
+            raise Refusal('not_a_run', f'{path} is not the record of a run')
         self.mesh = self._need(self.configuration.mesh)
-        self.indices = sorted(int(m[1]) for f in glob.glob(os.path.join(self.folder, 'frame_*.npz'))
-                              if (m := re.search(r'frame_(\d+)\.npz$', f)))
+        self.indices = sorted(int(m[1]) for f in os.listdir(self.folder)
+                              if (m := re.fullmatch(r'frame_(\d{4,})\.npz', f)))
 
     def _need(self, name):
         path = os.path.join(self.folder, name)
@@ -272,27 +373,42 @@ class _Run:
         if stored.provenance['configuration_hash'] != self.configuration.hash():
             raise Refusal('not_a_run', f'{path} was written for another configuration than '
                                        'the configuration.json beside it')
+        if stored.frame.index != int(re.search(r'(\d+)\.npz$', path)[1]):
+            raise Refusal('not_a_run', f'{path} holds frame {stored.frame.index}')
         return stored.frame
 
 
-def resume(folder):
+def resume(folder, budget_seconds=None):
     """Go on with a run from its last frame; the result is that of a run that
-    was never interrupted."""
-    r = _Run(folder)
+    was never interrupted. The budget is held against the part of the estimate
+    that the missing frames are of all frames."""
+    _budget(budget_seconds)
+    folder = _Run(folder).folder        # refuses a folder without a run, before the lock
+    with _claimed(folder):
+        return _resume(_Run(folder), budget_seconds)
+
+
+def _resume(r, budget_seconds):
     if not r.indices:
         raise Refusal('cannot_resume', f'{r.folder} has no frame to go on from')
-    p, start = r.problem(check_only=False), time.perf_counter()
+    p = r.problem(check_only=False)
+    _recordable(p)
     first = r.indices[-1]
     try:
         rest = frames_.resume(_frame_path(r.folder, first), p.disc, p.system, p.loop,
                               p.configuration.canonical())
     except (frames_.RestartError, frames_.FrameError, provenance.ProvenanceError) as e:
         raise Refusal('cannot_resume', str(e)) from None
+    if budget_seconds is not None:
+        _within(budget_seconds, _estimate(p).seconds * (1 - first / p.configuration.frames))
+    start = time.perf_counter()
     status = {k: v for k, v in r.status.items() if k not in ('reason', 'actual', 'score')}
     status.update(status='running', resumed=r.status['resumed'] + [first])
     _write_json(os.path.join(r.folder, 'run.json'), status)
-    done, _ = _go_on(p, rest, r.folder, status['vtu'], status, start)
-    _write_json(os.path.join(r.folder, 'run.json'), done)   # a part of a run is not scored
+    done, actual = _go_on(p, rest, r.folder, status['vtu'], status, start)
+    # what the interrupted part took is not known, so nothing is scored
+    done['actual_since_resume'] = dataclasses.asdict(actual)
+    _write_json(os.path.join(r.folder, 'run.json'), done)
     return dict(done, folder=r.folder, frames=p.configuration.frames + 1)
 
 
@@ -370,5 +486,5 @@ def diagnose(folder):
                                            'min_pressure': float(np.min(e.pressure(q)))}
         said.append(entry)
     return {'folder': r.folder, 'status': r.status['status'],
-            'complete': bool(r.indices) and r.indices[-1] == c.frames,
+            'complete': r.indices == list(range(c.frames + 1)),
             **({'reason': r.status['reason']} if 'reason' in r.status else {}), 'frames': said}

@@ -3,7 +3,7 @@
     python3 -m apollo validate DECK
     python3 -m apollo estimate DECK
     python3 -m apollo run DECK --out FOLDER [--budget SECONDS]
-    python3 -m apollo resume FOLDER
+    python3 -m apollo resume FOLDER [--budget SECONDS]
     python3 -m apollo compare FOLDER FOLDER [--frame N]
     python3 -m apollo diagnose FOLDER
 
@@ -31,7 +31,10 @@ def main(argv=None):
             p.add_argument('--budget', dest='budget_seconds', type=float)
             p.add_argument('--no-vtu', dest='vtu', action='store_false')
     for name in ('resume', 'diagnose'):
-        sub.add_parser(name).add_argument('folder')
+        p = sub.add_parser(name)
+        p.add_argument('folder')
+        if name == 'resume':
+            p.add_argument('--budget', dest='budget_seconds', type=float)
     p = sub.add_parser('compare')
     p.add_argument('first')
     p.add_argument('second')

@@ -6,6 +6,7 @@ an integer and an integer accepts 6.0 (docs/known-issues.md, section 12); NaN,
 infinity, text and booleans are refused for both.
 """
 
+import re
 from typing import Annotated, Any, Dict, List, Literal, NamedTuple, Optional, Tuple, Union
 
 from pydantic import (AfterValidator, BaseModel, BeforeValidator, ConfigDict, Discriminator,
@@ -187,6 +188,13 @@ class Configuration(Model):
     def _consistent(self):
         if self.mesh in ('.', '..') or '/' in self.mesh or '\\' in self.mesh:
             raise ValueError(f'mesh has to be a file name without a folder, not {self.mesh!r}')
+        if re.fullmatch(r'(configuration|estimate|run)\.json|frame_\d+\.(npz|vtu)', self.mesh):
+            raise ValueError(f'mesh {self.mesh!r} has the name of a file that a run writes')
+        names = [e.name for e in self.equations]
+        shared = {e.name for e in self.equations if names.count(e.name) > 1}
+        if shared:
+            raise ValueError(f'two equation sets have the name {sorted(shared)[0]!r}: give each '
+                             'its own')
         if not self.end > self.start:
             raise ValueError(f'the run ends at {self.end}, not after its start at {self.start}')
         return self

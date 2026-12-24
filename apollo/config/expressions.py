@@ -4,7 +4,8 @@ parser (muParser, src/lib/mup) evaluates them.
 It is not Python's arithmetic. From weakest to strongest binding: comparisons;
 + and -; * and /; the leading minus; ^. Operators of one strength go from left
 to right, ^ too: 2^3^2 is 64. `log` is the logarithm to base 10, `ln` the
-natural one. Names are case sensitive.
+natural one. `if(c, a, b)` is a only where c is 1, as comparisons are, and b for
+any other number. Names are case sensitive.
 """
 
 import re
@@ -32,6 +33,8 @@ class _Evaluation:
     def __init__(self, text, values):
         self.text, self.values, self.at, self.tokens = text, values, 0, []
         pos, end = 0, len(text.rstrip())
+        if '-_' in text:                    # muParser takes it for one operator
+            self.fail("put a space between '-' and '_'")
         while pos < end:
             m = _TOKEN.match(text, pos)
             if not m:
@@ -70,6 +73,8 @@ class _Evaluation:
     def signed(self):
         if self.peek() == '-':
             self.next()
+            if self.peek() == '-':
+                self.fail('two minus signs in a row')
             return -self.signed()
         v = self.atom()
         while self.peek() == '^':
@@ -100,7 +105,7 @@ class _Evaluation:
         if token in _UNARY and len(args) == 1:
             return _UNARY[token](args[0])
         if token == 'if' and len(args) == 3:
-            return np.where(np.asarray(args[0]) != 0, args[1], args[2])
+            return np.where(np.asarray(args[0]) == 1, args[1], args[2])
         if token in ('min', 'max'):
             f = np.minimum if token == 'min' else np.maximum
             v = args[0]

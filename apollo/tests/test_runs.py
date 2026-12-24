@@ -12,7 +12,7 @@ from unittest import mock
 
 import numpy as np
 
-from apollo.config import estimate
+from apollo.config import estimate, problem
 from apollo.core import driver
 from apollo.tests.test_problem import ROOT, configuration
 from apollo.tools import cli, runs
@@ -49,8 +49,32 @@ class Case(unittest.TestCase):
         return path
 
     def folder(self):
-        """A name for a new run, and copies of the finished one."""
-        return os.path.join(tempfile.mkdtemp(dir=self.work), 'run')
+        """A name for a new run. Brackets are for whoever uses it as a pattern."""
+        return os.path.join(tempfile.mkdtemp(dir=self.work), 'run [1]')
+
+    def keep(self, folder, last):
+        """Take the frames after `last` away."""
+        for i in range(last + 1, 4):
+            os.remove(os.path.join(folder, f'frame_{i:04d}.npz'))
+        return folder
+
+    def record(self, folder, **changes):
+        path = os.path.join(folder, 'run.json')
+        with open(path) as fh:
+            data = json.load(fh)
+        with open(path, 'w') as fh:
+            json.dump(dict(data, **changes), fh)
+        return folder
+
+    def rewrite(self, folder, change, **scalars):
+        """Replace the last frame by one with a changed state."""
+        path = os.path.join(folder, 'frame_0003.npz')
+        stored = runs.frames_.read(path)
+        u = stored.frame.u.copy()
+        change(u)
+        runs.frames_.write(path, type(stored.frame)(**{**vars(stored.frame), 'u': u, **scalars}),
+                           stored.configuration, stored.provenance)
+        return folder
 
     def copy(self):
         return shutil.copytree(self.done, self.folder())
@@ -74,7 +98,7 @@ class Operations(Case):
         self.assertEqual((status, said['status'], said['frames']), (0, 'finished', 4))
         self.assertEqual(said['score']['steps'], 1)
         self.assertEqual(set(os.listdir(self.done)), {
-            'configuration.json', 'estimate.json', 'run.json', 'grid.msh',
+            'configuration.json', 'estimate.json', 'run.json', 'grid.msh', '.lock',
             *(f'frame_{i:04d}.{e}' for i in range(4) for e in ('npz', 'vtu'))})
         with open(os.path.join(self.done, 'configuration.json')) as fh:
             self.assertEqual(json.load(fh), runs.read_configuration(self.source).canonical())
@@ -97,17 +121,47 @@ class Operations(Case):
         status, said = shell('resume', folder)
         self.assertEqual((status, said['status'], said['resumed']), (0, 'finished', [1]))
         self.assertTrue(shell('compare', self.done, folder)[1]['identical'])
+        self.assertNotIn('actual', said)
+        self.assertEqual(said['actual_since_resume']['steps'],
+                         self.result[1]['actual']['steps'] * 2 / 3)
+        self.assertFalse([f for f in os.listdir(folder) if f.endswith('.vtu')])
+
+    def test_a_run_resumed_twice_after_a_failure(self):
+        folder = self.record(self.keep(self.copy(), 1), status='failed', reason='why', resumed=[0])
+        said = shell('resume', folder, '--budget', 1000)[1]
+        self.assertEqual(said['resumed'], [0, 1])
+        self.assertNotIn('reason', said)
+
+    def test_the_vtu_is_there_once_the_frame_is(self):
+        """`resume` starts from the last .npz and would not write an older .vtu."""
+        folder, write = self.folder(), runs.frames_.write
+
+        def killed(path, *a):
+            self.assertTrue(os.path.exists(path[:-4] + '.vtu'))
+            write(path, *a)
+        with mock.patch.object(runs.frames_, 'write', killed):
+            runs.run(self.source, folder, meshes=PULSE)
+
+    def test_what_is_noted(self):
+        name = 'advection/advection.pin'
+        self.assertIn('<hyperbolic> sets filterOrder, which the C++ solver does not read',
+                      shell('validate', os.path.join(ROOT, name))[1]['notes'])
+        frames = [mock.Mock(steps=2, refusals=n, index=n) for n in (1, 2)]
+        p = mock.Mock()
+        p.configuration.canonical.return_value = {'a': 1}
+        with mock.patch.multiple(runs, provenance=mock.DEFAULT, frames_=mock.DEFAULT,
+                                 costs=mock.DEFAULT) as m:
+            m['costs'].here.return_value = 'd', 1
+            runs._go_on(p, frames, self.work, False, {}, 0)
+            self.assertEqual(m['costs'].Actual.call_args.args[3:5], (4, 3))
 
     def test_compare_against_a_known_difference(self):
         b = self.copy()
-        path = os.path.join(b, 'frame_0003.npz')
-        stored = runs.frames_.read(path)
-        u = stored.frame.u.copy()
-        u[..., 5] *= 1.5
-        u[..., 2] += 0.25
-        os.remove(path)
-        runs.frames_.write(path, stored.frame.__class__(**{**vars(stored.frame), 'u': u}),
-                           stored.configuration, stored.provenance)
+
+        def change(u):
+            u[..., 5] *= 1.5
+            u[..., 2] -= 0.25
+        self.rewrite(b, change)
         said = shell('compare', self.done, b)[1]
         self.assertFalse(said['identical'])
         c = said['components']
@@ -144,17 +198,37 @@ class Operations(Case):
         self.assertAlmostEqual(np.abs(bz[at]).max(), np.abs(bz).max(), delta=0)
         self.assertAlmostEqual(e['integral'], (p.disc.J[..., 0] * p.disc.cub_w[..., 0] *
                                                (p.disc.V @ frame.u)[..., 5]).sum(), delta=1e-15)
+        self.assertEqual([f['refusals'] for f in said['frames']], [0] * 4)
+        a = self.rewrite(self.copy(), lambda u: None, refusals=5)
+        self.assertEqual(shell('diagnose', a)[1]['frames'][3]['refusals'], 5)
+        self.assertFalse(shell('diagnose', self.keep(a, 2))[1]['complete'])
+        a = self.copy()
+        os.remove(os.path.join(a, 'frame_0001.npz'))
+        self.assertFalse(shell('diagnose', a)[1]['complete'])
         name = 'euler/isentropicVortex/isentropicVortex.pin'
         c = configuration(name).model_copy(update=dict(mesh='grid.msh', end=0.01))
         source, folder = os.path.join(self.work, 'v.json'), self.folder()
         with open(source, 'w') as fh:
             json.dump(c.canonical(), fh)
         runs.run(source, folder, meshes=os.path.join(ROOT, os.path.dirname(name)), vtu=False)
-        fluid = runs.diagnose(folder)['frames'][0]['fluids']['euler']
+        fluids = runs.diagnose(folder)['frames'][0]['fluids']
+        fluid = fluids['euler']
         u = runs._Run(folder).frame(0).u
         self.assertEqual(fluid['min_density'], u[..., 0].min())
         self.assertAlmostEqual(fluid['min_pressure'], (0.4 * (u[..., 4] - (
             u[..., 1:4] ** 2).sum(axis=-1) / 2 / u[..., 0])).min(), delta=1e-14)
+
+
+    def test_every_fluid_is_diagnosed(self):
+        c = configuration('multifluid/rmf_frc/antenna/vacuum.pin')
+        p = problem.build(c, os.path.join(ROOT, 'multifluid/rmf_frc/antenna'), 'numpy')
+        run = mock.Mock(indices=[0], status={'status': 'x'}, folder='f')
+        run.problem.return_value = p
+        run.frame.return_value = mock.Mock(u=p.u0, t=0.0)
+        with mock.patch.object(runs, '_Run', return_value=run):
+            fluids = runs.diagnose('f')['frames'][0]['fluids']
+        self.assertEqual(set(fluids), {'eulerElc', 'eulerIon'})
+        self.assertEqual(fluids['eulerIon']['min_density'], p.u0[..., 5].min())
 
 
 class Refusals(Case):
@@ -177,7 +251,7 @@ class Refusals(Case):
         self.refused('missing_mesh', 'validate', self.source)
         text = os.path.join(self.work, 'text.msh')
         with open(text, 'w') as fh:
-            fh.write('hello')
+            fh.write('$MeshFormat\n2.2 0 8\n')
         self.refused('invalid_mesh', 'validate', self.write(
             't', lambda d: d.update(mesh='text.msh')))
         said = self.refused('unsupported', 'validate', os.path.join(
@@ -188,6 +262,19 @@ class Refusals(Case):
             'i', lambda d: d['initial']['expressions'].pop()), *run)
         self.refused('inconsistent', 'validate', self.write(
             'n', lambda d: d['initial']['expressions'].__setitem__(0, '1/0')), *run)
+        self.refused('inconsistent', 'validate', self.write(
+            's', lambda d: d.update(end=float(np.nextafter(0, 1)))), *run)
+        c = configuration('euler/isentropicVortex/isentropicVortex.pin').canonical()
+        c['initial']['expressions'][0] = '-1'
+        path = os.path.join(self.work, 'negative.json')
+        with open(path, 'w') as fh:
+            json.dump(c, fh)
+        self.assertIn('not admissible', self.refused(
+            'inconsistent', 'validate', path, '--meshes',
+            os.path.join(ROOT, 'euler/isentropicVortex'))['message'])
+        with open(bad, 'wb') as fh:
+            fh.write(b'<warpx>\xe9')
+        self.refused('invalid_deck', 'validate', bad)
 
     def test_configurations(self):
         def edit(f):
@@ -199,16 +286,44 @@ class Refusals(Case):
                       edit(lambda d: d['equations'][0].update(c_0=1)))
         self.assertIn("did you mean 'phMaxwellEqn'?",
                       edit(lambda d: d['equations'][0].update(kind='phMaxwelEqn')))
+        self.assertIn("did you mean 'constants'?", edit(
+            lambda d: d['initial'].update(constant={})))
+        wall = {'kind': 'eulerWallBC', 'name': 'w'}
+        gas = {'kind': 'eulerEqn', 'name': 'g', 'gas_gama': 1.4}
+
+        def limited(d, **k):
+            d.update(limiters=[{'kind': 'tuAliabadiLimiter', 'name': 'l', 'Equations': [
+                dict(gas, **k)], 'boundaryConditions': ['w']}], boundaries=[wall])
+        self.assertIn("did you mean 'gas_gamma'?", edit(limited))
+        self.assertIn("'eulerEq' at", edit(lambda d: limited(d, kind='eulerEq')))
+        self.assertIn("did you mean 'InpRange'?", edit(lambda d: d.update(integrals=[
+            {'kind': 'MagneticFlux', 'name': 'f', 'InpRnge': [1], 'OutRange': [1]}])))
         self.assertIn('frames: expected a whole number', edit(lambda d: d.update(frames=1.5)))
         self.assertIn('without a folder', edit(lambda d: d.update(mesh='../grid.msh')))
         path = os.path.join(self.work, 'twice.json')
-        for text in ('{"a": 1, "a": 2}', '{', '[]'):
+        for text in ('{"a": 1, "a": 2}', '{', '[]', '[' * 100000):
             with open(path, 'w') as fh:
                 fh.write(text)
             self.refused('invalid_configuration', 'validate', path)
 
     def test_run(self):
         self.refused('folder_in_use', 'run', self.source, '--meshes', PULSE, '--out', self.done)
+        for budget in ('nan', '0', '-inf'):
+            self.refused('invalid_budget', 'run', self.source, '--meshes', PULSE, '--out',
+                         self.folder(), '--budget=' + budget)
+            self.refused('invalid_budget', 'resume', self.done, '--budget=' + budget)
+        self.refused('over_budget', 'resume', self.keep(self.copy(), 1), '--budget', '1e-6')
+        self.refused('cannot_write', 'run', self.source, '--meshes', PULSE, '--out',
+                     '/proc/nothing/run')
+        self.refused('folder_in_use', 'run', self.source, '--meshes', PULSE, '--out', self.source)
+        with mock.patch.object(runs.provenance, 'gather',
+                               side_effect=runs.provenance.ProvenanceError('no git')):
+            new = self.folder()
+            self.refused('no_provenance', 'run', self.source, '--meshes', PULSE, '--out', new)
+            self.assertFalse(os.path.exists(new))
+            self.refused('no_provenance', 'resume', self.keep(self.copy(), 1))
+        with mock.patch.object(runs.frames_, 'write', side_effect=OSError('disk full')):
+            self.refused('cannot_write', 'run', self.source, '--meshes', PULSE, '--out', new)
         new = self.folder()
         said = self.refused('over_budget', 'run', self.source, '--meshes', PULSE, '--out', new,
                             '--budget', '1e-6')
@@ -222,12 +337,23 @@ class Refusals(Case):
             return lambda disc, system, u, *a: advance(integrator, steps)(
                 disc, system, u, *a) * (np.nan if a[0] > 0.01 else 1)
         with mock.patch.object(driver, '_compiled', explode), mock.patch.object(
-                runs, '_estimate', lambda p: mock.Mock(seconds=0)), mock.patch.object(
-                runs.dataclasses, 'asdict', lambda e: {}):
+                runs, '_estimate', lambda p: estimate.Estimate(
+                    'h', 'd', 1, 1, True, 'm', 1.0, 1, 1.0, 0.0)):
             self.refused('run_failed', 'run', self.source, '--meshes', PULSE, '--out', new)
         said = runs.diagnose(new)
         self.assertEqual((said['status'], len(said['frames'])), ('failed', 2))
         self.assertIn('not finite', said['reason'])
+
+    def test_two_at_once_in_one_folder(self):
+        a = self.keep(self.copy(), 1)
+        with runs._claimed(a):
+            self.refused('folder_in_use', 'resume', a)
+        empty = self.folder()
+        os.mkdir(empty)
+        with runs._claimed(empty):
+            self.refused('folder_in_use', 'run', self.source, '--meshes', PULSE, '--out', empty)
+        self.assertEqual(os.listdir(empty), ['.lock'])
+        self.assertEqual(shell('resume', a)[0], 0)
 
     def test_folders(self):
         self.refused('not_a_run', 'diagnose', self.work)
@@ -237,6 +363,14 @@ class Refusals(Case):
             with open(os.path.join(a, 'grid.msh'), 'a') as fh:
                 fh.write('\n')
             self.refused('not_a_run', command, a)
+        self.refused('not_a_run', 'diagnose', self.record(self.copy(), vtu='yes'))
+        a = self.copy()
+        os.replace(os.path.join(a, 'frame_0002.npz'), os.path.join(a, 'frame_0003.npz'))
+        self.refused('not_a_run', 'diagnose', a)
+        for text in ('', '[]', '{}'):
+            with open(os.path.join(a, 'run.json'), 'w') as fh:
+                fh.write(text)
+            self.refused('not_a_run', 'resume', a)
         a = self.copy()
         shutil.copy(self.write('other', lambda d: d.update(cfl=0.1)),
                     os.path.join(a, 'configuration.json'))
@@ -259,6 +393,8 @@ class Refusals(Case):
         self.refused('missing_frame', 'compare', self.done, self.done, '--frame', 9)
         self.refused('different_times', 'compare', self.done,
                      other('t', lambda d: d.update(end=0.05)))
+        self.refused('different_times', 'compare', self.done,
+                     other('u', lambda d: d.update(end=0.060001)))
         self.refused('different_orders', 'compare', self.done,
                      other('o', lambda d: d.update(order=2)))
         self.refused('different_components', 'compare', self.done,
@@ -266,12 +402,7 @@ class Refusals(Case):
         a = self.copy()
         with open(os.path.join(a, 'grid.msh'), 'a') as fh:
             fh.write('\n')
-        status = os.path.join(a, 'run.json')
-        with open(status) as fh:
-            data = json.load(fh)
-        data['mesh_sha256'] = runs._sha256(os.path.join(a, 'grid.msh'))
-        with open(status, 'w') as fh:
-            json.dump(data, fh)
+        self.record(a, mesh_sha256=runs._sha256(os.path.join(a, 'grid.msh')))
         self.refused('different_meshes', 'compare', self.done, a)
 
     def test_zz_every_code_was_seen(self):

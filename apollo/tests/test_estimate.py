@@ -3,10 +3,12 @@
 import dataclasses
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from apollo.config import estimate, problem
+from apollo.core import driver
 from apollo.tests.test_problem import ROOT, configuration
 
 
@@ -46,6 +48,25 @@ class Estimate(unittest.TestCase):
             update=dict(c0=1.0))]))
         p = problem.build(slow, os.path.join(ROOT, 'multifluid/rmf_frc/antenna'), 'numpy')
         self.assertEqual(estimate._fastest(p), ('eulerElc', True))
+        # light first, but a fluid close behind that may overtake it
+        c = configuration('multifluid/rmf_frc/phase3/03-formation/formation.pin')
+        p = problem.build(c, os.path.join(ROOT, 'multifluid/rmf_frc/phase3/03-formation'), 'numpy')
+        self.assertEqual(estimate._fastest(p), ('maxwell', True))
+
+    def test_what_the_numbers_are_made_of(self):
+        """With a clock that gains a second between two readings."""
+        p = small(end=0.3, frames=3, safety=0.5)
+        with mock.patch.object(estimate.time, 'perf_counter', mock.Mock(side_effect=range(99))):
+            e = estimate.estimate(p)
+        self.assertEqual(e.seconds_per_step, 0.5)               # two steps in a second
+        distinct = {driver.steps_for(b - a, e.dt)
+                    for a, b in zip(p.loop.times, p.loop.times[1:])}
+        self.assertEqual(e.seconds, 0.5 * e.steps + len(distinct))
+        self.assertEqual(actual(p, e).steps, e.steps)
+        m = mock.Mock(argument_size_in_bytes=1, output_size_in_bytes=20, temp_size_in_bytes=300)
+        self.assertEqual(estimate._memory(mock.Mock(memory_analysis=lambda: m)), 321)
+        with self.assertRaisesRegex(estimate.EstimateError, 'does not say'):
+            estimate._memory(mock.Mock(memory_analysis=lambda: None))
 
     def test_time_and_memory_grow_with_the_run(self):
         short, long = (estimate.estimate(small(end=t, frames=1), probe_seconds=0.05)
@@ -60,6 +81,12 @@ class Estimate(unittest.TestCase):
         p = small()
         with self.assertRaisesRegex(estimate.EstimateError, 'not admissible'):
             estimate.estimate(dataclasses.replace(p, u0=np.full_like(p.u0, np.nan)))
+        with self.assertRaisesRegex(estimate.EstimateError, 'would take .* steps'):
+            estimate.estimate(small(cfl=1e-12))
+        c = configuration('advection/advection.pin')
+        with self.assertRaisesRegex(estimate.EstimateError, 'nothing moves'):
+            estimate.estimate(small('advection/advection.pin', 'test.msh', equations=[
+                c.equations[0].model_copy(update=dict(ux=0.0, uy=0.0))]))
 
 
 class Score(unittest.TestCase):

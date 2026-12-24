@@ -43,19 +43,48 @@ class Block:
         return next((c for c in self.children if c.name == name), None)
 
 
+def _read(path):
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return fh.read()
+    except UnicodeDecodeError as e:
+        raise DeckError(f'{path}: not UTF-8 text: {e}') from None
+
+
+def _check_lines(text, where):
+    """Refuse a line below the preamble that is neither a tag nor key = value.
+    The preprocessor would leave it out without a word."""
+    start = text.find('<apollo>') if '<apollo>' in text else text.find('<warpx>')
+    if start < 0:
+        raise DeckError(f'{where}: there is no block <warpx>')
+    whole, n = '', text[:start].count('\n')
+    for line in text[start:].split('\n'):
+        n += 1
+        whole += re.sub('#.*', '', line).rstrip()
+        if whole.endswith('\\'):
+            whole = whole[:-1] + ' '
+            continue
+        if whole.strip() and not re.fullmatch(r'\s*(</?[\w-]+>|[A-Za-z_][\w-]*\s*=.*)\s*', whole):
+            raise DeckError(f'{where}, line {n}: not a block and not key = value: '
+                            f'{whole.strip()[:60]!r}')
+        whole = ''
+
+
 def preprocess(pin, workdir):
     """Run scripts/wxinpparse.py on a copy of `pin` in `workdir`; the path of
     the .inp file it writes."""
+    _check_lines(_read(pin), pin)
     os.makedirs(workdir, exist_ok=True)
     name = os.path.basename(pin)
     copy = os.path.join(workdir, name)
     if os.path.abspath(copy) != os.path.abspath(pin):
         shutil.copy(pin, copy)
     scripts = os.path.join(REPO, 'scripts')
-    r = subprocess.run([sys.executable, os.path.join(scripts, 'wxinpparse.py'), '-i', name],
+    inp = os.path.splitext(name)[0] + '.inp'
+    r = subprocess.run([sys.executable, os.path.join(scripts, 'wxinpparse.py'), '-i', name, '-o', inp],
                        cwd=workdir, env=dict(os.environ, PYTHONPATH=scripts),
                        capture_output=True, text=True)
-    inp = os.path.join(workdir, os.path.splitext(name)[0] + '.inp')
+    inp = os.path.join(workdir, inp)
     if r.returncode != 0 or not os.path.exists(inp):
         raise DeckError(f'preprocessing {pin} failed:\n{r.stdout}{r.stderr}')
     return inp
@@ -128,7 +157,7 @@ def parse(text, where):
 def nearest(word, valid):
     """'; did you mean ...' and the list of what is valid."""
     close = difflib.get_close_matches(str(word), valid, 1, 0.5)
-    return (f"; did you mean '{close[0]}'?" if close else '.') + f" Valid: {', '.join(valid)}"
+    return (f"; did you mean '{close[0]}'?" if close else '.') + f" Valid: {', '.join(valid) or 'none'}"
 
 
 class _Reader:
@@ -159,16 +188,16 @@ class _Reader:
             if want is not None and got != want:
                 self.fail(block, f"{key} is {got!r}, expected '{want}'")
 
-    def one(self, scopes, name, table, type_, asked_by):
-        """The block `name`, looked for in `scopes`, as a model of `table`."""
-        block = next((b for s in scopes for b in s.children if b.name == name), None)
+    def one(self, scope, name, table, type_, asked_by):
+        """The block `name` in the block `scope`, as a model of `table`."""
+        block = scope.child(name)
         if block is None:
-            found = [b.name for s in scopes for b in s.children if b.values.get('Kind') in table]
+            found = [b.name for b in scope.children if b.values.get('Kind') in list(table)]
             self.fail(asked_by, f"names '{name}', but there is no block <{name}>"
                       + nearest(name, found))
         self.is_a(block, None, type_)
         kind = block.values.get('Kind')
-        if kind not in table:
+        if kind not in list(table):         # it may be a list
             self.fail(block, f"unknown Kind '{kind}'{nearest(kind, list(table))}")
         entry = table[kind]
         fields = entry.model.model_fields
@@ -182,7 +211,7 @@ class _Reader:
         nested = values.get('Equations', []) if kind == 'tuAliabadiLimiter' else []
         if nested:
             names = _names(self, block, 'Equations')
-            values['Equations'] = [self.one((block,), n, schema.EQUATIONS, 'WxHyperbolicEqn', block)
+            values['Equations'] = [self.one(block, n, schema.EQUATIONS, 'WxHyperbolicEqn', block)
                                    for n in names]
         for child in block.children:
             if child.name not in nested:
@@ -230,13 +259,13 @@ def from_text(text, where):
     if sequence is None:
         r.fail(run, 'there is no block <SolverSequence>')
     r.take(sequence, ['Type', 'PerStep'])
-    used, schemes = {'SolverSequence'}, []
+    used, schemes = [sequence], []
     for step in _names(r, sequence, 'PerStep'):
         block = run.child(step)
         if block is None:
             r.fail(sequence, f"PerStep names '{step}', but there is no such block")
         r.take(block, ['Type', 'SubSolvers'])
-        used.add(step)
+        used.append(block)
         schemes += _names(r, block, 'SubSolvers')
     if len(schemes) != 1:
         r.fail(sequence, f'expected one subsolver in all, found {schemes}')
@@ -247,22 +276,33 @@ def from_text(text, where):
     w = r.take(dg, ['Type', 'Kind', 'Equations', 'boundaryConditions', 'polynomialOrder', 'cfl',
                     'DataStructure'], ['Sources', 'Limiter', 'AreaIntegrals'],
                ['filterOrder', 'filterCutoff'])
-    used.add(dg.name)
+    used += [run, dg]
+    containers = [root, *used]
+    order = w['polynomialOrder']
+    if isinstance(order, float) and order.is_integer():
+        order = int(order)
+    if not isinstance(order, int) or order < 1:
+        r.fail(dg, f"key 'polynomialOrder': expected a whole number above 0, got {order!r}")
 
     lists = {}
-    for field, key, table, type_ in (
-            ('equations', 'Equations', schema.EQUATIONS, 'WxHyperbolicEqn'),
-            ('boundaries', 'boundaryConditions', schema.BOUNDARIES, 'ApSubSolver'),
-            ('sources', 'Sources', schema.SOURCES, 'WxHyperbolicSrc'),
-            ('limiters', 'Limiter', schema.LIMITERS, 'ApSubSolver'),
-            ('integrals', 'AreaIntegrals', schema.INTEGRALS, 'ApAreaIntegral')):
-        lists[field] = [r.one((dg, run), n, table, type_, dg) for n in _names(r, dg, key)]
-        used.update(_names(r, dg, key))
+    for field, key, scope, table, type_ in (
+            ('equations', 'Equations', dg, schema.EQUATIONS, 'WxHyperbolicEqn'),
+            ('boundaries', 'boundaryConditions', run, schema.BOUNDARIES, 'ApSubSolver'),
+            ('sources', 'Sources', dg, schema.SOURCES, 'WxHyperbolicSrc'),
+            ('limiters', 'Limiter', run, schema.LIMITERS, 'ApSubSolver'),
+            ('integrals', 'AreaIntegrals', dg, schema.INTEGRALS, 'ApAreaIntegral')):
+        lists[field] = [r.one(scope, n, table, type_, dg) for n in _names(r, dg, key)]
+        used += [scope.child(n) for n in _names(r, dg, key)]
+    for limiter in lists['limiters']:
+        for n in limiter.boundaryConditions:
+            r.one(run, n, schema.BOUNDARIES, 'ApSubSolver', run.child(limiter.name))
+            used.append(run.child(n))
 
     start = dg.child('InitialCondition')
     if start is None:
         r.fail(dg, 'there is no block <InitialCondition>')
-    used.add('InitialCondition')
+    used.append(start)
+    containers.append(start)
     r.is_a(start, 'exprFunc', 'WxFunction')
     for key in ('Type', 'Kind', 'exprList'):
         if key not in start.values:
@@ -272,15 +312,15 @@ def from_text(text, where):
                    if k not in ('Type', 'Kind', 'exprList', 'progn')},
         statements=start.values.get('progn', []), expressions=start.values['exprList']))
 
-    order = w['polynomialOrder']
     size = w['DataStructure']
-    nodes = (order + 1) * (order + 2) // 2 if isinstance(order, int) else 0
+    nodes = (order + 1) * (order + 2) // 2
     if size != [0, 'dg', nodes * len(initial.expressions)]:
         r.fail(dg, f"key 'DataStructure': {size} does not fit order {order} and "
                    f'{len(initial.expressions)} initial expressions')
-    for name in (b.name for s in (run, dg) for b in s.children):
-        if name not in used:
-            r.notes.append(f'<{name}> is in the deck, but no list names it')
+    for scope in containers:
+        for block in scope.children:
+            if not any(block is u for u in used):
+                r.notes.append(f'<{block.name}> is in <{scope.name}>, but nothing names it')
     configuration = r.build(run, schema.Configuration, dict(
         name=named, mesh=v['Gridname'], order=order, start=v['Time'][0], end=v['Time'][1],
         frames=v['Output_files'], dt=v['Dt'], cfl=w['cfl'], initial=initial, **lists))
@@ -290,11 +330,9 @@ def from_text(text, where):
 def convert(path):
     """The configuration of a .pin or .inp deck."""
     if path.endswith('.inp'):
-        with open(path) as fh:
-            return from_text(fh.read(), path)
+        return from_text(_read(path), path)
     with tempfile.TemporaryDirectory() as work:
-        with open(preprocess(path, work)) as fh:
-            return from_text(fh.read(), path)
+        return from_text(_read(preprocess(path, work)), path)
 
 
 def main():

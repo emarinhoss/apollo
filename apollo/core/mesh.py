@@ -53,6 +53,8 @@ def load(path):
         if str(e).startswith(str(path)):
             raise
         raise MeshError(f'{path}: {e}') from None
+    except (ValueError, IndexError) as e:
+        raise MeshError(f'{path}: damaged or cut off: {e}') from None
 
 
 def read_gmsh22(path):

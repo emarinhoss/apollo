@@ -72,6 +72,21 @@ def _pair(b):
     return (0, 5), list(range(10)), [1, 2, 3, 4, 6, 7, 8, 9]
 
 
+def _antenna(b, e):
+    """As in aprmfantennasrc.h: a conductor radius of 0 or less is free space,
+    and a winding on the axis or beyond its conductor is refused."""
+    inner, outer = b.radius - b.width / 2, b.radius + b.width / 2
+    conductor = b.conductor_radius if (b.conductor_radius or 0) > 0 else np.inf
+    if min(b.radius, b.width, b.rise_time, inner) <= 0:
+        raise ValueError(f'<{b.name}>: radius, width and rise_time have to be positive and '
+                         'width/2 less than radius')
+    if conductor <= outer:
+        raise ValueError(f'<{b.name}>: conductor_radius {conductor:g} is inside the winding, '
+                         f'which reaches to {outer:g}')
+    return twofluid.RMFAntenna(b.frequency, b.B_rmf, b.phase, b.rise_time, b.radius, b.width,
+                               conductor, b.epsilon0, b.mu0, e)
+
+
 # Kind: (block -> ((offsets of the sets it needs), InpRange, OutRange as the
 # part lays them out), which sets those are, how it is made)
 SOURCES = {
@@ -87,10 +102,7 @@ SOURCES = {
     'constantResistivity': (_pair, (_EULER, _EULER), lambda b, e, i: twofluid.Resistivity(
         b.charge, b.me, b.mi, b.gas_gamma, b.resistivity, e, i)),
     'maxwellRMFAntenna': (lambda b: ((b.OutRange[0] - 2,), None, b.OutRange[:1]), (_MAXWELL,),
-                          lambda b, e: twofluid.RMFAntenna(
-                              b.frequency, b.B_rmf, b.phase, b.rise_time, b.radius, b.width,
-                              np.inf if b.conductor_radius is None else b.conductor_radius,
-                              b.epsilon0, b.mu0, e))}
+                          _antenna)}
 
 
 def _pick(table, block):
@@ -183,6 +195,8 @@ def _differences(c):
     if any(b.kind == 'advectionEqn' and b.ux and b.uy for b in c.equations):
         said.append('advection dissipates with the speed |(ux, uy)|; the C++ solver takes '
                     'max(|ux|, |uy|)')
+    if any(b.kind == 'eulerWallBC' for b in c.boundaries):
+        said.append('a slip wall keeps the z momentum; the C++ solver has 0 behind the wall')
     if c.integrator != 'rks2':
         said.append(f'time steps are {c.integrator}; the C++ solver takes rks2')
     said.append(f'the step comes from cfl and the fastest wave, not from Dt = {c.dt:g}')
@@ -198,7 +212,9 @@ def build(c, folder, xp_name='jax'):
     m = meshes.load(path)
     s = system(c, set(np.unique(m.tag).tolist()) - {meshes.INTERIOR})
     disc = dg.cubature(m, c.order, s.boundaries, xp_name)
-    u0 = expressions.evaluate(c.initial, np.asarray(disc.x), np.asarray(disc.y), c.start)
+    u0 = expressions.evaluate(c.initial, np.asarray(disc.x), np.asarray(disc.y))     # at t = 0, as the C++
     times = tuple(c.start + (c.end - c.start) * i / c.frames for i in range(c.frames)) + (c.end,)
+    if not all(a < b for a, b in zip(times, times[1:])):
+        raise ValueError(f'{c.frames} output times between {c.start!r} and {c.end!r} coincide')
     loop = driver.TimeLoop(times=times, integrator=c.integrator, cfl=c.cfl, safety=c.safety)
     return Problem(c, m, disc, s, u0, loop, _differences(c))

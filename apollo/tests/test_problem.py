@@ -3,10 +3,12 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from apollo.config import deck, expressions, problem, schema
+from apollo.core.physics import phmaxwell, twofluid
 from apollo.tests.test_config import EXAMPLES, formation, texts
 from apollo.tools import runs
 from apollo.verify import decks, oracle
@@ -88,10 +90,11 @@ class Refusals(unittest.TestCase):
                                                        '[1, 2, 3, 4, 10, 11, 12, 13, 14, 15]'))
         self.refused('<lorentzElc>: its InpRange', f, ('[0, 1, 2, 3, 10, 11, 12, 13, 14, 15]', '[0]'))
         self.refused('<rmfAntenna>: its InpRange', f, ('[12]', '[11]'))
+        self.refused('<lorentzElc>: its InpRange', f, ('OutRange = [1, 2, 3, 4]', 'OutRange = [1, 2, 4, 3]'))
         self.refused('components', f, ('[eulerElc, eulerIon, maxwell]', '[eulerElc, maxwell]'))
         self.refused("MagneticFlux", f, ('Sources =', 'AreaIntegrals = [flux]\nSources ='),
-                     ('<wall>', '<flux>\nType = ApAreaIntegral\nKind = MagneticFlux\n'
-                      'InpRange = [15]\nOutRange = [0]\n</flux>\n<wall>'),
+                     ('<maxwell>', '<flux>\nType = ApAreaIntegral\nKind = MagneticFlux\n'
+                      'InpRange = [15]\nOutRange = [0]\n</flux>\n<maxwell>'),
                      error=problem.Unsupported)
 
     def test_the_mesh(self):
@@ -144,6 +147,53 @@ class Refusals(unittest.TestCase):
         self.assertEqual(seen, {'uz', 'boltz', 'minPressure', 'minDensity', 'elcMinPressure',
                                 'ionMinPressure', 'elcMinDensity', 'ionMinDensity'})
 
+    def test_the_antenna(self):
+        """The rules of aprmfantennasrc.h: free space at 0, and what it refuses."""
+        f = 'multifluid/rmf_frc/phase3/03-formation/formation.pin'
+        c = configuration(f)
+        antenna = c.sources[-1]
+
+        def made(**k):
+            return problem.system(c.model_copy(update=dict(sources=[
+                antenna.model_copy(update=k)])), (1,)).sources[0]
+        self.assertEqual(made().conductor_radius, antenna.conductor_radius)
+        for free in (None, 0.0, -1.0):
+            self.assertEqual(made(conductor_radius=free).conductor_radius, np.inf)
+        for bad in (dict(radius=0.0), dict(width=0.0), dict(rise_time=0.0),
+                    dict(width=2 * antenna.radius, conductor_radius=None),
+                        dict(conductor_radius=antenna.radius)):
+            with self.subTest(bad), self.assertRaisesRegex(ValueError, '<rmfAntenna>'):
+                made(**bad)
+
+    def test_what_is_left_out_is_the_solvers_default(self):
+        light = schema.EQUATIONS['phMaxwellEqn'].model(kind='phMaxwellEqn', name='m', c0=2.0)
+        made = problem.EQUATIONS['phMaxwellEqn'](light)
+        self.assertEqual((made.chi, made.gamma), (0, 0))
+        still = schema.EQUATIONS['advectionEqn'].model(kind='advectionEqn', name='a', ux=0.0)
+        made = problem.EQUATIONS['advectionEqn'](still)
+        self.assertEqual((made.ux, made.uy), (0, 0))
+
+    def test_a_limiter_is_refused(self):
+        """Without one the run would go on unlimited."""
+        c = configuration('euler/isentropicVortex/isentropicVortex.pin')
+        limiter = schema.LIMITERS['eulerLimiterHW'].model(
+            kind='eulerLimiterHW', name='l', gas_gamma=1.4, min_pressure=0.1, min_density=0.1,
+            boundaryConditions=[c.boundaries[0].name])
+        with self.assertRaisesRegex(problem.Unsupported, 'eulerLimiterHW'):
+            problem.check(c.model_copy(update=dict(limiters=[limiter])))
+
+    def test_time(self):
+        folder = os.path.join(ROOT, 'maxwell', 'circularPulse')
+        c = configuration('maxwell/circularPulse/circularPulse.pin').model_copy(
+            update=dict(mesh='grid.msh', start=3.0, end=4.0, safety=0.5))
+        on_t = c.initial.model_copy(update=dict(expressions=['x + t', *c.initial.expressions[1:]]))
+        p = problem.build(c.model_copy(update=dict(initial=on_t)), folder, 'numpy')
+        self.assertEqual(p.loop.safety, 0.5)
+        np.testing.assert_array_equal(p.u0[..., 0], p.disc.x)       # t = 0, as the C++ has it
+        with self.assertRaisesRegex(ValueError, 'coincide'):
+            problem.build(c.model_copy(update=dict(end=float(np.nextafter(3, 4)), frames=9)),
+                          folder, 'numpy')
+
     def test_the_differences_from_the_solver_are_said(self):
         c, _ = formation()
         said = ' '.join(problem._differences(c))
@@ -153,14 +203,28 @@ class Refusals(unittest.TestCase):
         said = ' '.join(problem._differences(configuration('advection/advection.pin')))
         self.assertIn('max(|ux|, |uy|)', said)
         self.assertIn('first on every edge', said)
+        c = configuration('advection/advection.pin')
+        c = c.model_copy(update=dict(integrator='rks2', equations=[
+            c.equations[0].model_copy(update=dict(uy=0.0))]))
+        said = ' '.join(problem._differences(c))
+        self.assertNotIn('max(|ux|', said)
+        self.assertNotIn('rks2', said)
+        c = configuration('euler/isentropicVortex/isentropicVortex.pin')
+        self.assertNotIn('slip wall', ' '.join(problem._differences(c)))
+        wall = schema.BOUNDARIES['eulerWallBC'].model(kind='eulerWallBC', name='w')
+        self.assertIn('slip wall', ' '.join(problem._differences(
+            c.model_copy(update=dict(boundaries=[wall])))))
 
 
 class Expressions(unittest.TestCase):
     def test_muparsers_rules(self):
         for text, want in (('2^3^2', 64), ('-x^2', -4), ('2^-1', 0.5), ('2^-x^2', 2 ** -4),
-                           ('8/2/2', 2), ('8/2*x', 8), ('1-2-3', -4), ('3*-x', -6), ('--x', 2),
+                           ('8/2/2', 2), ('8/2*x', 8), ('1-2-3', -4), ('3*-x', -6), ('- _pi', -np.pi),
                            ('-x*3+1', -5), ('log(100)', 2), ('ln(_e)', 1), ('1+x>2', 1),
-                           ('if(x>2, 5, 7)', 7), ('if(x>=2, 5, 7)', 5), ('min(3,x,4)', 2),
+                           ('if(x>2, 5, 7)', 7), ('if(x>=2, 5, 7)', 5),
+                           ('if(x, 5, 7)', 7), ('if(x-1, 5, 7)', 5), ('x<2', 0), ('x<=2', 1),
+                           ('x==2', 1), ('x!=2', 0), ('sinh(asinh(x))', 2), ('t+x', 2),
+                           ('cosh(acosh(x))', 2), ('min(3,x,4)', 2),
                            ('max(3, x)', 3), ('1.5e-1*x', 0.3), ('.5', 0.5), ('abs(-x)', 2),
                            ('if(x>1, x, 1/0)', 2), ('sqrt(k)', 3)):
             with self.subTest(text):
@@ -172,11 +236,16 @@ class Expressions(unittest.TestCase):
         np.testing.assert_array_equal(
             expressions.evaluate(i, np.array([1.0, 2.0]), np.array([5.0, 6.0])), [[9, 5], [25, 6]])
 
+    def test_the_time_is_a_name(self):
+        i = schema.Initial(constants={}, expressions=['x + t'])
+        np.testing.assert_array_equal(expressions.evaluate(i, np.ones(2), np.ones(2), 3.0)[..., 0],
+                                      [4, 4])
+
     def test_what_cannot_be_evaluated(self):
         for text, want in (('1/(x-2)', 'not finite'), ('bta*x', "nothing defines 'bta'"),
                            ('X', "nothing defines 'X'"), ('sinn(x)', "no function 'sinn'"),
                            ('sin(x, x)', '2 argument'), ('(x', r'expected \)'), ('x x', "unexpected 'x'"),
-                           ('x*', 'expected a value'), ('x $ 2', 'cannot read'), ('+x', "unexpected"),
+                           ('x*', 'expected a value'), ('x $ 2', 'cannot read'), ('+x', "unexpected"), ('--x', 'two minus'), ('-_pi', 'a space'),
                            ('__import__("os")', 'cannot read'), ('x**2', "unexpected")):
             with self.subTest(text), self.assertRaisesRegex(expressions.ExpressionError, want):
                 value(text)
@@ -201,6 +270,23 @@ class AgainstTheSolver(unittest.TestCase):
                 state, residual = decks.compare(os.path.join(ROOT, name), work)
                 self.assertLess(state, 1e-14)
                 self.assertLess(residual, 1e-14)
+
+    def test_the_comparison_sees_the_antenna_and_a_random_state(self):
+        """An antenna that is off, and a flux of Ez, which every deck starts without."""
+        pulse = os.path.join(ROOT, 'maxwell/circularPulse/circularPulse.pin')
+        vacuum = os.path.join(ROOT, 'multifluid/rmf_frc/antenna/vacuum.pin')
+        flux = phmaxwell.PHMaxwell.flux
+
+        def more(self, q, xp):
+            q = q.copy()
+            q[..., 2] *= 1.01
+            return flux(self, q, xp)
+        for pin, part, name, wrong in (
+                (vacuum, twofluid.RMFAntenna, 'source', lambda s, q, x, y, t, xp: 0 * q),
+                (pulse, phmaxwell.PHMaxwell, 'flux', more)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as work, \
+                    mock.patch.object(part, name, wrong):
+                self.assertGreater(decks.compare(pin, work)[1], 1e-6)
 
 
 if __name__ == '__main__':

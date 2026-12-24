@@ -32,7 +32,8 @@ class Estimate:
     device: str
     cores: int                  # that this process may use
     steps: int
-    steps_exact: bool           # the fastest wave has a speed that does not change
+    steps_exact: bool           # the fastest wave has a constant speed, at the start more
+                                # than twice that of any set whose speed can change
     fastest: str                # the equation set it belongs to
     dt: float                   # the largest step the initial state allows, with safety
     memory_bytes: int           # arrays the compiled run needs on the device
@@ -47,10 +48,13 @@ def here(array):
 
 
 def _fastest(problem):
-    """(name of the fastest equation set, whether its speed depends on the state)."""
+    """(name of the fastest equation set, whether another speed than its present
+    one may come to set the timestep)."""
     speeds = [np.asarray(e.max_speed(problem.u0[..., s], np)) for e, s in problem.system.slices()]
     k = int(np.argmax([v.max() for v in speeds]))
-    return problem.configuration.equations[k].name, speeds[k].ndim > 0
+    most = speeds[k].max()
+    return problem.configuration.equations[k].name, any(
+        v.ndim > 0 and 2 * v.max() >= most for v in speeds)
 
 
 def _memory(compiled):
@@ -66,10 +70,14 @@ def estimate(problem, probe_seconds=1.0):
     loop, p = problem.loop, problem
     u, t0 = jnp.asarray(p.u0), loop.times[0]
     bound = float(timestep.bound(p.disc, u, t0, p.system, loop.cfl))
+    if bound == math.inf and np.isfinite(p.u0).all():
+        raise EstimateError('nothing moves: no wave has a speed, so there is no timestep bound')
     if not (np.isfinite(p.u0).all() and bound > 0 and math.isfinite(bound)):
         raise EstimateError(f'the initial state is not admissible: timestep bound {bound}')
     target = loop.safety * bound
     counts = [driver.steps_for(b - a, target) for a, b in zip(loop.times, loop.times[1:])]
+    if max(counts) >= 2 ** 31:
+        raise EstimateError(f'the run would take {sum(counts):.3g} steps')
     dt = (loop.times[1] - t0) / counts[0]
 
     start = time.perf_counter()

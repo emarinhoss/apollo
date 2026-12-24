@@ -114,6 +114,19 @@ class Shipped(unittest.TestCase):
                         seen += 1
         self.assertGreater(seen, 4000)
 
+    def test_what_the_notes_say(self):
+        """The keys the C++ solver does not read are these; a key wrongly added to
+        them would vanish from the configurations with a note as its excuse."""
+        notes = {n for name, text in texts().items() for n in deck.from_text(text, name).notes}
+        self.assertEqual({n.split(' sets ')[1].split(',')[0] for n in notes if ' sets ' in n}, {
+            'filterOrder', 'filterCutoff', 'relative_permittivity', 'relative_permeability',
+            'rise_time', 'gamma', 'plasma_radius', 'numberOfHarmonics', 'coilRadius', 'atom_sym',
+            'rad_bool', 'ird_bool', 'intNe_bool', 'fxdNe_bool', 'intTh_bool', 'intTe_bool',
+            'print_spectra'})
+        self.assertIn('<antA> does not set B_axial, without which the C++ solver stops', notes)
+        self.assertTrue(any(n.startswith('<topWall> is in <') for n in notes))
+        self.assertTrue(any(n.startswith('<twoFluidLimiter> is in <') for n in notes))
+
     def test_values_of_the_formation_deck(self):
         c, notes = formation()
         self.assertEqual((c.name, c.mesh, c.order, c.start, c.frames),
@@ -148,7 +161,7 @@ class Shipped(unittest.TestCase):
 class Numbers(unittest.TestCase):
     def test_integers_and_reals_stand_for_each_other(self):
         base = formation().configuration
-        for edit in (('c0 = 3000000.0', 'c0 = 3000000'), ('Output_files = 240', 'Output_files = 240.0'),
+        for edit in (('c0 = 3000000.0', 'c0 = 3000000'), ('polynomialOrder = 1', 'polynomialOrder = 1.0'), ('Output_files = 240', 'Output_files = 240.0'),
                      ('gm1 = 0.6666666666700001', 'gm1 = 6666666666700001e-16')):
             with self.subTest(edit):
                 c = formation(edit).configuration
@@ -162,9 +175,16 @@ class Numbers(unittest.TestCase):
                               ('c0', 'c0 = 3000000.0', 'c0 = nan'),
                               ('c0', 'c0 = 3000000.0', 'c0 = 1e999'),
                               ('c0', 'c0 = 3000000.0', 'c0 = [1, 2]'),
-                              ('order', 'polynomialOrder = 1', 'polynomialOrder = 0')):
+                              ('polynomialOrder', 'polynomialOrder = 1', 'polynomialOrder = 0'),
+                              ('polynomialOrder', 'polynomialOrder = 1', 'polynomialOrder = 1.5'),
+                              ('polynomialOrder', 'polynomialOrder = 1', 'polynomialOrder = [1]'),
+                              ('frames', 'Output_files = 240', 'Output_files = -3'),
+                              ('dt', 'Dt = ', 'Dt = -'), ('cfl', 'cfl = ', 'cfl = -'),
+                              ('NumFields', 'NumFields = 1', 'NumFields = 7'),
+                              ('Sources', 'Sources = [', 'Sources = 5\nLimiter = ['),
+                              ('Time', 'Time = [', 'Time = [0.0, ')):
             with self.subTest(new), self.assertRaisesRegex(
-                    deck.DeckError, rf"my\.pin, block <\w+>.*'({key}|DataStructure)'"):
+                    deck.DeckError, rf"my\.pin, block <\w+>.*'{key}'"):
                 formation((old, new))
         for value in (True, '3e6', None, float('inf')):
             with self.subTest(value), self.assertRaises(ValidationError):
@@ -178,6 +198,21 @@ class Refusals(unittest.TestCase):
                  ('resistivity =', 'resistivty =')),
                 (r"<maxwell>: unknown key 'c_0'", ('c0 =', 'c_0 =')),
                 (r"<maxwell>: the key 'c0' is missing", ('c0 = 3000000.0', '')),
+                (r"<Resistivity>: the key 'resistivity' is missing",
+                 ('resistivity = 5e-06', '')),
+                (r"<maxwell>: unknown Kind '\['phMaxwellEqn'\]'",
+                 ('Kind = phMaxwellEqn', 'Kind = [phMaxwellEqn]')),
+                (r"<frc2d>: Kind is 'soloSolver'", ('comboSolver', 'soloSolver')),
+                (r"<hyperbolic>: Kind is 'fvm2d'", ('Kind = nodalDG2d', 'Kind = fvm2d')),
+                (r"<InitialCondition>: Kind is 'other'", ('Kind = exprFunc', 'Kind = other')),
+                (r'<SolverSequence>: expected one subsolver in all, found',
+                 ('SubSolvers = [hyperbolic]', 'SubSolvers = [hyperbolic, hyperbolic]')),
+                (r'line \d+ .*a list that cannot be read',
+                 ('[eulerElc, eulerIon', '[eulerElc,, eulerIon')),
+                (r'line \d+ .*stands outside', ('</warpx>', '</warpx>\nx = 1')),
+                (r'line \d+ .*is never closed', ('</warpx>', '')),
+                (r'line \d+ .*one outermost block, found 2',
+                 ('</warpx>', '</warpx>\n<more>\n</more>')),
                 (r"<maxwell>: unknown Kind 'phMaxwelEqn'; did you mean 'phMaxwellEqn'\?",
                  ('phMaxwellEqn', 'phMaxwelEqn')),
                 (r"<hyperbolic>: names 'maxwel', but there is no block <maxwel>; did you mean "
@@ -201,16 +236,66 @@ class Refusals(unittest.TestCase):
     def test_an_unused_block_and_an_unread_key_are_noted(self):
         c, notes = formation((', rmfAntenna]', ']'))
         self.assertEqual([s.name for s in c.sources][-1], 'Resistivity')
-        self.assertIn('<rmfAntenna> is in the deck, but no list names it', notes)
+        self.assertIn('<rmfAntenna> is in <hyperbolic>, but nothing names it', notes)
         self.assertIn('<ionCharge> sets gamma, which the C++ solver does not read', notes)
+
+    def test_blocks_are_looked_for_where_the_solver_looks(self):
+        """Equations and sources in the scheme, walls and limiters beside it."""
+        wall = '<wall>\nType = ApSubSolver\nKind = eulerWallBC\n</wall>\n'
+        c, notes = formation(('<InitialCondition>', wall + '<InitialCondition>'))
+        self.assertEqual(c.boundaries[0].kind, 'twoFluidConductingWallBC')
+        self.assertIn('<wall> is in <hyperbolic>, but nothing names it', notes)
+        with self.assertRaisesRegex(deck.DeckError, "names 'maxwell', but there is no block"):
+            formation(('<maxwell>', '<light>'), ('</maxwell>', '</light>'),
+                      ('<wall>', '<maxwell>\nType = WxHyperbolicEqn\nKind = phMaxwellEqn\n'
+                       'c0 = 1.0\n</maxwell>\n<wall>'))
+
+    def test_a_block_nobody_reads_is_noted_wherever_it_is(self):
+        for outer, at in (('warpx', '</warpx>'), ('InitialCondition', '</InitialCondition>'),
+                          ('SolverSequence', '</SolverSequence>'), ('frc2d', '</frc2d>'),
+                          ('hyperbolic', '</hyperbolic>')):
+            c, notes = formation((at, '<foo>\nBogus = 1\n</foo>\n' + at))
+            self.assertIn(f'<foo> is in <{outer}>, but nothing names it', notes)
+
+    def test_the_walls_of_a_limiter_have_to_exist(self):
+        text = texts()['multifluid/rmf_frc/frc2d.pin'].replace(
+            '      Kind = nodalDG2d\n', '      Kind = nodalDG2d\n      Limiter = [twoFluidLimiter]\n')
+        i = text.index('<twoFluidLimiter>')
+        j = text.index('boundaryConditions = [', i)
+        with self.assertRaisesRegex(deck.DeckError, "<twoFluidLimiter>: names 'nosuch"):
+            deck.from_text(text[:j] + 'boundaryConditions = [nosuch' + text[j + 22:], 'd')
+
+    def test_lines_the_preprocessor_would_drop(self):
+        with open(os.path.join(EXAMPLES, 'unstructuredDG', FORMATION)) as fh:
+            text = fh.read()
+        with tempfile.TemporaryDirectory() as work:
+            def convert(name, *edit):
+                self.assertIn(edit[0], text)
+                pin = os.path.join(work, name)
+                with open(pin, 'w') as fh:
+                    fh.write(text.replace(*edit, 1))
+                return deck.convert(pin)
+            for new in ('chi : DIVE_SPEED', 'chi DIVE_SPEED'):
+                with self.assertRaisesRegex(deck.DeckError, r"a\.pin, line \d+: .*'chi"):
+                    convert('a.pin', 'chi = DIVE_SPEED', new)
+            same = convert('run_c0.5.pin', 'chi = DIVE_SPEED', 'chi = \\\n DIVE_SPEED  # so')
+            self.assertEqual(same.configuration, formation().configuration)
+            for name in ('latin.pin', 'latin.inp'):
+                with open(os.path.join(work, name), 'wb') as fh:
+                    fh.write('<warpx>\n \u00e9 = 1\n</warpx>'.encode('latin1'))
+                with self.assertRaisesRegex(deck.DeckError, 'not UTF-8'):
+                    deck.convert(os.path.join(work, name))
 
     def test_a_configuration_with_an_unknown_key_is_refused(self):
         data = formation().configuration.canonical()
         for change in (lambda d: d.update(colour='red'), lambda d: d['equations'][0].update(c=1.0),
-                       lambda d: d.update(version=2)):
+                       lambda d: d.update(version=2), lambda d: d.update(safety=1.5),
+                       lambda d: d.update(mesh='run.json'), lambda d: d.update(mesh='a/b.msh'),
+                       lambda d: d['equations'][1].update(name='eulerElc')):
             d = json.loads(json.dumps(data))
             change(d)
-            with self.assertRaises(ValidationError):
+            with self.subTest(set(map(str, leaves(d))) - set(map(str, leaves(data)))), \
+                    self.assertRaises(ValidationError):
                 schema.Configuration.model_validate(d)
 
     def test_a_deck_that_does_not_preprocess(self):

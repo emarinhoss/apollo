@@ -45,8 +45,9 @@ class SolverAdvection(Advection):
 
 
 def as_solver(system):
-    """The system with the solver's own dissipation speed for advection, the one
-    place where the core knowingly differs in an operator (notes/T106.md)."""
+    """The system with the solver's own dissipation speed for advection, one of
+    two places where the core's operator knowingly differs (notes/T106.md). The
+    other, not substituted here, is the z momentum behind a slip wall."""
     return dataclasses.replace(system, equations=tuple(
         SolverAdvection(*dataclasses.astuple(e)) if type(e) is Advection else e
         for e in system.equations))
