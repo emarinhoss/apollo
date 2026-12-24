@@ -73,6 +73,7 @@ limited to states a deck happens to reach.
 | file | produced by | on |
 | --- | --- | --- |
 | `baseline/results/container-4core-xeon.json` | `baseline/run_baseline.py` | the development container, one core |
+| `baseline/results/container-4core-xeon-2.3GHz.json` | `baseline/run_baseline.py --repeats 2` | the machine Gate G1 was timed on, one core |
 | `baseline/results/stacks-maxwell.json`, `stacks-formation.json` | `baseline/sample_stacks.py` | same |
 | `probe/results/parity-container.json` | `probe/parity.py --whole-run` | same |
 | `probe/results/cpu-container-4threads.json` | `probe/bench.py` | same, JAX free to use four cores |

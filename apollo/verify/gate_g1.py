@@ -186,7 +186,6 @@ def baseline(path):
 
 
 def timings(cpp_here):
-    import jax
     load, cores = os.getloadavg()[0], len(os.sched_getaffinity(0))
     measured = [baseline(BASELINE)] + ([baseline(cpp_here)] if cpp_here else [])
     rows = []
@@ -195,7 +194,8 @@ def timings(cpp_here):
         rows.append(f'| {name} | ' + ' | '.join(f'{t[theirs] * 1e3:.1f}' for _, t in measured)
                     + f' | {one * 1e3:.1f} | {every * 1e3:.1f} | '
                     f'{measured[-1][1][theirs] / one:.1f} |')
-    block = provenance.gather({'gate': 'G1'}, jax.numpy.zeros(1, dtype=jax.numpy.float64))
+    block = provenance.gather({'gate': 'G1'}, backend.get('jax').zeros(1))
+    provenance.stamp({'gate': 'G1'}, block)       # complete, and float64
     heads = ['C++, committed baseline'] + ['C++, this machine'] * bool(cpp_here)
     text = [TIMINGS, '', 'Milliseconds per right-hand side at P1; the C++ on one core. The ratio is '
             f'"{heads[-1]}" over the new core on one core.', '',
