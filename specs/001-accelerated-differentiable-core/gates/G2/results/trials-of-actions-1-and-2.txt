@@ -1,0 +1,106 @@
+Trials of actions 1 and 2 of gates/G2.md (section 6), to see that their
+acceptance can be met. They are not the implementation: they have no test, the
+messages are not thought about, and the sentence in Problem.differences that
+action 2 asks for is not in them.
+
+In a clone of c8a1457 (the code is that of dcf72f4) these lines were changed:
+
+diff --git a/apollo/config/expressions.py b/apollo/config/expressions.py
+index 7000c5f..161eb12 100644
+--- a/apollo/config/expressions.py
++++ b/apollo/config/expressions.py
+@@ -102,6 +102,8 @@ class _Evaluation:
+             self.next()
+             args.append(self.binary(0))
+         self.next(')')
++        if token in ('min', 'max', 'sign') and any(np.isnan(a).any() for a in args):
++            self.fail(f"a NaN goes into {token}(), which the C++ solver reads by another rule")
+         if token in _UNARY and len(args) == 1:
+             return _UNARY[token](args[0])
+         if token == 'if' and len(args) == 3:
+@@ -128,6 +130,9 @@ def evaluate(initial, x, y, t=0.0):
+             name, equals, right = s.partition('=')
+             if not equals or right.startswith('=') or not re.fullmatch(r'\s*[A-Za-z_]\w*\s*', name):
+                 raise ExpressionError(f'not of the form name = expression: "{s}"')
++            if name.strip() in _CONSTANTS or name.strip() in initial.constants:
++                raise ExpressionError(f"a statement gives a new value to the constant "
++                                      f"'{name.strip()}': \"{s}\"")
+             values[name.strip()] = _Evaluation(right, values).whole()
+         parts = [_Evaluation(e, values).whole() for e in initial.expressions]
+     for k, (e, v) in enumerate(zip(initial.expressions, parts)):
+diff --git a/apollo/tools/runs.py b/apollo/tools/runs.py
+index 378ee8f..09f08ac 100644
+--- a/apollo/tools/runs.py
++++ b/apollo/tools/runs.py
+@@ -240,6 +240,8 @@ def _new_folder(folder):
+     except OSError as e:
+         raise Refusal('folder_in_use' if os.path.exists(folder) else 'cannot_write',
+                       str(e)) from None
++    if set(os.listdir(folder)) - {LOCK}:          # a trial of action 1: look before the lock is opened
++        raise Refusal('folder_in_use', f'{folder} exists and is not empty')
+     with _claimed(folder):
+         if set(os.listdir(folder)) - {LOCK}:
+             raise Refusal('folder_in_use', f'{folder} exists and is not empty')
+
+1. python3 specs/001-accelerated-differentiable-core/gates/G2/expressions.py OUT.json --cases 20000 --seed 1
+   in that clone: exit status 0. Its output from the line on what is read alike:
+
+a NaN or an infinity in a comparison or in an if: 23 of 23 are read alike
+the 50 decks use:
+    3  >
+    5  ^
+    1  a statement that reads a name before anything gave it a value
+    5  exp()
+    3  if()
+    1  sin()
+   12  sqrt()
+    1  tanh()
+  of the 29 the core runs, 0 give a NaN to something that hides it
+20000 cases at random, seed 1
+  same         16081
+  not finite   1038
+  both refuse  2113
+  stricter     767
+         652  put a space between ... and ...
+          61  a NaN goes into max(), which the C++ solver reads by another rule
+          45  a NaN goes into min(), which the C++ solver reads by another rule
+           9  a NaN goes into sign(), which the C++ solver reads by another rule
+  formulas     1
+  LENIENT      0
+  hidden NaN   0
+  DIFFERENT    0
+by hand, 0 that should not be: none
+
+   results/expressions.txt is the same run on the code as delivered: exit
+   status 1; same 16171, stricter 657, hidden NaN 20; 3 by hand that should
+   not be.
+
+2. python3 specs/001-accelerated-differentiable-core/gates/G2/runs.py
+   in that clone:
+
+1. killed with SIGKILL when frame_0002.npz was on disk; run.json said "running". resume: exit 0, status "finished", resumed from frame [2]. The run left alone took 420 steps.
+   compare at frames [5, 5]: identical True, largest difference 0
+2. a budget of 0.001 s: exit 2, refused "over_budget", estimate 23.0 s in the answer; the folder does not exist afterwards
+3. into a folder with {'notes.txt': 10}: exit 2, refused "folder_in_use"; afterwards it has {'notes.txt': 10}
+3. into a folder with {'.lock': 17, 'notes.txt': 10}: exit 2, refused "folder_in_use"; afterwards it has {'.lock': 17, 'notes.txt': 10}
+1: as it should be
+2: as it should be
+3: as it should be
+exit 0
+
+   results/runs.txt is the same on the code as delivered: exit status 1.
+
+3. python3 -m unittest apollo.tests.test_problem apollo.tests.test_config apollo.tests.test_runs
+   in that clone, without the solver: Ran 52 tests, OK (skipped=2)
+
+4. A control. With one more change, which refuses a NaN in a comparison as
+   well, expressions.py exits 1 and says:
+
+a NaN or an infinity in a comparison or in an if: 8 of 23 are read alike; not 0.5 != sqrt(1 - x^2): stricter | 0.5 > sqrt(1 - x^2): stricter | 1 != sqrt(-1): stricter | 1 > sqrt(-1): stricter | if(sqrt(1 - x^2) > 0.5, 1, 2): stricter | sqrt(-1) != 1: stricter | sqrt(-1) < 1: stricter | sqrt(-1) == sqrt(-1): stricter | sqrt(-1) > 1: stricter | sqrt(1 - x^2) != 0.5: stricter | sqrt(1 - x^2) < 0.5: stricter | sqrt(1 - x^2) <= 0.5: stricter | sqrt(1 - x^2) == sqrt(1 - x^2): stricter | sqrt(1 - x^2) > 0.5: stricter | sqrt(1 - x^2) >= 0.5: stricter
+
+5. Another. With five of the defects of gates/G2/mutate.py that no test sees
+   planted in the clone (sin is cos, atan is atanh, log2 is log10, sign is abs,
+   min and max look at their first two arguments only), expressions.py exits 1
+   and says:
+
+functions the core has otherwise than the solver: atan(b), log2(b), sign(b), sin(b), sign(-b), min(c, a, b), max(b, a, c)

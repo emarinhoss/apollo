@@ -377,24 +377,35 @@ that has the code finished before that review was pushed. They go with these.
   folder that is not empty answers `folder_in_use` and leaves an empty `.lock`
   there, or empties a file of that name: `_new_folder` opens the lock before it
   looks. Acceptance: `python3 specs/001-accelerated-differentiable-core/gates/G2/runs.py`
-  exits 0. Mutation: the present code.
+  exits 0; with two lines that look first, in a clone, it does. Mutation: the
+  present code.
 - **Expressions refuse what they cannot read as the solver does.** An
-  assignment to a declared constant, to `_pi` or to `_e`; a NaN wherever it
-  arises in an evaluation, not only in the result. And when a deck uses
-  `asinh`, `acosh` or `atanh`, `Problem.differences` says that the solver's are
-  formulas (known-issues §29). Acceptance:
+  assignment to a declared constant, to `_pi` or to `_e`; and a NaN that goes
+  into `min`, `max` or `sign`, where the solver makes a number of it by a rule
+  of its own. Nowhere else: a NaN in a comparison, as the condition of an `if`
+  or in the branch of an `if` that is not taken is read alike by both codes,
+  and a deck may guard a root with an `if`. And when a deck uses `asinh`,
+  `acosh` or `atanh`, `Problem.differences` says that the solver's are formulas
+  (known-issues §29). Acceptance of the refusals:
   `python3 specs/001-accelerated-differentiable-core/gates/G2/expressions.py OUT.json`
-  reports no `LENIENT` and no `hidden NaN`, by hand or at random. Mutation for
-  each refusal: take it out.
+  exits 0: no case, by hand or at random, is `DIFFERENT`, `LENIENT` or a
+  `hidden NaN`, and the 23 cases with a NaN or an infinity that both codes
+  read alike are still read alike. The review tried it in a clone with five
+  lines, and it does. Mutation for each refusal and for the sentence: take it
+  out.
 - **A mistyped constant of an initial condition is answered at conversion**,
   with the nearest name: a constant no expression reads beside a name an
   expression reads and nothing defines. And a mistyped entry of `PerStep`,
   `SubSolvers` or `Simulation` is answered with the nearest block that exists.
-  Mutation: leave the nearest name out, as T202's.
+  Acceptance: `python3 specs/001-accelerated-differentiable-core/gates/G2/mistakes.py OUT.json`
+  counts them under `named`; today 250 keys are under `later` and 143 names
+  under `refused`. The review did not try this one. Mutation: leave the nearest
+  name out, as T202's.
 - **A test for each defect the review planted and nothing saw**, by the names
   they have in `gates/G2/mutate.py`: five functions of the expression evaluator
-  exchanged or cut short (a row for each function, the values from the solver's
-  parser, which `gates/G2/expressions.py` prints); the `integrator` of a
+  exchanged or cut short (a row for each function with the value the solver's
+  own parser gives, which `gates/G2/expressions.py` prints to 17 digits:
+  `gates/G2/results/expressions.txt`); the `integrator` of a
   configuration not handed to the time loop; `compare` calling close runs
   identical; a key given twice in a configuration file; the notes of the
   conversion not stored with the run; `resume` holding the whole estimate

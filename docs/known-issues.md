@@ -1754,9 +1754,9 @@ and refuses an initial state that is not finite. In four places it does
 something else than the solver and does not say so; `gates/G2.md` of
 `specs/001-accelerated-differentiable-core/` has them with what is to be done:
 a statement that assigns to a constant is applied once, a NaN goes through
-`min`, `max`, `sign` and a comparison by NumPy's rules, `_pi = 3` is accepted
-where the solver refuses it, and the inverse hyperbolic functions are the
-accurate ones.
+`min`, `max` and `sign` by NumPy's rules, which carry it on to whatever
+compares it next, `_pi = 3` is accepted where the solver refuses it, and the
+inverse hyperbolic functions are the accurate ones.
 
 ### repro
 

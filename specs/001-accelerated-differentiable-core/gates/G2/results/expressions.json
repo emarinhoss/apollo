@@ -32,12 +32,200 @@
   "if(x>1, x, 1/0)": "same",
   "sqrt(k)": "same"
  },
+ "each_function": [
+  {
+   "expression": "abs(b)",
+   "kind": "same",
+   "solver": "0.25",
+   "core": "0.25"
+  },
+  {
+   "expression": "acos(b)",
+   "kind": "same",
+   "solver": "1.318116071652818",
+   "core": "1.318116071652818"
+  },
+  {
+   "expression": "acosh(c)",
+   "kind": "same",
+   "solver": "1.762747174039086",
+   "core": "1.762747174039086"
+  },
+  {
+   "expression": "asin(b)",
+   "kind": "same",
+   "solver": "0.25268025514207865",
+   "core": "0.25268025514207865"
+  },
+  {
+   "expression": "asinh(b)",
+   "kind": "same",
+   "solver": "0.24746646154726346",
+   "core": "0.24746646154726346"
+  },
+  {
+   "expression": "atan(b)",
+   "kind": "same",
+   "solver": "0.24497866312686414",
+   "core": "0.24497866312686414"
+  },
+  {
+   "expression": "atanh(b)",
+   "kind": "same",
+   "solver": "0.25541281188299536",
+   "core": "0.25541281188299536"
+  },
+  {
+   "expression": "cos(b)",
+   "kind": "same",
+   "solver": "0.9689124217106447",
+   "core": "0.9689124217106447"
+  },
+  {
+   "expression": "cosh(b)",
+   "kind": "same",
+   "solver": "1.0314130998795732",
+   "core": "1.0314130998795732"
+  },
+  {
+   "expression": "exp(b)",
+   "kind": "same",
+   "solver": "1.2840254166877414",
+   "core": "1.2840254166877414"
+  },
+  {
+   "expression": "ln(b)",
+   "kind": "same",
+   "solver": "-1.3862943611198906",
+   "core": "-1.3862943611198906"
+  },
+  {
+   "expression": "log(b)",
+   "kind": "same",
+   "solver": "-0.6020599913279624",
+   "core": "-0.6020599913279624"
+  },
+  {
+   "expression": "log10(b)",
+   "kind": "same",
+   "solver": "-0.6020599913279624",
+   "core": "-0.6020599913279624"
+  },
+  {
+   "expression": "log2(b)",
+   "kind": "same",
+   "solver": "-2.0",
+   "core": "-2.0"
+  },
+  {
+   "expression": "sign(b)",
+   "kind": "same",
+   "solver": "1.0",
+   "core": "1.0"
+  },
+  {
+   "expression": "sin(b)",
+   "kind": "same",
+   "solver": "0.24740395925452294",
+   "core": "0.24740395925452294"
+  },
+  {
+   "expression": "sinh(b)",
+   "kind": "same",
+   "solver": "0.2526123168081683",
+   "core": "0.2526123168081683"
+  },
+  {
+   "expression": "sqrt(b)",
+   "kind": "same",
+   "solver": "0.5",
+   "core": "0.5"
+  },
+  {
+   "expression": "tan(b)",
+   "kind": "same",
+   "solver": "0.25534192122103627",
+   "core": "0.25534192122103627"
+  },
+  {
+   "expression": "tanh(b)",
+   "kind": "same",
+   "solver": "0.24491866240370913",
+   "core": "0.24491866240370913"
+  },
+  {
+   "expression": "sign(-b)",
+   "kind": "same",
+   "solver": "-1.0",
+   "core": "-1.0"
+  },
+  {
+   "expression": "sign(0)",
+   "kind": "same",
+   "solver": "0.0",
+   "core": "0.0"
+  },
+  {
+   "expression": "abs(-b)",
+   "kind": "same",
+   "solver": "0.25",
+   "core": "0.25"
+  },
+  {
+   "expression": "min(b, c, a)",
+   "kind": "same",
+   "solver": "0.25",
+   "core": "0.25"
+  },
+  {
+   "expression": "min(c, b, a)",
+   "kind": "same",
+   "solver": "0.25",
+   "core": "0.25"
+  },
+  {
+   "expression": "min(c, a, b)",
+   "kind": "same",
+   "solver": "0.25",
+   "core": "0.25"
+  },
+  {
+   "expression": "max(c, a, b)",
+   "kind": "same",
+   "solver": "3.0",
+   "core": "3.0"
+  },
+  {
+   "expression": "max(a, c, b)",
+   "kind": "same",
+   "solver": "3.0",
+   "core": "3.0"
+  },
+  {
+   "expression": "max(b, a, c)",
+   "kind": "same",
+   "solver": "3.0",
+   "core": "3.0"
+  },
+  {
+   "expression": "if(1, a, c)",
+   "kind": "same",
+   "solver": "1.5",
+   "core": "1.5"
+  },
+  {
+   "expression": "if(b, a, c)",
+   "kind": "same",
+   "solver": "3.0",
+   "core": "3.0"
+  }
+ ],
  "by_hand": [
   {
    "statements": "",
    "expression": "asinh(b*1e-9)",
    "note": "the solver has log(v + sqrt(v*v + 1)) for asinh",
-   "kind": "DIFFERENT",
+   "kind": "formulas",
    "relative_difference": 8.261536409285842e-08,
    "solver": [
     "2.5000002065384275e-10",
@@ -58,7 +246,7 @@
    "statements": "",
    "expression": "asinh(x*1e-4)",
    "note": "",
-   "kind": "DIFFERENT",
+   "kind": "formulas",
    "relative_difference": 1.3359177818721292e-12,
    "solver": [
     "4.9999999979154345e-05",
@@ -79,7 +267,7 @@
    "statements": "",
    "expression": "atanh(b*1e-9)",
    "note": "and 0.5*log((1 + v)/(1 - v)) for atanh",
-   "kind": "DIFFERENT",
+   "kind": "formulas",
    "relative_difference": 8.249036409484522e-08,
    "solver": [
     "2.5000002062259274e-10",
@@ -100,7 +288,7 @@
    "statements": "",
    "expression": "acosh(1 + b*1e-9)",
    "note": "and log(v + sqrt(v*v - 1)) for acosh",
-   "kind": "DIFFERENT",
+   "kind": "formulas",
    "relative_difference": 5.808908456488511e-11,
    "solver": [
     "2.236068069829859e-05",
@@ -433,6 +621,31 @@
    "core": "unexpected 'and'"
   }
  ],
+ "alike": {
+  "sqrt(1 - x^2) > 0.5": "same",
+  "sqrt(1 - x^2) < 0.5": "same",
+  "sqrt(1 - x^2) >= 0.5": "same",
+  "sqrt(1 - x^2) <= 0.5": "same",
+  "sqrt(1 - x^2) == sqrt(1 - x^2)": "same",
+  "sqrt(1 - x^2) != 0.5": "same",
+  "0.5 > sqrt(1 - x^2)": "same",
+  "0.5 != sqrt(1 - x^2)": "same",
+  "sqrt(-1) > 1": "same",
+  "sqrt(-1) < 1": "same",
+  "sqrt(-1) == sqrt(-1)": "same",
+  "sqrt(-1) != 1": "same",
+  "1 != sqrt(-1)": "same",
+  "1 > sqrt(-1)": "same",
+  "if(sqrt(1 - x^2), 1, 2)": "same",
+  "if(sqrt(-1), 1, 2)": "same",
+  "if(sqrt(1 - x^2) > 0.5, 1, 2)": "same",
+  "if(x <= 1, sqrt(1 - x^2), 0)": "same",
+  "if(x > 1, 0, sqrt(1 - x^2))": "same",
+  "1/0 > 3": "same",
+  "-1/0 > 3": "same",
+  "1/(x - 2) > 3": "same",
+  "x/0 >= y/0": "same"
+ },
  "the_decks": {
   "decks": 50,
   "use": {
@@ -495,7 +708,7 @@
   "stricter": 657,
   "not finite": 1038,
   "hidden NaN": 20,
-  "DIFFERENT": 1
+  "formulas": 1
  },
  "reasons": {
   "stricter": {
@@ -505,7 +718,7 @@
   "hidden NaN": {
    "": 20
   },
-  "DIFFERENT": {
+  "formulas": {
    "": 1
   }
  },
@@ -769,7 +982,7 @@
    ]
   },
   {
-   "kind": "DIFFERENT",
+   "kind": "formulas",
    "reason": "",
    "cases": [
     {

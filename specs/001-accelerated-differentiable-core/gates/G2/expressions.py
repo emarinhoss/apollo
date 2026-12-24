@@ -18,10 +18,21 @@ A case is one of:
               run from another state than the solver, without a word
   hidden NaN  DIFFERENT, and in the core a NaN went into min, max, sign, a
               comparison or the condition of an if, which make a number of it
+  formulas    DIFFERENT, no NaN was hidden, and the same once the core is given
+              the solver's formulas for asinh, acosh and atanh
+              (src/lib/mup/muParser.cpp:54-56). The core has the accurate
+              functions and is to keep them and say so (docs/known-issues.md
+              section 29), so this kind is counted and is not a failure
   not finite  the solver gives inf or nan somewhere, the core refuses
   stricter    the solver gives numbers, the core refuses
   LENIENT     the solver refuses, the core gives numbers
   both refuse
+
+The exit status is 0 when no case, at random or by hand, is DIFFERENT, LENIENT
+or a hidden NaN, every row of the table and every function is what the solver
+gives, no runnable deck hides a NaN, and the cases of ALIKE are still read
+alike. That is the
+acceptance of the refusals in action 2 of gates/G2.md; at dcf72f4 it is 1.
 
 Before the random cases it does three smaller things:
 
@@ -29,9 +40,16 @@ Before the random cases it does three smaller things:
               apollo/tests/test_problem.py (as of dcf72f4), which states the
               rules the core follows, with the values that test wants: the
               solver's parser has to give each of them at x = 2
+  each function   every function the core has, at one argument, with the value
+              the solver's parser gives, to 17 digits: what a row of the test's
+              table for that function should want. min and max with three
+              arguments, the least and the greatest in each place
   by hand     cases the random ones cannot reach: arguments near 0 of the
               inverse hyperbolic functions, statements that give a new value to
               a constant, a NaN that min or max drops
+  alike       a NaN or an infinity in a comparison, as the condition of an if,
+              or in the branch of an if that is not taken: the two codes read
+              these alike, and the core is to go on reading them
   the decks   what the 50 shipped decks use of all this, and whether any of the
               29 the core runs gives a NaN to something that hides it
 """
@@ -70,6 +88,11 @@ RULES = (('2^3^2', 64), ('-x^2', -4), ('2^-1', 0.5), ('2^-x^2', 2 ** -4), ('8/2/
          ('cosh(acosh(x))', 2), ('min(3,x,4)', 2), ('max(3, x)', 3), ('1.5e-1*x', 0.3),
          ('.5', 0.5), ('abs(-x)', 2), ('if(x>1, x, 1/0)', 2),
          ('sqrt(k)', CONSTANTS['k'] ** 0.5))        # the test has k = 9 and wants 3
+# Every function at an argument where no two of them agree: b = 0.25, and c = 3
+# for acosh, which wants 1 or more.
+EACH = (*(f"{f}({'c' if f == 'acosh' else 'b'})" for f in FUNCTIONS),
+        'sign(-b)', 'sign(0)', 'abs(-b)', 'min(b, c, a)', 'min(c, b, a)', 'min(c, a, b)',
+        'max(c, a, b)', 'max(a, c, b)', 'max(b, a, c)', 'if(1, a, c)', 'if(b, a, c)')
 BY_HAND = (
     ('', 'asinh(b*1e-9)', 'the solver has log(v + sqrt(v*v + 1)) for asinh'),
     ('', 'asinh(x*1e-4)', ''),
@@ -94,6 +117,27 @@ BY_HAND = (
     ('', 'x + z', 'the third coordinate'),
     ('', 'rint(x) + sum(x, y) + avg(x, y)', 'functions the core does not have'),
     ('', 'x and y', 'and operators it does not have'))
+
+
+# What both codes read alike although a NaN or an infinity is in it. Refusing a
+# NaN where it goes into min, max or sign is enough to end the hidden ones;
+# these are to stay as they are, and a deck may rely on the third group.
+ALIKE = (
+    # a NaN compared, of a coordinate and of numbers alone
+    'sqrt(1 - x^2) > 0.5', 'sqrt(1 - x^2) < 0.5', 'sqrt(1 - x^2) >= 0.5', 'sqrt(1 - x^2) <= 0.5',
+    'sqrt(1 - x^2) == sqrt(1 - x^2)', 'sqrt(1 - x^2) != 0.5', '0.5 > sqrt(1 - x^2)',
+    '0.5 != sqrt(1 - x^2)', 'sqrt(-1) > 1', 'sqrt(-1) < 1', 'sqrt(-1) == sqrt(-1)',
+    'sqrt(-1) != 1', '1 != sqrt(-1)', '1 > sqrt(-1)',
+    # a NaN as the condition of an if
+    'if(sqrt(1 - x^2), 1, 2)', 'if(sqrt(-1), 1, 2)', 'if(sqrt(1 - x^2) > 0.5, 1, 2)',
+    # a NaN in the branch of an if that is not taken
+    'if(x <= 1, sqrt(1 - x^2), 0)', 'if(x > 1, 0, sqrt(1 - x^2))',
+    # an infinity compared
+    '1/0 > 3', '-1/0 > 3', '1/(x - 2) > 3', 'x/0 >= y/0')
+FAILING = ('DIFFERENT', 'LENIENT', 'hidden NaN')
+SOLVERS = {'asinh': lambda v: np.log(v + np.sqrt(v * v + 1)),
+           'acosh': lambda v: np.log(v + np.sqrt(v * v - 1)),
+           'atanh': lambda v: 0.5 * np.log((1 + v) / (1 - v))}
 
 
 class HiddenNaN(Exception):
@@ -147,6 +191,28 @@ def hides_a_nan(evaluate):
     finally:
         expressions.np, expressions._UNARY['sign'] = kept[0], kept[1]
         expressions._BINARY[0].update(kept[2])
+
+
+def with_the_solvers_formulas(evaluate):
+    """evaluate(), with asinh, acosh and atanh in the core as muParser has them."""
+    kept = {k: expressions._UNARY[k] for k in SOLVERS}
+    expressions._UNARY.update(SOLVERS)
+    try:
+        return evaluate()
+    finally:
+        expressions._UNARY.update(kept)
+
+
+def named(theirs, statements, text):
+    """The kind of a case, with DIFFERENT told apart by its cause where there is one."""
+    ours = core(statements, text)
+    k = kind(theirs, ours)
+    if k == 'DIFFERENT':
+        if hides_a_nan(lambda: core(statements, text)):
+            k = 'hidden NaN'
+        elif kind(theirs, with_the_solvers_formulas(lambda: core(statements, text))) == 'same':
+            k = 'formulas'
+    return k, ours
 
 
 def build_driver(folder):
@@ -234,12 +300,9 @@ def by_hand(driver):
     cases = [(statements, text) for statements, text, _ in BY_HAND]
     found = []
     for (statements, text, note), theirs in zip(BY_HAND, solver(driver, cases)):
-        ours = core(statements, text)
-        k = kind(theirs, ours)
-        if k == 'DIFFERENT' and hides_a_nan(lambda: core(statements, text)):
-            k = 'hidden NaN'
+        k, ours = named(theirs, statements, text)
         worst = None
-        if k in ('same', 'DIFFERENT'):
+        if k in ('same', 'DIFFERENT', 'formulas'):
             size = np.maximum(np.abs(theirs), np.abs(ours))
             with np.errstate(all='ignore'):
                 worst = float(np.nanmax(np.where(size > 0, np.abs(theirs - ours) / size, 0.0)))
@@ -248,6 +311,23 @@ def by_hand(driver):
                       'solver': theirs if isinstance(theirs, str) else [repr(float(v)) for v in theirs],
                       'core': ours if isinstance(ours, str) else [repr(float(v)) for v in ours]})
     return found
+
+
+def each_function(driver):
+    """[{expression, solver, core, kind}] for EACH, the values as repr gives them."""
+    found = []
+    for text, theirs in zip(EACH, solver(driver, [('', text) for text in EACH])):
+        k, ours = named(theirs, '', text)
+        found.append({'expression': text, 'kind': k,
+                      'solver': theirs if isinstance(theirs, str) else repr(float(theirs[0])),
+                      'core': ours if isinstance(ours, str) else repr(float(ours[0]))})
+    return found
+
+
+def alike(driver):
+    """{expression: kind} for ALIKE; each should be 'same'."""
+    answers = solver(driver, [('', text) for text in ALIKE])
+    return {text: named(theirs, '', text)[0] for text, theirs in zip(ALIKE, answers)}
 
 
 def the_decks():
@@ -327,16 +407,14 @@ def main():
     counts, examples, why = collections.Counter(), collections.defaultdict(list), {}
     with tempfile.TemporaryDirectory() as work:
         driver = build_driver(work)
-        rules, hand = the_table(driver), by_hand(driver)
+        rules, hand, both = the_table(driver), by_hand(driver), alike(driver)
+        each = each_function(driver)
         for at in range(0, len(made), 500):         # the solver's parser has 5000 variables a process
             batch = made[at:at + 500]
             for (statements, text), theirs in zip(batch, solver(driver, batch)):
-                ours = core(statements, text)
-                k = kind(theirs, ours)
-                if k == 'DIFFERENT' and hides_a_nan(lambda: core(statements, text)):
-                    k = 'hidden NaN'
+                k, ours = named(theirs, statements, text)
                 counts[k] += 1
-                if k in ('stricter', 'LENIENT', 'DIFFERENT', 'hidden NaN'):
+                if k in ('stricter', 'LENIENT', 'DIFFERENT', 'hidden NaN', 'formulas'):
                     said = reason(ours if k == 'stricter' else theirs if k == 'LENIENT' else '')
                     why.setdefault(k, collections.Counter())[said] += 1
                     if len(examples[k, said]) < 6:
@@ -345,7 +423,7 @@ def main():
                             'solver': theirs if isinstance(theirs, str) else theirs.tolist(),
                             'core': ours if isinstance(ours, str) else ours.tolist()})
     uses, decks, runnable, hidden = the_decks()
-    result = {'the_table': rules, 'by_hand': hand,
+    result = {'the_table': rules, 'each_function': each, 'by_hand': hand, 'alike': both,
               'the_decks': {'decks': decks, 'use': {k: sorted(v) for k, v in sorted(uses.items())},
                             'runnable': runnable, 'runnable_that_hide_a_nan': hidden},
               'cases': len(made), 'seed': a.seed, 'counts': dict(counts),
@@ -356,23 +434,38 @@ def main():
     wrong = sorted(f'{text}: {k}' for text, k in rules.items() if k != 'same')
     print(f"the test's table: {len(rules) - len(wrong)} of {len(rules)} rows are what the solver's "
           f"parser gives at x = 2{'; not ' + ' | '.join(wrong) if wrong else ''}")
+    print(f"each function, at a = {CONSTANTS['a']}, b = {CONSTANTS['b']}, c = {CONSTANTS['c']}: "
+          "what the solver's parser gives, and the core")
+    for e in each:
+        print(f"  {e['kind']:12s} {e['expression']:14s} {e['solver']:24s} {e['core']}")
     print('by hand:')
     for h in hand:
         size = '' if h['relative_difference'] is None else f" (largest relative difference {h['relative_difference']:.1e})"
         print(f"  {h['kind']:12s} {h['statements'] + ' | ' if h['statements'] else ''}"
               f"{h['expression']}{size}")
+    unlike = sorted(f'{text}: {k}' for text, k in both.items() if k != 'same')
+    print(f"a NaN or an infinity in a comparison or in an if: {len(both) - len(unlike)} of "
+          f"{len(both)} are read alike{'; not ' + ' | '.join(unlike) if unlike else ''}")
     print(f'the {decks} decks use:')
     for what, names in sorted(uses.items()):
         print(f'  {len(names):3d}  {what}')
     print(f'  of the {runnable} the core runs, {len(hidden)} give a NaN to something that hides it'
           f"{': ' + ', '.join(hidden) if hidden else ''}")
     print(f'{len(made)} cases at random, seed {a.seed}')
-    for k in ('same', 'not finite', 'both refuse', 'stricter', 'LENIENT', 'hidden NaN', 'DIFFERENT'):
+    for k in ('same', 'not finite', 'both refuse', 'stricter', 'formulas', 'LENIENT', 'hidden NaN',
+              'DIFFERENT'):
         print(f'  {k:12s} {counts[k]}')
         for said, n in why.get(k, collections.Counter()).most_common():
-            print(f'      {n:6d}  {said}')
-    return 1 if (counts['DIFFERENT'] or counts['LENIENT'] or counts['hidden NaN'] or wrong
-                 or hidden) else 0
+            if said:
+                print(f'      {n:6d}  {said}')
+    failing = sorted(f"{h['statements'] + ' | ' if h['statements'] else ''}{h['expression']}: {h['kind']}"
+                     for h in hand if h['kind'] in FAILING)
+    print(f"by hand, {len(failing)} that should not be: {'; '.join(failing) or 'none'}")
+    unequal = [e['expression'] for e in each if e['kind'] not in ('same', 'formulas')]
+    if unequal:
+        print(f"functions the core has otherwise than the solver: {', '.join(unequal)}")
+    return 1 if (any(counts[k] for k in FAILING) or wrong or hidden or failing or unlike
+                 or unequal) else 0
 
 
 if __name__ == '__main__':
