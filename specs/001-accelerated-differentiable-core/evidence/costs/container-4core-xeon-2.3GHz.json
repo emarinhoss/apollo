@@ -1,0 +1,110 @@
+{
+ "advection": {
+  "estimate": {
+   "configuration_hash": "4b83810724183103add5fe0df4fb6f369872fe2fff3207e01f4725950b4ae4f4",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 92,
+   "steps_exact": true,
+   "fastest": "advection",
+   "dt": 0.005437420682831992,
+   "memory_bytes": 1025728,
+   "seconds_per_step": 0.00045363330434858415,
+   "seconds": 0.44279317400014406,
+   "version": 1
+  },
+  "actual": {
+   "configuration_hash": "4b83810724183103add5fe0df4fb6f369872fe2fff3207e01f4725950b4ae4f4",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 92,
+   "refusals": 0,
+   "seconds": 0.5415854569998828
+  },
+  "score": {
+   "steps": 1.0,
+   "seconds": 1.2231115762405738
+  }
+ },
+ "formation": {
+  "estimate": {
+   "configuration_hash": "e4ab93adf42d5725304f617dad30448f36af5e2326920850417bcf0db875400d",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 9,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 287793528,
+   "seconds_per_step": 0.5255197550000048,
+   "seconds": 10.457519924000053,
+   "version": 1
+  },
+  "actual": {
+   "configuration_hash": "e4ab93adf42d5725304f617dad30448f36af5e2326920850417bcf0db875400d",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 9,
+   "refusals": 0,
+   "seconds": 10.401918505999902
+  },
+  "score": {
+   "steps": 1.0,
+   "seconds": 0.9946831162260045
+  }
+ },
+ "pulse": {
+  "estimate": {
+   "configuration_hash": "a8779040f7a6b8d6e8ca223cebb8f6f6dfac197831811a1ccbcb54bf7d96e537",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 106,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25191704,
+   "seconds_per_step": 0.0418653587333362,
+   "seconds": 5.574203735733651,
+   "version": 1
+  },
+  "actual": {
+   "configuration_hash": "a8779040f7a6b8d6e8ca223cebb8f6f6dfac197831811a1ccbcb54bf7d96e537",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 106,
+   "refusals": 0,
+   "seconds": 6.17067109699974
+  },
+  "score": {
+   "steps": 1.0,
+   "seconds": 1.107004944480664
+  }
+ },
+ "vortex": {
+  "estimate": {
+   "configuration_hash": "10ac356fb86daa835453d68654eb0269aa0f07d816ee839d28eded3ed68b4759",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 81,
+   "steps_exact": false,
+   "fastest": "euler",
+   "dt": 0.012487717559925336,
+   "memory_bytes": 4488976,
+   "seconds_per_step": 0.00706581306172823,
+   "seconds": 2.240802360000089,
+   "version": 1
+  },
+  "actual": {
+   "configuration_hash": "10ac356fb86daa835453d68654eb0269aa0f07d816ee839d28eded3ed68b4759",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cores": 4,
+   "steps": 81,
+   "refusals": 0,
+   "seconds": 2.3928789519995917
+  },
+  "score": {
+   "steps": 1.0,
+   "seconds": 1.0678670259877345
+  }
+ }
+}

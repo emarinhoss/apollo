@@ -88,6 +88,11 @@ def _fixed_steps(t0, t1, dt):
     return n, length - (n - 1) * dt
 
 
+def steps_for(length, target):
+    """The number of equal steps for a frame of this length, none above `target`."""
+    return max(1, math.ceil(length / target))
+
+
 def _check(disc, u, loop):
     if disc.xp_name != 'jax':
         raise ValueError(f'the driver needs a jax discretization, got {disc.xp_name!r}')
@@ -142,7 +147,7 @@ def run(disc, system, u0, loop, first=0):
         target, refusals = loop.safety * allowed, 0
         while True:
             if loop.fixed_dt is None:
-                steps = max(1, math.ceil((t1 - t0) / target))
+                steps = steps_for(t1 - t0, target)
                 dt = last = (t1 - t0) / steps
             else:
                 steps, last = _fixed_steps(t0, t1, loop.fixed_dt)

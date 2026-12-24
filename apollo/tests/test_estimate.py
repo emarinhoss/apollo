@@ -1,0 +1,79 @@
+"""The cost of a run, estimated before it and compared with it afterwards."""
+
+import dataclasses
+import os
+import unittest
+
+import numpy as np
+
+from apollo.config import estimate, problem
+from apollo.tests.test_problem import ROOT, configuration
+
+
+def small(name='maxwell/circularPulse/circularPulse.pin', mesh='grid.msh', **changes):
+    c = configuration(name).model_copy(update=dict(mesh=mesh, **changes))
+    return problem.build(c, os.path.join(ROOT, os.path.dirname(name)))
+
+
+def actual(p, e):
+    frames = list(p.run())
+    device, cores = estimate.here(frames[-1].u)
+    return estimate.Actual(p.configuration.hash(), device, cores, sum(f.steps for f in frames),
+                           sum(f.refusals for f in frames), 1.0)
+
+
+class Estimate(unittest.TestCase):
+    def test_steps_are_exact_where_the_speed_is_constant(self):
+        for name, mesh, changes in (
+                ('maxwell/circularPulse/circularPulse.pin', 'grid.msh', dict(end=0.3, frames=3)),
+                ('advection/advection.pin', 'test.msh', dict(frames=2))):
+            with self.subTest(name):
+                p = small(name, mesh, **changes)
+                e = estimate.estimate(p, probe_seconds=0.02)
+                a = actual(p, e)
+                self.assertTrue(e.steps_exact)
+                self.assertEqual((a.steps, a.refusals), (e.steps, 0))
+                self.assertGreater(e.steps, 2 * p.configuration.frames)
+                self.assertEqual(estimate.score(e, a)['steps'], 1)
+
+    def test_the_fastest_set_is_named(self):
+        vortex = small('euler/isentropicVortex/isentropicVortex.pin', 'grid.msh', end=0.1)
+        self.assertEqual(estimate._fastest(vortex), ('euler', True))
+        c = configuration('multifluid/rmf_frc/antenna/vacuum.pin')
+        p = problem.build(c, os.path.join(ROOT, 'multifluid/rmf_frc/antenna'), 'numpy')
+        self.assertEqual(estimate._fastest(p), ('maxwell', False))
+        slow = c.model_copy(update=dict(equations=[*c.equations[:2], c.equations[2].model_copy(
+            update=dict(c0=1.0))]))
+        p = problem.build(slow, os.path.join(ROOT, 'multifluid/rmf_frc/antenna'), 'numpy')
+        self.assertEqual(estimate._fastest(p), ('eulerElc', True))
+
+    def test_time_and_memory_grow_with_the_run(self):
+        short, long = (estimate.estimate(small(end=t, frames=1), probe_seconds=0.05)
+                       for t in (0.1, 10.0))
+        self.assertGreater(long.steps, 90 * short.steps)
+        self.assertGreater(long.seconds, short.seconds)
+        # the run holds at least the state it is given and the one it returns
+        self.assertGreater(short.memory_bytes, 2 * 224 * 3 * 8 * 8)
+        self.assertGreater(short.seconds_per_step, 0)
+
+    def test_a_state_that_is_not_admissible(self):
+        p = small()
+        with self.assertRaisesRegex(estimate.EstimateError, 'not admissible'):
+            estimate.estimate(dataclasses.replace(p, u0=np.full_like(p.u0, np.nan)))
+
+
+class Score(unittest.TestCase):
+    e = estimate.Estimate('h', 'cpu A', 4, 100, True, 'maxwell', 0.1, 1, 0.5, 50.0)
+    a = estimate.Actual('h', 'cpu A', 4, 110, 0, 100.0)
+
+    def test_ratios(self):
+        self.assertEqual(estimate.score(self.e, self.a), {'steps': 1.1, 'seconds': 2.0})
+
+    def test_another_device_or_configuration_is_refused(self):
+        for name, other in (('device', 'gpu B'), ('cores', 1), ('configuration_hash', 'g')):
+            with self.subTest(name), self.assertRaisesRegex(estimate.EstimateError, name):
+                estimate.score(self.e, dataclasses.replace(self.a, **{name: other}))
+
+
+if __name__ == '__main__':
+    unittest.main()

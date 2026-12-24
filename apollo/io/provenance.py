@@ -90,15 +90,25 @@ def _device(d):
     return f'{d.platform} {d.device_kind}', driver
 
 
-def gather(configuration, state):
-    """The provenance of `state`, a JAX array as the run produced it."""
+def _only_device(state):
     import jax
-    import jaxlib
     devices = list(state.devices()) if isinstance(state, jax.Array) else []
     if len(devices) != 1:
         raise ProvenanceError('the device is read from the state: give the jax array the run '
                               'produced, on one device')
-    device, driver = _device(devices[0])
+    return devices[0]
+
+
+def device_of(state):
+    """The name, as recorded in every output, of the device `state` is on."""
+    return _device(_only_device(state))[0]
+
+
+def gather(configuration, state):
+    """The provenance of `state`, a JAX array as the run produced it."""
+    import jax
+    import jaxlib
+    device, driver = _device(_only_device(state))
     return {
         'commit': _commit(),
         'configuration_hash': configuration_hash(configuration),

@@ -185,6 +185,8 @@ class Configuration(Model):
 
     @model_validator(mode='after')
     def _consistent(self):
+        if self.mesh in ('.', '..') or '/' in self.mesh or '\\' in self.mesh:
+            raise ValueError(f'mesh has to be a file name without a folder, not {self.mesh!r}')
         if not self.end > self.start:
             raise ValueError(f'the run ends at {self.end}, not after its start at {self.start}')
         return self
