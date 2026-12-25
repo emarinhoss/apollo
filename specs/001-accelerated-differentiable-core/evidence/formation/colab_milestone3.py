@@ -16,8 +16,9 @@ It clones the branch at the commit, and beside it the core as Gate G2 left it
                       time against the estimate, the memory against the card's own peak
     solver     T305   the formation deck with the C++ solver's own integrator and step, over
                       --window output intervals
+    cfl        T305   the search for that cfl, over the first tenth of a period
     run        T305   the timed run at the deck's cfl, 21 output intervals
-    larger     T305   the same at --cfl, the largest that keeps the answer
+    larger     T305   the same at the largest cfl that keeps the answer, found by `cfl`
 
 Every part writes into OUT/<part>/ and is packed as OUT/<part>.tar.gz as soon as
 it is done, so a lost machine costs what was still running. A part that fails is
@@ -39,7 +40,7 @@ BEFORE = '607d97a'
 SPEC = os.path.join('specs', '001-accelerated-differentiable-core', 'evidence')
 DECKS = {'formation': 'examples/unstructuredDG/multifluid/rmf_frc/phase3/03-formation/formation.pin',
          'pulse': 'examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin'}
-PARTS = ('estimate', 'pieces', 'devices', 'short', 'solver', 'run', 'larger')
+PARTS = ('estimate', 'pieces', 'devices', 'short', 'solver', 'cfl', 'run', 'larger')
 
 
 def say(*words):
@@ -139,9 +140,21 @@ class Job:
                 raise
             say('the run was refused:', e)
 
+    def cfl(self, to):
+        call([sys.executable, os.path.join(self.new, SPEC, 'formation', 'largest_cfl.py'), '--window',
+              os.path.join(self.new, SPEC, 'formation', self.a.window_file), '--out',
+              os.path.join(to, 'cfl.json'), '--device', self.device,
+              *(['--steps', '12'] if self.a.rehearse else [])], self.new, os.path.join(to, 'log'))
+        with open(os.path.join(to, 'cfl.json')) as fh:
+            say('the largest cfl', json.load(fh)['largest'])
+
     def larger(self, to):
+        found = os.path.join(self.out, 'cfl', 'cfl.json')
+        if self.a.cfl is None and not os.path.isfile(found):
+            raise RuntimeError('no --cfl was given and the part `cfl` has not found one')
         if self.a.cfl is None:
-            raise RuntimeError('no --cfl was given')
+            with open(found) as fh:
+                self.a.cfl = json.load(fh)['largest']
         self.run(to, '--cfl', repr(self.a.cfl))
 
     @staticmethod
@@ -158,7 +171,8 @@ def main():
     ap.add_argument('--rehearse', action='store_true', help='on the CPU, everything short')
     ap.add_argument('--parts', nargs='+', default=PARTS, choices=PARTS)
     ap.add_argument('--window', type=int, default=1)
-    ap.add_argument('--cfl', type=float)
+    ap.add_argument('--window-file', default='window.json')
+    ap.add_argument('--cfl', type=float, help='for `larger`, in place of what `cfl` finds')
     a = ap.parse_args()
     if a.here:
         new = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4))
