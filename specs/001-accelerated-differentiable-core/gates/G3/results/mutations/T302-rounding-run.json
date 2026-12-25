@@ -1,0 +1,28 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_config",
+   "test_mesh",
+   "test_runs"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "seconds": 66
+ },
+ "T302: the run beside itself starts from the same values": {
+  "file": "apollo/verify/independence.py",
+  "tests": [
+   "test_independence.Rounding"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_run_whose_start_is_changed_by_one_rounding_unit (apollo.tests.test_independence.Rounding.test_a_run_whose_start_is_changed_by_one_rounding_unit)"
+  ],
+  "says": "AssertionError: 0.0 == 0.0",
+  "seconds": 7
+ }
+}

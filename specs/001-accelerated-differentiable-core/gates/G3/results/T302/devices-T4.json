@@ -1,0 +1,133 @@
+{
+ "what": "devices",
+ "jax": "0.12.2",
+ "commit": "6086de48bd90564fe582abd104b81be66ca35a6d",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": [
+    105,
+    105
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu Tesla T4"
+   ],
+   "cores": [
+    2,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": false,
+   "over_the_size": 3.5393061691732448e-15
+  },
+  {
+   "case": "vortex",
+   "steps": [
+    17,
+    17
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu Tesla T4"
+   ],
+   "cores": [
+    2,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": false,
+   "over_the_size": 4.1595267904040015e-15
+  },
+  {
+   "case": "vortex-P3",
+   "steps": [
+    14,
+    14
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu Tesla T4"
+   ],
+   "cores": [
+    2,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": false,
+   "over_the_size": 1.0002836285291351e-14
+  },
+  {
+   "case": "formation",
+   "steps": [
+    33,
+    33
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu Tesla T4"
+   ],
+   "cores": [
+    2,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": false,
+   "over_the_size": 5.310175905370529e-14
+  },
+  {
+   "case": "gap",
+   "steps": [
+    145,
+    145
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu Tesla T4"
+   ],
+   "cores": [
+    2,
+    2
+   ],
+   "limited": [
+    719138,
+    719120
+   ],
+   "identical": false,
+   "over_the_size": 0.0009141637837657652
+  },
+  {
+   "case": "formation-long",
+   "steps": [
+    327,
+    327
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "gpu Tesla T4"
+   ],
+   "cores": [
+    2,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": false,
+   "over_the_size": 3.26134742636741e-13
+  }
+ ]
+}

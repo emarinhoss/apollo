@@ -1,0 +1,43 @@
+{
+ "what": "rounding",
+ "jax": "0.12.2",
+ "commit": "6086de48bd90564fe582abd104b81be66ca35a6d",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": 105,
+   "on": "Tesla T4",
+   "over_the_size": 3.863966657039718e-15
+  },
+  {
+   "case": "vortex",
+   "steps": 17,
+   "on": "Tesla T4",
+   "over_the_size": 4.584050112199048e-15
+  },
+  {
+   "case": "vortex-P3",
+   "steps": 14,
+   "on": "Tesla T4",
+   "over_the_size": 5.6837778489555795e-15
+  },
+  {
+   "case": "formation",
+   "steps": 33,
+   "on": "Tesla T4",
+   "over_the_size": 4.3492156380067513e-14
+  },
+  {
+   "case": "gap",
+   "steps": 33,
+   "on": "Tesla T4",
+   "over_the_size": 1.675557579527777e-09
+  },
+  {
+   "case": "formation-long",
+   "steps": 327,
+   "on": "Tesla T4",
+   "over_the_size": 1.224180039786459e-13
+  }
+ ]
+}

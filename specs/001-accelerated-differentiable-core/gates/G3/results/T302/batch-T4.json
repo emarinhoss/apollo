@@ -1,0 +1,57 @@
+{
+ "what": "batch",
+ "jax": "0.12.2",
+ "commit": "6086de48bd90564fe582abd104b81be66ca35a6d",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": 105,
+   "members": 4,
+   "on": "Tesla T4",
+   "identical": false,
+   "over_the_size": 1.1042949050495961e-16,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "vortex",
+   "steps": 17,
+   "members": 4,
+   "on": "Tesla T4",
+   "identical": false,
+   "over_the_size": 4.43665654405306e-15,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "vortex-P3",
+   "steps": 14,
+   "members": 4,
+   "on": "Tesla T4",
+   "identical": false,
+   "over_the_size": 6.111431368212978e-16,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "formation",
+   "steps": 33,
+   "members": 4,
+   "on": "Tesla T4",
+   "identical": false,
+   "over_the_size": 1.9770952585796303e-14,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "gap",
+   "steps": 33,
+   "members": 4,
+   "on": "Tesla T4",
+   "identical": false,
+   "over_the_size": 2.49119258707885e-10,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  }
+ ]
+}
