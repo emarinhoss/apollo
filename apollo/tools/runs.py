@@ -20,7 +20,6 @@ import collections
 import contextlib
 import dataclasses
 import fcntl
-import hashlib
 import json
 import os
 import re
@@ -64,6 +63,7 @@ CODES = {
 
 
 LOCK = '.lock'
+_names, _sha256, _changed = problems.names, provenance.sha256, schema.changed
 
 
 class Refusal(ValueError):
@@ -173,16 +173,6 @@ def _problem(source, meshes, check_only=False):
     c, notes = _load(source)
     folder = os.fspath(meshes) if meshes else os.path.dirname(os.path.abspath(source))
     return _build(c, folder, source, check_only), notes, os.path.join(folder, c.mesh)
-
-
-def _names(c, system):
-    return [f'{b.name}.{q}' for b, (e, _) in zip(c.equations, system.slices())
-            for q in e.components]
-
-
-def _sha256(path):
-    with open(path, 'rb') as fh:
-        return hashlib.file_digest(fh, 'sha256').hexdigest()
 
 
 def _write_json(path, data):
@@ -312,8 +302,7 @@ def _within(budget_seconds, seconds):
 def _go_on(p, frames, folder, vtu, status, start):
     """Write the frames as they come, and run.json on failure; returns run.json
     as it should be at the end, what was taken and the device's peak of memory.
-    The .vtu goes first, since
-    `resume` starts from the last .npz. run.json has the seconds of each frame
+    The .vtu goes first, since `resume` starts from the last .npz. run.json has the seconds of each frame
     as soon as the frame is there, so they add up over an interrupted run."""
     c = p.configuration.canonical()
     steps = refusals = 0
@@ -460,16 +449,6 @@ def _resume(r, budget_seconds):
     done['actual_since_resume'] = dataclasses.asdict(actual)
     _write_json(os.path.join(r.folder, 'run.json'), done)
     return dict(done, folder=r.folder, frames=p.configuration.frames + 1)
-
-
-def _changed(a, b, at=''):
-    """The places at which two plain values differ."""
-    if isinstance(a, dict) and isinstance(b, dict):
-        return [w for k in sorted(a.keys() | b.keys())
-                for w in _changed(a.get(k), b.get(k), f'{at}.{k}' if at else k)]
-    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
-        return [w for k, (x, y) in enumerate(zip(a, b)) for w in _changed(x, y, f'{at}[{k}]')]
-    return [] if a == b else [at]
 
 
 def _ratio(a, b):

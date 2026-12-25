@@ -172,6 +172,12 @@ def system(c, tags, first_everywhere=False):
                   sources=tuple(_source(b, sets) for b in c.sources))
 
 
+def names(c, system):
+    """Of every component, as set.quantity."""
+    return [f'{b.name}.{q}' for b, (e, _) in zip(c.equations, system.slices())
+            for q in e.components]
+
+
 def check(c):
     """Refuse a configuration the core has no parts for, without its mesh."""
     system(c, range(1, len(c.boundaries) + 1))

@@ -14,8 +14,7 @@ from apollo.core import driver
 from apollo.io import frames as frames_, provenance
 from apollo.tests.test_config import FORMATION, texts
 from apollo.tests.test_problem import ROOT
-from apollo.tools import runs
-from apollo.verify import formation
+from apollo.verify import folders, formation
 
 DISC = os.path.join(ROOT, os.path.dirname(FORMATION), 'disc.msh')
 BLOCK = {'commit': 'c', 'device': 'd', 'driver': 'r', 'precision': 'float64', 'date': 'now',
@@ -91,14 +90,14 @@ class Case(unittest.TestCase):
             json.dump(c.canonical(), fh)
         with open(os.path.join(folder, 'run.json'), 'w') as fh:
             json.dump({'status': 'finished', 'vtu': False, 'resumed': [], 'mesh_sha256':
-                       runs._sha256(os.path.join(folder, 'disc.msh'))}, fh)
+                       provenance.sha256(os.path.join(folder, 'disc.msh'))}, fh)
         for n in range(3):
             f = driver.Frame(u=cls.state(factor, n), t=cls.solved.time(n) * (1 + late), index=n, steps=1, dt=1.0,
                              last_dt=1.0, refusals=0, bound=1.0, within_bound=True, integrator='ssprk104',
                              cfl=c.cfl, safety=0.9, fixed_dt=None, positivity='zhang-shu', limited=0)
             frames_.write(os.path.join(folder, f'frame_{n:04d}.npz'), f, c.canonical(),
                           dict(BLOCK, configuration_hash=c.hash()))
-        return runs._Run(folder)
+        return folders.Folder(folder)
 
 
 class Comparison(Case):

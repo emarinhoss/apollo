@@ -98,12 +98,14 @@ def _last_sound(integrator, limited):
     as many as leave a state with a timestep bound."""
     import jax
     jnp = jax.numpy
-    one = (_limited if limited else _compiled)(integrator, 1)
+    step = integrate.get(integrator)
 
     def search(disc, system, u, t0, dt, steps, cfl):
+        def kept(w):
+            return limiter.limit(disc, system, w)[0] if limited else w
+
         def after(u, i):
-            new = one(disc, system, u, t0 + i * dt, dt, dt)
-            return new[0] if limited else new
+            return kept(step(lambda w, t: disc.rhs(kept(w), t, system), u, t0 + i * dt, dt))
 
         def sound(u, i):
             return jnp.isfinite(u).all() & (timestep.bound(disc, u, t0 + i * dt, system, cfl) > 0)

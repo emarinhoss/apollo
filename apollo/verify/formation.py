@@ -33,9 +33,10 @@ import numpy as np
 
 from apollo.config import deck as decks
 from apollo.config import problem as problems
+from apollo.config import schema
 from apollo.core import mesh as meshes
-from apollo.tools import runs
-from apollo.verify import independence, oracle, parity
+from apollo.io import provenance
+from apollo.verify import folders, independence, oracle, parity
 
 FACTOR = 2.0
 
@@ -64,7 +65,7 @@ class SolverRun:
         with open(os.path.join(folder, inp)) as fh:
             self.configuration = decks.from_text(fh.read(), inp).configuration
         self.mesh = os.path.join(folder, self.configuration.mesh)
-        self.mesh_sha256 = runs._sha256(self.mesh)
+        self.mesh_sha256 = provenance.sha256(self.mesh)
         m = meshes.load(self.mesh)
         tags = set(np.unique(m.tag).tolist()) - {meshes.INTERIOR}
         self.system = problems.system(self.configuration, tags)
@@ -101,11 +102,11 @@ class SolverRun:
         for d in (ours, theirs):
             for key in ('cfl', 'safety', 'integrator', 'positivity', 'dt', 'end', 'frames', 'name'):
                 d.pop(key)
-        return runs._changed(ours, theirs)
+        return schema.changed(ours, theirs)
 
 
 def _names(run):
-    return runs._names(run.configuration, run.system)
+    return problems.names(run.configuration, run.system)
 
 
 def _over(size, a, b):
@@ -255,7 +256,7 @@ def main():
                 print(json.dumps(r))
             status = int(max(r[n] for r in rows for n in ('numpy', 'jax')) > 1e-13)
         else:
-            rows = compare(w, run, runs._Run(a.folders[2]), a.last)
+            rows = compare(w, run, folders.Folder(a.folders[2]), a.last)
             for r in rows:
                 print(f"frame {r['frame']:3d}  worst {r['worst_share']:.2f} of the tolerance, in "
                       f"{r['worst']}; {'within' if r['within'] else 'NOT WITHIN'}")

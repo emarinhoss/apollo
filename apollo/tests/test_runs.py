@@ -207,13 +207,14 @@ class Operations(Case):
         name = 'advection/advection.pin'
         self.assertIn('<hyperbolic> sets filterOrder, which the C++ solver does not read',
                       shell('validate', os.path.join(ROOT, name))[1]['notes'])
-        frames = [mock.Mock(steps=2, refusals=n, index=n) for n in (1, 2)]
+        frames = [mock.Mock(steps=2, refusals=n, index=n, limited=n) for n in (1, 2)]
         p = mock.Mock()
         p.configuration.canonical.return_value = {'a': 1}
         with mock.patch.multiple(runs, provenance=mock.DEFAULT, frames_=mock.DEFAULT,
                                  costs=mock.DEFAULT) as m:
             m['costs'].here.return_value = 'd', 1
-            runs._go_on(p, frames, self.work, False, {}, 0)
+            done = runs._go_on(p, frames, self.work, False, {}, 0)[0]
+            self.assertEqual(done['limited'], 3)
             self.assertEqual(m['costs'].Actual.call_args.args[3:5], (4, 3))
 
     def test_compare_against_a_known_difference(self):

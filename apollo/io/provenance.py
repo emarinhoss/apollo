@@ -48,6 +48,11 @@ def configuration_hash(configuration):
     return hashlib.sha256(canonical(configuration).encode()).hexdigest()
 
 
+def sha256(path):
+    with open(path, 'rb') as fh:
+        return hashlib.file_digest(fh, 'sha256').hexdigest()
+
+
 def _commit():
     """HEAD of the repository this package is in, marked if the tree differs."""
     def git(*args):

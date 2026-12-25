@@ -6,7 +6,7 @@
 
 `threads` runs a case through `python3 -m apollo run` in a process that may use
 one core and in one that may use every core, `devices` on the CPU and on the
-GPU of one machine; `runs.compare` says whether the two are identical. `batch`
+GPU of one machine; `python3 -m apollo compare` says whether the two are identical. `batch`
 advances four different states together (vmap) and each of them alone.
 
 What is reported beside `identical` is the largest difference of any component
@@ -19,8 +19,6 @@ speed of light. A component that is only round-off has no size of its own.
 import argparse
 import json
 import os
-import subprocess
-import sys
 import tempfile
 
 import numpy as np
@@ -28,7 +26,8 @@ import numpy as np
 from apollo.config import problem as problems, schema
 from apollo.core import backend, driver, timestep
 from apollo.core.physics import euler, phmaxwell
-from apollo.tools import runs
+from apollo.io import provenance
+from apollo.verify import folders
 from apollo.verify.oracle import REPO
 
 EXAMPLES = os.path.join(REPO, 'examples', 'unstructuredDG')
@@ -52,7 +51,7 @@ def configuration(name):
     """(Configuration, the folder of its mesh)."""
     path, share, frames, more = CASES[name]
     path = os.path.join(EXAMPLES, path)
-    c = runs.read_configuration(path).canonical()
+    c = folders.read_configuration(path).canonical()
     more = dict(more)
     if 'steep' in more:
         c['initial']['constants'].update(w=more.pop('steep'), fvac=1e-4)
@@ -93,18 +92,14 @@ def _run(name, work, label, device='cpu', cores=None):
     source, folder = (os.path.join(work, f'{name}{end}') for end in ('.json', f'-{label}'))
     with open(source, 'w') as fh:
         json.dump(c.canonical(), fh)
-    alone = ['taskset', '-c', ','.join(map(str, cores))] if cores else []
-    r = subprocess.run([*alone, sys.executable, '-m', 'apollo', 'run', source, '--meshes', meshes, '--out',
-                        folder, '--device', device, '--no-vtu'], cwd=REPO, capture_output=True,
-                       text=True)
-    if r.returncode:
-        raise RuntimeError(f'{name} on {label}: {r.stdout[-600:]}{r.stderr[-600:]}')
+    folders.apollo('run', source, '--meshes', meshes, '--out', folder, '--device', device,
+                   '--no-vtu', cores=cores)
     return folder
 
 
 def _compared(name, one, two):
-    said, (a, b) = runs.compare(one, two), (runs._Run(f) for f in (one, two))
-    same, most = difference(a.problem().system, b.frame().u, a.frame().u)
+    said, (a, b) = folders.apollo('compare', one, two), (folders.Folder(f) for f in (one, two))
+    same, most = difference(problems.system(a.configuration, (1,)), b.frame().u, a.frame().u)
     if same != said['identical']:
         raise RuntimeError('compare and this module do not agree on what is identical')
     acts = [r.status['actual'] for r in (a, b)]
@@ -177,7 +172,7 @@ def main():
                 import jax
                 with open(a.out, 'w') as fh:
                     json.dump({'what': a.what, 'jax': jax.__version__, 'commit':
-                               runs.provenance._commit(), 'rows': rows}, fh, indent=1)
+                               provenance._commit(), 'rows': rows}, fh, indent=1)
 
 
 if __name__ == '__main__':

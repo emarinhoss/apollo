@@ -207,3 +207,13 @@ class Configuration(Model):
 
     def hash(self):
         return provenance.configuration_hash(self.canonical())
+
+
+def changed(a, b, at=''):
+    """The places at which two plain values differ."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return [w for k in sorted(a.keys() | b.keys())
+                for w in changed(a.get(k), b.get(k), f'{at}.{k}' if at else k)]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [w for k, (x, y) in enumerate(zip(a, b)) for w in changed(x, y, f'{at}[{k}]')]
+    return [] if a == b else [at]
