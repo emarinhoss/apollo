@@ -205,13 +205,35 @@ def timings():
         rows.append((r['hardware'], r['versions']['jax'], f'{r["cfl"]:.4g}', r['commit'][:7], f'{r["steps"]}',
                      f'{reached:.2f}', f'{to_the_end(seconds, times) / 60:.1f}' if whole else
                      f'not reached: {sum(seconds) / 60:.1f} to {reached:.2f}', r['limited']))
-    b = load('T305', 'cpp-cost.json')
-    rows.append((b['hardware'], '', 'its own', b['binary_commit'][:7], b['steps'], '1.73',
-                 f'{b["seconds_per_step"] * b["steps"] / 60:.0f}, **not a run**: {b["seconds_per_step"]:.3f} '
-                 f's per step, measured, times {b["steps"]} steps', ''))
-    return ['Wall time to 1.73 RMF periods:', '',
+    for name in ('container-4core-xeon', 'container-4core-xeon-2.3GHz-clean-src'):
+        with open(os.path.join(REPO, SPEC, 'evidence', 'baseline', 'results', name + '.json')) as fh:
+            b = json.load(fh)
+        case, = (c for c in b['cases'] if c['name'] == 'formation_short')
+        dt, each = case['runs'][0]['dt_first'], case['summary']['s_per_step']
+        n = round(CORE_IN_PERIODS * PERIOD / dt)
+        rows.append((f'the C++ solver, 1 core, {b["provenance"]["cpu"]}', '', '', '', n, 'none',
+                     f'{each * n / 60:.0f}, **not a run**: {each:.3f} s per step, measured over '
+                     f'{case["summary"]["steps"]} steps, times {n}', ''))
+    return ['Wall time to 1.73 RMF periods, which fall inside the last of 21 output intervals and are '
+            'interpolated there:', '',
             *table(('hardware', 'JAX', 'cfl', 'commit', 'steps taken', 'periods reached', 'minutes to 1.73 periods',
-                    'scalings'), rows)]
+                    'scalings'), rows), '', *compiling()]
+
+
+def compiling():
+    """The first interval's loop was compiled by the estimate, before the clock: it gives
+    the time of a step. What a later interval takes beyond its steps is its compilation."""
+    rows = []
+    for name, r in every('T305/run-*.json'):
+        n, s = {int(k): v for k, v in r['frame_steps'].items()}, r['frame_seconds']
+        each = s[1] / n[1]
+        for i in range(2, 7):
+            rows.append((name, i, n[i], f'{s[i]:.1f}', f'{s[i] - each * n[i]:.1f}',
+                         'yes' if n[i] in [n[k] for k in range(1, i)] else 'no'))
+    return ['The number of steps is a constant of the compiled loop, so an interval with a new number is '
+            'compiled again. Seconds beyond the steps, at the first interval\'s seconds per step:', '',
+            *table(('run', 'interval', 'steps', 'seconds', 'beyond its steps', 'number of steps seen before'),
+                   rows)]
 
 
 def mutations():

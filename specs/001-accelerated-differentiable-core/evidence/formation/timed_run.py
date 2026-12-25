@@ -18,7 +18,11 @@ def summary(folder):
         run = json.load(fh)
     with open(os.path.join(folder, 'configuration.json')) as fh:
         c = json.load(fh)
-    last = sorted(glob.glob(os.path.join(folder, 'frame_*.npz')))[-1]
+    frames, steps = sorted(glob.glob(os.path.join(folder, 'frame_*.npz'))), {}
+    for path in frames:                 # those that are here: not all are brought back
+        with np.load(path) as z:
+            steps[int(z['index'])] = int(z['steps'])
+    last = frames[-1]
     with np.load(last) as z:
         came_from, u = json.loads(str(z['provenance'])), z['u']
         reached, index = float(z['t']), int(z['index'])
@@ -31,6 +35,7 @@ def summary(folder):
                 cfl=c['cfl'], frames=c['frames'], end=reached * c['frames'] / index, reached=reached,
                 steps=actual.get('steps'), refusals=actual.get('refusals'), limited=run['limited'],
                 status=run['status'], resumed=run['resumed'], frame_seconds=run['frame_seconds'],
+                frame_steps=steps,
                 greatest_electron_speed_at_the_end=float(speed.max()))
 
 
@@ -43,4 +48,4 @@ if __name__ == '__main__':
     with open(a.out, 'w') as fh:
         json.dump(said, fh, indent=1)
         fh.write('\n')
-    print(json.dumps({k: v for k, v in said.items() if k != 'frame_seconds'}, indent=1))
+    print(json.dumps({k: v for k, v in said.items() if k not in ('frame_seconds', 'frame_steps')}, indent=1))
