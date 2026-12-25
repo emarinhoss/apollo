@@ -1,0 +1,75 @@
+{
+ "provenance": {
+  "commit": "6086de48bd90564fe582abd104b81be66ca35a6d",
+  "configuration_hash": "eff593fd8f7ea0a884357711f3eea84d4ec8f622d2ddc6a6e713e436a1f4efc9",
+  "device": "gpu Tesla T4",
+  "driver": "580.82.07",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.11.1",
+   "jaxlib": "0.11.1",
+   "numpy": "2.4.6"
+  },
+  "date": "2026-12-25T12:53:48+00:00"
+ },
+ "frames": [
+  {
+   "frame": 0,
+   "time": 0.0,
+   "steps": 0,
+   "dt": 0.0,
+   "last_dt": 0.0,
+   "finite": true
+  },
+  {
+   "frame": 1,
+   "time": 1.0482180293501048e-07,
+   "steps": 2935,
+   "dt": 3.572315296590836e-11,
+   "last_dt": 1.0072133035346624e-11,
+   "finite": true
+  },
+  {
+   "frame": 2,
+   "time": 2.0964360587002096e-07,
+   "steps": 2935,
+   "dt": 3.572315296590836e-11,
+   "last_dt": 1.0072133035346624e-11,
+   "finite": true
+  },
+  {
+   "frame": 3,
+   "time": 3.144654088050314e-07,
+   "steps": 2935,
+   "dt": 3.572315296590836e-11,
+   "last_dt": 1.0072133035293684e-11,
+   "finite": true
+  },
+  {
+   "frame": 4,
+   "time": 4.192872117400419e-07,
+   "steps": 2935,
+   "dt": 3.572315296590836e-11,
+   "last_dt": 1.0072133035399563e-11,
+   "finite": true
+  },
+  {
+   "frame": 5,
+   "time": 5.241090146750524e-07,
+   "steps": 2935,
+   "dt": 3.572315296590836e-11,
+   "last_dt": 1.0072133035346624e-11,
+   "finite": true
+  },
+  {
+   "frame": 6,
+   "time": 6.289308176100628e-07,
+   "steps": 2935,
+   "dt": 3.572315296590836e-11,
+   "last_dt": 1.0072133035240745e-11,
+   "finite": true
+  }
+ ],
+ "seconds": 1283.181701368
+}
