@@ -97,7 +97,7 @@ def steps():
                     s = sorted(r['seconds_per_step'] for r in mine)
                     body.append((deck, core, mine[0]['commit'][:7], ', '.join(f'{x:.4f}' for x in s),
                                  f'{mine[0]["memory_bytes"] / 1e6:.0f}'))
-        out += ['', f'Seconds per step on {rows[0]["device"]}, `python3 -m apollo estimate`:', '',
+        out += ['', f'Seconds per step on {rows[0]["device"]} ({card}), `python3 -m apollo estimate`:', '',
                 *table(('deck', 'core', 'commit', 's per step, each time', 'memory of the loop, MB'), body)]
     return out
 
