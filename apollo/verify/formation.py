@@ -24,7 +24,6 @@ Differences are the largest over the nodes, over the size of the component
 """
 
 import argparse
-import dataclasses
 import hashlib
 import json
 import os
