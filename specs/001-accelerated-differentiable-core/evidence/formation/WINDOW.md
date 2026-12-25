@@ -1,0 +1,22 @@
+# The comparison window of T305, and how it is fixed
+
+Written on 2026-12-25 at 06:05 UTC, when the C++ solver had two frames at both
+of its steps and no frame of the new core had been compared with any of them.
+
+**The tolerance**: for each component at each frame, twice the largest
+difference between the solver's frame at the deck's step and its frame at half
+of it (`apollo/verify/formation.py`). The two codes share the operator to
+round-off, so inside the window they differ by their time integration. The
+solver's is of second order: its error is 4/3 of that difference. The core's is
+of fourth order. Twice leaves half as much again. It rests on the second order,
+which three short runs, at the step, half and a quarter of it, have to show
+before the window is made. If they do not, the window is not made and the owner
+is told.
+
+**The end**: frame 6, half an RMF period, or the frame before the first at which
+
+- a density or a pressure of the solver is below a floor of its deck, or
+- that difference is above a tenth of half the range of any component: from
+  there on the solver's own step decides what the frame shows.
+
+Six and not more, because a frame at half the step takes over an hour on a core.
