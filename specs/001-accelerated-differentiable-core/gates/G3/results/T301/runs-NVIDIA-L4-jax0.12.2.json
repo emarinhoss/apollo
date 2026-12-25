@@ -1,0 +1,73 @@
+{
+ "pulse": {
+  "status": "finished",
+  "mesh_sha256": "38b8dc1983331a3b2e9ce3b5188d8ef6305b84faa85e2a053eb64488fd53fd90",
+  "vtu": false,
+  "resumed": [],
+  "notes": [],
+  "differences_from_the_cpp_solver": [
+   "time steps are ssprk104; the C++ solver takes rks2 (docs/known-issues.md, section 20)",
+   "the step comes from cfl and the fastest wave of all equations, not from Dt = 0.01 nor, as in the C++ solver, from the equation listed last (docs/known-issues.md, section 16)"
+  ],
+  "frame_seconds": [
+   0.30279605900000206,
+   0.47890202300004603,
+   0.4726165879999371,
+   0.4728723660000469,
+   0.47204620100001193,
+   0.47155447799991634
+  ],
+  "limited": 0,
+  "score": {
+   "steps": 1.0,
+   "seconds": 1.259435032500771
+  },
+  "actual": {
+   "configuration_hash": "2c4298b43266bbee5b82e0048df4a24f35dc4e103599d329c54a8370a9226d56",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 1045,
+   "refusals": 0,
+   "seconds": 2.693355218000079,
+   "after_estimate": true
+  },
+  "memory": {
+   "estimated_bytes": 20866520,
+   "device_peak_bytes": 248768768
+  }
+ },
+ "formation-first-frame": {
+  "status": "finished",
+  "mesh_sha256": "a4c31bcfd964ff7f6457343cd769d2124fef5714b598dccabef416045723b763",
+  "vtu": false,
+  "resumed": [],
+  "notes": [],
+  "differences_from_the_cpp_solver": [
+   "the floors eulerElc.minPressure, eulerElc.minDensity, eulerIon.minPressure, eulerIon.minDensity, Resistivity.elcMinPressure, Resistivity.ionMinPressure, Resistivity.elcMinDensity, Resistivity.ionMinDensity are not applied: where the C++ solver would raise a density or pressure to its floor, this core scales the element toward its own mean, counts that, and refuses the step once either is negative (docs/known-issues.md, section 26)",
+   "time steps are ssprk104; the C++ solver takes rks2 (docs/known-issues.md, section 20)",
+   "the step comes from cfl and the fastest wave of all equations, not from Dt = 0.01 nor, as in the C++ solver, from the equation listed last (docs/known-issues.md, section 16)"
+  ],
+  "frame_seconds": [
+   2.0020116020000387,
+   101.580039252
+  ],
+  "limited": 0,
+  "score": {
+   "steps": 1.0,
+   "seconds": 1.0411405051570246
+  },
+  "actual": {
+   "configuration_hash": "9f2b7db253aeefb3a7f4437f895c2499b010cfd62a51b90abe38cf8eb3851820",
+   "device": "gpu NVIDIA L4",
+   "cores": 12,
+   "steps": 3261,
+   "refusals": 0,
+   "seconds": 103.60599754000009,
+   "after_estimate": true
+  },
+  "memory": {
+   "estimated_bytes": 172953856,
+   "device_peak_bytes": 382683904
+  }
+ }
+}
