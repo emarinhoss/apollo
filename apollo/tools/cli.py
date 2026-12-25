@@ -1,14 +1,15 @@
 """The solver from a shell. Results are JSON on standard output.
 
     python3 -m apollo validate DECK
-    python3 -m apollo estimate DECK
-    python3 -m apollo run DECK --out FOLDER [--budget SECONDS]
-    python3 -m apollo resume FOLDER [--budget SECONDS]
+    python3 -m apollo estimate DECK [--device cpu|gpu]
+    python3 -m apollo run DECK --out FOLDER [--budget SECONDS] [--device cpu|gpu]
+    python3 -m apollo resume FOLDER [--budget SECONDS] [--device cpu|gpu]
     python3 -m apollo compare FOLDER FOLDER [--frame N]
     python3 -m apollo diagnose FOLDER
 
 A deck is a .pin, a .inp or a configuration in .json. A refusal is JSON too,
-with its code under "refused", and exit status 2.
+with its code under "refused", and exit status 2. With --device there is a run
+on that device or a refusal; without it JAX chooses, and the output says what.
 """
 
 import argparse
@@ -30,11 +31,14 @@ def main(argv=None):
             p.add_argument('--out', dest='folder', required=True)
             p.add_argument('--budget', dest='budget_seconds', type=float)
             p.add_argument('--no-vtu', dest='vtu', action='store_false')
+        if name != 'validate':
+            p.add_argument('--device')
     for name in ('resume', 'diagnose'):
         p = sub.add_parser(name)
         p.add_argument('folder')
         if name == 'resume':
             p.add_argument('--budget', dest='budget_seconds', type=float)
+            p.add_argument('--device')
     p = sub.add_parser('compare')
     p.add_argument('first')
     p.add_argument('second')

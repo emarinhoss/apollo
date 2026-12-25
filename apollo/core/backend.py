@@ -13,6 +13,13 @@ class PrecisionError(TypeError):
     """An array that is not IEEE double precision reached the core."""
 
 
+class DeviceError(RuntimeError):
+    """The device asked for is not there."""
+
+
+PLATFORMS = ('cpu', 'gpu')
+
+
 def get(name):
     """The array namespace called `name`: 'numpy' or 'jax'. No fallback."""
     if name == 'numpy':
@@ -23,6 +30,29 @@ def get(name):
         import jax.numpy as jnp
         return jnp
     raise ValueError(f"unknown backend {name!r}: expected 'numpy' or 'jax'")
+
+
+def device(platform):
+    """The first device of a platform. JAX itself goes on with the CPU when a GPU
+    cannot be used, and only warns; whoever needs one asks for it here."""
+    if platform not in PLATFORMS:
+        raise DeviceError(f'unknown device {platform!r}: ask for one of {", ".join(PLATFORMS)}')
+    get('jax')
+    import jax
+    try:
+        return jax.devices(platform)[0]
+    except RuntimeError as e:
+        raise DeviceError(f"no {platform} is visible to JAX, which has "
+                          f"{', '.join(map(str, jax.devices()))}: {e}") from None
+
+
+def require_double(tree, name):
+    """Refuse `tree` if any array of real or complex numbers in it is not float64."""
+    import jax
+    for path, leaf in jax.tree_util.tree_leaves_with_path(tree):
+        dtype = getattr(leaf, 'dtype', None)
+        if dtype is not None and np.issubdtype(dtype, np.inexact):
+            require_float64(leaf, name + jax.tree_util.keystr(path))
 
 
 def root(a, xp):

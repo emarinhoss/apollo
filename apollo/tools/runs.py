@@ -4,7 +4,12 @@ program does with the solver. `python3 -m apollo` is the same from a shell.
 A source is an input deck (.pin, .inp) or a configuration (.json); its mesh is
 looked for beside it, or in `meshes`. A run is a folder that holds everything
 needed to go on with it: configuration.json, the mesh, estimate.json, one
-frame_NNNN.npz (and .vtu) per output time, and run.json, how it went.
+frame_NNNN.npz (and .vtu) per output time, and run.json, how it went: among
+other things the seconds each frame took, its file included, and the device's
+own peak of memory beside the estimate's.
+
+`device`, 'cpu' or 'gpu', is a request: without that device there is no run.
+Left out, JAX's default device is used, and every output names it.
 
 Every function returns a dict of plain JSON values. What cannot be done is a
 `Refusal`, whose `code` is for programs and whose message is for people.
@@ -36,6 +41,8 @@ CODES = {
     'inconsistent': 'the parts of the configuration, or it and its mesh, do not fit together',
     'missing_mesh': 'the mesh is not where it should be',
     'invalid_mesh': 'the mesh cannot be read',
+    'no_such_device': 'the device asked for is not on this machine, or JAX cannot use it',
+    'not_double': 'an array of the problem is not in double precision',
     'no_estimate': 'the cost cannot be estimated',
     'over_budget': 'the run would take longer than was allowed',
     'invalid_budget': 'a budget is a number of seconds above zero',
@@ -199,16 +206,40 @@ def validate(source, meshes=None):
             'differences_from_the_cpp_solver': list(p.differences)}
 
 
+@contextlib.contextmanager
+def _on(device):
+    """Everything inside is on the device asked for, or on JAX's default one."""
+    if device is None:
+        yield
+        return
+    try:
+        chosen = backend.device(device)
+    except backend.DeviceError as e:
+        raise Refusal('no_such_device', str(e), device=device) from None
+    import jax
+    with jax.default_device(chosen):
+        yield
+
+
+def _doubles(p):
+    try:
+        backend.require_double((p.disc, p.system, p.u0), 'problem')
+    except backend.PrecisionError as e:
+        raise Refusal('not_double', str(e)) from None
+
+
 def _estimate(p):
+    _doubles(p)
     try:
         return costs.estimate(p)
     except costs.EstimateError as e:
         raise Refusal('no_estimate', str(e)) from None
 
 
-def estimate(source, meshes=None):
+def estimate(source, meshes=None, device=None):
     """Steps, memory and wall time of a run on this device; takes a few steps."""
-    return dataclasses.asdict(_estimate(_problem(source, meshes)[0]))
+    with _on(device):
+        return dataclasses.asdict(_estimate(_problem(source, meshes)[0]))
 
 
 def _frame_path(folder, index):
@@ -279,11 +310,13 @@ def _within(budget_seconds, seconds):
 
 def _go_on(p, frames, folder, vtu, status, start):
     """Write the frames as they come, and run.json on failure; returns run.json
-    as it should be at the end and what was taken. The .vtu goes first, since
-    `resume` starts from the last .npz."""
+    as it should be at the end, what was taken and the device's peak of memory.
+    The .vtu goes first, since
+    `resume` starts from the last .npz. run.json has the seconds of each frame
+    as soon as the frame is there, so they add up over an interrupted run."""
     c = p.configuration.canonical()
     steps = refusals = 0
-    path = os.path.join(folder, 'run.json')
+    path, began = os.path.join(folder, 'run.json'), start
     try:
         for f in frames:
             block = provenance.gather(c, f.u)
@@ -291,6 +324,10 @@ def _go_on(p, frames, folder, vtu, status, start):
                 vtu_.write(_frame_path(folder, f.index)[:-4] + '.vtu', p.mesh, f.u, c, block)
             frames_.write(_frame_path(folder, f.index), f, c, block)
             steps, refusals, last = steps + f.steps, refusals + f.refusals, f
+            now = time.perf_counter()
+            status.setdefault('frame_seconds', []).append(now - began)
+            _write_json(path, status)
+            began = now
     except driver.RunFailure as e:
         _write_json(path, dict(status, status='failed', reason=str(e)))
         raise Refusal('run_failed', str(e), folder=folder) from None
@@ -301,20 +338,22 @@ def _go_on(p, frames, folder, vtu, status, start):
     device, cores = costs.here(last.u)
     actual = costs.Actual(p.configuration.hash(), device, cores, steps, refusals,
                           time.perf_counter() - start)
-    return dict(status, status='finished'), actual
+    return dict(status, status='finished'), actual, costs.peak_memory(last.u)
 
 
-def run(source, folder, meshes=None, budget_seconds=None, vtu=True):
+def run(source, folder, meshes=None, budget_seconds=None, vtu=True, device=None):
     """Run a source in a new folder. With `budget_seconds`, refuse if the
     estimate is above it."""
     folder = os.path.abspath(folder)
     _budget(budget_seconds)
-    p, notes, mesh = _problem(source, meshes)
-    _recordable(p)
-    with _new_folder(folder):
-        e = _estimate(p)
-        _within(budget_seconds, e.seconds)
-        return _run(p, notes, mesh, folder, vtu, e)
+    with _on(device):
+        p, notes, mesh = _problem(source, meshes)
+        _doubles(p)
+        _recordable(p)
+        with _new_folder(folder):
+            e = _estimate(p)
+            _within(budget_seconds, e.seconds)
+            return _run(p, notes, mesh, folder, vtu, e)
 
 
 def _run(p, notes, mesh, folder, vtu, e):
@@ -327,8 +366,10 @@ def _run(p, notes, mesh, folder, vtu, e):
               'resumed': [], 'notes': list(notes), 'differences_from_the_cpp_solver':
               list(p.differences)}
     _write_json(os.path.join(folder, 'run.json'), status)
-    done, actual = _go_on(p, p.run(), folder, vtu, status, time.perf_counter())
-    done.update(actual=dataclasses.asdict(actual), score=costs.score(e, actual))
+    done, actual, peak = _go_on(p, p.run(), folder, vtu, status, time.perf_counter())
+    actual = dataclasses.replace(actual, after_estimate=True)
+    done.update(actual=dataclasses.asdict(actual), score=costs.score(e, actual),
+                memory={'estimated_bytes': e.memory_bytes, 'device_peak_bytes': peak})
     _write_json(os.path.join(folder, 'run.json'), done)
     return dict(done, folder=folder, frames=c.frames + 1)
 
@@ -382,13 +423,13 @@ class _Run:
         return stored.frame
 
 
-def resume(folder, budget_seconds=None):
+def resume(folder, budget_seconds=None, device=None):
     """Go on with a run from its last frame; the result is that of a run that
     was never interrupted. The budget is held against the part of the estimate
     that the missing frames are of all frames."""
     _budget(budget_seconds)
     folder = _Run(folder).folder        # refuses a folder without a run, before the lock
-    with _claimed(folder):
+    with _on(device), _claimed(folder):
         return _resume(_Run(folder), budget_seconds)
 
 
@@ -396,6 +437,7 @@ def _resume(r, budget_seconds):
     if not r.indices:
         raise Refusal('cannot_resume', f'{r.folder} has no frame to go on from')
     p = r.problem(check_only=False)
+    _doubles(p)
     _recordable(p)
     first = r.indices[-1]
     try:
@@ -407,9 +449,10 @@ def _resume(r, budget_seconds):
         _within(budget_seconds, _estimate(p).seconds * (1 - first / p.configuration.frames))
     start = time.perf_counter()
     status = {k: v for k, v in r.status.items() if k not in ('reason', 'actual', 'score')}
-    status.update(status='running', resumed=r.status['resumed'] + [first])
+    status.update(status='running', resumed=r.status['resumed'] + [first],
+                  frame_seconds=r.status.get('frame_seconds', [])[:first + 1])
     _write_json(os.path.join(r.folder, 'run.json'), status)
-    done, actual = _go_on(p, rest, r.folder, status['vtu'], status, start)
+    done, actual, _ = _go_on(p, rest, r.folder, status['vtu'], status, start)
     # what the interrupted part took is not known, so nothing is scored
     done['actual_since_resume'] = dataclasses.asdict(actual)
     _write_json(os.path.join(r.folder, 'run.json'), done)

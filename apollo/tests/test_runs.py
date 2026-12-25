@@ -2,6 +2,7 @@
 of them refuses."""
 
 import contextlib
+import dataclasses
 import io
 import json
 import os
@@ -10,6 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import jax
 import numpy as np
 
 from apollo.config import estimate, problem
@@ -102,6 +104,37 @@ class Operations(Case):
             *(f'frame_{i:04d}.{e}' for i in range(4) for e in ('npz', 'vtu'))})
         with open(os.path.join(self.done, 'configuration.json')) as fh:
             self.assertEqual(json.load(fh), runs.read_configuration(self.source).canonical())
+
+    def test_what_each_frame_took_and_the_memory(self):
+        with open(os.path.join(self.done, 'run.json')) as fh:
+            said = json.load(fh)
+        self.assertEqual(len(said['frame_seconds']), 4)
+        self.assertGreater(min(said['frame_seconds']), 0)
+        self.assertAlmostEqual(sum(said['frame_seconds']), said['actual']['seconds'], delta=0.1)
+        with open(os.path.join(self.done, 'estimate.json')) as fh:
+            e = json.load(fh)
+        self.assertEqual(said['memory']['estimated_bytes'], e['memory_bytes'])
+        self.assertIn('device_peak_bytes', said['memory'])
+        # scored without the compilation that the estimate had paid for
+        self.assertTrue(said['actual']['after_estimate'])
+        self.assertAlmostEqual(said['score']['seconds'], said['actual']['seconds'] / (
+            e['seconds'] - e['first_loop_seconds']), delta=1e-12)
+        self.assertGreater(e['first_loop_seconds'], 0)
+        # a resumed run keeps the seconds of the frames it did not do again
+        a = self.keep(self.copy(), 1)
+        self.record(a, frame_seconds=[1.0, 2.0, 100.0])
+        shell('resume', a)
+        with open(os.path.join(a, 'run.json')) as fh:
+            again = json.load(fh)['frame_seconds']
+        self.assertEqual((len(again), again[:2]), (4, [1.0, 2.0]))
+        self.assertLess(max(again[2:]), 50)
+
+    def test_a_device_can_be_asked_for(self):
+        folder = self.folder()
+        said = shell('run', self.source, '--meshes', PULSE, '--out', folder, '--no-vtu',
+                     '--device', 'cpu')[1]
+        self.assertTrue(said['actual']['device'].startswith('cpu '))
+        self.assertTrue(shell('compare', self.done, folder)[1]['identical'])
 
     def test_estimate(self):
         status, said = shell('estimate', self.source, '--meshes', PULSE)
@@ -395,6 +428,34 @@ class Refusals(Case):
         said = runs.diagnose(new)
         self.assertEqual((said['status'], len(said['frames'])), ('failed', 2))
         self.assertIn('not finite', said['reason'])
+
+    def test_no_other_device_and_no_other_precision(self):
+        """A GPU that is not there is never replaced by the CPU."""
+        devices = jax.devices
+
+        def no_gpu(platform=None):
+            if platform == 'gpu':
+                raise RuntimeError("Unknown backend: 'gpu' requested")
+            return devices(platform)
+        new, left = self.folder(), self.keep(self.copy(), 1)
+        with mock.patch.object(jax, 'devices', no_gpu):
+            for args in (('run', self.source, '--meshes', PULSE, '--out', new),
+                         ('estimate', self.source, '--meshes', PULSE), ('resume', left)):
+                said = self.refused('no_such_device', *args, '--device', 'gpu')
+                self.assertIn('no gpu is visible to JAX', said['message'])
+        self.assertFalse(os.path.exists(new))
+        self.assertEqual(runs._Run(left).indices, [0, 1])
+        build = problem.build
+
+        def single(*a):
+            p = build(*a)
+            return dataclasses.replace(p, disc=dataclasses.replace(
+                p.disc, inv_mass=p.disc.inv_mass.astype(np.float32)))
+        with mock.patch.object(problem, 'build', single):
+            for args in (('run', self.source, '--meshes', PULSE, '--out', new),
+                         ('estimate', self.source, '--meshes', PULSE), ('resume', left)):
+                self.assertIn('inv_mass', self.refused('not_double', *args)['message'])
+        self.assertFalse(os.path.exists(new))
 
     def test_a_refused_run_leaves_the_folder_as_it_was(self):
         def listing(folder):

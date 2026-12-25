@@ -62,11 +62,20 @@ class Estimate(unittest.TestCase):
         distinct = {driver.steps_for(b - a, e.dt)
                     for a, b in zip(p.loop.times, p.loop.times[1:])}
         self.assertEqual(e.seconds, 0.5 * e.steps + len(distinct))
+        self.assertEqual(e.first_loop_seconds, 1)
         self.assertEqual(actual(p, e).steps, e.steps)
         m = mock.Mock(argument_size_in_bytes=1, output_size_in_bytes=20, temp_size_in_bytes=300)
         self.assertEqual(estimate._memory(mock.Mock(memory_analysis=lambda: m)), 321)
         with self.assertRaisesRegex(estimate.EstimateError, 'does not say'):
             estimate._memory(mock.Mock(memory_analysis=lambda: None))
+
+    def test_the_devices_own_peak(self):
+        def on(stats):
+            return estimate.peak_memory(mock.Mock(devices=lambda: {mock.Mock(
+                memory_stats=lambda: stats)}))
+        self.assertEqual(on({'bytes_in_use': 1, 'peak_bytes_in_use': 7}), 7)
+        self.assertIsNone(on(None))
+        self.assertIsNone(on({'bytes_in_use': 1}))
 
     def test_time_and_memory_grow_with_the_run(self):
         short, long = (estimate.estimate(small(end=t, frames=1), probe_seconds=0.05)
@@ -95,6 +104,12 @@ class Score(unittest.TestCase):
 
     def test_ratios(self):
         self.assertEqual(estimate.score(self.e, self.a), {'steps': 1.1, 'seconds': 2.0})
+
+    def test_a_run_after_its_estimate_does_not_pay_for_the_first_loop_again(self):
+        e = dataclasses.replace(self.e, first_loop_seconds=10.0)
+        self.assertEqual(estimate.score(e, self.a)['seconds'], 2.0)
+        self.assertEqual(estimate.score(e, dataclasses.replace(
+            self.a, after_estimate=True))['seconds'], 100 / 40)
 
     def test_another_device_or_configuration_is_refused(self):
         for name, other in (('device', 'gpu B'), ('cores', 1), ('configuration_hash', 'g')):

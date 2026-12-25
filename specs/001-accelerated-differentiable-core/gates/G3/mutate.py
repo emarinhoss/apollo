@@ -18,7 +18,8 @@ import sys
 import time
 
 EXPR, PROBLEM, DECK = (f'apollo/config/{n}.py' for n in ('expressions', 'problem', 'deck'))
-RUNS, DRIVER, MESH = 'apollo/tools/runs.py', 'apollo/core/driver.py', 'apollo/core/mesh.py'
+RUNS, DRIVER, MESH, BACKEND = 'apollo/tools/runs.py', 'apollo/core/driver.py', 'apollo/core/mesh.py', \
+    'apollo/core/backend.py'
 
 # name, file, old, new, the test modules (or module.Class.test) that should notice
 DEFECTS = [
@@ -61,6 +62,21 @@ DEFECTS = [
      'nearest(named, [b.name', 'str([b.name', ['test_config']),
     *((f'G2-5: section {n} is not named', PROBLEM, f'section {n})', 'section ?)', ['test_problem'])
       for n in (16, 20, 24, 25, 26, 27, 29)),
+    # --- T301 --------------------------------------------------------------------------------
+    ('T301: a GPU that is not there is replaced by the CPU', BACKEND,
+     '''        raise DeviceError(f"no {platform} is visible''',
+     '''        return jax.devices()[0]
+        raise DeviceError(f"no {platform} is visible''', ['test_backend', 'test_runs']),
+    ('T301: run does not use the device asked for', RUNS,
+     '''    with _on(device):
+        p, notes''', '''    with _on(None):
+        p, notes''', ['test_runs']),
+    ('T301: an array in single precision goes through', RUNS,
+     "backend.require_double((p.disc, p.system, p.u0), 'problem')", 'pass', ['test_runs']),
+    ('T301: the score counts the first loop that the estimate compiled', RUNS,
+     'dataclasses.replace(actual, after_estimate=True)', 'actual', ['test_runs']),
+    ('T301: a resumed run forgets what its first frames took', RUNS,
+     "r.status.get('frame_seconds', [])[:first + 1]", '[]', ['test_runs']),
 ]
 
 

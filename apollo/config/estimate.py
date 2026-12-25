@@ -7,6 +7,12 @@ The number of steps follows from the timestep bound at the initial state; it is
 exact while the fastest wave keeps its speed. The time per step is measured, by
 taking a few steps of this very problem on this device, so the estimate itself
 costs a compilation and at least two times those steps.
+
+Two times are meant by "what a run takes". `seconds` is what a run costs that
+starts from nothing, its compilations included; a budget is held against it. A
+run in the process that made the estimate finds the loop of its first interval
+compiled, since the estimate had to compile it to read its memory, and pays
+`first_loop_seconds` less. `score` takes the one that belongs to the run.
 """
 
 import dataclasses
@@ -40,6 +46,7 @@ class Estimate:
     seconds_per_step: float
     seconds: float              # of the whole run, compilation included
     version: int = VERSION
+    first_loop_seconds: float = 0.0     # the share of `seconds` that compiles the first interval
 
 
 def here(array):
@@ -105,7 +112,8 @@ def estimate(problem, probe_seconds=1.0):
         configuration_hash=p.configuration.hash(), device=device, cores=cores, steps=sum(counts),
         steps_exact=not varies, fastest=name, dt=target, memory_bytes=_memory(compiled),
         seconds_per_step=per_step,
-        seconds=per_step * sum(counts) + compile_seconds * len(set(counts)))
+        seconds=per_step * sum(counts) + compile_seconds * len(set(counts)),
+        first_loop_seconds=compile_seconds)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -117,6 +125,7 @@ class Actual:
     steps: int
     refusals: int
     seconds: float
+    after_estimate: bool = False        # in the process that made the estimate
 
 
 def score(e, actual):
@@ -126,4 +135,12 @@ def score(e, actual):
         a, b = getattr(e, name), getattr(actual, name)
         if a != b:
             raise EstimateError(f'the estimate is for {name} {a!r}, the run was on {b!r}')
-    return {'steps': actual.steps / e.steps, 'seconds': actual.seconds / e.seconds}
+    seconds = e.seconds - (e.first_loop_seconds if actual.after_estimate else 0.0)
+    return {'steps': actual.steps / e.steps, 'seconds': actual.seconds / seconds}
+
+
+def peak_memory(array):
+    """The most bytes the device of `array` had in use since this process began,
+    by its own account; None where it keeps none, as a CPU."""
+    stats = next(iter(array.devices())).memory_stats()
+    return int(stats['peak_bytes_in_use']) if stats and 'peak_bytes_in_use' in stats else None
