@@ -129,6 +129,19 @@ class Operations(Case):
         self.assertEqual((len(again), again[:2]), (4, [1.0, 2.0]))
         self.assertLess(max(again[2:]), 50)
 
+    def test_a_run_whose_cores_change_still_finishes(self):
+        # taskset on a running process: what it did is kept, and only the score is not made
+        folder, here = self.folder(), runs.costs.here
+        said_of = iter((0, 1))
+        with mock.patch.object(runs.costs, 'here', lambda u: (
+                here(u)[0], here(u)[1] + next(said_of))):
+            runs.run(self.source, folder, meshes=PULSE, vtu=False)
+        with open(os.path.join(folder, 'run.json')) as fh:
+            said = json.load(fh)
+        self.assertEqual((said['status'], said['score'], len(said['frame_seconds'])),
+                         ('finished', None, 4))
+        self.assertIn('the estimate is for cores', said['not_scored'])
+
     def test_a_device_can_be_asked_for(self):
         folder = self.folder()
         said = shell('run', self.source, '--meshes', PULSE, '--out', folder, '--no-vtu',

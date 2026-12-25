@@ -3,12 +3,15 @@
     python3 .../evidence/edge/edge.py deck WORK [--background 1e-4] [--no-sources]
     python3 .../evidence/edge/edge.py core WORK NAME [--positivity none] [--device cpu]
     python3 .../evidence/edge/edge.py solver WORK
+    python3 .../evidence/edge/edge.py table WORK NAME --out OUT.json
 
 `deck` makes the case in WORK: the shipped vacuum-gap deck with the antenna
 off and out of the sources, the end at 3e-8 s in 60 frames, on the mesh of the
 section's own recipe (16,809 triangles). The section calls it arm L1; there the
 C++ solver dies at 5.3475e-9 s. `core` runs the new core on it, in the folder
-WORK/NAME, and `solver` the C++ solver.
+WORK/NAME, and `solver` the C++ solver. `table` says, for each frame of a run
+of the core, how often the limiter acted, the least density and pressure of
+each fluid at the nodes and the greatest speed, and where.
 """
 import argparse
 import json
@@ -47,19 +50,51 @@ def make(work, background, sources):
         json.dump(c.canonical(), fh, indent=1)
 
 
+def table(folder, out):
+    import numpy as np
+    from apollo.tools import runs
+    r = runs._Run(folder)
+    p = r.problem()
+    radius, rows = np.hypot(p.disc.x, p.disc.y), []
+    c0 = next(e.c for e in p.system.equations if hasattr(e, 'c'))
+    for i in r.indices:
+        f = r.frame(i)
+        row = dict(frame=i, t=f.t, steps=f.steps, refusals=f.refusals, limited=int(f.limited))
+        for name, (eq, part) in zip(('electrons', 'ions'),
+                                    [x for x in p.system.slices() if hasattr(x[0], 'pressure')]):
+            q = np.asarray(f.u)[..., part]
+            pressure, speed = eq.pressure(q), np.sqrt((q[..., 1:4]**2).sum(-1)) / q[..., 0]
+            low, fast = pressure.argmin(), speed.argmax()
+            row[name] = dict(min_density=float(q[..., 0].min()), min_pressure=float(pressure.min()),
+                             at_radius=float(radius.flat[low]), max_speed_over_c0=float(speed.max() / c0),
+                             fastest_at_radius=float(radius.flat[fast]))
+        rows.append(row)
+    said = dict(positivity=p.loop.positivity, c0=float(c0), triangles=int(p.disc.x.shape[0]),
+                status=r.status['status'], reason=r.status.get('reason'), frames=rows,
+                limited=sum(x['limited'] for x in rows), steps=sum(x['steps'] for x in rows),
+                least_electron_pressure=min(x['electrons']['min_pressure'] for x in rows),
+                greatest_electron_speed_over_c0=max(x['electrons']['max_speed_over_c0'] for x in rows))
+    with open(out, 'w') as fh:
+        json.dump(said, fh, indent=1)
+    print({k: v for k, v in said.items() if k != 'frames'}, 'last frame', rows[-1])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('deck', 'core', 'solver'))
+    ap.add_argument('what', choices=('deck', 'core', 'solver', 'table'))
     ap.add_argument('work')
     ap.add_argument('name', nargs='?')
     ap.add_argument('--background', type=float, default=1e-4)
     ap.add_argument('--no-sources', action='store_true')
     ap.add_argument('--positivity', default='zhang-shu')
     ap.add_argument('--device', default='cpu')
+    ap.add_argument('--out')
     a = ap.parse_args()
     work = os.path.abspath(a.work)
     if a.what == 'deck':
         return make(work, a.background, not a.no_sources)
+    if a.what == 'table':
+        return table(os.path.join(work, a.name), a.out)
     if a.what == 'solver':
         inp = os.path.basename(deck.preprocess(os.path.join(work, 'edge.pin'), work))
         with open(os.path.join(work, 'solver.log'), 'w') as log:

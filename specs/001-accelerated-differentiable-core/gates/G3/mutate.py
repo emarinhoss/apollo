@@ -70,6 +70,8 @@ DEFECTS = [
      '''        raise DeviceError(f"no {platform} is visible''',
      '''        return jax.devices()[0]
         raise DeviceError(f"no {platform} is visible''', ['test_backend', 'test_runs']),
+    ('T301: a run whose cores were changed fails after its last frame', RUNS,
+     'except costs.EstimateError as why:', 'except KeyError as why:', ['test_runs']),
     ('T301: run does not use the device asked for', RUNS,
      '''    with _on(device):
         p, notes''', '''    with _on(None):

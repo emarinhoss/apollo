@@ -359,7 +359,11 @@ def _run(p, notes, mesh, folder, vtu, e):
     _write_json(os.path.join(folder, 'run.json'), status)
     done, actual, peak = _go_on(p, p.run(), folder, vtu, status, time.perf_counter())
     actual = dataclasses.replace(actual, after_estimate=True)
-    done.update(actual=dataclasses.asdict(actual), score=costs.score(e, actual),
+    try:
+        score = {'score': costs.score(e, actual)}
+    except costs.EstimateError as why:      # its cores were changed while it ran: it still finished
+        score = {'score': None, 'not_scored': str(why)}
+    done.update(score, actual=dataclasses.asdict(actual),
                 memory={'estimated_bytes': e.memory_bytes, 'device_peak_bytes': peak})
     _write_json(os.path.join(folder, 'run.json'), done)
     return dict(done, folder=folder, frames=c.frames + 1)
