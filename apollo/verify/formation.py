@@ -191,7 +191,9 @@ def compare(w, run, core, last=None):
                                f'{f["time"]!r}')
         theirs = run.state(n)
         over = _over(independence.sizes(run.system, theirs), ours.u, theirs)
-        share = over / np.array(f['tolerance'])
+        allowed = np.array(f['tolerance'])
+        share = np.where(over == 0, 0, np.where(allowed > 0, over / np.where(allowed > 0, allowed, 1),
+                                                np.inf))
         worst = int(share.argmax())
         rows.append(dict(frame=n, time=ours.t, difference=over.tolist(), of_the_tolerance=
                          share.tolist(), worst=w['components'][worst], worst_share=float(share[worst]),

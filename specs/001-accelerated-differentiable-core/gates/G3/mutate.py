@@ -18,6 +18,7 @@ import sys
 import time
 
 EXPR, PROBLEM, DECK = (f'apollo/config/{n}.py' for n in ('expressions', 'problem', 'deck'))
+INDEPENDENCE, FORMATION = 'apollo/verify/independence.py', 'apollo/verify/formation.py'
 LIMITER, HELD, DG, FRAMES = ('apollo/core/limiter.py', 'apollo/core/component_first.py',
                              'apollo/core/dg.py', 'apollo/io/frames.py')
 RUNS, DRIVER, MESH, BACKEND = 'apollo/tools/runs.py', 'apollo/core/driver.py', 'apollo/core/mesh.py', \
@@ -126,6 +127,31 @@ DEFECTS = [
      ['test_component_first']),
     ('T306: a single equation set is held so too', DG,
      'if xp is np or len(system.equations) == 1:', 'if xp is np:', ['test_component_first']),
+    # --- T302 --------------------------------------------------------------------------------
+    ('T302: threads runs both on every core', INDEPENDENCE,
+     "label, device='cpu', cores=None):", "label, device='cpu', cores=None):\n    cores = None",
+     ['test_independence.Threads']),
+    ('T302: a batch is measured against itself', INDEPENDENCE,
+     'alone = [single(u) for u in states]', 'alone = together(states)', ['test_independence.Batch']),
+    ('T302: a component is measured against its own round-off', INDEPENDENCE,
+     'out[s] = [field] * 3 + [field / c] * 4 + [field]', 'out[s] = most[s]', ['test_independence.Sizes']),
+    # --- T305 --------------------------------------------------------------------------------
+    ('T305: frames of another deck are compared', FORMATION, '    if changed:\n', '    if False:\n',
+     ['test_formation']),
+    ('T305: frames on another mesh are compared', FORMATION,
+     "if core.status['mesh_sha256'] != w['mesh_sha256']:", 'if False:', ['test_formation']),
+    ('T305: a window for another deck or step is used', FORMATION,
+     "if run.configuration.hash() != w['configuration_hash'] or run.mesh_sha256 != w['mesh_sha256']:",
+     'if False:', ['test_formation']),
+    ('T305: another frame than the window was made from is used', FORMATION,
+     "if _digest(run, n) != f['sha256']:", 'if False:', ['test_formation']),
+    ('T305: frames at other times are compared', FORMATION,
+     "if not np.isclose(ours.t, f['time'], rtol=1e-12, atol=0):", 'if False:', ['test_formation']),
+    ('T305: the window goes on below a floor', FORMATION,
+     "if min(min(v) for r in rows for v in r['over_the_floors'].values()) < 1:", 'if False:',
+     ['test_formation']),
+    ('T305: a difference above the tolerance is within', FORMATION,
+     'within=bool((share <= 1).all())', 'within=True', ['test_formation']),
 ]
 
 
