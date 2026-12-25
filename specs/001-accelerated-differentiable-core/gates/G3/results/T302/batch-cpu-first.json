@@ -1,0 +1,57 @@
+{
+ "what": "batch",
+ "jax": "0.12.2",
+ "commit": "a99924b867b5f2fdfadc509c516b8caf5d070859",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": 105,
+   "members": 4,
+   "on": "cpu",
+   "identical": false,
+   "over_the_size": 1.1048258055140651e-16,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "vortex",
+   "steps": 17,
+   "members": 4,
+   "on": "cpu",
+   "identical": false,
+   "over_the_size": 1.2291809232140128e-16,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "vortex-P3",
+   "steps": 14,
+   "members": 4,
+   "on": "cpu",
+   "identical": false,
+   "over_the_size": 5.476991156900431e-16,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "formation",
+   "steps": 33,
+   "members": 4,
+   "on": "cpu",
+   "identical": false,
+   "over_the_size": 2.2082078367330036e-14,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  },
+  {
+   "case": "gap",
+   "steps": 33,
+   "members": 4,
+   "on": "cpu",
+   "identical": false,
+   "over_the_size": 8.399316094932723e-10,
+   "position_identical": true,
+   "position_over_the_size": 0.0
+  }
+ ]
+}

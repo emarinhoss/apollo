@@ -1,0 +1,8 @@
+Advancing solution from time 4.5e-09 to 5e-09...
+CONVERGED_TIME at time 5e-09 after 130 steps
+Advance completed in 16.2224 seconds
+
+Advancing solution from time 5e-09 to 5.5e-09...
+*** NaN after Mass matrix multiplication RHS ***
+ Simulation dt = 3.86117e-11 at t = 5.3475e-09
+150 steps

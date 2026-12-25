@@ -1,0 +1,112 @@
+{
+ "what": "threads",
+ "jax": "0.12.2",
+ "commit": "a99924b867b5f2fdfadc509c516b8caf5d070859",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": [
+    105,
+    105
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz"
+   ],
+   "cores": [
+    1,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "vortex",
+   "steps": [
+    17,
+    17
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz"
+   ],
+   "cores": [
+    1,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "vortex-P3",
+   "steps": [
+    14,
+    14
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz"
+   ],
+   "cores": [
+    1,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "formation",
+   "steps": [
+    33,
+    33
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz"
+   ],
+   "cores": [
+    1,
+    2
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "gap",
+   "steps": [
+    145,
+    145
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz"
+   ],
+   "cores": [
+    1,
+    2
+   ],
+   "limited": [
+    719138,
+    719138
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  }
+ ]
+}
