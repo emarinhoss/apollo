@@ -1,0 +1,68 @@
+{
+ "T301: a GPU that is not there is replaced by the CPU": {
+  "file": "apollo/core/backend.py",
+  "tests": [
+   "test_backend",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_device_that_is_not_there_is_refused (apollo.tests.test_backend.Devices.test_a_device_that_is_not_there_is_refused)"
+  ],
+  "says": "AssertionError: DeviceError not raised",
+  "seconds": 1
+ },
+ "T301: run does not use the device asked for": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_no_other_device_and_no_other_precision (apollo.tests.test_runs.Refusals.test_no_other_device_and_no_other_precision) (code='no_such_device', args='run')"
+  ],
+  "says": "AssertionError: Tuples differ: (0, None) != (2, 'no_such_device')",
+  "seconds": 38
+ },
+ "T301: an array in single precision goes through": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_no_other_device_and_no_other_precision (apollo.tests.test_runs.Refusals.test_no_other_device_and_no_other_precision) (code='not_double', args='run')"
+  ],
+  "says": "AssertionError: Tuples differ: (0, None) != (2, 'not_double')",
+  "seconds": 71
+ },
+ "T301: the score counts the first loop that the estimate compiled": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_each_frame_took_and_the_memory (apollo.tests.test_runs.Operations.test_what_each_frame_took_and_the_memory)"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 35
+ },
+ "T301: a resumed run forgets what its first frames took": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_each_frame_took_and_the_memory (apollo.tests.test_runs.Operations.test_what_each_frame_took_and_the_memory)"
+  ],
+  "says": "AssertionError: Tuples differ: (2, [0.05162095499986208, 0.045444744000178616]) != (4, [1.0, 2.0])",
+  "seconds": 39
+ }
+}

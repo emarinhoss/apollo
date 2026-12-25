@@ -1,0 +1,188 @@
+{
+ "provenance": {
+  "date_utc": "2026-12-25T04:03:35Z",
+  "repo_commit": "1648d580c2457b396d4ee8f9338f35a00c0f4499",
+  "src_tree_clean": true,
+  "binary": "src/build-opt/apollo",
+  "binary_sha256": "0cce46dc41898470c44bb7d52e300880f4fa53fea1091f1ad1b63ea0813d372f",
+  "binary_banner": "Apollo 607d97a (commit 607d97a26e9f), built Dec 25 2026 03:11:55, PETSc 3.19.6, BLAS",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "machine": "x86_64",
+  "kernel": "6.18.44-fc-v5705",
+  "threads": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1",
+  "ranks": 1,
+  "petsc_options": "-log_view",
+  "command": "specs/001-accelerated-differentiable-core/evidence/baseline/run_baseline.py --work /home/user/runs/base --out /home/user/runs/base.json --repeats 2 --max-load 0.5"
+ },
+ "cases": [
+  {
+   "name": "maxwell_pulse",
+   "deck": "maxwell/circularPulse/circularPulse.pin",
+   "mesh": "square.msh",
+   "edits": {},
+   "best_of": 2,
+   "summary": {
+    "triangles": 4304,
+    "boundary_lines": 160,
+    "order": 1,
+    "nodes_per_element": 3,
+    "components": 8,
+    "unknowns": 103296,
+    "steps": 940,
+    "rhs_per_step": 5.0,
+    "s_per_step": 0.09076170212765958,
+    "s_per_rhs": 0.01805914893617021,
+    "us_per_element_rhs": 4.195898916396424,
+    "ns_per_unknown_rhs": 174.82912151651772,
+    "rhs_fraction_of_step": 0.9948661446856393,
+    "rhs_s_spread": [
+     84.878,
+     87.783,
+     90.688
+    ]
+   },
+   "runs": [
+    {
+     "load_before": 0.39,
+     "wall_s": 86.054,
+     "user_s": 85.507,
+     "sys_s": 0.168,
+     "ts_steps": 940,
+     "ts_step_s": 85.316,
+     "rhs_calls": 4700,
+     "rhs_s": 84.878,
+     "monitor_lines": 945,
+     "dt_first": 0.00106532,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 0.86,
+     "wall_s": 91.93,
+     "user_s": 91.312,
+     "sys_s": 0.191,
+     "ts_steps": 940,
+     "ts_step_s": 91.173,
+     "rhs_calls": 4700,
+     "rhs_s": 90.688,
+     "monitor_lines": 945,
+     "dt_first": 0.00106532,
+     "dt_last": 0.0
+    }
+   ]
+  },
+  {
+   "name": "euler_vortex",
+   "deck": "euler/isentropicVortex/isentropicVortex.pin",
+   "mesh": "grid2.msh",
+   "edits": {},
+   "best_of": 2,
+   "summary": {
+    "triangles": 1030,
+    "boundary_lines": 80,
+    "order": 1,
+    "nodes_per_element": 3,
+    "components": 5,
+    "unknowns": 15450,
+    "steps": 100,
+    "rhs_per_step": 5.0,
+    "s_per_step": 0.019123,
+    "s_per_rhs": 0.0038126,
+    "us_per_element_rhs": 3.7015533980582527,
+    "ns_per_unknown_rhs": 246.77022653721684,
+    "rhs_fraction_of_step": 0.9968624169847827,
+    "rhs_s_spread": [
+     1.906,
+     2.507,
+     3.108
+    ]
+   },
+   "runs": [
+    {
+     "load_before": 0.97,
+     "wall_s": 2.429,
+     "user_s": 1.971,
+     "sys_s": 0.117,
+     "ts_steps": 100,
+     "ts_step_s": 1.9123,
+     "rhs_calls": 500,
+     "rhs_s": 1.9063,
+     "monitor_lines": 101,
+     "dt_first": 0.01,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 0.97,
+     "wall_s": 3.64,
+     "user_s": 3.157,
+     "sys_s": 0.14,
+     "ts_steps": 100,
+     "ts_step_s": 3.1154,
+     "rhs_calls": 500,
+     "rhs_s": 3.108,
+     "monitor_lines": 101,
+     "dt_first": 0.01,
+     "dt_last": 0.0
+    }
+   ]
+  },
+  {
+   "name": "formation_short",
+   "deck": "multifluid/rmf_frc/phase3/03-formation/formation.pin",
+   "mesh": "disc.msh",
+   "edits": {
+    "Time": "[0.0, 7.2e-09]",
+    "Output_files": "1"
+   },
+   "best_of": 2,
+   "summary": {
+    "triangles": 11989,
+    "boundary_lines": 211,
+    "order": 1,
+    "nodes_per_element": 3,
+    "components": 18,
+    "unknowns": 647406,
+    "steps": 202,
+    "rhs_per_step": 5.0,
+    "s_per_step": 0.551089108910891,
+    "s_per_rhs": 0.10911881188118812,
+    "us_per_element_rhs": 9.101577436082085,
+    "ns_per_unknown_rhs": 168.5477302978164,
+    "rhs_fraction_of_step": 0.9900287459575997,
+    "rhs_s_spread": [
+     110.21,
+     119.775,
+     129.34
+    ]
+   },
+   "runs": [
+    {
+     "load_before": 0.98,
+     "wall_s": 131.497,
+     "user_s": 130.927,
+     "sys_s": 0.124,
+     "ts_steps": 202,
+     "ts_step_s": 130.25,
+     "rhs_calls": 1010,
+     "rhs_s": 129.34,
+     "monitor_lines": 203,
+     "dt_first": 3.57232e-11,
+     "dt_last": 0.0
+    },
+    {
+     "load_before": 1.04,
+     "wall_s": 112.526,
+     "user_s": 111.896,
+     "sys_s": 0.148,
+     "ts_steps": 202,
+     "ts_step_s": 111.32,
+     "rhs_calls": 1010,
+     "rhs_s": 110.21,
+     "monitor_lines": 203,
+     "dt_first": 3.57232e-11,
+     "dt_last": 0.0
+    }
+   ]
+  }
+ ]
+}

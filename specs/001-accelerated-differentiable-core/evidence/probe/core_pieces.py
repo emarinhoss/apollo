@@ -81,11 +81,24 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
 import time
 
 DECKS = {
     'formation': 'examples/unstructuredDG/multifluid/rmf_frc/phase3/03-formation/formation.pin',
     'pulse': 'examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin',
+}
+_FORMATION = 'examples/unstructuredDG/multifluid/rmf_frc/phase3/03-formation'
+_PULSE = 'examples/unstructuredDG/maxwell/circularPulse'
+# Added for T306, which has to know whether what gains on the formation deck and
+# loses on the pulse deck goes by the size, by the components or by the sources:
+# the two-fluid system on the pulse deck's mesh, Maxwell alone on the formation
+# deck's, and the formation deck without its sources. Each is made from the
+# committed configuration of its deck: (configuration, mesh folder, changes).
+VARIANTS = {
+    'formation-small': (_FORMATION, _PULSE, {'mesh': 'square.msh'}),
+    'maxwell-large': (_PULSE, _FORMATION, {'mesh': 'disc.msh'}),
+    'formation-no-sources': (_FORMATION, _FORMATION, {'sources': []}),
 }
 BOUND = 1e-12        # of the size of a component's terms
 WARM_STEPS = 20
@@ -124,7 +137,22 @@ def device_info(jax, np, root):
     return info
 
 
-def measure(root, names, seconds, repeats, out, checks_only=False):
+def deck_of(root, name, work):
+    """(source, mesh folder) of a deck or of a variant, which is written to `work`."""
+    if name in DECKS:
+        return os.path.join(root, DECKS[name]), None
+    folder, meshes, changes = VARIANTS[name]
+    path = next(os.path.join(root, folder, f) for f in ('formation.json', 'circularPulse.json')
+                if os.path.isfile(os.path.join(root, folder, f)))
+    with open(path) as fh:
+        c = dict(json.load(fh), **changes)
+    source = os.path.join(work, name + '.json')
+    with open(source, 'w') as fh:
+        json.dump(c, fh)
+    return source, os.path.join(root, meshes)
+
+
+def measure(root, names, seconds, repeats, out, checks_only=False, steps_only=False):
     sys.path.insert(0, root)
     import numpy as np
     from apollo.core import backend, driver, timestep
@@ -423,7 +451,8 @@ def measure(root, names, seconds, repeats, out, checks_only=False):
         os.replace(out + '.tmp', out)
 
     for name in names:
-        p = runs._problem(os.path.join(root, DECKS[name]), None)[0]
+        with tempfile.TemporaryDirectory() as work:
+            p = runs._problem(*deck_of(root, name, work))[0]
         d, s, loop = p.disc, p.system, p.loop
         u0, t0 = jnp.asarray(p.u0), loop.times[0]
         target = loop.safety * float(timestep.bound(d, u0, t0, s, loop.cfl))
@@ -533,6 +562,8 @@ def measure(root, names, seconds, repeats, out, checks_only=False):
                   f'{1e3 * sec:10.4f} ms', flush=True)
             save()
 
+        if steps_only:
+            continue
         row('the loop alone', '-', nothing, None, u, kind='method')
         row('Cubature.rhs', 'core', the_core, None, u, kind='whole')
         row('the pieces together', 'core', together, by_matmul, u, kind='whole')
@@ -609,17 +640,20 @@ def main():
     ap.add_argument('--root', default=os.path.abspath(os.path.join(here, '..', '..', '..', '..')),
                     help='the checkout whose core is timed (default: the one this file is in)')
     ap.add_argument('--out', required=True)
-    ap.add_argument('--decks', nargs='+', default=list(DECKS), choices=list(DECKS))
+    ap.add_argument('--decks', nargs='+', default=list(DECKS),
+                    choices=[*DECKS, *VARIANTS])
     ap.add_argument('--seconds', type=float, default=0.5,
                     help='the least time one timed loop takes (default 0.5)')
     ap.add_argument('--repeats', type=int, default=3)
+    ap.add_argument('--steps-only', action='store_true',
+                    help='after the checks, only the steps in the driver\'s loop')
     ap.add_argument('--checks-only', action='store_true', help='make the two checks and take no time')
     a = ap.parse_args()
     if not os.path.isdir(os.path.join(a.root, 'apollo', 'core')):
         print(f'PIECES FAILED there is no core under {a.root}')
         return 1
     try:
-        measure(a.root, a.decks, a.seconds, a.repeats, a.out, a.checks_only)
+        measure(a.root, a.decks, a.seconds, a.repeats, a.out, a.checks_only, a.steps_only)
     except Failed as e:
         print(f'PIECES FAILED {e}')
         return 1
