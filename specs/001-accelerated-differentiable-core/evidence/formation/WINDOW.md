@@ -30,3 +30,12 @@ between the first two over that between the last two, over the 18 components:
 3.96 to 4.14 at the first frame and 3.39 to 4.31 at the second. Second order
 gives 4. At the least of them, 3.39, the error is 1.42 times the difference
 that the tolerance takes twice.
+
+## The window
+
+11:01 UTC. Both runs have the frames 1 to 6 (`gates/G3/results/T305/solver.json`).
+Every density and pressure of the solver is at least 48 times its floor. The
+largest difference between its two steps is in E_z: 8.3, 2.9, 2.6, 0.95, 0.31 %
+of half the range at frames 1 to 5 and less at frame 6; the next largest is
+2.9 %. So neither condition ends the window early, and it is frames 1 to 6:
+`window.json`. No frame of the new core has been compared with any of these.
