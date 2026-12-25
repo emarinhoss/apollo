@@ -191,15 +191,15 @@ def timings():
         times = np.linspace(0, r['end'], r['frames'] + 1)[:len(seconds)]
         reached = times[-1] / PERIOD
         whole = reached >= CORE_IN_PERIODS
-        rows.append((r['hardware'], f'{r["cfl"]:.4g}', r['commit'][:7], f'{r["steps"]}',
+        rows.append((r['hardware'], r['versions']['jax'], f'{r["cfl"]:.4g}', r['commit'][:7], f'{r["steps"]}',
                      f'{reached:.2f}', f'{to_the_end(seconds, times) / 60:.1f}' if whole else
                      f'not reached: {sum(seconds) / 60:.1f} to {reached:.2f}', r['limited']))
     b = load('T305', 'cpp-cost.json')
-    rows.append((b['hardware'], 'its own', b['binary_commit'][:7], b['steps'], '1.73',
+    rows.append((b['hardware'], '', 'its own', b['binary_commit'][:7], b['steps'], '1.73',
                  f'{b["seconds_per_step"] * b["steps"] / 60:.0f}, **not a run**: {b["seconds_per_step"]:.3f} '
                  f's per step, measured, times {b["steps"]} steps', ''))
     return ['Wall time to 1.73 RMF periods:', '',
-            *table(('hardware', 'cfl', 'commit', 'steps taken', 'periods reached', 'minutes to 1.73 periods',
+            *table(('hardware', 'JAX', 'cfl', 'commit', 'steps taken', 'periods reached', 'minutes to 1.73 periods',
                     'scalings'), rows)]
 
 
