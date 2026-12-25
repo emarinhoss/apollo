@@ -111,6 +111,9 @@ class Job:
         call([sys.executable, '-m', 'apollo.verify.independence', 'batch', 'pulse', 'vortex',
               'vortex-P3', 'formation', 'gap', '--out', os.path.join(to, 'batch.json')],
              self.new, os.path.join(to, 'log'))
+        call([sys.executable, '-m', 'apollo.verify.independence', 'rounding', 'pulse', 'vortex',
+              'vortex-P3', 'formation', 'gap', 'formation-long', '--out',
+              os.path.join(to, 'rounding.json')], self.new, os.path.join(to, 'log'))
 
     def one_run(self, to, name, *more, keep):
         folder = os.path.join(to, name)

@@ -3,11 +3,15 @@
     python3 -m apollo.verify.independence threads [CASE ...] [--out FILE]
     python3 -m apollo.verify.independence batch [CASE ...] [--out FILE]
     python3 -m apollo.verify.independence devices [CASE ...] [--out FILE]
+    python3 -m apollo.verify.independence rounding [CASE ...] [--out FILE]
 
 `threads` runs a case through `python3 -m apollo run` in a process that may use
 one core and in one that may use every core, `devices` on the CPU and on the
 GPU of one machine; `python3 -m apollo compare` says whether the two are identical. `batch`
 advances four different states together (vmap) and each of them alone.
+`rounding` is what the others are read against: one run beside itself with every
+value of its start changed by about one rounding unit, 2e-16 of it. A case that
+moves by that much on its own cannot agree better between two orders of adding.
 
 What is reported beside `identical` is the largest difference of any component
 over the SIZE of that component (`sizes`): of the density and the energy their
@@ -155,9 +159,27 @@ def batch(name, n=4, steps=None, advance=None):
                 position_over_the_size=max(d for _, d in places))
 
 
+def rounding(name, steps=None):
+    """One state alone, and the same with a random sign times 2e-16 of each value."""
+    jnp = backend.get('jax')
+    c, meshes = configuration(name)
+    p = problems.build(c, meshes)
+    t0, t1 = p.loop.times[0], p.loop.times[1]
+    u = jnp.asarray(members(p, 2)[1])
+    dt = p.loop.safety * float(timestep.bound(p.disc, u, t0, p.system, p.loop.cfl))
+    steps = steps or driver.steps_for(t1 - t0, dt)
+    signs = np.random.default_rng(9).choice([-1, 1], u.shape)
+    ends = []
+    for v in (u, u * (1 + 2e-16 * signs)):
+        out = driver.frame_loop(p.system, p.loop, steps)(p.disc, p.system, v, t0, dt, dt)
+        ends.append(out[0] if isinstance(out, tuple) else out)
+    return dict(case=name, steps=steps, on=str(u.device.device_kind),
+                over_the_size=difference(p.system, ends[1], ends[0])[1])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('threads', 'batch', 'devices'))
+    ap.add_argument('what', choices=('threads', 'batch', 'devices', 'rounding'))
     ap.add_argument('cases', nargs='*', default=QUICK)
     ap.add_argument('--out')
     ap.add_argument('--work', help='keep the run folders here')
@@ -165,8 +187,8 @@ def main():
     rows = []
     with tempfile.TemporaryDirectory() as work:
         for name in a.cases:
-            rows.append(batch(name) if a.what == 'batch' else
-                        {'threads': threads, 'devices': devices}[a.what](name, a.work or work))
+            rows.append({'batch': batch, 'rounding': rounding}[a.what](name)
+                        if a.what in ('batch', 'rounding') else {'threads': threads, 'devices': devices}[a.what](name, a.work or work))
             print(json.dumps(rows[-1]), flush=True)
             if a.out:
                 import jax
