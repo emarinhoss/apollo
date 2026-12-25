@@ -1,0 +1,5 @@
+$ python3 -m unittest discover -s test   # src/build-opt present, PETSc 3.19.6
+Ran 244 tests in 1708.864s
+
+OK
+exit 0
