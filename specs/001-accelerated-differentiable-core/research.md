@@ -597,6 +597,56 @@ steps only:
   whose own acceptance, parity and a timing before and after, is still owed
   for whichever it takes.
 
+**A second L4, and the JAX the repository pins.** Measured on 2026-12-25. The
+same program at the same checksum (`core_pieces.py` feb5a164, at commit
+607d97a) ran on a rented Hugging Face L4 (flavor `l4x1`: 8 cores of an AMD
+EPYC 7R13, driver 620.73.04, Python 3.12.16), once in an environment with the
+JAX 0.11.1 and NumPy 2.4.6 that Colab ships and once with the JAX 0.12.2 that
+`requirements-core.txt` pins, and NumPy 2.5.3: one after the other on one
+machine, twelve minutes apart, one run each. Both files pass the program's
+own check, every form equal to `Cubature.rhs` to 3.1e-16 or better. The
+formation deck, a step in the driver's own loop, in seconds, and the
+right-hand side as the core has it, in ms:
+
+| form | Colab L4, JAX 0.11.1 | this L4, JAX 0.11.1 | this L4, JAX 0.12.2 |
+| --- | --- | --- | --- |
+| as the core has it | 0.0455 | 0.0441 | 0.0519 |
+| products taken column by column | 0.0713 | 0.0714 | 0.0747 |
+| component first throughout, sources by component | 0.0292 | 0.0276 | 0.0265 |
+| the same, products by columns | 0.0351 | 0.0335 | 0.0352 |
+| `Cubature.rhs`, ms | 5.26 | 5.03 | 5.80 |
+
+- **With the same JAX the second L4 gives the first one's figures.** The four
+  steps are 0.97, 1.00, 0.95 and 0.95 of Colab's, on another host, another
+  driver and another Python. So the tables above belong to the card and the
+  program, not to one Colab machine.
+- **With the pinned JAX the core's own form is slower, and the candidate is
+  not.** 0.0519 s a step against 0.0441, 1.18 times, and 5.80 ms against 5.03
+  for the right-hand side; the component first with the sources by component
+  0.0265 against 0.0276. At 67,700 steps the core's form takes 58.6 minutes
+  with the pinned JAX and 49.8 with Colab's, where the headline has 41; the
+  candidate takes 29.9 and 31.1. Every GPU figure above this paragraph was
+  taken with JAX 0.11.1. So a GPU time names the JAX it was taken with, and
+  a time claimed for the headline is taken with the pinned one.
+- **Where the time is inside the operator moved with the JAX.** Alone, the
+  sources as the core has them cost 3.03 ms with 0.11.1 and 0.69 with 0.12.2,
+  and the numerical flux with the lift 2.01 and 1.22, while the whole
+  operator went from 5.03 to 5.80. That the eight sources "cost 3.0 of the
+  5.3 ms", as it says above, is a statement about JAX 0.11.1. The four
+  steps of the formation deck keep their order across the two; for the
+  pulse deck the component first with the products by columns went from
+  4.67 ms a step to 2.78, from 2.4 times the core's step to 1.28, and the
+  core's own from 1.95 to 2.17.
+- **Not established.** The spread between two runs on this machine: with one
+  JAX the two machines agree within 6%, and the same form was not timed
+  twice with the other. Which change between 0.11.1 and 0.12.2 does it. A
+  T4 or a CPU with 0.12.2 beside 0.11.1.
+
+The files are `evidence/probe/results/gpu-NVIDIA-L4-hf-jax0.11.1-core-pieces.json`
+and `gpu-NVIDIA-L4-hf-jax0.12.2-core-pieces.json`. They came from a Hugging
+Face Job, 23 minutes of an L4 at $0.80 an hour; `.claude/skills/hf-runtime/`
+has how.
+
 ## 7. Numerics: what stays, what changes, what waits
 
 The owner left the discretization open to rethinking if the evidence justified

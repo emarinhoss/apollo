@@ -539,6 +539,21 @@ never by the card this note happened to be written on. Not measured for any
 candidate: the memory of the compiled loop, the cost of the reverse gradient
 (T401), and a batch (T503).
 
+**T305 and T306, which JAX a GPU time was taken with, 2026-12-25.** Colab
+ships JAX 0.11.1 and `requirements-core.txt` pins 0.12.2, and on an L4 the
+two do not give the same time. On one rented machine, one run each, the
+core's own form took 0.0441 s a step with 0.11.1 and 0.0519 with 0.12.2,
+while the component first with the sources by component took 0.0276 and
+0.0265 (`research.md` §6, its last table). The job of
+`evidence/formation/colab_milestone3.py` installs `pydantic` and nothing
+else, so what it times on a Colab machine is JAX 0.11.1. A GPU time in
+T305's record names the JAX it was taken with. The timings SC-005 is judged
+on are taken with the pinned JAX, or the pin is changed first, by a task of
+its own with the whole suite as its acceptance. T306's before and after are
+taken with one JAX, and that one is named. `pip install "jax[cuda13]==0.12.2"`
+gave a JAX that saw the L4 on a plain Debian machine in under a minute;
+whether it does on a Colab machine was not tried.
+
 ### Carried into Milestone 3 from Gate G2
 
 **T301 builds on what Milestone 2 delivered, not beside it.** `python3 -m

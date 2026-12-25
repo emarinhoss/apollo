@@ -61,6 +61,28 @@ back. What cost an afternoon that day:
   now gives each job an id, starts it at most once however often it has to
   ask, and prints the id with every poll.
 
+**A GPU can also be rented from Hugging Face**, by the minute, through the
+Hugging Face connector, with no sign-in and no change to the network.
+`.claude/skills/hf-runtime/` holds what worked on 2026-12-25 and its four
+scripts. An L4 there costs $0.80 an hour and came within 15 seconds both
+times one was asked for. What cost money that day:
+
+- **A run is a Job, never a sandbox.** A sandbox ends when nothing has called
+  it for its idle time and nothing detached runs on it, and that day the
+  session was restarted and away for eight hours: an L4 sandbox was gone with
+  the result files on it, 91 minutes and $1.22 for nothing. A Job ends when
+  its command ends, has a hard time limit, and its log is there afterwards.
+- **A job leaves nothing behind but its log.** So the skill's `job.sh` prints
+  each result file into the log with its checksum, and `from_transcript.py`
+  rebuilds it from the session's own transcript and holds it to that
+  checksum. About 22 kB of files come back this way; more was not tried.
+- **A setting given in a job's `env` is hidden in its log**: a commit id read
+  `<redacted>`. `job.sh` takes its settings as words of the command.
+- **The job's script is text the model writes out in the call**, so a check
+  of the file says nothing about a job that ran a slip of the pen.
+  `from_transcript.py --job-command` compares the two, character for
+  character, before the job is trusted.
+
 `specs/001-accelerated-differentiable-core/evidence/probe/colab_probe.py` is
 the job that produced the GPU probe's result, and `judge.py` beside it scores a
 result file against the bars of `research.md` §6. `core_pieces.py`, in the
