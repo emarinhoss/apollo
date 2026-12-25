@@ -23,7 +23,10 @@ It clones the branch at the commit, and beside it the core as Gate G2 left it
 
 Every part writes into OUT/<part>/ and is packed as OUT/<part>.tar.gz as soon as
 it is done, so a lost machine costs what was still running. A part that fails is
-reported and the next one goes on. The last line is `MILESTONE 3 DONE` or
+reported and the next one goes on. With --pinned every part runs in an
+environment of its own with what requirements-core.txt pins, in place of the
+JAX the machine came with: the two do not give the same time (research.md
+section 6). machine.json names the JAX either way. The last line is `MILESTONE 3 DONE` or
 `MILESTONE 3 FAILED <parts>`.
 """
 import argparse
@@ -58,6 +61,30 @@ def call(argv, cwd, log=None, **kw):
     if r.returncode:
         raise RuntimeError(f'exit {r.returncode}: {(r.stdout + r.stderr)[-1500:]}')
     return r.stdout
+
+
+def pinned(new, root):
+    """The Python of an environment with the pinned packages, and JAX's CUDA libraries.
+
+    Made without pip and filled by the machine's own, because a Colab machine's
+    Python need not have ensurepip.
+    """
+    python = os.path.join(root, 'pinned', 'bin', 'python')
+    if not os.path.isfile(python):
+        call([sys.executable, '-m', 'venv', '--without-pip', os.path.join(root, 'pinned')], root)
+    with open(os.path.join(new, 'requirements-core.txt')) as fh:
+        version = next(ln.split()[0] for ln in fh if ln.startswith('jax=='))
+    call([sys.executable, '-m', 'pip', '--python', python, 'install', '-q', '-r',
+          os.path.join(new, 'requirements-core.txt'), version.replace('jax', 'jax[cuda13]')], root)
+    return python
+
+
+def jax_seen():
+    """The versions, and the devices JAX finds: asked in a process of its own, which gives the card back."""
+    ask = ('import json, jax, jaxlib, numpy; print(json.dumps({"jax": jax.__version__, "jaxlib": '
+           'jaxlib.__version__, "numpy": numpy.__version__, "devices": [str(d) for d in jax.devices()], '
+           '"platform": jax.default_backend()}))')
+    return json.loads(call([sys.executable, '-c', ask], None).splitlines()[-1])
 
 
 class Job:
@@ -188,6 +215,7 @@ def main():
     ap.add_argument('--here', action='store_true', help='use the checkout this file is in')
     ap.add_argument('--rehearse', action='store_true', help='on the CPU, everything short')
     ap.add_argument('--parts', nargs='+', default=PARTS, choices=PARTS)
+    ap.add_argument('--pinned', action='store_true', help='with the packages requirements-core.txt pins')
     ap.add_argument('--window', type=int, default=1)
     ap.add_argument('--window-file', default='window.json')
     ap.add_argument('--cfl', type=float, help='for `larger`, in place of what `cfl` finds')
@@ -200,6 +228,13 @@ def main():
             call(['git', 'clone', '-q', '-b', BRANCH, REMOTE, new], a.root)
         call(['git', 'fetch', '-q', 'origin', BRANCH], new)
         call(['git', 'checkout', '-q', '--detach', a.commit], new)
+    if a.pinned and sys.prefix != os.path.join(a.root, 'pinned'):
+        python = pinned(new, a.root)
+        os.execv(python, [python, '-u', os.path.abspath(__file__), *sys.argv[1:]])
+    seen = jax_seen()
+    say('JAX', json.dumps(seen))
+    if not a.rehearse and seen['platform'] != 'gpu':
+        sys.exit('JAX does not see a GPU here: nothing was run')
     old = os.path.join(a.root, 'apollo-before')
     if not os.path.isdir(old):
         call(['git', 'clone', '-q', new, old], a.root)
@@ -214,6 +249,7 @@ def main():
                                '--format=csv,noheader'], capture_output=True, text=True).stdout.strip() \
             if shutil.which('nvidia-smi') else ''
         json.dump({'card': card, 'python': sys.version, 'commit': job.commit(new), 'before': job.commit(old),
+                   'versions': seen,
                    'date_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'cores': os.cpu_count(),
                    'cpu': next((ln.split(':', 1)[1].strip() for ln in open('/proc/cpuinfo')
                                 if ln.startswith('model name')), ''), 'command': ' '.join(sys.argv)}, fh, indent=1)
