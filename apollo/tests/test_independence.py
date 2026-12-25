@@ -63,7 +63,7 @@ class Rounding(unittest.TestCase):
         seen = independence.rounding_run('vortex', seeds=(9, 10))
         self.assertEqual(len(seen['steps_each']), 3)
         self.assertEqual(len(seen['each']), 2)
-        self.assertNotEqual(*seen['each'])
+        self.assertEqual(seen['different_ends'], 3)
         self.assertGreater(min(seen['each']), 0)
         self.assertLess(seen['over_the_size'], BOUND)
 

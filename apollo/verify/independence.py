@@ -189,7 +189,9 @@ def rounding_run(name, seeds=(9, 10, 11)):
             (u, *(u * (1 + 2e-16 * np.random.default_rng(k).choice([-1, 1], u.shape)) for k in seeds))]
     seen = [difference(p.system, f.u, ends[0].u)[1] for f in ends[1:]]
     return dict(case=name, steps=ends[0].steps, steps_each=[f.steps for f in ends],
-                limited=[f.limited for f in ends], on=str(ends[0].u.device.device_kind),
+                limited=[f.limited for f in ends],
+                # two ends that differ can have the same greatest difference from the first
+                different_ends=len({np.asarray(f.u).tobytes() for f in ends}), on=str(ends[0].u.device.device_kind),
                 each=seen, over_the_size=max(seen))
 
 

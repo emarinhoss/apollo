@@ -10,7 +10,7 @@
   "verdict": "OK",
   "failing": [],
   "says": "",
-  "seconds": 66
+  "seconds": 70
  },
  "T302: the run beside itself starts from the same values": {
   "file": "apollo/verify/independence.py",
@@ -22,7 +22,20 @@
   "failing": [
    "FAIL: test_a_run_whose_start_is_changed_by_one_rounding_unit (apollo.tests.test_independence.Rounding.test_a_run_whose_start_is_changed_by_one_rounding_unit)"
   ],
-  "says": "AssertionError: 0.0 == 0.0",
-  "seconds": 7
+  "says": "AssertionError: 1 != 3",
+  "seconds": 9
+ },
+ "T302: every run beside it starts from the same signs": {
+  "file": "apollo/verify/independence.py",
+  "tests": [
+   "test_independence.Rounding"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_run_whose_start_is_changed_by_one_rounding_unit (apollo.tests.test_independence.Rounding.test_a_run_whose_start_is_changed_by_one_rounding_unit)"
+  ],
+  "says": "AssertionError: 2 != 3",
+  "seconds": 9
  }
 }

@@ -139,6 +139,8 @@ DEFECTS = [
      'out[s] = [field] * 3 + [field / c] * 4 + [field]', 'out[s] = most[s]', ['test_independence.Sizes']),
     ('T302: the run beside itself starts from the same values', INDEPENDENCE,
      '(u, *(u * (1 + 2e-16 * np', '(u, *(u * (1 + 0 * np', ['test_independence.Rounding']),
+    ('T302: every run beside it starts from the same signs', INDEPENDENCE,
+     '2e-16 * np.random.default_rng(k)', '2e-16 * np.random.default_rng(9)', ['test_independence.Rounding']),
     # --- T305 --------------------------------------------------------------------------------
     ('T305: frames of another deck are compared', FORMATION, '    if changed:\n', '    if False:\n',
      ['test_formation']),
