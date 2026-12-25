@@ -1,0 +1,686 @@
+{
+ "provenance": {
+  "jax": "0.11.1",
+  "numpy": "2.4.6",
+  "backend": "gpu",
+  "device": "cuda:0",
+  "device_kind": "NVIDIA L4",
+  "x64": true,
+  "python": "3.12.16",
+  "cores": 8,
+  "xla_flags": "",
+  "cpu": "AMD EPYC 7R13 Processor",
+  "nvidia_smi": "NVIDIA L4, 620.73.04, 23034 MiB",
+  "repo_commit": "607d97a26e9f63f9d089a3cf6ef9fc79201d1662",
+  "this_file_sha256": "feb5a16455438efe0295d630664b34796527934cced7ca9933b0dde726b8878b",
+  "date_utc": "2026-12-25T13:32:37Z",
+  "command": "specs/001-accelerated-differentiable-core/evidence/probe/core_pieces.py --root /tmp/apollo --out /tmp/gpu-NVIDIA-L4-hf-jax0.11.1-core-pieces.json"
+ },
+ "bound": 1e-12,
+ "warm_steps": 20,
+ "decks": {
+  "formation": {
+   "triangles": 11989,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 18,
+   "unknowns": 647406,
+   "integrator": "ssprk104",
+   "components_with_terms": 18,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 2.3871179585484395e-16,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 7.161353875645319e-17,
+    "component first, what the physics makes, sources by component": 7.161353875645319e-17,
+    "component first, throughout": 7.161353875645319e-17,
+    "component first, throughout, sources by component": 7.161353875645319e-17,
+    "component first, throughout, products by columns": 2.3871179585484395e-16,
+    "component first, throughout, sources by component, products by columns": 2.3871179585484395e-16
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 2.0782356304749e-12,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 3.391099926471789e-16,
+    "component first, what the physics makes, sources by component": 3.391099926471789e-16,
+    "component first, throughout": 3.391099926471789e-16,
+    "component first, throughout, sources by component": 3.391099926471789e-16,
+    "component first, throughout, products by columns": 2.0782356304749e-12,
+    "component first, throughout, sources by component, products by columns": 2.0782356304749e-12
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 44.11682735713742,
+     "calls": 14
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 71.37470166666542,
+     "calls": 9
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component",
+     "kind": "step",
+     "ms": 27.60520404545601,
+     "calls": 22
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component, products by columns",
+     "kind": "step",
+     "ms": 33.54359349999766,
+     "calls": 18
+    },
+    {
+     "what": "the loop alone",
+     "form": "-",
+     "kind": "method",
+     "ms": 0.02787009086132398,
+     "calls": 20933
+    },
+    {
+     "what": "Cubature.rhs",
+     "form": "core",
+     "kind": "whole",
+     "ms": 5.025985873874208,
+     "calls": 111
+    },
+    {
+     "what": "the pieces together",
+     "form": "core",
+     "kind": "whole",
+     "ms": 5.009346414414911,
+     "calls": 111
+    },
+    {
+     "what": "the pieces together",
+     "form": "columns",
+     "kind": "whole",
+     "ms": 8.100537605636239,
+     "calls": 71
+    },
+    {
+     "what": "to the cubature points",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.18845566684603177,
+     "calls": 3716
+    },
+    {
+     "what": "products with the basis gradients",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.6554714452830345,
+     "calls": 795
+    },
+    {
+     "what": "sources",
+     "form": "core",
+     "kind": "piece",
+     "ms": 3.031118702857774,
+     "calls": 175
+    },
+    {
+     "what": "to the edge points",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.1893281491405434,
+     "calls": 3956
+    },
+    {
+     "what": "lift and inverse mass",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.2898727812277583,
+     "calls": 2802
+    },
+    {
+     "what": "to the cubature points",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.1187841464881491,
+     "calls": 5154
+    },
+    {
+     "what": "products with the basis gradients",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.5606468558757288,
+     "calls": 902
+    },
+    {
+     "what": "sources",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 3.0149165028238083,
+     "calls": 177
+    },
+    {
+     "what": "to the edge points",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.11885603355574242,
+     "calls": 5096
+    },
+    {
+     "what": "lift and inverse mass",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.25050344302617233,
+     "calls": 3212
+    },
+    {
+     "what": "the pieces together",
+     "form": "sources by component",
+     "kind": "whole",
+     "ms": 5.221522412845818,
+     "calls": 109
+    },
+    {
+     "what": "sources",
+     "form": "by component",
+     "kind": "piece",
+     "ms": 3.1125035639534384,
+     "calls": 172
+    },
+    {
+     "what": "the pieces together",
+     "form": "sources component first",
+     "kind": "whole",
+     "ms": 3.5100851791919743,
+     "calls": 173
+    },
+    {
+     "what": "sources",
+     "form": "component first",
+     "kind": "piece",
+     "ms": 0.5284503357245203,
+     "calls": 1394
+    },
+    {
+     "what": "the sources added up, no product",
+     "form": "core",
+     "kind": "source",
+     "ms": 2.9922869545451,
+     "calls": 176
+    },
+    {
+     "what": "the sources added up, no product",
+     "form": "by component",
+     "kind": "source",
+     "ms": 0.2830448264775018,
+     "calls": 2115
+    },
+    {
+     "what": "source 1 alone and its product: LorentzForce",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.3896267080772728,
+     "calls": 2278
+    },
+    {
+     "what": "source 2 alone and its product: LorentzForce",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.45811924288724226,
+     "calls": 1898
+    },
+    {
+     "what": "source 3 alone and its product: Current",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.20182941504266755,
+     "calls": 3284
+    },
+    {
+     "what": "source 4 alone and its product: Current",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.2012645777504121,
+     "calls": 3254
+    },
+    {
+     "what": "source 5 alone and its product: Charge",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.190964816257652,
+     "calls": 3260
+    },
+    {
+     "what": "source 6 alone and its product: Charge",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.19306084480602123,
+     "calls": 3196
+    },
+    {
+     "what": "source 7 alone and its product: Resistivity",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.7225754053652067,
+     "calls": 1342
+    },
+    {
+     "what": "source 8 alone and its product: RMFAntenna",
+     "form": "core",
+     "kind": "source",
+     "ms": 0.5534304697165487,
+     "calls": 1552
+    },
+    {
+     "what": "volume fluxes",
+     "form": "-",
+     "kind": "piece",
+     "ms": 0.21667732194015818,
+     "calls": 3072
+    },
+    {
+     "what": "states across the edges",
+     "form": "-",
+     "kind": "piece",
+     "ms": 0.08590962519752006,
+     "calls": 6961
+    },
+    {
+     "what": "numerical flux",
+     "form": "-",
+     "kind": "piece",
+     "ms": 1.0571307581964908,
+     "calls": 488
+    },
+    {
+     "what": "volume fluxes with their products",
+     "form": "core",
+     "kind": "piece",
+     "ms": 1.4161263641163189,
+     "calls": 379
+    },
+    {
+     "what": "numerical flux with the lift",
+     "form": "core",
+     "kind": "piece",
+     "ms": 2.00513973378842,
+     "calls": 293
+    },
+    {
+     "what": "component first",
+     "form": "what the physics makes",
+     "kind": "whole",
+     "ms": 2.9949318854166997,
+     "calls": 192
+    },
+    {
+     "what": "component first",
+     "form": "what the physics makes, sources by component",
+     "kind": "whole",
+     "ms": 2.949854563452354,
+     "calls": 197
+    },
+    {
+     "what": "component first",
+     "form": "throughout",
+     "kind": "whole",
+     "ms": 2.7559705721656784,
+     "calls": 194
+    },
+    {
+     "what": "component first",
+     "form": "throughout, sources by component",
+     "kind": "whole",
+     "ms": 2.6937384717945325,
+     "calls": 195
+    },
+    {
+     "what": "component first",
+     "form": "throughout, products by columns",
+     "kind": "whole",
+     "ms": 2.6882352837208936,
+     "calls": 215
+    },
+    {
+     "what": "component first",
+     "form": "throughout, sources by component, products by columns",
+     "kind": "whole",
+     "ms": 2.419818491666585,
+     "calls": 240
+    },
+    {
+     "what": "Cubature.rhs",
+     "form": "finished arrays",
+     "kind": "whole",
+     "ms": 4.9542804322030305,
+     "calls": 118
+    },
+    {
+     "what": "volume fluxes with their products",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 1.2868629377991192,
+     "calls": 418
+    },
+    {
+     "what": "numerical flux with the lift",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 2.2618258888890463,
+     "calls": 252
+    },
+    {
+     "what": "states across the edges",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 0.09462086489896314,
+     "calls": 6336
+    },
+    {
+     "what": "sources",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 0.788590811523493,
+     "calls": 1024
+    },
+    {
+     "what": "multiply and add",
+     "form": "-",
+     "kind": "elementary",
+     "ms": 0.09481847547469523,
+     "calls": 6320,
+     "ns_per_element": 0.03661476549286508
+    },
+    {
+     "what": "divide",
+     "form": "-",
+     "kind": "elementary",
+     "ms": 0.16829242828982016,
+     "calls": 4058,
+     "ns_per_element": 0.06498720597655111
+    },
+    {
+     "what": "square root",
+     "form": "-",
+     "kind": "elementary",
+     "ms": 0.15997256615241673,
+     "calls": 4278,
+     "ns_per_element": 0.06177443758337763
+    },
+    {
+     "what": "the loop alone, on that array",
+     "form": "-",
+     "kind": "method",
+     "ms": 0.05289195547276945,
+     "calls": 11274,
+     "ns_per_element": 0.020424569540894527
+    }
+   ]
+  },
+  "pulse": {
+   "triangles": 4304,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 8,
+   "unknowns": 103296,
+   "integrator": "ssprk104",
+   "components_with_terms": 4,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 8.719463580931794e-17,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.0186117677374754e-18,
+    "component first, throughout": 1.0186117677374754e-18,
+    "component first, throughout, products by columns": 8.719463580931794e-17
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 2.3485193928004518e-14,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 3.436857648000661e-16,
+    "component first, throughout": 3.436857648000661e-16,
+    "component first, throughout, products by columns": 2.3485193928004518e-14
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 1.9509864536087558,
+     "calls": 291
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 2.1410099698109746,
+     "calls": 265
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout",
+     "kind": "step",
+     "ms": 2.4585678547008425,
+     "calls": 234
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, products by columns",
+     "kind": "step",
+     "ms": 4.671998523809592,
+     "calls": 126
+    },
+    {
+     "what": "the loop alone",
+     "form": "-",
+     "kind": "method",
+     "ms": 0.018124214962517454,
+     "calls": 33350
+    },
+    {
+     "what": "Cubature.rhs",
+     "form": "core",
+     "kind": "whole",
+     "ms": 0.21736086632773316,
+     "calls": 3344
+    },
+    {
+     "what": "the pieces together",
+     "form": "core",
+     "kind": "whole",
+     "ms": 0.21740343448707306,
+     "calls": 3236
+    },
+    {
+     "what": "the pieces together",
+     "form": "columns",
+     "kind": "whole",
+     "ms": 0.3472941665250038,
+     "calls": 2354
+    },
+    {
+     "what": "to the cubature points",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.06174556231347253,
+     "calls": 9717
+    },
+    {
+     "what": "products with the basis gradients",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.07836299173876315,
+     "calls": 7626
+    },
+    {
+     "what": "to the edge points",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.0616447633461087,
+     "calls": 9647
+    },
+    {
+     "what": "lift and inverse mass",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.06085421924419313,
+     "calls": 9738
+    },
+    {
+     "what": "to the cubature points",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.03588408195812429,
+     "calls": 16240
+    },
+    {
+     "what": "products with the basis gradients",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.07007441148940506,
+     "calls": 8547
+    },
+    {
+     "what": "to the edge points",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.03561182024694,
+     "calls": 16684
+    },
+    {
+     "what": "lift and inverse mass",
+     "form": "columns",
+     "kind": "piece",
+     "ms": 0.06923523889209224,
+     "calls": 8665
+    },
+    {
+     "what": "volume fluxes",
+     "form": "-",
+     "kind": "piece",
+     "ms": 0.05289728255616385,
+     "calls": 11173
+    },
+    {
+     "what": "states across the edges",
+     "form": "-",
+     "kind": "piece",
+     "ms": 0.03993299706020104,
+     "calls": 14967
+    },
+    {
+     "what": "numerical flux",
+     "form": "-",
+     "kind": "piece",
+     "ms": 0.16893296221864945,
+     "calls": 3732
+    },
+    {
+     "what": "volume fluxes with their products",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.09344987638518656,
+     "calls": 6407
+    },
+    {
+     "what": "numerical flux with the lift",
+     "form": "core",
+     "kind": "piece",
+     "ms": 0.11802258990537372,
+     "calls": 5072
+    },
+    {
+     "what": "component first",
+     "form": "what the physics makes",
+     "kind": "whole",
+     "ms": 0.25266267885906063,
+     "calls": 2980
+    },
+    {
+     "what": "component first",
+     "form": "throughout",
+     "kind": "whole",
+     "ms": 0.2736048872282737,
+     "calls": 2944
+    },
+    {
+     "what": "component first",
+     "form": "throughout, products by columns",
+     "kind": "whole",
+     "ms": 0.23186230953903028,
+     "calls": 3124
+    },
+    {
+     "what": "Cubature.rhs",
+     "form": "finished arrays",
+     "kind": "whole",
+     "ms": 0.27546674431011176,
+     "calls": 2812
+    },
+    {
+     "what": "volume fluxes with their products",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 0.0946465096671892,
+     "calls": 6310
+    },
+    {
+     "what": "numerical flux with the lift",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 0.10299784061211642,
+     "calls": 5816
+    },
+    {
+     "what": "states across the edges",
+     "form": "finished arrays",
+     "kind": "piece",
+     "ms": 0.031897476599604985,
+     "calls": 18739
+    },
+    {
+     "what": "multiply and add",
+     "form": "-",
+     "kind": "elementary",
+     "ms": 0.027895864804466774,
+     "calls": 21480,
+     "ns_per_element": 0.06751438778962103
+    },
+    {
+     "what": "divide",
+     "form": "-",
+     "kind": "elementary",
+     "ms": 0.04414050135808406,
+     "calls": 13254,
+     "ns_per_element": 0.1068301322366889
+    },
+    {
+     "what": "square root",
+     "form": "-",
+     "kind": "elementary",
+     "ms": 0.044031153979235085,
+     "calls": 13294,
+     "ns_per_element": 0.10656548651263137
+    },
+    {
+     "what": "the loop alone, on that array",
+     "form": "-",
+     "kind": "method",
+     "ms": 0.02612180765809658,
+     "calls": 22486,
+     "ns_per_element": 0.06322076280324644
+    }
+   ]
+  }
+ },
+ "finished": true
+}
