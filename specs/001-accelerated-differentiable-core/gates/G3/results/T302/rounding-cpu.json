@@ -1,0 +1,37 @@
+{
+ "what": "rounding",
+ "jax": "0.12.2",
+ "commit": "7c33043f84370141d93acbd1340bea0aefe5c86b",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": 105,
+   "on": "cpu",
+   "over_the_size": 2.980774278287782e-15
+  },
+  {
+   "case": "vortex",
+   "steps": 17,
+   "on": "cpu",
+   "over_the_size": 3.820041760165865e-15
+  },
+  {
+   "case": "vortex-P3",
+   "steps": 14,
+   "on": "cpu",
+   "over_the_size": 5.246564168266694e-15
+  },
+  {
+   "case": "formation",
+   "steps": 33,
+   "on": "cpu",
+   "over_the_size": 3.652614552323883e-14
+  },
+  {
+   "case": "gap",
+   "steps": 33,
+   "on": "cpu",
+   "over_the_size": 2.5398846809812334e-09
+  }
+ ]
+}
