@@ -1,7 +1,7 @@
 {
  "what": "threads",
  "jax": "0.12.2",
- "commit": "17fb427424fa766c5dc11c4841803ae8cc2f9ae7-dirty",
+ "commit": "f22aacc5e57608a1013b0a144a5dc90a5bd27895-dirty",
  "rows": [
   {
    "case": "pulse",
@@ -83,6 +83,27 @@
    "limited": [
     0,
     0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "gap",
+   "steps": [
+    145,
+    145
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.30GHz"
+   ],
+   "cores": [
+    1,
+    4
+   ],
+   "limited": [
+    719138,
+    719138
    ],
    "identical": true,
    "over_the_size": 0.0

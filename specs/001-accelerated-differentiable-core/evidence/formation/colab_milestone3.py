@@ -9,8 +9,8 @@ It clones the branch at the commit, and beside it the core as Gate G2 left it
     estimate   T306   seconds per step of both decks, before and after, three times each,
                       and the formation deck without the limiter
     pieces     T306   a step of the driver's loop with the operator in each of its forms, on the
-                      core BEFORE, on four decks: what decides, the size, the components or
-                      the sources?
+                      core BEFORE, on five decks: what decides, the size, the components or
+                      the sources? And on the formation deck, on the core as it is now
     devices    T302   the same runs on this machine's CPU and on its GPU
     short      T301   the pulse deck and the formation deck's first output interval, run: the
                       time against the estimate, the memory against the card's own peak
@@ -96,10 +96,12 @@ class Job:
                 json.dump(rows, fh, indent=1)
 
     def pieces(self, to):
-        call([sys.executable, os.path.join(self.new, SPEC, 'probe', 'core_pieces.py'), '--root', self.old,
-              '--steps-only', '--decks', 'formation', 'pulse', 'formation-small', 'maxwell-large',
-              'formation-no-sources', '--seconds', '0.05' if self.a.rehearse else '0.5',
-              '--out', os.path.join(to, 'steps.json')], self.new, os.path.join(to, 'log'))
+        for name, root, decks in (('steps-after', self.new, ['formation']),
+                                  ('steps', self.old, ['formation', 'pulse', 'formation-small',
+                                                       'maxwell-large', 'formation-no-sources'])):
+            call([sys.executable, os.path.join(self.new, SPEC, 'probe', 'core_pieces.py'), '--root', root,
+                  '--steps-only', '--decks', *decks, '--seconds', '0.05' if self.a.rehearse else '0.5',
+                  '--out', os.path.join(to, name + '.json')], self.new, os.path.join(to, 'log'))
 
     def devices(self, to):
         if self.a.rehearse:         # two runs on the CPU: the path, not the question
