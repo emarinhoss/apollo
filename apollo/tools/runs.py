@@ -220,7 +220,7 @@ def _claimed(folder):
     """Nobody else runs in `folder` meanwhile. The system gives the lock back
     when the process ends, however it ends."""
     try:
-        fh = open(os.path.join(folder, LOCK), 'w')
+        fh = open(os.path.join(folder, LOCK), 'a')      # a file that is there stays as it is
     except OSError as e:
         raise Refusal('cannot_write', str(e)) from None
     with fh:
@@ -233,20 +233,24 @@ def _claimed(folder):
 
 @contextlib.contextmanager
 def _new_folder(folder):
-    """An empty folder of our own; gone again if nothing was put into it."""
+    """An empty folder of our own; as it was before if nothing was put into it."""
+    def look():
+        if set(os.listdir(folder)) - {LOCK}:
+            raise Refusal('folder_in_use', f'{folder} exists and is not empty')
     made = not os.path.exists(folder)
     try:
         os.makedirs(folder, exist_ok=True)
     except OSError as e:
         raise Refusal('folder_in_use' if os.path.exists(folder) else 'cannot_write',
                       str(e)) from None
+    look()                              # before the lock is opened, which makes the file
+    locked = os.path.exists(os.path.join(folder, LOCK))
     with _claimed(folder):
-        if set(os.listdir(folder)) - {LOCK}:
-            raise Refusal('folder_in_use', f'{folder} exists and is not empty')
+        look()                          # and again, now that nobody else can write into it
         try:
             yield
         finally:
-            if set(os.listdir(folder)) == {LOCK}:
+            if set(os.listdir(folder)) == {LOCK} and not locked:
                 os.remove(os.path.join(folder, LOCK))
                 if made:
                     os.rmdir(folder)

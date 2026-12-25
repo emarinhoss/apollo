@@ -188,18 +188,27 @@ def _differences(c):
     if floors:
         said.append(f'the floors {", ".join(floors)} are not applied: where the C++ solver would '
                     'raise a density or pressure to its floor, this core goes on without, and '
-                    'refuses the step once either is negative')
+                    'refuses the step once either is negative (docs/known-issues.md, section 26)')
     if len({b.name for b in c.boundaries}) > 1:
         said.append('each boundary tag gets its own condition; the C++ solver, with PETSc 3.19, '
-                    'puts the first on every edge')
+                    'puts the first on every edge (docs/known-issues.md, section 24)')
     if any(b.kind == 'advectionEqn' and b.ux and b.uy for b in c.equations):
         said.append('advection dissipates with the speed |(ux, uy)|; the C++ solver takes '
-                    'max(|ux|, |uy|)')
+                    'max(|ux|, |uy|) (docs/known-issues.md, section 27)')
     if any(b.kind == 'eulerWallBC' for b in c.boundaries):
-        said.append('a slip wall keeps the z momentum; the C++ solver has 0 behind the wall')
+        said.append('a slip wall keeps the z momentum; the C++ solver has 0 behind the wall '
+                    '(docs/known-issues.md, section 25)')
+    formulas = sorted({'asinh', 'acosh', 'atanh'} & expressions.functions(c.initial))
+    if formulas:
+        said.append(f'{", ".join(formulas)} in the initial condition: accurate here; the C++ '
+                    'solver has formulas that lose digits at small arguments '
+                    '(docs/known-issues.md, section 29)')
     if c.integrator != 'rks2':
-        said.append(f'time steps are {c.integrator}; the C++ solver takes rks2')
-    said.append(f'the step comes from cfl and the fastest wave, not from Dt = {c.dt:g}')
+        said.append(f'time steps are {c.integrator}; the C++ solver takes rks2 '
+                    '(docs/known-issues.md, section 20)')
+    said.append(f'the step comes from cfl and the fastest wave of all equations, not from Dt = '
+                f'{c.dt:g} nor, as in the C++ solver, from the equation listed last '
+                '(docs/known-issues.md, section 16)')
     return tuple(said)
 
 

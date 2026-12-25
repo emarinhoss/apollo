@@ -104,6 +104,23 @@ class ShippedMeshes(unittest.TestCase):
         found = {p for p, m in self.meshes.items() if (m.tag == mesh.UNTAGGED).any()}
         self.assertEqual(found, NO_LINES)
 
+    def test_every_boundary_edge_has_the_tag_of_its_own_line(self):
+        """Read here from the file itself, by the coordinates of the two ends.
+        The C++ solver ignores the tags (known-issues 24), so parity cannot see
+        an exchange of two."""
+        path = os.path.join(EXAMPLES, 'advection', 'plain_square_reg.msh')
+        with open(path) as fh:
+            lines = [ln.split() for ln in fh]
+        i, j = lines.index(['$Nodes']), lines.index(['$Elements'])
+        at = {p[0]: (float(p[1]), float(p[2])) for p in lines[i + 2:i + 2 + int(lines[i + 1][0])]}
+        want = {frozenset((at[p[-2]], at[p[-1]])): int(p[3])
+                for p in lines[j + 2:j + 2 + int(lines[j + 1][0])] if p[1] == '1'}
+        self.assertEqual(set(want.values()), {1, 2, 3, 4})
+        m, nxt = self.meshes[path], [1, 2, 0]
+        got = {frozenset(((m.x[k, e], m.y[k, e]), (m.x[k, nxt[e]], m.y[k, nxt[e]]))): m.tag[k, e]
+               for k, e in np.argwhere(m.tag != mesh.INTERIOR)}
+        self.assertEqual(got, want)
+
     def test_pulse_mesh_equals_the_evidence_probe(self):
         path = os.path.join(REPO, 'specs', '001-accelerated-differentiable-core',
                             'evidence', 'probe', 'mesh.py')

@@ -142,6 +142,34 @@ class Operations(Case):
         with mock.patch.object(runs.frames_, 'write', killed):
             runs.run(self.source, folder, meshes=PULSE)
 
+    def test_the_notes_of_the_conversion_are_kept_with_the_run(self):
+        name = 'advection/advection.pin'
+        folder, pin = self.folder(), os.path.join(ROOT, name)
+        with mock.patch.object(runs, '_go_on', side_effect=KeyboardInterrupt), \
+                self.assertRaises(KeyboardInterrupt):
+            runs.run(pin, folder, vtu=False)
+        with open(os.path.join(folder, 'run.json')) as fh:
+            kept = json.load(fh)['notes']
+        self.assertIn('<hyperbolic> sets filterOrder, which the C++ solver does not read', kept)
+        self.assertEqual(kept, shell('validate', pin)[1]['notes'])
+
+    def test_resume_holds_what_is_left_against_the_budget(self):
+        """Two of three frames are left of a run estimated at 90 s."""
+        whole = mock.Mock(seconds=90.0)
+        with mock.patch.object(runs, '_estimate', return_value=whole):
+            said = self.refused('over_budget', 'resume', self.keep(self.copy(), 1),
+                                '--budget', '59')
+            self.assertAlmostEqual(said['estimated_seconds'], 60, delta=1e-9)
+            self.assertEqual(shell('resume', self.keep(self.copy(), 1), '--budget', '61')[0], 0)
+
+    def test_the_peak_is_where_the_magnitude_is_largest(self):
+        def change(u):
+            u[..., 2] = 0.5
+            u[11, 2, 2] = -2.0
+        said = shell('diagnose', self.rewrite(self.copy(), change))[1]['frames'][3]
+        d = runs._Run(self.done).problem().disc
+        self.assertEqual(said['components']['maxwell.Ez']['peak_at'], [d.x[11, 2], d.y[11, 2]])
+
     def test_what_is_noted(self):
         name = 'advection/advection.pin'
         self.assertIn('<hyperbolic> sets filterOrder, which the C++ solver does not read',
@@ -176,6 +204,24 @@ class Operations(Case):
         self.assertEqual(c['maxwell.Ex']['max'], 0)
         self.assertIsNone(c['maxwell.Ez']['max_relative'])
         self.assertTrue(shell('compare', self.done, b, '--frame', 1)[1]['identical'])
+
+    def test_compare_calls_identical_only_what_is(self):
+        """One value of 5376 changed by its last bit, or by less than any
+        tolerance would see, in a component that is zero otherwise."""
+        def last_bit(u):
+            at = np.unravel_index(np.abs(u[..., 5]).argmax(), u.shape[:2])
+            u[at + (5,)] = np.nextafter(u[at + (5,)], np.inf)
+
+        def tiny(u):
+            u[7, 1, 2] += 1e-300
+        self.assertIs(shell('compare', self.done, self.copy())[1]['identical'], True)
+        for change, n in ((last_bit, 'maxwell.Bz'), (tiny, 'maxwell.Ez')):
+            with self.subTest(change.__name__):
+                b = self.rewrite(self.copy(), change)
+                for pair in ((self.done, b), (b, self.done)):
+                    said = shell('compare', *pair)[1]
+                    self.assertIs(said['identical'], False)
+                    self.assertEqual([k for k, c in said['components'].items() if c['max'] > 0], [n])
 
     def test_compare_names_what_was_changed(self):
         def change(d):
@@ -300,7 +346,13 @@ class Refusals(Case):
             {'kind': 'MagneticFlux', 'name': 'f', 'InpRnge': [1], 'OutRange': [1]}])))
         self.assertIn('frames: expected a whole number', edit(lambda d: d.update(frames=1.5)))
         self.assertIn('without a folder', edit(lambda d: d.update(mesh='../grid.msh')))
+        with open(self.source) as fh:
+            text = fh.read()
         path = os.path.join(self.work, 'twice.json')
+        with open(path, 'w') as fh:
+            fh.write(text[:-1] + ', "cfl": 0.1}')       # valid but for that
+        self.assertIn("the key 'cfl' is given twice", self.refused(
+            'invalid_configuration', 'validate', path)['message'])
         for text in ('{"a": 1, "a": 2}', '{', '[]', '[' * 100000):
             with open(path, 'w') as fh:
                 fh.write(text)
@@ -343,6 +395,24 @@ class Refusals(Case):
         said = runs.diagnose(new)
         self.assertEqual((said['status'], len(said['frames'])), ('failed', 2))
         self.assertIn('not finite', said['reason'])
+
+    def test_a_refused_run_leaves_the_folder_as_it_was(self):
+        def listing(folder):
+            return {n: os.path.getsize(os.path.join(folder, n)) for n in os.listdir(folder)}
+        for files, code, more in (
+                ({'notes.txt': 'mine'}, 'folder_in_use', ()),
+                ({'notes.txt': 'mine', '.lock': 'pid 4711'}, 'folder_in_use', ()),
+                ({}, 'over_budget', ('--budget', '1e-6')),
+                ({'.lock': 'pid 4711'}, 'over_budget', ('--budget', '1e-6'))):
+            folder = self.folder()
+            os.mkdir(folder)
+            for n, text in files.items():
+                with open(os.path.join(folder, n), 'w') as fh:
+                    fh.write(text)
+            before = listing(folder)
+            self.refused(code, 'run', self.source, '--meshes', PULSE, '--out', folder, *more)
+            with self.subTest(files=files):
+                self.assertEqual(listing(folder), before)
 
     def test_two_at_once_in_one_folder(self):
         a = self.keep(self.copy(), 1)

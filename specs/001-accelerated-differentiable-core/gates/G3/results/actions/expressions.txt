@@ -1,0 +1,83 @@
+the test's table: 31 of 31 rows are what the solver's parser gives at x = 2
+each function, at a = 1.5, b = 0.25, c = 3.0: what the solver's parser gives, and the core
+  same         abs(b)         0.25                     0.25
+  same         acos(b)        1.318116071652818        1.318116071652818
+  same         acosh(c)       1.762747174039086        1.762747174039086
+  same         asin(b)        0.25268025514207865      0.25268025514207865
+  same         asinh(b)       0.24746646154726346      0.24746646154726346
+  same         atan(b)        0.24497866312686414      0.24497866312686414
+  same         atanh(b)       0.25541281188299536      0.25541281188299536
+  same         cos(b)         0.9689124217106447       0.9689124217106447
+  same         cosh(b)        1.0314130998795732       1.0314130998795732
+  same         exp(b)         1.2840254166877414       1.2840254166877414
+  same         ln(b)          -1.3862943611198906      -1.3862943611198906
+  same         log(b)         -0.6020599913279624      -0.6020599913279624
+  same         log10(b)       -0.6020599913279624      -0.6020599913279624
+  same         log2(b)        -2.0                     -2.0
+  same         sign(b)        1.0                      1.0
+  same         sin(b)         0.24740395925452294      0.24740395925452294
+  same         sinh(b)        0.2526123168081683       0.2526123168081683
+  same         sqrt(b)        0.5                      0.5
+  same         tan(b)         0.25534192122103627      0.25534192122103627
+  same         tanh(b)        0.24491866240370913      0.24491866240370913
+  same         sign(-b)       -1.0                     -1.0
+  same         sign(0)        0.0                      0.0
+  same         abs(-b)        0.25                     0.25
+  same         min(b, c, a)   0.25                     0.25
+  same         min(c, b, a)   0.25                     0.25
+  same         min(c, a, b)   0.25                     0.25
+  same         max(c, a, b)   3.0                      3.0
+  same         max(a, c, b)   3.0                      3.0
+  same         max(b, a, c)   3.0                      3.0
+  same         if(1, a, c)    1.5                      1.5
+  same         if(b, a, c)    3.0                      3.0
+by hand:
+  formulas     asinh(b*1e-9) (largest relative difference 8.3e-08)
+  formulas     asinh(x*1e-4) (largest relative difference 1.3e-12)
+  formulas     atanh(b*1e-9) (largest relative difference 8.2e-08)
+  formulas     acosh(1 + b*1e-9) (largest relative difference 5.8e-11)
+  same         asinh(x) + acosh(c*x) + atanh(b*x) (largest relative difference 0.0e+00)
+  stricter     a = a + 1 | a
+  both refuse  _pi = 3 | _pi
+  same         x = 2*x | x (largest relative difference 0.0e+00)
+  same         q = k*x;q = q + 1 | q*q (largest relative difference 0.0e+00)
+  stricter     q = q + 1 | q
+  stricter     r = q;q = x | r
+  both refuse  en = pn/c | en
+  stricter     max(0, sqrt(1 - x^2))
+  not finite   max(sqrt(1 - x^2), 0)
+  not finite   max(1, sqrt(-1))
+  stricter     max(sqrt(-1), 1)
+  stricter     if(max(sqrt(1 - x^2), 0.5) > 0.25, 1, 2)
+  stricter     if(min(0.5, sqrt(1 - x^2)) < 0.75, 1, 2)
+  stricter     sign(sqrt(1 - x^2)) + 1
+  stricter     a-_pi
+  stricter     x + z
+  stricter     rint(x) + sum(x, y) + avg(x, y)
+  stricter     x and y
+a NaN or an infinity in a comparison or in an if: 23 of 23 are read alike
+the 50 decks use:
+    3  >
+    5  ^
+    1  a statement that reads a name before anything gave it a value
+    5  exp()
+    3  if()
+    1  sin()
+   12  sqrt()
+    1  tanh()
+  of the 29 the core runs, 0 give a NaN to something that hides it
+20000 cases at random, seed 1
+  same         16081
+  not finite   1038
+  both refuse  2113
+  stricter     767
+         652  put a space between ... and ...
+          61  a NaN goes into max(), and the C++ solver makes a number of it; guard 
+          45  a NaN goes into min(), and the C++ solver makes a number of it; guard 
+           9  a NaN goes into sign(), and the C++ solver makes a number of it; guard
+  formulas     1
+  LENIENT      0
+  hidden NaN   0
+  DIFFERENT    0
+by hand, 0 that should not be: none
+exit 0

@@ -6,6 +6,11 @@ It is not Python's arithmetic. From weakest to strongest binding: comparisons;
 to right, ^ too: 2^3^2 is 64. `log` is the logarithm to base 10, `ln` the
 natural one. `if(c, a, b)` is a only where c is 1, as comparisons are, and b for
 any other number. Names are case sensitive.
+
+What the parser does by a rule of its own that no author of a deck would expect
+is refused, not imitated (docs/known-issues.md, section 29): a statement that
+assigns to a constant, and a NaN that goes into min, max or sign. A NaN in a
+comparison or in an `if` is read alike by both, so a deck may guard a root.
 """
 
 import re
@@ -102,6 +107,9 @@ class _Evaluation:
             self.next()
             args.append(self.binary(0))
         self.next(')')
+        if token in ('min', 'max', 'sign') and any(np.isnan(a).any() for a in args):
+            self.fail(f"a NaN goes into {token}(), and the C++ solver makes a number of it; "
+                      'guard it with if(condition, a, b)')
         if token in _UNARY and len(args) == 1:
             return _UNARY[token](args[0])
         if token == 'if' and len(args) == 3:
@@ -113,6 +121,27 @@ class _Evaluation:
                 v = f(v, a)
             return v
         self.fail(f"no function '{token}' of {len(args)} argument(s)")
+
+
+def _texts(initial):
+    return [*initial.expressions, *(s.partition('=')[2] for s in initial.statements)]
+
+
+def functions(initial):
+    """The names that `initial` calls as functions."""
+    return {n for e in _texts(initial) for n in re.findall(r'([A-Za-z_]\w*)\s*\(', e)}
+
+
+def loose_ends(initial):
+    """(names that are read and nothing defines, constants that nothing can be
+    reading: no expression does, or the name is that of a variable or of what a
+    statement assigns)."""
+    read = {n for e in _texts(initial)
+            for n in re.findall(r'(?<![\w.])([A-Za-z_]\w*)\b(?!\s*\()', e)}
+    given = {s.partition('=')[0].strip() for s in initial.statements}
+    taken = given | {'x', 'y', 't'}
+    return (sorted(read - taken - set(initial.constants) - set(_CONSTANTS)),
+            sorted(set(initial.constants) - (read - taken)))
 
 
 def evaluate(initial, x, y, t=0.0):
@@ -128,7 +157,11 @@ def evaluate(initial, x, y, t=0.0):
             name, equals, right = s.partition('=')
             if not equals or right.startswith('=') or not re.fullmatch(r'\s*[A-Za-z_]\w*\s*', name):
                 raise ExpressionError(f'not of the form name = expression: "{s}"')
-            values[name.strip()] = _Evaluation(right, values).whole()
+            name = name.strip()
+            if name in _CONSTANTS or name in initial.constants:
+                raise ExpressionError(f"the statement \"{s}\" assigns to the constant '{name}'; "
+                                      'give the result a name of its own')
+            values[name] = _Evaluation(right, values).whole()
         parts = [_Evaluation(e, values).whole() for e in initial.expressions]
     for k, (e, v) in enumerate(zip(initial.expressions, parts)):
         if not np.isfinite(v).all():

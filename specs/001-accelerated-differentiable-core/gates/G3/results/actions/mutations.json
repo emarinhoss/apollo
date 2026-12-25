@@ -1,0 +1,327 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_config",
+   "test_mesh",
+   "test_runs"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "seconds": 42
+ },
+ "G1-1: the lines are paired with the tags in reverse order": {
+  "file": "apollo/core/mesh.py",
+  "tests": [
+   "test_mesh"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_every_boundary_edge_has_the_tag_of_its_own_line (apollo.tests.test_mesh.ShippedMeshes.test_every_boundary_edge_has_the_tag_of_its_own_line)"
+  ],
+  "says": "AssertionError: {frozenset({(np.float64(0.0), np.float64(-5.0)), (np.f[3727 chars]4(4)} != {frozenset({(0.0, -5.0), (1.249999999998969, -5.0)}): [1871 chars]): 4}",
+  "seconds": 2
+ },
+ "G1-2: a refused frame is redone without the safety factor": {
+  "file": "apollo/core/driver.py",
+  "tests": [
+   "test_driver.Loop"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor (apollo.tests.test_driver.Loop.test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor)"
+  ],
+  "says": "AssertionError: 0.008333333333333333 not less than or equal to 0.006946902943283881",
+  "seconds": 7
+ },
+ "G2-1: the lock is opened before the folder is looked at": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_run_leaves_the_folder_as_it_was (apollo.tests.test_runs.Refusals.test_a_refused_run_leaves_the_folder_as_it_was) (files={'notes.txt': 'mine'})"
+  ],
+  "says": "AssertionError: {'.lock': 0, 'notes.txt': 4} != {'notes.txt': 4}",
+  "seconds": 20
+ },
+ "G2-1: the lock is emptied when it is opened": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_run_leaves_the_folder_as_it_was (apollo.tests.test_runs.Refusals.test_a_refused_run_leaves_the_folder_as_it_was) (files={'.lock': 'pid 4711'})"
+  ],
+  "says": "AssertionError: {'.lock': 0} != {'.lock': 8}",
+  "seconds": 19
+ },
+ "G2-1: a lock that was there is taken away": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_run_leaves_the_folder_as_it_was (apollo.tests.test_runs.Refusals.test_a_refused_run_leaves_the_folder_as_it_was) (files={'.lock': 'pid 4711'})"
+  ],
+  "says": "AssertionError: {} != {'.lock': 8}",
+  "seconds": 21
+ },
+ "G2-2: a statement may assign to a constant of the deck": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_a_statement_may_not_assign_to_a_constant (apollo.tests.test_problem.Expressions.test_a_statement_may_not_assign_to_a_constant) [k = k + 1]"
+  ],
+  "says": "AssertionError: ExpressionError not raised",
+  "seconds": 1
+ },
+ "G2-2: a statement may assign to _pi and _e": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_a_statement_may_not_assign_to_a_constant (apollo.tests.test_problem.Expressions.test_a_statement_may_not_assign_to_a_constant) [_pi = 3]"
+  ],
+  "says": "AssertionError: ExpressionError not raised",
+  "seconds": 1
+ },
+ "G2-2: a NaN may go into min": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_a_nan_may_not_become_a_number (apollo.tests.test_problem.Expressions.test_a_nan_may_not_become_a_number) [min(1, sqrt(-1)) < 2]"
+  ],
+  "says": "AssertionError: ExpressionError not raised",
+  "seconds": 1
+ },
+ "G2-2: a NaN may go into max": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_a_nan_may_not_become_a_number (apollo.tests.test_problem.Expressions.test_a_nan_may_not_become_a_number) [max(0, sqrt(1 - x))]"
+  ],
+  "says": "apollo.config.expressions.ExpressionError: component 0 is not finite everywhere: \"max(0, sqrt(1 - x))\"",
+  "seconds": 1
+ },
+ "G2-2: a NaN may go into sign": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_a_nan_may_not_become_a_number (apollo.tests.test_problem.Expressions.test_a_nan_may_not_become_a_number) [sign(sqrt(1 - x)) > 0]"
+  ],
+  "says": "AssertionError: ExpressionError not raised",
+  "seconds": 1
+ },
+ "G2-2: a NaN in a condition is refused as well": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1, skipped=2)",
+  "failing": [
+   "ERROR: test_a_nan_may_not_become_a_number (apollo.tests.test_problem.Expressions.test_a_nan_may_not_become_a_number) [if(x > 1, 3, sqrt(1 - x))]"
+  ],
+  "says": "apollo.config.expressions.ExpressionError: a NaN goes into if(), and the C++ solver makes a number of it; guard it with if(condition, a, b) in the expression \"if(x > 1, 3, sqrt(1 - x))\"",
+  "seconds": 1
+ },
+ "G2-2: the formulas of asinh, acosh and atanh are not among the differences": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [asinh]"
+  ],
+  "says": "AssertionError: [] is not true",
+  "seconds": 2
+ },
+ "G2-3: a mistyped constant is not answered with the nearest": {
+  "file": "apollo/config/deck.py",
+  "tests": [
+   "test_config"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_mistyped_constant_of_an_initial_condition (apollo.tests.test_config.Refusals.test_a_mistyped_constant_of_an_initial_condition)"
+  ],
+  "says": "AssertionError: DeckError not raised",
+  "seconds": 2
+ },
+ "G2-3: a name nothing defines gets no note either": {
+  "file": "apollo/config/deck.py",
+  "tests": [
+   "test_config"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_mistyped_constant_of_an_initial_condition (apollo.tests.test_config.Refusals.test_a_mistyped_constant_of_an_initial_condition)"
+  ],
+  "says": "ValueError: not enough values to unpack (expected 1, got 0)",
+  "seconds": 2
+ },
+ "G2-3: PerStep without the nearest name": {
+  "file": "apollo/config/deck.py",
+  "tests": [
+   "test_config"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest (apollo.tests.test_config.Refusals.test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest) [PerStep = [stepHypr]]"
+  ],
+  "says": "apollo.config.deck.DeckError: my.pin, block <SolverSequence>: PerStep names 'stepHypr', but there is no such block['stepHyper']",
+  "seconds": 2
+ },
+ "G2-3: SubSolvers without the nearest name": {
+  "file": "apollo/config/deck.py",
+  "tests": [
+   "test_config"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest (apollo.tests.test_config.Refusals.test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest) [SubSolvers = [hyprbolic]]"
+  ],
+  "says": "apollo.config.deck.DeckError: my.pin, block <SolverSequence>: SubSolvers names 'hyprbolic', but there is no such block['hyperbolic']",
+  "seconds": 2
+ },
+ "G2-3: Simulation without the nearest name": {
+  "file": "apollo/config/deck.py",
+  "tests": [
+   "test_config"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest (apollo.tests.test_config.Refusals.test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest) [Simulation = fr2d]"
+  ],
+  "says": "apollo.config.deck.DeckError: my.pin, block <warpx>: Simulation names 'fr2d', but there is no such block['frc2d']",
+  "seconds": 2
+ },
+ "G2-5: section 16 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [fastest wave]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 2
+ },
+ "G2-5: section 20 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [rks2]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 2
+ },
+ "G2-5: section 24 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [boundary tag]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 3
+ },
+ "G2-5: section 25 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [slip wall]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 2
+ },
+ "G2-5: section 26 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [floors]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 3
+ },
+ "G2-5: section 27 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [max(|ux|, |uy|)]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 2
+ },
+ "G2-5: section 29 is not named": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue) [asinh]"
+  ],
+  "says": "AssertionError: False is not true",
+  "seconds": 2
+ }
+}

@@ -20,7 +20,7 @@ from typing import NamedTuple, Tuple
 
 from pydantic import ValidationError
 
-from apollo.config import schema
+from apollo.config import expressions, schema
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -156,6 +156,7 @@ def parse(text, where):
 
 def nearest(word, valid):
     """'; did you mean ...' and the list of what is valid."""
+    valid = list(valid)
     close = difflib.get_close_matches(str(word), valid, 1, 0.5)
     return (f"; did you mean '{close[0]}'?" if close else '.') + f" Valid: {', '.join(valid) or 'none'}"
 
@@ -237,6 +238,23 @@ def _names(reader, block, key):
     return v
 
 
+def _constants(reader, block, initial):
+    """Every key of an initial condition is a constant, so a mistyped one is only
+    another constant. It shows as a name that is read and nothing defines beside
+    a constant that nothing reads. Refused where the two are alike; otherwise a
+    note, since the expressions may never be reached."""
+    undefined, unused = expressions.loose_ends(initial)
+    if not undefined or not unused:
+        return
+    alike = any(difflib.get_close_matches(n, unused, 1, 0.6) for n in undefined)
+    said = '; '.join(f"an expression reads '{n}', which nothing defines"
+                     + nearest(n, unused).replace(' Valid:', ' Constants that nothing reads:')
+                     for n in undefined)
+    if alike:
+        reader.fail(block, said)
+    reader.notes.append(f'<{block.name}>: {said}')
+
+
 def from_text(text, where):
     """The configuration of a preprocessed deck. `where` is named in errors."""
     root, notes = parse(text, where)
@@ -244,7 +262,8 @@ def from_text(text, where):
     named = r.take(root, ['Simulation'], ['Verbosity', 'GlobalVerbosity'])['Simulation']
     run = root.child(str(named))
     if run is None:
-        r.fail(root, f"Simulation names '{named}', but there is no such block")
+        r.fail(root, f"Simulation names '{named}', but there is no such block"
+               + nearest(named, [b.name for b in root.children]))
     r.is_a(run, 'comboSolver', 'WxSolver')
     v = r.take(run, ['Type', 'Kind', 'Time', 'Output_files', 'Dt', 'Dimensions', 'Gridname',
                      'NumFields'])
@@ -263,7 +282,8 @@ def from_text(text, where):
     for step in _names(r, sequence, 'PerStep'):
         block = run.child(step)
         if block is None:
-            r.fail(sequence, f"PerStep names '{step}', but there is no such block")
+            r.fail(sequence, f"PerStep names '{step}', but there is no such block" + nearest(
+                step, [b.name for b in run.children if 'SubSolvers' in b.values]))
         r.take(block, ['Type', 'SubSolvers'])
         used.append(block)
         schemes += _names(r, block, 'SubSolvers')
@@ -271,7 +291,8 @@ def from_text(text, where):
         r.fail(sequence, f'expected one subsolver in all, found {schemes}')
     dg = run.child(schemes[0])
     if dg is None:
-        r.fail(sequence, f"the subsolver '{schemes[0]}' has no block")
+        r.fail(sequence, f"SubSolvers names '{schemes[0]}', but there is no such block" + nearest(
+            schemes[0], [b.name for b in run.children if b.values.get('Kind') == 'nodalDG2d']))
     r.is_a(dg, 'nodalDG2d', 'ApSubSolver')
     w = r.take(dg, ['Type', 'Kind', 'Equations', 'boundaryConditions', 'polynomialOrder', 'cfl',
                     'DataStructure'], ['Sources', 'Limiter', 'AreaIntegrals'],
@@ -311,6 +332,8 @@ def from_text(text, where):
         constants={k: x for k, x in start.values.items()
                    if k not in ('Type', 'Kind', 'exprList', 'progn')},
         statements=start.values.get('progn', []), expressions=start.values['exprList']))
+
+    _constants(r, start, initial)
 
     size = w['DataStructure']
     nodes = (order + 1) * (order + 2) // 2

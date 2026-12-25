@@ -1750,13 +1750,14 @@ names refuses that, as it should, in the parser compiled on its own. In the
 solver the run stops before the initial condition is reached (§1).
 
 **The new core** refuses a name that is read before anything gave it a value,
-and refuses an initial state that is not finite. In four places it does
-something else than the solver and does not say so; `gates/G2.md` of
-`specs/001-accelerated-differentiable-core/` has them with what is to be done:
-a statement that assigns to a constant is applied once, a NaN goes through
-`min`, `max` and `sign` by NumPy's rules, which carry it on to whatever
-compares it next, `_pi = 3` is accepted where the solver refuses it, and the
-inverse hyperbolic functions are the accurate ones.
+and refuses an initial state that is not finite. Until 2026-12-25 it did
+something else than the solver in four places and did not say so
+(`gates/G2.md` of `specs/001-accelerated-differentiable-core/`). Now a
+statement that assigns to a constant of the deck, to `_pi` or to `_e` is
+refused, and so is a NaN that goes into `min`, `max` or `sign`, with the
+advice to guard it with an `if`, which both codes read alike. The inverse
+hyperbolic functions are the accurate ones, and a problem whose deck uses one
+says so among its stated differences.
 
 ### repro
 

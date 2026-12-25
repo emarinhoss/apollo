@@ -127,6 +127,45 @@ class Shipped(unittest.TestCase):
         self.assertTrue(any(n.startswith('<topWall> is in <') for n in notes))
         self.assertTrue(any(n.startswith('<twoFluidLimiter> is in <') for n in notes))
 
+    def test_every_optional_key_off_its_default_survives_writing(self):
+        """A key that is dropped comes back as its default, and every shipped deck
+        has the defaults."""
+        c = formation().configuration
+        optional = {n for n, f in schema.Configuration.model_fields.items() if not f.is_required()}
+        self.assertEqual(optional, {'version', 'integrator', 'safety', 'sources', 'limiters',
+                                    'integrals'})
+        wall = schema.BOUNDARIES['eulerWallBC'].model(kind='eulerWallBC', name='w')
+
+        def block(table, kind):
+            model, values = table[kind].model, {'kind': kind, 'name': 'b' + kind}
+            for k, f in model.model_fields.items():
+                if k in values:
+                    continue
+                for v in (1.5, 2, 'text', [3], ['w'], [c.equations[2]]):
+                    try:
+                        model.__pydantic_validator__.validate_assignment(
+                            model.model_construct(**values), k, v)
+                    except ValidationError as e:
+                        if any(d['loc'][:1] == (k,) for d in e.errors()):
+                            continue
+                    values[k] = v
+                    break
+                self.assertIn(k, values, kind)
+            return model(**values)
+        filled = c.model_copy(update=dict(
+            integrator='rks2', safety=0.5, boundaries=[wall, *(
+                block(schema.BOUNDARIES, k) for k in schema.BOUNDARIES)],
+            **{part: [block(table, k) for k in table] for part, table in (
+                ('equations', schema.EQUATIONS), ('sources', schema.SOURCES),
+                ('limiters', schema.LIMITERS), ('integrals', schema.INTEGRALS))}))
+        data = filled.canonical()
+        for part in ('equations', 'boundaries', 'sources', 'limiters', 'integrals'):
+            for given, written in zip(getattr(filled, part), data[part]):
+                self.assertEqual(set(written), set(type(given).model_fields))
+        again = reread(filled)
+        self.assertEqual(again, filled)
+        self.assertEqual(again.hash(), filled.hash())
+
     def test_values_of_the_formation_deck(self):
         c, notes = formation()
         self.assertEqual((c.name, c.mesh, c.order, c.start, c.frames),
@@ -232,6 +271,36 @@ class Refusals(unittest.TestCase):
                                                             if want[0] == 'l' else 'my.pin, block '
                                                             + want):
                 formation(*edits)
+
+    def test_a_name_in_the_lists_of_the_sequence_is_answered_with_the_nearest(self):
+        for old, new, right in (('PerStep = [stepHyper]', 'PerStep = [stepHypr]', 'stepHyper'),
+                                ('SubSolvers = [hyperbolic]', 'SubSolvers = [hyprbolic]',
+                                 'hyperbolic'),
+                                ('Simulation = frc2d', 'Simulation = fr2d', 'frc2d')):
+            with self.subTest(new), self.assertRaisesRegex(
+                    deck.DeckError, rf"my\.pin, .*there is no such block; did you mean '{right}'\?"):
+                formation((old, new))
+
+    def test_a_mistyped_constant_of_an_initial_condition(self):
+        self.assertIn('num_dens = ', texts()[FORMATION])
+        with self.assertRaisesRegex(deck.DeckError, r"my\.pin, block <InitialCondition>: .*'num_dens'"
+                                    r", which nothing defines; did you mean 'num_dns'\?"):
+            formation(('num_dens = ', 'num_dns = '))
+        # one that takes the name of a variable, or of what a statement assigns
+        text = texts()['euler/explosionTest/explosion.pin']
+        for right, wrong in (('xo', 'x'), ('r0', 'r')):
+            with self.subTest(wrong), self.assertRaisesRegex(
+                    deck.DeckError, f"'{right}', which nothing defines; did you mean '{wrong}'"):
+                self.assertRegex(text, rf'(?m)^\s*{right} = ')
+                deck.from_text(re.sub(rf'(?m)^(\s*){right} = ', rf'\1{wrong} = ', text), 'd')
+        # a constant nobody reads is no mistake, and two that are not alike are a note
+        self.assertEqual(formation(('num_dens = ', 'spare = 1.0\nnum_dens = ')).notes,
+                         formation().notes)
+        said, = (n for n in deck.from_text(
+            texts()['multifluid/collisionalRadiative/collisonalRadiative.pin'], 'd').notes
+            if 'nothing defines' in n)
+        self.assertIn("reads 'pn', which nothing defines", said)
+        self.assertIn('p2', said)
 
     def test_an_unused_block_and_an_unread_key_are_noted(self):
         c, notes = formation((', rmfAntenna]', ']'))

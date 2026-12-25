@@ -1,0 +1,201 @@
+{
+ "T201: the serialiser drops a key (safety)": {
+  "file": "apollo/config/schema.py",
+  "tests": [
+   "test_config",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_every_optional_key_off_its_default_survives_writing"
+  ],
+  "failing_count": 1,
+  "seconds": 3,
+  "with_the_solver": false
+ },
+ "T201: the serialiser drops a key (integrator)": {
+  "file": "apollo/config/schema.py",
+  "tests": [
+   "test_config",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_every_optional_key_off_its_default_survives_writing"
+  ],
+  "failing_count": 1,
+  "seconds": 3,
+  "with_the_solver": false
+ },
+ "problem: the integrator of the configuration is not passed on": {
+  "file": "apollo/config/problem.py",
+  "tests": [
+   "test_problem",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_the_time_loop_is_the_one_asked_for"
+  ],
+  "failing_count": 1,
+  "seconds": 3,
+  "with_the_solver": false
+ },
+ "expressions: min and max look at their first two arguments only": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_every_function_against_the_solvers_parser"
+  ],
+  "failing_count": 1,
+  "seconds": 1,
+  "with_the_solver": false
+ },
+ "expressions: sin is cos": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_every_function_against_the_solvers_parser"
+  ],
+  "failing_count": 1,
+  "seconds": 1,
+  "with_the_solver": false
+ },
+ "expressions: exp is 2^x": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_every_function_against_the_solvers_parser"
+  ],
+  "failing_count": 1,
+  "seconds": 1,
+  "with_the_solver": false
+ },
+ "expressions: sign is abs": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_every_function_against_the_solvers_parser"
+  ],
+  "failing_count": 1,
+  "seconds": 1,
+  "with_the_solver": false
+ },
+ "expressions: atan is atanh": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_every_function_against_the_solvers_parser"
+  ],
+  "failing_count": 1,
+  "seconds": 1,
+  "with_the_solver": false
+ },
+ "expressions: log2 is log10": {
+  "file": "apollo/config/expressions.py",
+  "tests": [
+   "test_problem"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1, skipped=2)",
+  "failing": [
+   "test_every_function_against_the_solvers_parser"
+  ],
+  "failing_count": 1,
+  "seconds": 1,
+  "with_the_solver": false
+ },
+ "runs: resume holds the whole estimate against the budget, not what is left": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_resume_holds_what_is_left_against_the_budget"
+  ],
+  "failing_count": 1,
+  "seconds": 16,
+  "with_the_solver": false
+ },
+ "runs: compare says identical for runs that differ": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_compare_calls_identical_only_what_is"
+  ],
+  "failing_count": 1,
+  "seconds": 12,
+  "with_the_solver": false
+ },
+ "runs: diagnose gives the place of the largest value, not of the largest size": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_the_peak_is_where_the_magnitude_is_largest"
+  ],
+  "failing_count": 1,
+  "seconds": 18,
+  "with_the_solver": false
+ },
+ "runs: a key given twice in a configuration file keeps the last": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_configurations"
+  ],
+  "failing_count": 1,
+  "seconds": 31,
+  "with_the_solver": false
+ },
+ "runs: the notes of the deck are not stored with the run": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "test_the_notes_of_the_conversion_are_kept_with_the_run"
+  ],
+  "failing_count": 1,
+  "seconds": 21,
+  "with_the_solver": false
+ }
+}

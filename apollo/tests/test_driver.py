@@ -231,6 +231,15 @@ class Loop(unittest.TestCase):
         with self.assertRaisesRegex(driver.RunFailure, 'frame 1, t = 0 to 0.1, refused 1 time'):
             self.frames(system, self.still, times=(0.0, 0.1), max_refusals=0)
 
+    def test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor(self):
+        """The energy at the end does not depend on the step, so neither does the
+        bound that the refused attempt found there."""
+        system = dataclasses.replace(self.gas, sources=(Heating(30.0),))
+        end = self.frames(system, self.still, times=(0.0, 0.1), safety=0.8)[-1]
+        self.assertEqual(end.refusals, 1)
+        self.assertLessEqual(end.dt, 0.8 * end.bound * (1 + 1e-9))
+        self.assertGreater(end.dt, 0.8 * end.bound * end.steps / (end.steps + 1) * (1 - 1e-9))
+
     def test_an_inadmissible_state_stops_the_run(self):
         cooling = dataclasses.replace(self.gas, sources=(Heating(-20.0),))
         with self.assertRaisesRegex(driver.RunFailure, 'refused 3 time.*not finite or not adm'):

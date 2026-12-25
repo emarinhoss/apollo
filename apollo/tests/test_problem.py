@@ -194,6 +194,42 @@ class Refusals(unittest.TestCase):
             problem.build(c.model_copy(update=dict(end=float(np.nextafter(3, 4)), frames=9)),
                           folder, 'numpy')
 
+    def test_the_time_loop_is_the_one_asked_for(self):
+        c = configuration('maxwell/circularPulse/circularPulse.pin').model_copy(
+            update=dict(mesh='grid.msh', integrator='rks2', end=0.01, frames=1))
+        p = problem.build(c, os.path.join(ROOT, 'maxwell', 'circularPulse'))
+        self.assertEqual(p.loop.integrator, 'rks2')
+        self.assertEqual(list(p.run())[-1].integrator, 'rks2')
+
+    def test_each_difference_names_its_known_issue(self):
+        c, _ = formation()
+        advection, vortex = (configuration(n) for n in (
+            'advection/advection.pin', 'euler/isentropicVortex/isentropicVortex.pin'))
+        wall = schema.BOUNDARIES['eulerWallBC'].model(kind='eulerWallBC', name='w')
+        small = vortex.initial.model_copy(update=dict(
+            expressions=['1 + asinh(1e-9*x)', *vortex.initial.expressions[1:]]))
+        said = [d for q in (c, advection, vortex.model_copy(update=dict(
+            boundaries=[wall], initial=small))) for d in problem._differences(q)]
+        for word, section in (('floors', 26), ('boundary tag', 24), ('max(|ux|, |uy|)', 27),
+                              ('slip wall', 25), ('rks2', 20), ('fastest wave', 16),
+                              ('asinh', 29)):
+            with self.subTest(word):
+                found = [d for d in said if word in d]
+                self.assertTrue(found)
+                self.assertTrue(all(d.endswith(f'(docs/known-issues.md, section {section})')
+                                    for d in found))
+        self.assertTrue(all('section' in d for d in said))
+        with open(os.path.join(deck.REPO, 'docs', 'known-issues.md')) as fh:
+            headings = fh.read()
+        for word, section in (('floors', 26), ('boundary condition', 24), ('dvection', 27),
+                              ('wall', 25), ('integrator', 20), ('CFL timestep', 16),
+                              ('expressions', 29)):
+            self.assertRegex(headings, rf'(?m)^## {section}\. .*{word}')
+        for f in ('asinh', 'acosh', 'atanh'):
+            i = small.model_copy(update=dict(statements=[f'q = {f}(x)'], expressions=['q']))
+            self.assertIn(f, ' '.join(problem._differences(c.model_copy(update=dict(initial=i)))))
+        self.assertNotIn('asinh', ' '.join(problem._differences(vortex)))
+
     def test_the_differences_from_the_solver_are_said(self):
         c, _ = formation()
         said = ' '.join(problem._differences(c))
@@ -229,6 +265,46 @@ class Expressions(unittest.TestCase):
                            ('if(x>1, x, 1/0)', 2), ('sqrt(k)', 3)):
             with self.subTest(text):
                 self.assertAlmostEqual(value(text, k=9.0), want, delta=1e-15 * 64)
+
+    def test_every_function_against_the_solvers_parser(self):
+        """The right-hand column is what the C++ solver's own parser gives, printed
+        by gates/G2/expressions.py (gates/G2/results/expressions.txt)."""
+        for text, want in (
+                ('abs(b)', 0.25), ('acos(b)', 1.318116071652818), ('acosh(c)', 1.762747174039086),
+                ('asin(b)', 0.25268025514207865), ('asinh(b)', 0.24746646154726346),
+                ('atan(b)', 0.24497866312686414), ('atanh(b)', 0.25541281188299536),
+                ('cos(b)', 0.9689124217106447), ('cosh(b)', 1.0314130998795732),
+                ('exp(b)', 1.2840254166877414), ('ln(b)', -1.3862943611198906),
+                ('log(b)', -0.6020599913279624), ('log10(b)', -0.6020599913279624),
+                ('log2(b)', -2.0), ('sign(b)', 1.0), ('sin(b)', 0.24740395925452294),
+                ('sinh(b)', 0.2526123168081683), ('sqrt(b)', 0.5), ('tan(b)', 0.25534192122103627),
+                ('tanh(b)', 0.24491866240370913), ('sign(-b)', -1.0), ('sign(0)', 0.0),
+                ('abs(-b)', 0.25), ('min(b, c, a)', 0.25), ('min(c, b, a)', 0.25),
+                ('min(c, a, b)', 0.25), ('max(c, a, b)', 3.0), ('max(a, c, b)', 3.0),
+                ('max(b, a, c)', 3.0), ('if(1, a, c)', 1.5), ('if(b, a, c)', 3.0)):
+            with self.subTest(text):
+                self.assertAlmostEqual(value(text, a=1.5, b=0.25, c=3.0), want, delta=1e-15 * 4)
+        rows = {'if', 'min', 'max', *expressions._UNARY}
+        self.assertEqual(len(rows), 23)     # a new function needs a row above
+
+    def test_a_nan_may_not_become_a_number(self):
+        for text in ('max(0, sqrt(1 - x))', 'max(sqrt(1 - x), 0) > 1', 'min(1, sqrt(-1)) < 2',
+                     'if(min(0.5, sqrt(1 - x)) < 0.75, 1, 2)', 'sign(sqrt(1 - x)) > 0'):
+            with self.subTest(text), self.assertRaisesRegex(expressions.ExpressionError, 'NaN goes'):
+                value(text)
+        # read alike by both codes, and the way to guard a root
+        for text, want in (('if(x > 1, 3, sqrt(1 - x))', 3), ('sqrt(1 - x) > 0.5', 0),
+                           ('sqrt(-1) != 1', 1), ('if(sqrt(1 - x), 5, 7)', 7), ('1/0 > 2', 1),
+                           ('max(1/0, 1) > 2', 1)):
+            with self.subTest(text):
+                self.assertEqual(value(text), want)
+
+    def test_a_statement_may_not_assign_to_a_constant(self):
+        for s in ('k = k + 1', '_pi = 3', '_e = 3'):
+            with self.subTest(s), self.assertRaisesRegex(expressions.ExpressionError,
+                                                         'assigns to the constant'):
+                expressions.evaluate(schema.Initial(constants={'k': 1.0}, statements=[s],
+                                                    expressions=['x']), np.ones(1), np.ones(1))
 
     def test_statements_run_in_order(self):
         i = schema.Initial(constants={'k': 2.0}, statements=['a = k*x', 'a = a + 1', 'b = a*a'],
