@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 and, later that day, on an L4 (`research.md` §6). Milestone 3 waits for the small actions of `gates/G2.md` §6 |
+| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 and, later that day, on an L4 (`research.md` §6). Gate G2 was accepted by the project owner on 2026-12-25 as reviewed in `gates/G2.md`, with its actions, and Milestone 3 is released: those actions first, then T301 to T306, stopping at Gate G3 |
 | **Created** | 2026-12-23 |
 | **Inputs** | `spec.md` (what and why), `research.md` (the evidence), `.specify/memory/constitution.md` |
 | **Output of this document** | how it will be built, in what order, and what each gate checks. `tasks.md` holds the tasks |

@@ -1,8 +1,11 @@
 # Tasks — specification 001
 
 **Status: Gate G1 was accepted by the project owner on 2026-12-24** on
-`gates/G1-evidence.md`. Milestone 2 is released for implementation. Start at
-T201; stop at Gate G2.
+`gates/G1-evidence.md`. **Gate G2 was accepted by the project owner on
+2026-12-25** as reviewed in `gates/G2.md`, with its actions. Milestone 3 is
+released for implementation. Start with what the two reviews left open ("From
+the review at Gate G1" and "From the review at Gate G2" below), then T301 to
+T306; stop at Gate G3.
 
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
