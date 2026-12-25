@@ -5,6 +5,10 @@
 Lax-Friedrichs flux at the edge Gauss points in which **each equation set
 dissipates with its own fastest wave**, and the inverse mass matrix.
 
+On JAX the operator of a system of several equation sets works on arrays held
+with the component first (component_first.py), which a GPU needs. It is the same
+lines on another kind of array; on NumPy they are the reference for it.
+
 Every exchange between elements is a gather. The forward operator contains no
 scatter, so its result does not depend on the order in which a device adds.
 """
@@ -50,7 +54,14 @@ class Cubature:
         backend.require_float64(u, 'state')
         if u.shape != self.x.shape + (system.neq,):
             raise ValueError(f'state has shape {u.shape}, expected {self.x.shape + (system.neq,)}')
+        if xp is np or len(system.equations) == 1:
+            return self._rhs(u, t, system, xp, xp)
+        from apollo.core import component_first as held
+        return held.give(self._rhs(held.take(u), t, system, held.Namespace(),
+                                   held.Namespace(apart=True)))
 
+    def _rhs(self, u, t, system, xp, for_sources):
+        """The operator, on arrays of the kind that `xp` is the namespace of."""
         # volume: fluxes against basis gradients, sources against the basis
         q = xp.matmul(self.V, u)
         f, g = self._flux(q, system, xp)
@@ -58,7 +69,8 @@ class Cubature:
         r = (xp.matmul(self.Dr.T, self.cub_w * (jrx * f + jry * g))
              + xp.matmul(self.Ds.T, self.cub_w * (jsx * f + jsy * g)))
         if system.sources:
-            total = sum(s.source(q, self.cub_x, self.cub_y, t, xp) for s in system.sources)
+            total = sum(s.source(q, self.cub_x, self.cub_y, t, for_sources)
+                        for s in system.sources)
             r = r + xp.matmul(self.V.T, self.cub_w * self.J * total)
 
         # surface
