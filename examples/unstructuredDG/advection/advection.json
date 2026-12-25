@@ -10,6 +10,7 @@
  "cfl": 0.3333333333333333,
  "integrator": "ssprk104",
  "safety": 0.9,
+ "positivity": "zhang-shu",
  "equations": [
   {
    "kind": "advectionEqn",

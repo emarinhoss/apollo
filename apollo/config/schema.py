@@ -177,6 +177,7 @@ class Configuration(Model):
     cfl: Annotated[Real, Field(gt=0)]
     integrator: Literal['ssprk104', 'ssprk33', 'rks2'] = 'ssprk104'
     safety: Annotated[Real, Field(gt=0, le=1)] = 0.9    # of the step the bound allows
+    positivity: Literal['zhang-shu', 'none'] = 'zhang-shu'      # core/limiter.py
     equations: List[Equation] = Field(min_length=1)
     boundaries: List[Boundary]
     sources: List[Source] = []

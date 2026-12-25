@@ -187,8 +187,10 @@ def _differences(c):
                'ionMinDensity') if getattr(b, k, None)]
     if floors:
         said.append(f'the floors {", ".join(floors)} are not applied: where the C++ solver would '
-                    'raise a density or pressure to its floor, this core goes on without, and '
-                    'refuses the step once either is negative (docs/known-issues.md, section 26)')
+                    'raise a density or pressure to its floor, this core '
+                    + ('scales the element toward its own mean, counts that, and '
+                       if c.positivity != 'none' else 'goes on without, and ')
+                    + 'refuses the step once either is negative (docs/known-issues.md, section 26)')
     if len({b.name for b in c.boundaries}) > 1:
         said.append('each boundary tag gets its own condition; the C++ solver, with PETSc 3.19, '
                     'puts the first on every edge (docs/known-issues.md, section 24)')
@@ -225,5 +227,6 @@ def build(c, folder, xp_name='jax'):
     times = tuple(c.start + (c.end - c.start) * i / c.frames for i in range(c.frames)) + (c.end,)
     if not all(a < b for a, b in zip(times, times[1:])):
         raise ValueError(f'{c.frames} output times between {c.start!r} and {c.end!r} coincide')
-    loop = driver.TimeLoop(times=times, integrator=c.integrator, cfl=c.cfl, safety=c.safety)
+    loop = driver.TimeLoop(times=times, integrator=c.integrator, cfl=c.cfl, safety=c.safety,
+                           positivity=c.positivity)
     return Problem(c, m, disc, s, u0, loop, _differences(c))

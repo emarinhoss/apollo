@@ -75,6 +75,7 @@ class Order(unittest.TestCase):
             print(f'{name} P{order}', *rows, sep='\n    ')
         self.assertEqual([r.triangles // rows[0].triangles for r in rows], [1, 4, 16])
         self.assertGreaterEqual(rows[-1].order, order + 0.75)
+        self.assertEqual({r.limited for r in rows}, {0})        # smooth: nothing for it to do
 
     def test_vortex_p1(self):
         self.check('vortex', 1)

@@ -196,9 +196,9 @@ class Refusals(unittest.TestCase):
 
     def test_the_time_loop_is_the_one_asked_for(self):
         c = configuration('maxwell/circularPulse/circularPulse.pin').model_copy(
-            update=dict(mesh='grid.msh', integrator='rks2', end=0.01, frames=1))
+            update=dict(mesh='grid.msh', integrator='rks2', positivity='none', end=0.01, frames=1))
         p = problem.build(c, os.path.join(ROOT, 'maxwell', 'circularPulse'))
-        self.assertEqual(p.loop.integrator, 'rks2')
+        self.assertEqual((p.loop.integrator, p.loop.positivity), ('rks2', 'none'))
         self.assertEqual(list(p.run())[-1].integrator, 'rks2')
 
     def test_each_difference_names_its_known_issue(self):
@@ -210,6 +210,9 @@ class Refusals(unittest.TestCase):
             expressions=['1 + asinh(1e-9*x)', *vortex.initial.expressions[1:]]))
         said = [d for q in (c, advection, vortex.model_copy(update=dict(
             boundaries=[wall], initial=small))) for d in problem._differences(q)]
+        self.assertTrue(any('scales the element' in d and 'counts that' in d for d in said))
+        off = ' '.join(problem._differences(c.model_copy(update=dict(positivity='none'))))
+        self.assertIn('goes on without', off)
         for word, section in (('floors', 26), ('boundary tag', 24), ('max(|ux|, |uy|)', 27),
                               ('slip wall', 25), ('rks2', 20), ('fastest wave', 16),
                               ('asinh', 29)):

@@ -10,6 +10,7 @@
  "cfl": 0.16666666666666666,
  "integrator": "ssprk104",
  "safety": 0.9,
+ "positivity": "zhang-shu",
  "equations": [
   {
    "kind": "phMaxwellEqn",

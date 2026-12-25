@@ -20,6 +20,7 @@ import math
 import os
 import time
 
+import jax
 import numpy as np
 
 from apollo.core import backend, driver, timestep
@@ -88,19 +89,19 @@ def estimate(problem, probe_seconds=1.0):
     dt = (loop.times[1] - t0) / counts[0]
 
     start = time.perf_counter()
-    compiled = driver._compiled(loop.integrator, counts[0]).lower(
+    compiled = driver.frame_loop(p.system, loop, counts[0]).lower(
         p.disc, p.system, u, t0, dt, dt).compile()
     compile_seconds = time.perf_counter() - start
 
     # the compiler's time apart, a step costs the same in a scan of any length
     n = 2
     while True:
-        advance = driver._compiled(loop.integrator, n)
-        advance(p.disc, p.system, u, t0, dt, dt).block_until_ready()
+        advance = driver.frame_loop(p.system, loop, n)
+        jax.block_until_ready(advance(p.disc, p.system, u, t0, dt, dt))
         times = []
         for _ in range(2):
             start = time.perf_counter()
-            advance(p.disc, p.system, u, t0, dt, dt).block_until_ready()
+            jax.block_until_ready(advance(p.disc, p.system, u, t0, dt, dt))
             times.append(time.perf_counter() - start)
         if min(times) >= probe_seconds / 2 or n >= sum(counts):
             break

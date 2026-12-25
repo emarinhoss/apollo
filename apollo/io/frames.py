@@ -102,7 +102,8 @@ def resume(path, disc, system, loop, configuration):
         refuse('it is the last frame: the run is finished')
     cfl = timestep.default_cfl(disc.order) if loop.cfl is None else loop.cfl
     for name, wanted in (('integrator', loop.integrator), ('cfl', cfl),
-                         ('safety', loop.safety), ('fixed_dt', loop.fixed_dt)):
+                         ('safety', loop.safety), ('fixed_dt', loop.fixed_dt),
+                         ('positivity', loop.positivity)):
         if getattr(f, name) != wanted:
             refuse(f'it was run with {name} = {getattr(f, name)!r}, not {wanted!r}')
     # the first that run yields is the stored frame itself

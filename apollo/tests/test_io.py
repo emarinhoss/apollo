@@ -257,6 +257,7 @@ class Restart(Base):
                 ('finished', self.disc, {'times': times[:2]}, CONFIG),
                 ('integrator', self.disc, {'integrator': 'ssprk33'}, CONFIG),
                 ('cfl', self.disc, {'cfl': 0.2}, CONFIG),
+                ('positivity', self.disc, {'positivity': 'none'}, CONFIG),
                 ('safety', self.disc, {'safety': 0.5}, CONFIG),
                 ('fixed_dt', self.disc, {'fixed_dt': 0.001}, CONFIG)):
             with self.subTest(why), self.assertRaisesRegex(frames.RestartError, why):

@@ -57,6 +57,7 @@ class Row(NamedTuple):
     steps: int
     error: float
     order: float     # against the row before; NaN in the first
+    limited: int     # how often the limiter scaled an element
 
 
 def l2_error(disc, u, want):
@@ -83,7 +84,7 @@ def study(name, order, levels=LEVELS, change=None):
         k = len(m.area)
         seen = (np.log(rows[-1].error / error) / np.log(np.sqrt(k / rows[-1].triangles))
                 if rows else np.nan)
-        rows.append(Row(k, last.steps, error, float(seen)))
+        rows.append(Row(k, last.steps, error, float(seen), last.limited))
         raw = refine(raw)
     return rows
 

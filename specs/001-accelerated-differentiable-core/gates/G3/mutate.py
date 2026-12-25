@@ -18,6 +18,8 @@ import sys
 import time
 
 EXPR, PROBLEM, DECK = (f'apollo/config/{n}.py' for n in ('expressions', 'problem', 'deck'))
+LIMITER, HELD, DG, FRAMES = ('apollo/core/limiter.py', 'apollo/core/component_first.py',
+                             'apollo/core/dg.py', 'apollo/io/frames.py')
 RUNS, DRIVER, MESH, BACKEND = 'apollo/tools/runs.py', 'apollo/core/driver.py', 'apollo/core/mesh.py', \
     'apollo/core/backend.py'
 
@@ -77,6 +79,53 @@ DEFECTS = [
      'dataclasses.replace(actual, after_estimate=True)', 'actual', ['test_runs']),
     ('T301: a resumed run forgets what its first frames took', RUNS,
      "r.status.get('frame_seconds', [])[:first + 1]", '[]', ['test_runs']),
+    # --- T303 --------------------------------------------------------------------------------
+    ('T303: the limiter is disabled', LIMITER, "return name != 'none' and bool(fluids(system))",
+     'return False', ['test_limiter']),
+    ('T303: it does not act in the stages, only at the end of a step', DRIVER,
+     'w, n = limiter.limit(disc, system, w)', 'n = 0', ['test_limiter']),
+    ('T303: it does not act at the end of a step, only in the stages', DRIVER,
+     'v, n = limiter.limit(disc, system, step(f, v, t, h))', 'v, n = step(f, v, t, h), 0',
+     ['test_limiter']),
+    ('T303: the stages are not counted', DRIVER, 'total + n + sum(counts)', 'total + n',
+     ['test_limiter']),
+    ('T303: the pressure is not looked at', LIMITER,
+     'second = _factor(least, p, sound, xp)', 'second = ones', ['test_limiter']),
+    ('T303: the density is not looked at', LIMITER,
+     'first = _factor(least, rho, sound, xp)', 'first = ones', ['test_limiter']),
+    ('T303: above P1 only the nodes are looked at', LIMITER,
+     'points = q if disc.order == 1 else', 'points = q if True else', ['test_limiter']),
+    ('T303: the mean is that of the nodes, not of the element', LIMITER,
+     'weight = (disc.cub_w * disc.V).sum(axis=0) / disc.cub_w.sum()',
+     'weight = xp.ones(u.shape[1]) / u.shape[1]', ['test_limiter']),
+    ('T303: an element without a sound mean is scaled too', LIMITER,
+     'low = sound & (least', 'low = (least', ['test_limiter']),
+    ('T303: a fluid that is not the first is scaled in the wrong place', LIMITER,
+     'factors += [ones] * (s.start - at) +', 'factors +=', ['test_limiter']),
+    ('T303: a scaled element is scaled again on its own round-off', LIMITER,
+     '(1 - 1.01 * FRACTION)', '(1 - FRACTION)', ['test_limiter']),
+    ('T303: a refused run does not say where', DRIVER, "else ': ' + _where(", "else '' and _where(",
+     ['test_limiter']),
+    ('T303: resume does not look at the positivity', FRAMES,
+     "\n                         ('positivity', loop.positivity)", '', ['test_io']),
+    ('T303: the positivity of a configuration is not passed on', PROBLEM,
+     'positivity=c.positivity', "positivity='zhang-shu'", ['test_problem']),
+    # --- T306 --------------------------------------------------------------------------------
+    ('T306: a component is read from the other end', HELD,
+     'else self._first[key[1]]', 'else self._first[-1 - key[1]]', ['test_component_first']),
+    ('T306: what depends on the component is taken for one number', HELD,
+     'if shape[-1] == 1 and len(shape) <= self.ndim:', 'if len(shape) <= self.ndim:',
+     ['test_component_first']),
+    ('T306: a difference is taken the wrong way round', HELD,
+     'done = self._with(other, lambda a, b: op(b, a))', 'done = self._with(other, op)',
+     ['test_component_first']),
+    ('T306: the product is not with the transpose', HELD, 'jnp.matmul(a.first, m.T)',
+     'jnp.matmul(a.first, m.reshape(m.T.shape))', ['test_component_first']),
+    ('T306: a stack kept apart loses its last part', HELD,
+     'Held(parts=list(arrays))', 'Held(parts=list(arrays[:-1]) + [0 * arrays[-1]])',
+     ['test_component_first']),
+    ('T306: a single equation set is held so too', DG,
+     'if xp is np or len(system.equations) == 1:', 'if xp is np:', ['test_component_first']),
 ]
 
 

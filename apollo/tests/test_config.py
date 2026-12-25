@@ -132,8 +132,8 @@ class Shipped(unittest.TestCase):
         has the defaults."""
         c = formation().configuration
         optional = {n for n, f in schema.Configuration.model_fields.items() if not f.is_required()}
-        self.assertEqual(optional, {'version', 'integrator', 'safety', 'sources', 'limiters',
-                                    'integrals'})
+        self.assertEqual(optional, {'version', 'integrator', 'safety', 'positivity', 'sources',
+                                    'limiters', 'integrals'})
         wall = schema.BOUNDARIES['eulerWallBC'].model(kind='eulerWallBC', name='w')
 
         def block(table, kind):
@@ -153,7 +153,7 @@ class Shipped(unittest.TestCase):
                 self.assertIn(k, values, kind)
             return model(**values)
         filled = c.model_copy(update=dict(
-            integrator='rks2', safety=0.5, boundaries=[wall, *(
+            integrator='rks2', safety=0.5, positivity='none', boundaries=[wall, *(
                 block(schema.BOUNDARIES, k) for k in schema.BOUNDARIES)],
             **{part: [block(table, k) for k in table] for part, table in (
                 ('equations', schema.EQUATIONS), ('sources', schema.SOURCES),

@@ -8,7 +8,8 @@ and rounded down so that whole steps end exactly on the frame. The bound is
 evaluated again at the end. If the state outran it, or is not finite, the frame
 is refused: it is done again from its start with a smaller step, and the refusal
 is counted in the frame it finally produces. After `max_refusals` the run stops
-with a RunFailure that says where. Nothing is clamped.
+with a RunFailure that says at what time and in which element. Nothing is
+clamped. Where `positivity` acts (limiter.py), the frame counts how often.
 
 The step sequence is a constant of the compiled function, so the gradient of a
 run is that of the discrete scheme with its steps held fixed.
@@ -20,7 +21,7 @@ import math
 
 import numpy as np
 
-from apollo.core import backend, integrate, timestep
+from apollo.core import backend, integrate, limiter, timestep
 
 
 class RunFailure(RuntimeError):
@@ -35,6 +36,7 @@ class TimeLoop:
     safety: float = 0.9
     fixed_dt: float = None               # overrides the bound; see `run`
     max_refusals: int = 5
+    positivity: str = limiter.DEFAULT    # 'none': an element that goes negative stops the run
 
 
 @dataclasses.dataclass(frozen=True)
@@ -53,6 +55,95 @@ class Frame:
     cfl: float
     safety: float
     fixed_dt: float
+    positivity: str
+    limited: int         # how often an element was scaled in this frame: a fluid in an
+                         # element counts once for each stage and each end of a step
+
+
+@functools.cache
+def _limited(integrator, steps):
+    """As `_compiled`, but -> (u, how many times an element was scaled), with the
+    limiter on every state the right-hand side is given and on every step's end."""
+    import jax
+    step = integrate.get(integrator)
+
+    def advance(disc, system, u, t0, dt, last_dt):
+        def one(carry, t, h):
+            v, total = carry
+            counts = []                 # filled while `step` is traced: it calls f in sequence
+
+            def f(w, s):
+                w, n = limiter.limit(disc, system, w)
+                counts.append(n)
+                return disc.rhs(w, s, system)
+            v, n = limiter.limit(disc, system, step(f, v, t, h))
+            return v, total + n + sum(counts)
+
+        def body(carry, i):
+            return one(carry, t0 + i * dt, dt), None
+        carry, _ = jax.lax.scan(body, (u, jax.numpy.zeros((), int)), jax.numpy.arange(steps - 1))
+        return one(carry, t0 + (steps - 1) * dt, last_dt)
+    return jax.jit(advance)
+
+
+def frame_loop(system, loop, steps):
+    """The compiled loop that `run` uses for a frame of `steps` steps."""
+    return (_limited if limiter.acts(system, loop.positivity) else _compiled)(
+        loop.integrator, steps)
+
+
+@functools.cache
+def _last_sound(integrator, limited):
+    """(disc, system, u, t0, dt, steps, cfl) -> (steps taken, the state after them):
+    as many as leave a state with a timestep bound."""
+    import jax
+    jnp = jax.numpy
+    one = (_limited if limited else _compiled)(integrator, 1)
+
+    def search(disc, system, u, t0, dt, steps, cfl):
+        def after(u, i):
+            new = one(disc, system, u, t0 + i * dt, dt, dt)
+            return new[0] if limited else new
+
+        def sound(u, i):
+            return jnp.isfinite(u).all() & (timestep.bound(disc, u, t0 + i * dt, system, cfl) > 0)
+
+        def more(carry):
+            return (carry[0] < steps) & carry[2]
+
+        def body(carry):
+            i, u, _ = carry
+            new = after(u, i)
+            good = sound(new, i + 1)
+            return i + good, jnp.where(good, new, u), good
+        return jax.lax.while_loop(more, body, (jnp.zeros((), int), u, jnp.ones((), bool)))[:2]
+    return jax.jit(search)
+
+
+def _where(disc, system, loop, u, t0, dt, steps, cfl):
+    """Where and when a frame went wrong: it is walked again step by step, and the
+    first step that leaves no admissible state again stage by stage."""
+    import jax
+    acts = limiter.acts(system, loop.positivity)
+    n, good = _last_sound(loop.integrator, acts)(disc, system, u, t0, dt, steps, cfl)
+    n = int(n)
+    if n >= steps:
+        return 'walked again step by step, it did not go wrong'
+    t, stages, found = t0 + n * dt, [], []
+    rhs = jax.jit(type(disc).rhs)
+
+    def look(w, s, what):
+        w = limiter.limit(disc, system, w)[0] if acts else w
+        why = None if found else limiter.inadmissible(disc, system, w)
+        if why:
+            found.append(f'{what} of step {n + 1} of {steps}, t = {float(s):.9g}: {why}')
+        return w
+
+    def f(w, s):
+        stages.append(s)
+        return rhs(disc, look(w, s, f'stage {len(stages)}'), s, system)
+    look(integrate.get(loop.integrator)(f, good, t, dt), t + dt, 'the end')
+    return found[0] if found else f'step {n + 1} of {steps} leaves no timestep bound'
 
 
 @functools.cache
@@ -79,6 +170,12 @@ def _bound():
     return jax.jit(timestep.bound)
 
 
+@functools.cache
+def _positive():
+    import jax
+    return jax.jit(limiter.limit)
+
+
 def _fixed_steps(t0, t1, dt):
     """(number, size of the last) for steps of dt that end on the frame. A
     remainder below 1e-9 dt, or the round-off of the times themselves, is not a
@@ -98,6 +195,8 @@ def _check(disc, u, loop):
         raise ValueError(f'the driver needs a jax discretization, got {disc.xp_name!r}')
     backend.require_float64(u, 'state')
     integrate.get(loop.integrator)
+    if loop.positivity not in limiter.NAMES:
+        raise ValueError(f'unknown positivity {loop.positivity!r}: use one of {list(limiter.NAMES)}')
     t = np.asarray(loop.times, dtype=np.float64)
     if len(t) < 2 or not np.isfinite(t).all() or not np.all(np.diff(t) > 0):
         raise ValueError('times must hold a start and at least one later time, finite and '
@@ -126,6 +225,8 @@ def run(disc, system, u0, loop, first=0):
     cfl = timestep.default_cfl(disc.order) if loop.cfl is None else loop.cfl
 
     def limit(u, t):
+        if limiter.acts(system, loop.positivity):       # as the right-hand side will see it
+            u = _positive()(disc, system, u)[0]
         return float(_bound()(disc, u, t, system, cfl))
 
     def finite(u):
@@ -133,15 +234,15 @@ def run(disc, system, u0, loop, first=0):
 
     def frame(**k):
         return Frame(integrator=loop.integrator, cfl=cfl, safety=loop.safety,
-                     fixed_dt=loop.fixed_dt, **k)
+                     fixed_dt=loop.fixed_dt, positivity=loop.positivity, **k)
 
     u, times = jnp.asarray(u0), [float(t) for t in loop.times]
     allowed = limit(u, times[first])
     if not (finite(u) and allowed > 0):
         raise RunFailure(f'the state at the start, t = {times[first]:g}, is not admissible: '
-                         f'timestep bound {allowed}')
+                         f'timestep bound {allowed}; {limiter.inadmissible(disc, system, u) or "nothing is negative"}')
     yield frame(u=u, t=times[first], index=first, steps=0, dt=0.0, last_dt=0.0, refusals=0,
-                bound=allowed, within_bound=True)
+                bound=allowed, within_bound=True, limited=0)
 
     for index, (t0, t1) in enumerate(zip(times[first:], times[first + 1:]), first + 1):
         target, refusals = loop.safety * allowed, 0
@@ -152,7 +253,9 @@ def run(disc, system, u0, loop, first=0):
             else:
                 steps, last = _fixed_steps(t0, t1, loop.fixed_dt)
                 dt = last if steps == 1 else loop.fixed_dt
-            new = _compiled(loop.integrator, steps)(disc, system, u, t0, dt, last)
+            new, limited = frame_loop(system, loop, steps)(disc, system, u, t0, dt, last), 0
+            if isinstance(new, tuple):
+                new, limited = new[0], int(new[1])
             after = limit(new, t1)
             sound = finite(new) and after > 0
             within = sound and dt <= min(allowed, after) * (1 + 1e-12)
@@ -163,8 +266,10 @@ def run(disc, system, u0, loop, first=0):
                    else f'the state is not finite or not admissible after steps of {dt:g}')
             if loop.fixed_dt is not None or refusals > loop.max_refusals:
                 raise RunFailure(f'frame {index}, t = {t0:g} to {t1:g}, refused '
-                                 f'{refusals} time(s); the last time {why}')
+                                 f'{refusals} time(s); the last time {why}'
+                                 + ('' if sound else ': ' + _where(
+                                     disc, system, loop, u, t0, dt, steps, cfl)))
             target = min(loop.safety * after, dt / 1.1) if sound else dt / 2
         u, allowed = new, after
         yield frame(u=u, t=t1, index=index, steps=steps, dt=dt, last_dt=last,
-                    refusals=refusals, bound=allowed, within_bound=within)
+                    refusals=refusals, bound=allowed, within_bound=within, limited=limited)

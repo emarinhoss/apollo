@@ -5,8 +5,9 @@ A source is an input deck (.pin, .inp) or a configuration (.json); its mesh is
 looked for beside it, or in `meshes`. A run is a folder that holds everything
 needed to go on with it: configuration.json, the mesh, estimate.json, one
 frame_NNNN.npz (and .vtu) per output time, and run.json, how it went: among
-other things the seconds each frame took, its file included, and the device's
-own peak of memory beside the estimate's.
+other things the seconds each frame took, its file included, how many times an
+element was scaled to keep a density or pressure positive (`limited`), and the
+device's own peak of memory beside the estimate's.
 
 `device`, 'cpu' or 'gpu', is a request: without that device there is no run.
 Left out, JAX's default device is used, and every output names it.
@@ -326,6 +327,7 @@ def _go_on(p, frames, folder, vtu, status, start):
             steps, refusals, last = steps + f.steps, refusals + f.refusals, f
             now = time.perf_counter()
             status.setdefault('frame_seconds', []).append(now - began)
+            status['limited'] = status.get('limited', 0) + f.limited
             _write_json(path, status)
             began = now
     except driver.RunFailure as e:
@@ -450,7 +452,8 @@ def _resume(r, budget_seconds):
     start = time.perf_counter()
     status = {k: v for k, v in r.status.items() if k not in ('reason', 'actual', 'score')}
     status.update(status='running', resumed=r.status['resumed'] + [first],
-                  frame_seconds=r.status.get('frame_seconds', [])[:first + 1])
+                  frame_seconds=r.status.get('frame_seconds', [])[:first + 1],
+                  limited=sum(r.frame(i).limited for i in r.indices))
     _write_json(os.path.join(r.folder, 'run.json'), status)
     done, actual, _ = _go_on(p, rest, r.folder, status['vtu'], status, start)
     # what the interrupted part took is not known, so nothing is scored
@@ -518,7 +521,8 @@ def diagnose(folder):
     for index in r.indices:
         f = r.frame(index)
         entry = {'index': index, 'time': f.t, 'steps': f.steps, 'dt': f.dt,
-                 'refusals': f.refusals, 'bound': f.bound, 'components': {}, 'fluids': {}}
+                 'refusals': f.refusals, 'bound': f.bound, 'limited': f.limited,
+                 'components': {}, 'fluids': {}}
         for i, n in enumerate(names):
             v = f.u[..., i]
             at = np.unravel_index(np.abs(v).argmax(), v.shape)
