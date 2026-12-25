@@ -18,6 +18,7 @@ It clones the branch at the commit, and beside it the core as Gate G2 left it
                       --window output intervals
     cfl        T305   the search for that cfl, over the first tenth of a period
     run        T305   the timed run at the deck's cfl, 21 output intervals
+    edge       T304   the plasma edge of known-issues 22 without the limiter, to its refusal
     larger     T305   the same at the largest cfl that keeps the answer, found by `cfl`
 
 Every part writes into OUT/<part>/ and is packed as OUT/<part>.tar.gz as soon as
@@ -40,7 +41,7 @@ BEFORE = '607d97a'
 SPEC = os.path.join('specs', '001-accelerated-differentiable-core', 'evidence')
 DECKS = {'formation': 'examples/unstructuredDG/multifluid/rmf_frc/phase3/03-formation/formation.pin',
          'pulse': 'examples/unstructuredDG/maxwell/circularPulse/circularPulse.pin'}
-PARTS = ('estimate', 'pieces', 'devices', 'short', 'solver', 'cfl', 'run', 'larger')
+PARTS = ('estimate', 'pieces', 'devices', 'short', 'solver', 'edge', 'cfl', 'run', 'larger')
 
 
 def say(*words):
@@ -142,6 +143,18 @@ class Job:
             if '"refused": "run_failed"' not in str(e):
                 raise
             say('the run was refused:', e)
+
+    def edge(self, to):
+        edge = os.path.join(self.new, SPEC, 'edge', 'edge.py')
+        call([sys.executable, edge, 'deck', to], self.new, os.path.join(to, 'log'))
+        try:
+            call([sys.executable, edge, 'core', to, 'unlimited', '--positivity', 'none', '--device',
+                  self.device], self.new, os.path.join(to, 'log'))
+        except RuntimeError as e:       # it is expected to be refused; the table has the reason
+            say(e)
+        call([sys.executable, edge, 'table', to, 'unlimited', '--out', os.path.join(to, 'unlimited.json')],
+             self.new, os.path.join(to, 'log'))
+        shutil.rmtree(os.path.join(to, 'unlimited'))
 
     def cfl(self, to):
         call([sys.executable, os.path.join(self.new, SPEC, 'formation', 'largest_cfl.py'), '--window',
