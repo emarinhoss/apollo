@@ -176,7 +176,18 @@ def formation():
             *table(('core run', 'frame', 'of the tolerance', 'in', 'within', 'scalings'), rows), '',
             'One right-hand side of the core at each of the solver\'s frames, against the solver\'s, '
             'over the size of its terms (bound 1e-13): largest '
-            f'{max(max(r["numpy"], r["jax"]) for r in rhs):.1e}.', '', *timings()]
+            f'{max(max(r["numpy"], r["jax"]) for r in rhs):.1e}.', '', *largest_cfl(), *timings()]
+
+
+def largest_cfl():
+    out = []
+    for name, d in every('T305/cfl-*.json'):
+        rows = [(f'{r["cfl"]:.4g}', r.get('steps', ''), f'{r["worst_share"]:.3f}' if 'worst_share' in r else '',
+                 r.get('worst', ''), 'yes' if r.get('same') else 'NO', r.get('refused', '')) for r in d['rows']]
+        out += [f'The first tenth of a period at larger steps ({name}), against itself at the deck\'s cfl, '
+                f'the tolerance being that of frame 1. Largest cfl with the same answer: {d["largest"]:.4g}.', '',
+                *table(('cfl', 'steps', 'of the tolerance', 'in', 'the same', 'refused'), rows), '']
+    return out
 
 
 def to_the_end(seconds, times):
