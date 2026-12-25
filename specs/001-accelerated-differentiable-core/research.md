@@ -631,11 +631,12 @@ right-hand side as the core has it, in ms:
 - **Where the time is inside the operator moved with the JAX.** Alone, the
   sources as the core has them cost 3.03 ms with 0.11.1 and 0.69 with 0.12.2,
   and the numerical flux with the lift 2.01 and 1.22, while the whole
-  operator went from 5.03 to 5.80. "The eight sources are 3.0 of the 5.3 ms"
-  is a statement about JAX 0.11.1. The four steps of the formation deck keep
-  their order across the two; for the pulse deck the component first with
-  the products by columns went from 4.67 ms a step to 2.78, from 2.4 times
-  the core's step to 1.28, and the core's own from 1.95 to 2.17.
+  operator went from 5.03 to 5.80. That the eight sources "cost 3.0 of the
+  5.3 ms", as it says above, is a statement about JAX 0.11.1. The four
+  steps of the formation deck keep their order across the two; for the
+  pulse deck the component first with the products by columns went from
+  4.67 ms a step to 2.78, from 2.4 times the core's step to 1.28, and the
+  core's own from 1.95 to 2.17.
 - **Not established.** The spread between two runs on this machine: with one
   JAX the two machines agree within 6%, and the same form was not timed
   twice with the other. Which change between 0.11.1 and 0.12.2 does it. A
