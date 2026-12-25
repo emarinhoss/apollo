@@ -23,7 +23,7 @@ import numpy as np
 
 from apollo.core import dg, driver
 from apollo.tests import test_limiter as gas
-from apollo.verify import folders, independence
+from apollo.verify import independence, parity
 from apollo.verify.oracle import REPO
 
 SPEC = 'specs/001-accelerated-differentiable-core'
@@ -79,10 +79,10 @@ def two_forms():
     u, t = independence.members(p, 2)[1], 1e-7
     held = np.asarray(jax.jit(dg.Cubature.rhs)(p.disc, u, t, p.system))
     plain = np.asarray(jax.jit(lambda d, v: d._rhs(v, t, p.system, jax.numpy, jax.numpy))(p.disc, u))
-    size, over = np.abs(plain).max(axis=(0, 1)), np.abs(held - plain).max(axis=(0, 1))
+    size, over = parity.term_size(p.disc, u, t, p.system), np.abs(held - plain).max(axis=(0, 1))
     return ['## T306 — the operator with the component first', '',
             'One right-hand side of the formation deck against the same lines on plain arrays, '
-            f'computed here: within 1e-14 of every component: {bool((over <= 1e-14 * size).all())}.']
+            f'computed here: within 1e-15 of the size of its terms: {bool((over <= 1e-15 * size).all())}.']
 
 
 def steps():
