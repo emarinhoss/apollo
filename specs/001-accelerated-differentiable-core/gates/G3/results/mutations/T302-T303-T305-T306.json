@@ -270,7 +270,7 @@
    "FAIL: test_one_thread_and_every_thread (apollo.tests.test_independence.Threads.test_one_thread_and_every_thread)"
   ],
   "says": "AssertionError: 2 != 1",
-  "seconds": 230
+  "seconds": 218
  },
  "T302: a batch is measured against itself": {
   "file": "apollo/verify/independence.py",
@@ -283,7 +283,7 @@
    "FAIL: test_a_term_that_depends_on_the_batch_is_seen (apollo.tests.test_independence.Batch.test_a_term_that_depends_on_the_batch_is_seen) [leaking]"
   ],
   "says": "AssertionError: AssertionError not raised",
-  "seconds": 151
+  "seconds": 225
  },
  "T302: a component is measured against its own round-off": {
   "file": "apollo/verify/independence.py",
@@ -296,7 +296,7 @@
    "FAIL: test_what_a_difference_is_measured_against (apollo.tests.test_independence.Sizes.test_what_a_difference_is_measured_against)"
   ],
   "says": "AssertionError: ",
-  "seconds": 1
+  "seconds": 2
  },
  "T305: frames of another deck are compared": {
   "file": "apollo/verify/formation.py",
@@ -309,7 +309,7 @@
    "FAIL: test_a_run_of_another_deck_is_refused (apollo.tests.test_formation.Comparison.test_a_run_of_another_deck_is_refused) [another problem: sources\\[7\\].B_rmf differ]"
   ],
   "says": "AssertionError: Incomparable not raised",
-  "seconds": 4
+  "seconds": 6
  },
  "T305: frames on another mesh are compared": {
   "file": "apollo/verify/formation.py",
@@ -322,7 +322,7 @@
    "FAIL: test_a_run_of_another_deck_is_refused (apollo.tests.test_formation.Comparison.test_a_run_of_another_deck_is_refused) [on another mesh]"
   ],
   "says": "AssertionError: Incomparable not raised",
-  "seconds": 4
+  "seconds": 8
  },
  "T305: a window for another deck or step is used": {
   "file": "apollo/verify/formation.py",
@@ -334,8 +334,8 @@
   "failing": [
    "FAIL: test_solver_frames_of_another_deck_are_refused (apollo.tests.test_formation.Comparison.test_solver_frames_of_another_deck_are_refused) [is of another deck]"
   ],
-  "says": "AssertionError: \"is of another deck\" does not match \"/tmp/tmpy8eqmzb3/core is a run of another problem: sources[7].B_rmf differ\"",
-  "seconds": 4
+  "says": "AssertionError: \"is of another deck\" does not match \"/tmp/tmp585fxlvl/core is a run of another problem: sources[7].B_rmf differ\"",
+  "seconds": 6
  },
  "T305: another frame than the window was made from is used": {
   "file": "apollo/verify/formation.py",
@@ -348,7 +348,7 @@
    "FAIL: test_solver_frames_of_another_deck_are_refused (apollo.tests.test_formation.Comparison.test_solver_frames_of_another_deck_are_refused) [not the frame the window was made from]"
   ],
   "says": "AssertionError: Incomparable not raised",
-  "seconds": 4
+  "seconds": 7
  },
  "T305: frames at other times are compared": {
   "file": "apollo/verify/formation.py",
@@ -361,7 +361,7 @@
    "FAIL: test_a_run_of_another_deck_is_refused (apollo.tests.test_formation.Comparison.test_a_run_of_another_deck_is_refused) [is at t =]"
   ],
   "says": "AssertionError: Incomparable not raised",
-  "seconds": 4
+  "seconds": 6
  },
  "T305: the window goes on below a floor": {
   "file": "apollo/verify/formation.py",
@@ -374,7 +374,7 @@
    "FAIL: test_what_a_window_cannot_be_made_of (apollo.tests.test_formation.Comparison.test_what_a_window_cannot_be_made_of)"
   ],
   "says": "AssertionError: Incomparable not raised",
-  "seconds": 5
+  "seconds": 8
  },
  "T305: a difference above the tolerance is within": {
   "file": "apollo/verify/formation.py",
@@ -387,6 +387,6 @@
    "FAIL: test_a_component_the_solver_has_exactly (apollo.tests.test_formation.Comparison.test_a_component_the_solver_has_exactly)"
   ],
   "says": "AssertionError: Tuples differ: (True, 'maxwell.By', inf) != (False, 'maxwell.By', inf)",
-  "seconds": 3
+  "seconds": 6
  }
 }
