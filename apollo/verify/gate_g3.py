@@ -99,7 +99,17 @@ def steps():
                                  f'{mine[0]["memory_bytes"] / 1e6:.0f}'))
         out += ['', f'Seconds per step on {rows[0]["device"]} ({card}), `python3 -m apollo estimate`:', '',
                 *table(('deck', 'core', 'commit', 's per step, each time', 'memory of the loop, MB'), body)]
-    return out
+    return out + forms()
+
+
+def forms():
+    rows = []
+    for name, d in every('T306/steps-*.json'):
+        for deck, said in d['decks'].items():
+            rows += [(name, d['provenance']['repo_commit'][:7], deck, r['form'], f'{r["ms"]:.1f}')
+                     for r in said['rows'] if r['kind'] == 'step']
+    return ['', 'A step with the operator written in other ways, `evidence/probe/core_pieces.py`:', '',
+            *table(('file', 'core', 'deck', 'form', 'ms per step'), rows)]
 
 
 def short_runs():

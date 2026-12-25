@@ -1,0 +1,324 @@
+{
+ "provenance": {
+  "jax": "0.12.2",
+  "numpy": "2.5.5",
+  "backend": "gpu",
+  "device": "cuda:0",
+  "device_kind": "NVIDIA L4",
+  "x64": true,
+  "python": "3.13.18",
+  "cores": 12,
+  "xla_flags": "",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "nvidia_smi": "NVIDIA L4, 580.82.07, 23034 MiB",
+  "repo_commit": "607d97a26e9f63f9d089a3cf6ef9fc79201d1662",
+  "this_file_sha256": "43b8e1107befce605bd13f3e22f01e4075bdad601b89c2e9399dca398590f7a3",
+  "date_utc": "2026-12-25T23:13:15Z",
+  "command": "/content/apollo/specs/001-accelerated-differentiable-core/evidence/probe/core_pieces.py --root /content/apollo-before --steps-only --decks formation pulse formation-small maxwell-large formation-no-sources --seconds 0.5 --out /content/m3/pieces/steps.json"
+ },
+ "bound": 1e-12,
+ "warm_steps": 20,
+ "decks": {
+  "formation": {
+   "triangles": 11989,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 18,
+   "unknowns": 647406,
+   "integrator": "ssprk104",
+   "components_with_terms": 18,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 3.103253346112968e-16,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.298613487603556e-16,
+    "component first, what the physics makes, sources by component": 1.298613487603556e-16,
+    "component first, throughout": 1.298613487603556e-16,
+    "component first, throughout, sources by component": 1.298613487603556e-16,
+    "component first, throughout, products by columns": 3.103253346112968e-16,
+    "component first, throughout, sources by component, products by columns": 3.103253346112968e-16
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 2.2477377362868606e-12,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.4630321472696122e-12,
+    "component first, what the physics makes, sources by component": 1.4630321472696122e-12,
+    "component first, throughout": 1.4630321472696122e-12,
+    "component first, throughout, sources by component": 1.4630321472696122e-12,
+    "component first, throughout, products by columns": 2.2477377362868606e-12,
+    "component first, throughout, sources by component, products by columns": 2.2477377362868606e-12
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 52.317457499915086,
+     "calls": 12
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 74.64459055558513,
+     "calls": 9
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component",
+     "kind": "step",
+     "ms": 26.939924521724134,
+     "calls": 23
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component, products by columns",
+     "kind": "step",
+     "ms": 35.04217622220393,
+     "calls": 18
+    }
+   ]
+  },
+  "pulse": {
+   "triangles": 4304,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 8,
+   "unknowns": 103296,
+   "integrator": "ssprk104",
+   "components_with_terms": 4,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 7.59528831639366e-17,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 6.838688757247205e-17,
+    "component first, throughout": 6.838688757247205e-17,
+    "component first, throughout, products by columns": 7.59528831639366e-17
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 2.1079393574403996e-14,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.867359322080354e-14,
+    "component first, throughout": 1.867359322080354e-14,
+    "component first, throughout, products by columns": 2.1079393574403996e-14
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 2.1458501292803387,
+     "calls": 263
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 2.124090150381993,
+     "calls": 266
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout",
+     "kind": "step",
+     "ms": 2.4225823304779173,
+     "calls": 233
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, products by columns",
+     "kind": "step",
+     "ms": 2.7790202970263094,
+     "calls": 202
+    }
+   ]
+  },
+  "formation-small": {
+   "triangles": 4304,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 18,
+   "unknowns": 232416,
+   "integrator": "ssprk104",
+   "components_with_terms": 18,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 1.4590683312623961e-16,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.517951455321272e-16,
+    "component first, what the physics makes, sources by component": 1.517951455321272e-16,
+    "component first, throughout": 1.517951455321272e-16,
+    "component first, throughout, sources by component": 1.517951455321272e-16,
+    "component first, throughout, products by columns": 1.4590683312623961e-16,
+    "component first, throughout, sources by component, products by columns": 1.4590683312623961e-16
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 2.10417485305783e-12,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.397555483631519e-12,
+    "component first, what the physics makes, sources by component": 1.397555483631519e-12,
+    "component first, throughout": 1.397555483631519e-12,
+    "component first, throughout, sources by component": 1.397555483631519e-12,
+    "component first, throughout, products by columns": 2.10417485305783e-12,
+    "component first, throughout, sources by component, products by columns": 2.10417485305783e-12
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 16.443066583330317,
+     "calls": 36
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 26.985887545461907,
+     "calls": 22
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component",
+     "kind": "step",
+     "ms": 7.809691733321718,
+     "calls": 75
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component, products by columns",
+     "kind": "step",
+     "ms": 14.82697360002021,
+     "calls": 40
+    }
+   ]
+  },
+  "maxwell-large": {
+   "triangles": 11989,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 8,
+   "unknowns": 287736,
+   "integrator": "ssprk104",
+   "components_with_terms": 4,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 8.823985832363412e-17,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 7.685550396181046e-17,
+    "component first, throughout": 7.685550396181046e-17,
+    "component first, throughout, products by columns": 8.823985832363412e-17
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 3.336895604637245e-14,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 2.9452794945575683e-14,
+    "component first, throughout": 2.9452794945575683e-14,
+    "component first, throughout, products by columns": 3.336895604637245e-14
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 5.282191736848306,
+     "calls": 114
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 4.858905870972399,
+     "calls": 124
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout",
+     "kind": "step",
+     "ms": 6.658464937496926,
+     "calls": 96
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, products by columns",
+     "kind": "step",
+     "ms": 5.894713048064659,
+     "calls": 104
+    }
+   ]
+  },
+  "formation-no-sources": {
+   "triangles": 11989,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 18,
+   "unknowns": 647406,
+   "integrator": "ssprk104",
+   "components_with_terms": 12,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 1.8657828628297195e-16,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.3074990476371597e-16,
+    "component first, throughout": 1.3074990476371597e-16,
+    "component first, throughout, products by columns": 1.8657828628297195e-16
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 1.3390038893849636,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.1100539845243842,
+    "component first, throughout": 1.1100539845243842,
+    "component first, throughout, products by columns": 1.3390038893849636
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 35.17312122221483,
+     "calls": 18
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 60.32970710002701,
+     "calls": 10
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout",
+     "kind": "step",
+     "ms": 21.350726724104504,
+     "calls": 29
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, products by columns",
+     "kind": "step",
+     "ms": 27.354547181857924,
+     "calls": 22
+    }
+   ]
+  }
+ },
+ "finished": true
+}

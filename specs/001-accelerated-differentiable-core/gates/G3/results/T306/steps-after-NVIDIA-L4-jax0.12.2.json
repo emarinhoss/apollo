@@ -1,0 +1,90 @@
+{
+ "provenance": {
+  "jax": "0.12.2",
+  "numpy": "2.5.5",
+  "backend": "gpu",
+  "device": "cuda:0",
+  "device_kind": "NVIDIA L4",
+  "x64": true,
+  "python": "3.13.18",
+  "cores": 12,
+  "xla_flags": "",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "nvidia_smi": "NVIDIA L4, 580.82.07, 23034 MiB",
+  "repo_commit": "6086de48bd90564fe582abd104b81be66ca35a6d",
+  "this_file_sha256": "43b8e1107befce605bd13f3e22f01e4075bdad601b89c2e9399dca398590f7a3",
+  "date_utc": "2026-12-25T23:04:49Z",
+  "command": "/content/apollo/specs/001-accelerated-differentiable-core/evidence/probe/core_pieces.py --root /content/apollo --steps-only --decks formation --seconds 0.5 --out /content/m3/pieces/steps-after.json"
+ },
+ "bound": 1e-12,
+ "warm_steps": 20,
+ "decks": {
+  "formation": {
+   "triangles": 11989,
+   "nodes": 3,
+   "cubature_points": 12,
+   "edge_points": 12,
+   "components": 18,
+   "unknowns": 647406,
+   "integrator": "ssprk104",
+   "components_with_terms": 18,
+   "pieces_against_rhs": {
+    "as the core writes it": 0.0,
+    "by columns": 3.103253346112968e-16,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.298613487603556e-16,
+    "component first, what the physics makes, sources by component": 1.298613487603556e-16,
+    "component first, throughout": 1.298613487603556e-16,
+    "component first, throughout, sources by component": 1.298613487603556e-16,
+    "component first, throughout, products by columns": 3.103253346112968e-16,
+    "component first, throughout, sources by component, products by columns": 3.103253346112968e-16
+   },
+   "pieces_against_rhs_over_its_largest_value": {
+    "as the core writes it": 0.0,
+    "by columns": 2.2477377362868606e-12,
+    "with the sources by component": 0.0,
+    "with the sources component first": 0.0,
+    "with finished arrays into every stack": 0.0,
+    "component first, what the physics makes": 1.4630321472696122e-12,
+    "component first, what the physics makes, sources by component": 1.4630321472696122e-12,
+    "component first, throughout": 1.4630321472696122e-12,
+    "component first, throughout, sources by component": 1.4630321472696122e-12,
+    "component first, throughout, products by columns": 2.2477377362868606e-12,
+    "component first, throughout, sources by component, products by columns": 2.2477377362868606e-12
+   },
+   "rows": [
+    {
+     "what": "a step in the driver's loop",
+     "form": "core",
+     "kind": "step",
+     "ms": 29.783473950010375,
+     "calls": 20
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "the pieces together, columns",
+     "kind": "step",
+     "ms": 74.69619400001193,
+     "calls": 8
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component",
+     "kind": "step",
+     "ms": 26.769170086956127,
+     "calls": 23
+    },
+    {
+     "what": "a step in the driver's loop",
+     "form": "component first, throughout, sources by component, products by columns",
+     "kind": "step",
+     "ms": 34.9466124444512,
+     "calls": 18
+    }
+   ]
+  }
+ },
+ "finished": true
+}
