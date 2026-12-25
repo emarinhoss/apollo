@@ -20,3 +20,13 @@ is told.
   there on the solver's own step decides what the frame shows.
 
 Six and not more, because a frame at half the step takes over an hour on a core.
+
+## The order of the solver, checked
+
+06:27 UTC, before the window is made. Three runs of `cpp_frames.py --part 8
+--until 2`, at the deck's step, half and a quarter of it, to 0.25 of the first
+output interval (`gates/G3/results/T305/solver-order.json`). The difference
+between the first two over that between the last two, over the 18 components:
+3.96 to 4.14 at the first frame and 3.39 to 4.31 at the second. Second order
+gives 4. At the least of them, 3.39, the error is 1.42 times the difference
+that the tolerance takes twice.
