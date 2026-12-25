@@ -56,7 +56,7 @@ def table(folder, out):
     r = runs._Run(folder)
     p = r.problem()
     radius, rows = np.hypot(p.disc.x, p.disc.y), []
-    c0 = next(e.c for e in p.system.equations if hasattr(e, 'c'))
+    c0 = next(e.c0 for e in p.system.equations if hasattr(e, 'c0'))
     for i in r.indices:
         f = r.frame(i)
         row = dict(frame=i, t=f.t, steps=f.steps, refusals=f.refusals, limited=int(f.limited))

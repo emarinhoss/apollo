@@ -1,0 +1,15 @@
+{
+ "T301: a run whose cores were changed fails after its last frame": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_run_whose_cores_change_still_finishes (apollo.tests.test_runs.Operations.test_a_run_whose_cores_change_still_finishes)"
+  ],
+  "says": "apollo.config.estimate.EstimateError: the estimate is for cores 4, the run was on 5",
+  "seconds": 20
+ }
+}

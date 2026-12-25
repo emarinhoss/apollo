@@ -1,0 +1,1294 @@
+{
+ "positivity": "zhang-shu",
+ "c0": 3000000.0,
+ "triangles": 16809,
+ "status": "running",
+ "reason": null,
+ "frames": [
+  {
+   "frame": 0,
+   "t": 0.0,
+   "steps": 0,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.096048027361687e-15,
+    "min_pressure": 0.04800098925481022,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.0,
+    "fastest_at_radius": 0.0
+   },
+   "ions": {
+    "min_density": 1.670034417823606e-11,
+    "min_pressure": 0.02400049462740511,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.0,
+    "fastest_at_radius": 0.0
+   }
+  },
+  {
+   "frame": 1,
+   "t": 4.999999999999999e-10,
+   "steps": 23,
+   "refusals": 1,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.096154202708584e-15,
+    "min_pressure": 0.04800192306048526,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.5769243385342131,
+    "fastest_at_radius": 0.0381478827039555
+   },
+   "ions": {
+    "min_density": 1.6700343897046893e-11,
+    "min_pressure": 0.024000493972291738,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.00022875571182007074,
+    "fastest_at_radius": 0.0381478827039555
+   }
+  },
+  {
+   "frame": 2,
+   "t": 9.999999999999999e-10,
+   "steps": 30,
+   "refusals": 1,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.096521760854207e-15,
+    "min_pressure": 0.04800515568482691,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 1.0501487302078052,
+    "fastest_at_radius": 0.040580178362551046
+   },
+   "ions": {
+    "min_density": 1.6700343135860766e-11,
+    "min_pressure": 0.02400049216748195,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.0006438456303419594,
+    "fastest_at_radius": 0.03223684210526316
+   }
+  },
+  {
+   "frame": 3,
+   "t": 1.4999999999999998e-09,
+   "steps": 35,
+   "refusals": 1,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.09733232882718e-15,
+    "min_pressure": 0.04801228415487152,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.4176449946402776,
+    "fastest_at_radius": 0.041874019923801215
+   },
+   "ions": {
+    "min_density": 1.670034201260964e-11,
+    "min_pressure": 0.02400048949545048,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.0011426874276241933,
+    "fastest_at_radius": 0.03223684210526316
+   }
+  },
+  {
+   "frame": 4,
+   "t": 1.9999999999999997e-09,
+   "steps": 35,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.099152119647583e-15,
+    "min_pressure": 0.047976495087621106,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 1.626295484319806,
+    "fastest_at_radius": 0.04458065030426099
+   },
+   "ions": {
+    "min_density": 1.6700340636923285e-11,
+    "min_pressure": 0.02400048621878903,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.0015523347078146435,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 5,
+   "t": 2.5e-09,
+   "steps": 38,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.83420258092184e-15,
+    "min_pressure": 0.038415005422792296,
+    "at_radius": 0.053260977184466235,
+    "max_speed_over_c0": 1.7197080919264178,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.670033910154494e-11,
+    "min_pressure": 0.02400048255964743,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.0018885672479283981,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 6,
+   "t": 2.9999999999999996e-09,
+   "steps": 40,
+   "refusals": 0,
+   "limited": 12056,
+   "electrons": {
+    "min_density": 8.22192399693272e-15,
+    "min_pressure": 0.026069756168995033,
+    "at_radius": 0.03597341815755994,
+    "max_speed_over_c0": 1.7024835709866903,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.6700337495930096e-11,
+    "min_pressure": 0.024000478732324696,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.0022621842193314592,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 7,
+   "t": 3.4999999999999995e-09,
+   "steps": 39,
+   "refusals": 0,
+   "limited": 40715,
+   "electrons": {
+    "min_density": 7.616670593977874e-15,
+    "min_pressure": 0.024151492464279504,
+    "at_radius": 0.037024771865665315,
+    "max_speed_over_c0": 1.6023107661778282,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.6700335905316827e-11,
+    "min_pressure": 0.024000474941212758,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.002642690347253171,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 8,
+   "t": 3.9999999999999994e-09,
+   "steps": 37,
+   "refusals": 0,
+   "limited": 14497,
+   "electrons": {
+    "min_density": 7.627753352664476e-15,
+    "min_pressure": 0.03038784759393709,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.4094390352889072,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.6700334442785827e-11,
+    "min_pressure": 0.024000471450573393,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.0030118511625814542,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 9,
+   "t": 4.499999999999999e-09,
+   "steps": 34,
+   "refusals": 0,
+   "limited": 26264,
+   "electrons": {
+    "min_density": 9.087049133517867e-15,
+    "min_pressure": 0.005359887364854013,
+    "at_radius": 0.043209758799686686,
+    "max_speed_over_c0": 1.6256763667678318,
+    "fastest_at_radius": 0.043209758799686686
+   },
+   "ions": {
+    "min_density": 1.6700333650069753e-11,
+    "min_pressure": 0.02400046959046944,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.003380486317905768,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 10,
+   "t": 5e-09,
+   "steps": 32,
+   "refusals": 0,
+   "limited": 34725,
+   "electrons": {
+    "min_density": 7.929272830361032e-15,
+    "min_pressure": 0.004705232803941971,
+    "at_radius": 0.044580650304260984,
+    "max_speed_over_c0": 1.5045704964350806,
+    "fastest_at_radius": 0.043209758799686686
+   },
+   "ions": {
+    "min_density": 1.6700335944678088e-11,
+    "min_pressure": 0.024000475163497598,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.0037489374439800744,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 11,
+   "t": 5.5e-09,
+   "steps": 53,
+   "refusals": 1,
+   "limited": 89754,
+   "electrons": {
+    "min_density": 6.907932059537647e-15,
+    "min_pressure": 0.00024879327540325714,
+    "at_radius": 0.047404636234869124,
+    "max_speed_over_c0": 2.0691344830265948,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.6700340947339815e-11,
+    "min_pressure": 0.02400048707719949,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.00411472408305394,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 12,
+   "t": 5.999999999999999e-09,
+   "steps": 60,
+   "refusals": 1,
+   "limited": 122335,
+   "electrons": {
+    "min_density": 7.23691908735183e-15,
+    "min_pressure": 0.0007669946098767072,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 2.2461296726371556,
+    "fastest_at_radius": 0.05030721774186634
+   },
+   "ions": {
+    "min_density": 1.670034503682775e-11,
+    "min_pressure": 0.024000496367912294,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.004477386204742519,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 13,
+   "t": 6.4999999999999995e-09,
+   "steps": 60,
+   "refusals": 0,
+   "limited": 135633,
+   "electrons": {
+    "min_density": 5.631072791936785e-15,
+    "min_pressure": 0.00030503303714210137,
+    "at_radius": 0.056247447448810925,
+    "max_speed_over_c0": 1.8980055836689926,
+    "fastest_at_radius": 0.05475099997186269
+   },
+   "ions": {
+    "min_density": 1.6700345122354016e-11,
+    "min_pressure": 0.02400049402869265,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.004846010809703008,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 14,
+   "t": 6.999999999999999e-09,
+   "steps": 55,
+   "refusals": 0,
+   "limited": 102269,
+   "electrons": {
+    "min_density": 1.2477617126955616e-14,
+    "min_pressure": 0.052373804262521334,
+    "at_radius": 0.057748992691742815,
+    "max_speed_over_c0": 3.0505592917921014,
+    "fastest_at_radius": 0.05774899269174281
+   },
+   "ions": {
+    "min_density": 1.670033872156366e-11,
+    "min_pressure": 0.024000466799177573,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.005211140050128928,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 15,
+   "t": 7.5e-09,
+   "steps": 58,
+   "refusals": 0,
+   "limited": 66439,
+   "electrons": {
+    "min_density": 6.6778993646838135e-15,
+    "min_pressure": 0.04720437710039504,
+    "at_radius": 0.05624744744881093,
+    "max_speed_over_c0": 1.9804722674674256,
+    "fastest_at_radius": 0.047404636234869124
+   },
+   "ions": {
+    "min_density": 1.6700332200628546e-11,
+    "min_pressure": 0.024000404493904885,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.005580341635351508,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 16,
+   "t": 7.999999999999999e-09,
+   "steps": 50,
+   "refusals": 0,
+   "limited": 9520,
+   "electrons": {
+    "min_density": 1.1682535458916376e-14,
+    "min_pressure": 0.017534022935532922,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 2.272100848999757,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.670033157477717e-11,
+    "min_pressure": 0.024000251602146635,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.00594467345916566,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 17,
+   "t": 8.5e-09,
+   "steps": 51,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.734188788670116e-15,
+    "min_pressure": 0.07646077585484086,
+    "at_radius": 0.0459806840617972,
+    "max_speed_over_c0": 2.1849263342176872,
+    "fastest_at_radius": 0.043209758799686686
+   },
+   "ions": {
+    "min_density": 1.670032851990376e-11,
+    "min_pressure": 0.02399990586111788,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.006308451120381478,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 18,
+   "t": 8.999999999999998e-09,
+   "steps": 49,
+   "refusals": 0,
+   "limited": 93692,
+   "electrons": {
+    "min_density": 9.480313760571596e-15,
+    "min_pressure": 0.0028270465552880175,
+    "at_radius": 0.043209758799686686,
+    "max_speed_over_c0": 2.2729241448505215,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.670026085590543e-11,
+    "min_pressure": 0.0239994647065525,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.006670186526113094,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 19,
+   "t": 9.499999999999999e-09,
+   "steps": 49,
+   "refusals": 0,
+   "limited": 132511,
+   "electrons": {
+    "min_density": 7.118186657919687e-15,
+    "min_pressure": 0.03683537250038275,
+    "at_radius": 0.043209758799686686,
+    "max_speed_over_c0": 2.0558066654534475,
+    "fastest_at_radius": 0.043209758799686686
+   },
+   "ions": {
+    "min_density": 1.6700054961165373e-11,
+    "min_pressure": 0.023999225238194564,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.007030468377460975,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 20,
+   "t": 1e-08,
+   "steps": 55,
+   "refusals": 1,
+   "limited": 91109,
+   "electrons": {
+    "min_density": 5.494415455882848e-15,
+    "min_pressure": 0.015169284434521311,
+    "at_radius": 0.047404636234869124,
+    "max_speed_over_c0": 1.8844241504298045,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.6699925264858453e-11,
+    "min_pressure": 0.023999152079599746,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.007389778825009437,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 21,
+   "t": 1.0499999999999998e-08,
+   "steps": 62,
+   "refusals": 1,
+   "limited": 92886,
+   "electrons": {
+    "min_density": 4.271967794262619e-15,
+    "min_pressure": 0.00013078987646227464,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 2.3267367222123156,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.6700113159084078e-11,
+    "min_pressure": 0.02399986645563849,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.007747568681226133,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 22,
+   "t": 1.1e-08,
+   "steps": 62,
+   "refusals": 0,
+   "limited": 55317,
+   "electrons": {
+    "min_density": 7.993883038945789e-15,
+    "min_pressure": 0.005672336311741504,
+    "at_radius": 0.05624744744881093,
+    "max_speed_over_c0": 2.072469419961,
+    "fastest_at_radius": 0.051779032933923545
+   },
+   "ions": {
+    "min_density": 1.6700368500074906e-11,
+    "min_pressure": 0.024000516758571223,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.008105701822399164,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 23,
+   "t": 1.1499999999999999e-08,
+   "steps": 54,
+   "refusals": 0,
+   "limited": 50635,
+   "electrons": {
+    "min_density": 6.12053980169957e-15,
+    "min_pressure": 0.0019573373099457014,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.8951288051408772,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.6699944638175896e-11,
+    "min_pressure": 0.023999379808194474,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.00845465348608302,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 24,
+   "t": 1.1999999999999998e-08,
+   "steps": 52,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 6.981522453116561e-15,
+    "min_pressure": 0.03479104397075627,
+    "at_radius": 0.056247447448810925,
+    "max_speed_over_c0": 2.0000430697716367,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.6699981333415108e-11,
+    "min_pressure": 0.023999534190017994,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.008803986104652196,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 25,
+   "t": 1.2499999999999998e-08,
+   "steps": 50,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 7.369154821994507e-15,
+    "min_pressure": 0.09107066200908724,
+    "at_radius": 0.053260977184466235,
+    "max_speed_over_c0": 1.844601095128054,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.670010907828772e-11,
+    "min_pressure": 0.02399987009211894,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.009167453455602806,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 26,
+   "t": 1.2999999999999999e-08,
+   "steps": 53,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.561119533570936e-15,
+    "min_pressure": 0.11893834405305853,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.6418200146768143,
+    "fastest_at_radius": 0.050307217741866334
+   },
+   "ions": {
+    "min_density": 1.6700156329166754e-11,
+    "min_pressure": 0.023999990716912924,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.009535851803762032,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 27,
+   "t": 1.35e-08,
+   "steps": 53,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 7.221178960123666e-15,
+    "min_pressure": 0.0898757501578381,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.1432563528832347,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.6700102436280577e-11,
+    "min_pressure": 0.023999907179022194,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.009896103444251134,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 28,
+   "t": 1.3999999999999998e-08,
+   "steps": 45,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 6.770226389679686e-15,
+    "min_pressure": 0.08160000496282215,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.7444207910126055,
+    "fastest_at_radius": 0.053260977184466235
+   },
+   "ions": {
+    "min_density": 1.6700027535378784e-11,
+    "min_pressure": 0.023999726627648727,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.010245558445969988,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 29,
+   "t": 1.4499999999999999e-08,
+   "steps": 34,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 6.901037380556291e-15,
+    "min_pressure": 0.08500275809449852,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.8642122719347414,
+    "fastest_at_radius": 0.051779032933923545
+   },
+   "ions": {
+    "min_density": 1.669994117665678e-11,
+    "min_pressure": 0.02399952087721444,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.0105926358936481,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 30,
+   "t": 1.5e-08,
+   "steps": 42,
+   "refusals": 1,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.016117361188107e-15,
+    "min_pressure": 0.1074891049343417,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 1.120572052705013,
+    "fastest_at_radius": 0.051779032933923545
+   },
+   "ions": {
+    "min_density": 1.669984586931116e-11,
+    "min_pressure": 0.02399929471117481,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.010942308151339881,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 31,
+   "t": 1.5499999999999997e-08,
+   "steps": 42,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.498714863202745e-15,
+    "min_pressure": 0.15911418727326068,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 1.2979522383683924,
+    "fastest_at_radius": 0.04458065030426099
+   },
+   "ions": {
+    "min_density": 1.669974558152612e-11,
+    "min_pressure": 0.023999055594724497,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.011287755457403303,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 32,
+   "t": 1.5999999999999998e-08,
+   "steps": 43,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.326360022868512e-15,
+    "min_pressure": 0.14617465921667147,
+    "at_radius": 0.05030721774186634,
+    "max_speed_over_c0": 1.3181451418418522,
+    "fastest_at_radius": 0.044580650304260984
+   },
+   "ions": {
+    "min_density": 1.6699658882151867e-11,
+    "min_pressure": 0.02399884740765031,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.011609433197313066,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 33,
+   "t": 1.65e-08,
+   "steps": 42,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.794577737317573e-15,
+    "min_pressure": 0.15670013922869255,
+    "at_radius": 0.05177903293392354,
+    "max_speed_over_c0": 1.3207256688192033,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.6699598026469814e-11,
+    "min_pressure": 0.023998700992233512,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.011937664088525831,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 34,
+   "t": 1.7e-08,
+   "steps": 44,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 1.0965053220552034e-14,
+    "min_pressure": 0.18210242744013275,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 1.3926629451087251,
+    "fastest_at_radius": 0.05030721774186634
+   },
+   "ions": {
+    "min_density": 1.6699556784794208e-11,
+    "min_pressure": 0.023998602847638332,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.012283642738291953,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 35,
+   "t": 1.7499999999999998e-08,
+   "steps": 47,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.929952372186637e-15,
+    "min_pressure": 0.12864640766123245,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.3649940502445201,
+    "fastest_at_radius": 0.047404636234869124
+   },
+   "ions": {
+    "min_density": 1.6699524425767876e-11,
+    "min_pressure": 0.023998526885598247,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.012619950546150113,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 36,
+   "t": 1.7999999999999996e-08,
+   "steps": 45,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 7.812229301975465e-15,
+    "min_pressure": 0.10289606429085464,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.1890358862866528,
+    "fastest_at_radius": 0.043209758799686686
+   },
+   "ions": {
+    "min_density": 1.6699499073842154e-11,
+    "min_pressure": 0.023998467318770096,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.012888320672532828,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 37,
+   "t": 1.85e-08,
+   "steps": 38,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 7.479550466693383e-15,
+    "min_pressure": 0.0969811656469243,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.9566811193494826,
+    "fastest_at_radius": 0.041874019923801215
+   },
+   "ions": {
+    "min_density": 1.669948167201309e-11,
+    "min_pressure": 0.023998425776879165,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.013108872847504218,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 38,
+   "t": 1.8999999999999998e-08,
+   "steps": 39,
+   "refusals": 1,
+   "limited": 5146,
+   "electrons": {
+    "min_density": 7.926369059499376e-15,
+    "min_pressure": 0.10631347840178204,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.9444355209211128,
+    "fastest_at_radius": 0.043209758799686686
+   },
+   "ions": {
+    "min_density": 1.669947000588218e-11,
+    "min_pressure": 0.023998397378487146,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.013377498670639048,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 39,
+   "t": 1.9499999999999996e-08,
+   "steps": 52,
+   "refusals": 1,
+   "limited": 13318,
+   "electrons": {
+    "min_density": 6.499043795841419e-15,
+    "min_pressure": 0.014171261343170942,
+    "at_radius": 0.04884805718936723,
+    "max_speed_over_c0": 1.5978764125365597,
+    "fastest_at_radius": 0.0459806840617972
+   },
+   "ions": {
+    "min_density": 1.66994613327576e-11,
+    "min_pressure": 0.02399837623399812,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.013703174529606406,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 40,
+   "t": 2e-08,
+   "steps": 52,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 7.37003822687816e-15,
+    "min_pressure": 0.06933365029289043,
+    "at_radius": 0.05326097718446624,
+    "max_speed_over_c0": 1.7981850595122417,
+    "fastest_at_radius": 0.05030721774186634
+   },
+   "ions": {
+    "min_density": 1.669945292987709e-11,
+    "min_pressure": 0.0239983568941675,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.014070433650320418,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 41,
+   "t": 2.0499999999999998e-08,
+   "steps": 55,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.42228504623788e-15,
+    "min_pressure": 0.09126200562408425,
+    "at_radius": 0.057748992691742815,
+    "max_speed_over_c0": 1.817660426619455,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.669945522328062e-11,
+    "min_pressure": 0.023998363310644307,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.014454553580124848,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 42,
+   "t": 2.0999999999999996e-08,
+   "steps": 51,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 1.208192148296463e-14,
+    "min_pressure": 0.21152523459611786,
+    "at_radius": 0.05030721774186634,
+    "max_speed_over_c0": 1.7769965031299095,
+    "fastest_at_radius": 0.05030721774186634
+   },
+   "ions": {
+    "min_density": 1.6699468048807874e-11,
+    "min_pressure": 0.023998395452199443,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.01482632549697022,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 43,
+   "t": 2.1499999999999997e-08,
+   "steps": 50,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.944377181809569e-15,
+    "min_pressure": 0.16706293938833072,
+    "at_radius": 0.05475099997186269,
+    "max_speed_over_c0": 1.707389370846242,
+    "fastest_at_radius": 0.048848057189367224
+   },
+   "ions": {
+    "min_density": 1.6699498518286866e-11,
+    "min_pressure": 0.02399847014459066,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.015159090513232942,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 44,
+   "t": 2.2e-08,
+   "steps": 49,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 1.0199781490280287e-14,
+    "min_pressure": 0.16140198907189968,
+    "at_radius": 0.05030721774186634,
+    "max_speed_over_c0": 1.5669538755536832,
+    "fastest_at_radius": 0.053260977184466235
+   },
+   "ions": {
+    "min_density": 1.6699544225586974e-11,
+    "min_pressure": 0.02399857958848799,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.015438771418959246,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 45,
+   "t": 2.2499999999999996e-08,
+   "steps": 51,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.207590642864845e-15,
+    "min_pressure": 0.11685025449494045,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.5841941841911695,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.6699593391191896e-11,
+    "min_pressure": 0.023998697530568547,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.01570916147039791,
+    "fastest_at_radius": 0.03315789473684211
+   }
+  },
+  {
+   "frame": 46,
+   "t": 2.2999999999999998e-08,
+   "steps": 51,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 6.995057145806436e-15,
+    "min_pressure": 0.049875328548309956,
+    "at_radius": 0.0381478827039555,
+    "max_speed_over_c0": 1.225995106983222,
+    "fastest_at_radius": 0.048848057189367224
+   },
+   "ions": {
+    "min_density": 1.6699640217989977e-11,
+    "min_pressure": 0.02399881048651405,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.01602377454430979,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 47,
+   "t": 2.35e-08,
+   "steps": 58,
+   "refusals": 1,
+   "limited": 33082,
+   "electrons": {
+    "min_density": 6.872275422948149e-15,
+    "min_pressure": 0.036361125244142214,
+    "at_radius": 0.039335572041613476,
+    "max_speed_over_c0": 1.9224859508983638,
+    "fastest_at_radius": 0.05030721774186634
+   },
+   "ions": {
+    "min_density": 1.6699689472684887e-11,
+    "min_pressure": 0.02399892188144482,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.016367729527201013,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 48,
+   "t": 2.3999999999999997e-08,
+   "steps": 58,
+   "refusals": 0,
+   "limited": 43903,
+   "electrons": {
+    "min_density": 6.204909991363664e-15,
+    "min_pressure": 0.0002546705780779718,
+    "at_radius": 0.057748992691742815,
+    "max_speed_over_c0": 2.098975139674891,
+    "fastest_at_radius": 0.05475099997186268
+   },
+   "ions": {
+    "min_density": 1.6699748783695273e-11,
+    "min_pressure": 0.023999050390988513,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.016707881545157736,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 49,
+   "t": 2.4499999999999998e-08,
+   "steps": 61,
+   "refusals": 0,
+   "limited": 84276,
+   "electrons": {
+    "min_density": 1.0921840699938496e-14,
+    "min_pressure": 0.008515253653449092,
+    "at_radius": 0.043209758799686686,
+    "max_speed_over_c0": 2.5951854156596346,
+    "fastest_at_radius": 0.057748992691742815
+   },
+   "ions": {
+    "min_density": 1.6699819840692446e-11,
+    "min_pressure": 0.023999205889016984,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.01704513121113701,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 50,
+   "t": 2.4999999999999996e-08,
+   "steps": 55,
+   "refusals": 0,
+   "limited": 45899,
+   "electrons": {
+    "min_density": 8.38419325789039e-15,
+    "min_pressure": 0.014949056287990843,
+    "at_radius": 0.0459806840617972,
+    "max_speed_over_c0": 1.7176339167597965,
+    "fastest_at_radius": 0.056247447448810925
+   },
+   "ions": {
+    "min_density": 1.6699906923215337e-11,
+    "min_pressure": 0.023999389139314597,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.01738585714342876,
+    "fastest_at_radius": 0.03407894736842106
+   }
+  },
+  {
+   "frame": 51,
+   "t": 2.55e-08,
+   "steps": 58,
+   "refusals": 0,
+   "limited": 28412,
+   "electrons": {
+    "min_density": 1.1673337430554438e-14,
+    "min_pressure": 0.11308557281380882,
+    "at_radius": 0.04740463623486913,
+    "max_speed_over_c0": 1.9323243447030034,
+    "fastest_at_radius": 0.051779032933923545
+   },
+   "ions": {
+    "min_density": 1.6700004540863495e-11,
+    "min_pressure": 0.023999573543918712,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 0.017729877191115438,
+    "fastest_at_radius": 0.03407894736842106
+   }
+  },
+  {
+   "frame": 52,
+   "t": 2.5999999999999998e-08,
+   "steps": 59,
+   "refusals": 0,
+   "limited": 18,
+   "electrons": {
+    "min_density": 9.83889272245123e-15,
+    "min_pressure": 0.1789240309892189,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.670922820184767,
+    "fastest_at_radius": 0.04884805718936723
+   },
+   "ions": {
+    "min_density": 1.6700044528054142e-11,
+    "min_pressure": 0.023999592901545175,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.018072674226742948,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 53,
+   "t": 2.6499999999999996e-08,
+   "steps": 53,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.811766265038759e-15,
+    "min_pressure": 0.14840500948460345,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 1.4994503360930036,
+    "fastest_at_radius": 0.04458065030426099
+   },
+   "ions": {
+    "min_density": 1.6700089688435797e-11,
+    "min_pressure": 0.023999646571335187,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.01841064499587454,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 54,
+   "t": 2.7e-08,
+   "steps": 41,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.06556740743195e-15,
+    "min_pressure": 0.14709701178750328,
+    "at_radius": 0.05475099997186269,
+    "max_speed_over_c0": 1.0841795806366248,
+    "fastest_at_radius": 0.041874019923801215
+   },
+   "ions": {
+    "min_density": 1.670017346472723e-11,
+    "min_pressure": 0.02399981290289516,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.018744064198528358,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 55,
+   "t": 2.7499999999999998e-08,
+   "steps": 43,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.819687086738281e-15,
+    "min_pressure": 0.14402303144508768,
+    "at_radius": 0.051779032933923545,
+    "max_speed_over_c0": 0.5819049381278161,
+    "fastest_at_radius": 0.051779032933923545
+   },
+   "ions": {
+    "min_density": 1.6700247006289615e-11,
+    "min_pressure": 0.02400000784711117,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.019068709569896206,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 56,
+   "t": 2.7999999999999996e-08,
+   "steps": 37,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.738412289860497e-15,
+    "min_pressure": 0.14319739271727186,
+    "at_radius": 0.05030721774186634,
+    "max_speed_over_c0": 0.8207962723589841,
+    "fastest_at_radius": 0.053260977184466235
+   },
+   "ions": {
+    "min_density": 1.6700320042108096e-11,
+    "min_pressure": 0.024000296079119778,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.019383903171912634,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 57,
+   "t": 2.85e-08,
+   "steps": 40,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 9.881518628301471e-15,
+    "min_pressure": 0.14945894930966802,
+    "at_radius": 0.04884805718936723,
+    "max_speed_over_c0": 0.975857962739281,
+    "fastest_at_radius": 0.05475099997186269
+   },
+   "ions": {
+    "min_density": 1.6700493892437632e-11,
+    "min_pressure": 0.024000867864561997,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.019693706140888584,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 58,
+   "t": 2.8999999999999998e-08,
+   "steps": 41,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 8.178124862654984e-15,
+    "min_pressure": 0.13016778049275368,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.098093125714046,
+    "fastest_at_radius": 0.04598068406179719
+   },
+   "ions": {
+    "min_density": 1.67005431761437e-11,
+    "min_pressure": 0.024000875043888682,
+    "at_radius": 0.060000000000000005,
+    "max_speed_over_c0": 0.01999877039484716,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 59,
+   "t": 2.9499999999999996e-08,
+   "steps": 42,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 6.402106167593925e-15,
+    "min_pressure": 0.08677785422046763,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.146561988870211,
+    "fastest_at_radius": 0.044580650304260984
+   },
+   "ions": {
+    "min_density": 1.6700402465287777e-11,
+    "min_pressure": 0.024000452000168142,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.020292467296605683,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  },
+  {
+   "frame": 60,
+   "t": 3e-08,
+   "steps": 43,
+   "refusals": 0,
+   "limited": 0,
+   "electrons": {
+    "min_density": 4.840128020964814e-15,
+    "min_pressure": 0.033184393460123675,
+    "at_radius": 0.06,
+    "max_speed_over_c0": 1.2621088329003929,
+    "fastest_at_radius": 0.056247447448810925
+   },
+   "ions": {
+    "min_density": 1.6700508205592527e-11,
+    "min_pressure": 0.02400078751862838,
+    "at_radius": 0.05999999999999999,
+    "max_speed_over_c0": 0.020584014029588475,
+    "fastest_at_radius": 0.034078947368421056
+   }
+  }
+ ],
+ "limited": 1424411,
+ "steps": 2830,
+ "least_electron_pressure": 0.00013078987646227464,
+ "greatest_electron_speed_over_c0": 3.0505592917921014
+}
