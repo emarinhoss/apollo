@@ -137,6 +137,8 @@ DEFECTS = [
      'alone = [single(u) for u in states]', 'alone = together(states)', ['test_independence.Batch']),
     ('T302: a component is measured against its own round-off', INDEPENDENCE,
      'out[s] = [field] * 3 + [field / c] * 4 + [field]', 'out[s] = most[s]', ['test_independence.Sizes']),
+    ('T302: the run beside itself starts from the same values', INDEPENDENCE,
+     '(u, *(u * (1 + 2e-16 * np', '(u, *(u * (1 + 0 * np', ['test_independence.Rounding']),
     # --- T305 --------------------------------------------------------------------------------
     ('T305: frames of another deck are compared', FORMATION, '    if changed:\n', '    if False:\n',
      ['test_formation']),

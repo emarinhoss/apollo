@@ -58,6 +58,16 @@ class Batch(unittest.TestCase):
                     self.check(seen)
 
 
+class Rounding(unittest.TestCase):
+    def test_a_run_whose_start_is_changed_by_one_rounding_unit(self):
+        seen = independence.rounding_run('vortex', seeds=(9, 10))
+        self.assertEqual(len(seen['steps_each']), 3)
+        self.assertEqual(len(seen['each']), 2)
+        self.assertNotEqual(*seen['each'])
+        self.assertGreater(min(seen['each']), 0)
+        self.assertLess(seen['over_the_size'], BOUND)
+
+
 class Sizes(unittest.TestCase):
     def test_what_a_difference_is_measured_against(self):
         c, meshes = independence.configuration('formation-few')
