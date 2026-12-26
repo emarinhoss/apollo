@@ -8,10 +8,12 @@ the review at Gate G1" and "From the review at Gate G2" below), then T301 to
 T306; stop at Gate G3.
 
 **Milestone 3 stopped at Gate G3 on 2026-12-26 and was reviewed that day**
-(`gates/G3.md`): passed, with SC-005's threshold not reached. Milestone 4 is
-refined below from what that review measured and **is not released until the
-owner accepts the gate**. When it is: first "From the review at Gate G3",
-then T401 to T405 as refined, with the stops T404 and T405 name.
+(`gates/G3.md`): passed, with SC-005's threshold not reached. **Gate G3 was
+accepted by the project owner on 2026-12-26** as reviewed there, with its
+actions, and Milestone 4 is released for implementation, refined below from
+what that review measured: first "From the review at Gate G3", then T401 to
+T405 as refined, with the stops T404 and T405 name; stop at Gate G4. Whether
+SC-005 is tried again is the owner's to say, and open.
 
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
@@ -867,6 +869,29 @@ in cells to the Debye length, the electron skin depth and the resistive skin
 depth, since the formation run failed where those were 0.27, 0.36 and 0.84.
 Whether it can be afforded is held against a number of GPU-hours the owner
 names beforehand.
+
+**T405, the drive and the edge.** *Added on 2026-12-26, after the gate was
+accepted, because the report of Milestone 3 asked for it before T405.* The
+formation run ends unphysical in the new core as it does in the solver: at
+the end of T305's three runs the electrons are at 2.6, 4.9 and 6.8 times the
+deck's speed of light (`notes/T305.md`), which the note puts down to the
+failure at the antenna that known-issues §19 located in the solver's run.
+Where the core's own runs peak was not looked at. An antenna in a tenuous
+gap fails for a reason of its own (§23), and what §22 found usable, a ramp
+down to a thin edge, holds only where nothing drives it. Whether a model of
+STX does the same is not known, and it is settled by a run, not by a choice
+made here. Before its cost estimate T405 says how the column is driven, by
+the edge-driven boundary T404 verified or by an antenna, and what density
+lies between the plasma and the drive; and it shows one run of that setup
+with nothing fitted, as far as it stays sound: the limiter's count by frame,
+the electrons' speed against the deck's speed of light, the cleaning check,
+and where each component peaks, in the column, at the drive or at the wall
+(`scripts/where_peak.py` asks that of the solver's frames). The window of
+the fit is no longer than that run stays sound with the limiter's count at
+0. If that is short of 300 µs the report leads with it, which is the table's
+"shortened to the first penetration". An antenna in a gap is used only if
+such a run stays sound past the 1.73 periods at which the formation deck
+fails.
 
 ## Milestone 5 — sweeps and a dataset (prototype)
 
