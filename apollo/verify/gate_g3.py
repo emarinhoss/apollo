@@ -235,6 +235,8 @@ def compiling():
     the time of a step. What a later interval takes beyond its steps is its compilation."""
     rows = []
     for name, r in every('T305/run-*.json'):
+        if not r['hardware'].startswith('gpu'):     # there a step's time varies by more than this
+            continue
         n, s = {int(k): v for k, v in r['frame_steps'].items()}, r['frame_seconds']
         each = s[1] / n[1]
         for i in range(2, 7):
