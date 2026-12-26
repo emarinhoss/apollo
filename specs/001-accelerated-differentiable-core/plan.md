@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 and, later that day, on an L4 (`research.md` §6). Gate G2 was accepted by the project owner on 2026-12-25 as reviewed in `gates/G2.md`, with its actions, and Milestone 3 is released: those actions first, then T301 to T306, stopping at Gate G3 |
+| **Status** | IN FORCE for Milestones 1 and 2 since 2026-12-23, when conditions 1 and 2 of "Gate G0" were met. Both have passed their gates (`gates/G1.md`, `gates/G2.md`, 2026-12-24). Condition 3 of "Gate G0" was met on 2026-12-24: go, on a T4 and, later that day, on an L4 (`research.md` §6). Gate G2 was accepted by the project owner on 2026-12-25 as reviewed in `gates/G2.md`, with its actions, and Milestone 3 is released: those actions first, then T301 to T306, stopping at Gate G3. Milestone 3 stopped there on 2026-12-26 and was reviewed that day (`gates/G3.md`): passed, with the speed SC-005 calls a headline not reached, 75.8 minutes on an L4 against 41. The review awaits the owner's acceptance; Milestone 4 is not released before it |
 | **Created** | 2026-12-23 |
 | **Inputs** | `spec.md` (what and why), `research.md` (the evidence), `.specify/memory/constitution.md` |
 | **Output of this document** | how it will be built, in what order, and what each gate checks. `tasks.md` holds the tasks |
@@ -252,7 +252,11 @@ In addition:
 - **G4**: reverse against forward against finite differences; the exact-answer
   inverse problem from several starts; the published-answer one, with its
   prediction of the second case; the fit's uncertainty and its stated model
-  limits.
+  limits. *Added at Gate G3:* every derivative names the steps it held and
+  the number of steps over which it was checked against differences; the
+  edge-driven boundary passes its own checks before anything is fitted
+  through it; and each fitted number comes with the limiter's count of the
+  runs behind it (`gates/G3.md` §3.10, §5).
 - **G5**: batched against single; interrupted against uninterrupted; refusal of
   an incomplete provenance block. *Added at Gate G2:* the block includes the
   hash of the mesh, which a frame does not carry today (`gates/G2.md` §5).

@@ -1,0 +1,63 @@
+{
+ "one_element": [
+  {
+   "limiter": "as it is",
+   "factor_at_the_threshold": 1.0,
+   "factor_one_rounding_unit_below": 0.99998998998999,
+   "step": 1.0010010009997572e-05
+  },
+  {
+   "limiter": "continuous",
+   "factor_at_the_threshold": 1.0,
+   "factor_one_rounding_unit_below": 1.0,
+   "step": 0.0
+  }
+ ],
+ "runs": [
+  {
+   "case": "gap",
+   "steps": 8,
+   "limiter": "as it is",
+   "limited": [
+    53199,
+    53199
+   ],
+   "over_the_size": 8.847233071396972e-14,
+   "finite": true
+  },
+  {
+   "case": "gap",
+   "steps": 8,
+   "limiter": "continuous",
+   "limited": [
+    53254,
+    53254
+   ],
+   "over_the_size": 5.914975408630531e-14,
+   "finite": true
+  },
+  {
+   "case": "gap",
+   "steps": 33,
+   "limiter": "as it is",
+   "limited": [
+    176230,
+    176230
+   ],
+   "over_the_size": 2.5398846809812334e-09,
+   "finite": true
+  },
+  {
+   "case": "gap",
+   "steps": 33,
+   "limiter": "continuous",
+   "limited": [
+    177158,
+    177158
+   ],
+   "over_the_size": 2.0407938462299795e-09,
+   "finite": true
+  }
+ ],
+ "jax": "0.12.2"
+}

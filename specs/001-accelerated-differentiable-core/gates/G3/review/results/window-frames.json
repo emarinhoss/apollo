@@ -1,0 +1,15 @@
+{
+ "run": "cpp-run",
+ "frames_the_solver_has_here": 1,
+ "frames_at_half_its_step": 1,
+ "rows": [
+  {
+   "frame": 1,
+   "sha256_here": "c51c59e283fccb3600bf0bc8131f05c7e8934cd878ebfc74c88fab34ff1b45c5",
+   "sha256_of_the_window": "c51c59e283fccb3600bf0bc8131f05c7e8934cd878ebfc74c88fab34ff1b45c5",
+   "same_state": true,
+   "tolerance_largest_relative_difference": 2.220446049250313e-16,
+   "tolerance_same": true
+  }
+ ]
+}

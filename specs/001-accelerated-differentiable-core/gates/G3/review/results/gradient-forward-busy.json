@@ -1,0 +1,28 @@
+{
+ "jax": "0.12.2",
+ "deck": "formation",
+ "triangles": 11989,
+ "steps": 3,
+ "device": "cpu:0",
+ "state_bytes": 5179248,
+ "rows": {
+  "the loop alone": {
+   "temporaries_bytes": 167972768,
+   "seconds": [
+    11.29456043799928,
+    10.791395950000151,
+    13.557009451999875
+   ]
+  },
+  "with one forward-mode derivative": {
+   "temporaries_bytes": 305441192,
+   "seconds": [
+    29.176922412999375,
+    33.30791881599998,
+    30.838778805999937
+   ]
+  }
+ },
+ "time_ratio": 2.703720866900354,
+ "memory_ratio": 1.8183970868420767
+}

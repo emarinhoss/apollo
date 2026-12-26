@@ -1,0 +1,51 @@
+{
+ "notebook": "specs/001-accelerated-differentiable-core/evidence/formation/case.ipynb",
+ "code_cells": 5,
+ "case": "pulse",
+ "device": "gpu",
+ "cells": [
+  {
+   "cell": 1,
+   "raised": null,
+   "commands": [
+    [
+     "nvidia-smi",
+     127
+    ]
+   ]
+  },
+  {
+   "cell": 2,
+   "raised": null,
+   "commands": []
+  },
+  {
+   "cell": 3,
+   "raised": null,
+   "commands": [
+    [
+     "git",
+     0
+    ]
+   ]
+  },
+  {
+   "cell": 4,
+   "raised": null,
+   "commands": [
+    [
+     "python",
+     2
+    ]
+   ]
+  },
+  {
+   "cell": 5,
+   "raised": "FileNotFoundError: [Errno 2] No such file or directory: 'WORK/run-pulse/run.json'",
+   "commands": []
+  }
+ ],
+ "run_folder_left": false,
+ "zip_left": false,
+ "as_it_should_be": true
+}

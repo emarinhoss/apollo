@@ -7,6 +7,12 @@ released for implementation. Start with what the two reviews left open ("From
 the review at Gate G1" and "From the review at Gate G2" below), then T301 to
 T306; stop at Gate G3.
 
+**Milestone 3 stopped at Gate G3 on 2026-12-26 and was reviewed that day**
+(`gates/G3.md`): passed, with SC-005's threshold not reached. Milestone 4 is
+refined below from what that review measured and **is not released until the
+owner accepts the gate**. When it is: first "From the review at Gate G3",
+then T401 to T405 as refined, with the stops T404 and T405 name.
+
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
 acceptance test and mutation, and are refined at the gate before each — their
@@ -614,6 +620,79 @@ against another and one batch position against another are compared with
 `compare`. No test yet shows that `compare` denies the word to runs that
 differ (`gates/G2.md` §3.4), so that test, asked for above, comes first.
 
+### From the review at Gate G3, to close before Milestone 4 starts
+
+`gates/G3.md` passed the milestone and asks four things of whoever has the
+code next, each with the measurement behind it. None changes what a run
+computes.
+
+- **A test for each defect the review planted and no test saw**
+  (`gates/G3.md` §3.8), by the names they have in `gates/G3/review/planted.py`:
+  - *the limiter acts only once a value is not positive*: a value above zero
+    and under a thousandth of its element's mean is scaled, and counted;
+  - *after a state that is not finite the frame is tried again with the same
+    step*: a frame that fails at a step and holds at half of it is produced,
+    with one refusal and half the step;
+  - *where a limited run went wrong is looked for without the limiter*: the
+    place a limited run is refused at is that of the limited loop, on a case
+    where the unlimited loop goes wrong earlier;
+  - *a run from another initial state is the same problem*: the same deck
+    started otherwise is refused as another problem;
+  - *a right-hand side may differ by a thousandth of its terms*: the bound of
+    1e-13 on one right-hand side against the solver's is held by a test;
+  - *each position of a batch is compared with itself*: a batch in which one
+    position differs is not called identical;
+  - *one compiled loop beside itself starts from the same values*: what
+    rounding does, by that measure, is not zero;
+  - *the loop it times is the one without the limiter*: the estimate of a
+    limited configuration times the limited loop.
+  Acceptance: in a clean clone,
+  `python3 specs/001-accelerated-differentiable-core/gates/G3/review/planted.py CLONE OUT.json`
+  reports all 33 seen and its control unseen, each new test being in a module
+  that program names with its defect. Mutation: each defect is its own.
+- **The plasma-edge record says what made it.** `gates/G3/results/T304/limited.json`
+  and `unlimited.json` name neither the commit, the machine nor the versions of
+  the runs they are tables of, and `limited.json` says `running`
+  (`gates/G3.md` §3.7). `evidence/edge/edge.py table` writes the provenance its
+  run folder's frames already carry, and the limited run is made again so that
+  the record says how it ended. The review made frames 0 to 7 again and they
+  are the record's in every digit (`gates/G3/review/results/edge-again.json`);
+  `python3 specs/001-accelerated-differentiable-core/gates/G3/review/edge_again.py MINE.json OUT.json`
+  says whether a new run's are too, and the note says so either way: that deck
+  carries one rounding unit to 5e-4 in 145 steps, so another machine may
+  differ, and that would be a finding and not a failure. Acceptance: both
+  files name the commit, the device and the versions; `status` is `finished`
+  or `not_scored` with its reason. Mutation: leave the commit out of the
+  table.
+- **A test runs the notebook.** `evidence/formation/case.ipynb` is half of
+  T301 and nothing in the repository executes it; IPython is not among the
+  pinned packages (`gates/G3.md` §3.6). `gates/G3/review/notebook.py` runs its
+  code cells in order without IPython, giving each `!` line to the shell, and
+  the test can do the same: on the CPU with the pulse case it holds that a
+  finished run and its zip are left, and with a GPU asked for and none there,
+  that neither is and that the cells do not go on. Mutation: misspell the case
+  in the notebook's run cell.
+- **FR-009's bound, restated so that a test can hold it** (`gates/G3.md`
+  §3.5). It was stated as twice what rounding alone does. One device
+  comparison of six is at 1.76 of that, and the two measures of rounding in
+  the evidence differ by 5.6 times on the longest case. The bound is ten times
+  the largest of at least three measures of what rounding does, each taken by
+  the route of the comparison it is read against: a whole run through the
+  driver, for a device or for a member of a batch. `notes/T302.md`, the
+  independence program and T501's acceptance say the same number. Acceptance:
+  the evidence has the three measures for each case, and every device
+  comparison of `gates/G3/results/T302/` is inside the restated bound.
+  Mutation: the bound as twice the smallest measure, whatever its route: the
+  formation deck over 327 steps is then outside it, at 2.7 times the measure
+  of one compiled loop. This one is needed by T501 and not before; it is here
+  because it is small and the measures are CPU runs.
+
+The review's other actions are written where they are done: the loop
+compiled once and the unused `scipy` pin in "Milestone 4, refined at G3"
+below, which is itself one of them, and what T501 and T503 take from the gate
+in "Carried into Milestone 5 from Gate G3". SC-005 again, or not, is the
+owner's (`gates/G3.md` §5).
+
 ## Milestone 4 — differentiable
 
 Runs at tier 2. Exit: Gate G4. Refined at G3.
@@ -625,6 +704,169 @@ Runs at tier 2. Exit: Gate G4. Refined at G3.
 | T403 | 2 | `apollo/fit/`: least squares, covariance, an identifiability check | Synthetic data with known parameters and noise: over 20 noise draws the stated one-sigma interval covers the truth in a fraction consistent with one sigma; a parameter the data do not constrain is reported as not identified, with no value | Halve the reported covariance: the coverage test fails |
 | T404 | 2 | An inverse problem with a *published* answer (`research.md` §9): the column of LA-8516-MS Figs. 4–5 set up in the new core, driven at its edge, and ΔB_z(t) digitized twice from Fig. 4 | The fitted resistivity agrees with the 5.2e-5 Ω·m the report implies within its stated uncertainty, digitization included, or the difference is traced to a named term by varying it (ion mass, electron mass, speed of light, temperature); the 160 G history of Fig. 5 is predicted with nothing refitted | Fit Fig. 4 with the other case's amplitude, 160 G: the recovered resistivity leaves its interval and the comparison fails |
 | T405 | 2, reviewed at 1 | The fit to published RMF measurements, on the target the owner confirmed on 2026-12-23: the flux build-up of the STX standard shot, 100–300 µs and no later (`research.md` §9). It starts with a cost estimate; if the fit cannot be afforded, that is reported and the window is shortened to the first penetration | The fitted effective resistivity with its uncertainty, beside the 130 µΩ·m (upper bound) and 112 µΩ·m the thesis reports; residuals against the probe's stated ±5 G and ±3 G; the digitization error; the RMF-amplitude scan predicted without refitting, pass or fail; and the model limits that could be absorbing error, in the report. Every number taken from the thesis is checked against its page image | — |
+
+### Milestone 4, refined at G3
+
+The deliverables, acceptance tests and mutations in the table stand. What
+follows adds what Milestone 3 delivered and what the review at Gate G3
+measured on it (`gates/G3.md` §3.10, §3.3, §3.4; its programs are in
+`gates/G3/review/`, and `gradient.py` there is the one to read first).
+
+**Facts already established.** All on a CPU, on the loop as Milestone 3 left
+it; none on a GPU.
+
+- `jax.jvp` and `jax.grad` go through `driver.frame_loop` as it is, limiter
+  included. On a gas of 250 triangles over 40 steps, forward and reverse agree
+  to 4e-16 where the limiter never acts and to 2e-15 where it acts 16,024
+  times.
+- Central differences agree with them to 1.4e-10 where the limiter never
+  acts. Where it acts in every step they are off by 3.5e-3 to 6.2e-4 at steps
+  of 1e-3 to 1e-5 of the parameter and agree to 2.2e-8 and 2.8e-9 only at 1e-6
+  and 1e-7: the run is smooth in its parameter piece by piece, and the pieces
+  are narrow. A limiter made continuous at its threshold behaves the same, so
+  the limiter is not to be changed for this.
+- One step more in a frame moves the result by 1.1e-4 of itself where the
+  limiter acts in every step, and by 2.9e-12 where it never does. The driver
+  chooses the number of steps from the state.
+- A reverse pass through the formation deck's loop needs 2.03, 3.85 and
+  10.09 GB for 1, 2 and 4 steps, by XLA's figure: 1.8 to 3.1 GB a step, 350 to
+  600 states, where the loop alone needs 0.17 GB. A frame has 3,261 steps or
+  more.
+- A forward pass with one derivative takes 1.89 times the loop alone and 1.82
+  times its memory, on three steps of the formation deck on an idle CPU. The
+  prototype had 1.7 runs a parameter (`research.md` §4).
+- A card's own peak is 1.05 to 12 times what XLA names for the forward loop
+  (`notes/T301.md`).
+- The loop is compiled again for each new number of steps: `_limited` and
+  `_compiled` in `apollo/core/driver.py` are cached on it. On an L4's host
+  that is about 30 s an interval for the formation deck, 12 of the 81 minutes
+  T305's run took to its end there.
+- The core's own error in time is far under what the solver's is. Over the
+  first eighth of the formation deck's first interval the core at the deck's
+  `cfl` of 1/3 differs from itself at 1/6 by 2e-4 to 4e-4 of the tolerance
+  that twice the solver's difference between its two steps gives, and at a
+  `cfl` of 1 by 0.013 to 0.021: a ratio of 34 to 95 by component, where fourth
+  order gives 86. That is 408, 816 and 136 steps on a CPU, and nothing later
+  in the run.
+- What a run costs: the formation deck takes 44,400 steps a period at its
+  `cfl` of 1/3 while the run is sound (62,909 in its first 17 output
+  intervals, 39,100 to 47,800 a period among them) and more as it fails
+  (101,765 to the 1.75 periods at which the L4's run ends), at 0.0303 s a
+  step on an L4 and 0.83 s on four CPU cores at 2.30 GHz. On an A100 a step took 0.00624 s in a
+  probe; no run was made there.
+
+**T401**, in this order. Each step has its own test and mutation.
+
+1. *The loop is compiled once.* The compiled unit takes the number of steps
+   when it is run, or is a chunk of fixed length whose steps beyond the last
+   are passed over; the choice is the task's, and reverse mode needs a loop of
+   known length. Acceptance: a run of two intervals with different numbers of
+   steps compiles one loop, counted in a test, and its frames agree with those
+   of the loop as it is now to the bound of FR-009, identical where they are
+   and the note says which. `gate_g3 --check` still reproduces. Mutation: key
+   the compiled loop on the number of steps again. Every derivative below is
+   compiled once in the same way.
+2. *What is differentiated is the run with its steps held.* Each frame
+   already records its steps, their size, the size of the last one and the
+   attempts thrown away (`driver.Frame`). `grad.py` takes that record from a
+   run, or makes the run, and differentiates the computation that was kept:
+   the step is a constant of the derivative, a refused attempt is not part of
+   it, and the differences a derivative is checked against are runs made with
+   the same record. The note says so in its first lines. Mutation: let each
+   run of a difference choose its own steps, on a limited case arranged so
+   that the two runs differ by one step: the check fails.
+3. *Forward mode.* A Jacobian by `jvp`, one pass a parameter or several at
+   once; no tape. A parameter is a number of the `System` or the initial
+   state. A parameter that reaches the state only through a deck's
+   expressions, which NumPy evaluates, is refused by name until something
+   differentiates the expression, and the note lists which parameters of the
+   shipped decks are of which kind. Acceptance: against central differences
+   with the steps held, on the pulse deck, the vortex deck and the formation
+   deck over tens of steps, each as a table over the step of the difference.
+   Where the limiter never acts, which the test asserts by its count, they
+   agree to what the differences are good for, and the note gives that figure
+   for each case (the prototype's was 7e-11; `gradient.py` has 1.4e-10). One
+   case where the limiter acts is in the table too, with the step at which
+   they agree and a sentence on which derivative it is: that of the piece the
+   run is on.
+4. *Reverse mode*, checkpointed at three levels. A tape of one step of the
+   formation deck is some GB, so the innermost level holds one step or one
+   stage. Acceptance: reverse and forward agree to 1e-12 of the derivative on
+   the three systems, on cases small enough for CI; and on a run long enough
+   that the tape without checkpoints would not fit the machine, the peak
+   memory is measured, as the process's growth on a CPU and as the card's own
+   peak on a GPU, and is within the figure `grad` named for it beforehand.
+   The mutation is the table's.
+5. *The horizon.* `research.md` §4 says a derivative's worth over a long run
+   is not known. Forward mode against differences on the formation deck over
+   30, 300 and, where a GPU is used, 3,261 steps: the agreement at each, and
+   if it is lost, where. That is a result either way, and T404 and T405 state
+   the horizon they rely on beside it.
+
+A reverse-mode derivative through a whole frame of the formation deck is a
+GPU job. It is run if the owner says so, with the hours named first; the
+note says "not run" otherwise and gives the estimate.
+
+**T402.** Every run of the fit asserts that the limiter never acted, as
+`test_exact` now does: `positivity` is on unless a configuration says
+otherwise, and an order of convergence is the smooth scheme's only while the
+count is 0. The Jacobian is T401's.
+
+**T403.** The Jacobian is T401's forward mode. The stopping rule is no finer
+than what one step more or fewer does to a residual, which the task measures
+on its own problem (2.9e-12 on the review's smooth case, 1.1e-4 on its
+limited one). The cost of a fit is named before it starts, from `apollo
+estimate` and 1.9 runs for each parameter at each evaluation of the Jacobian
+(the forward pass gives the residual with it), and scored afterwards.
+`scipy` has been pinned since Milestone 1 and nothing imports it: its
+`least_squares` is the independent check on the synthetic problem, or the pin
+goes.
+
+**T404**, in this order, and it stops for the owner after its third step:
+
+1. *The boundary, on its own.* The column is driven at its edge. The solver's
+   edge-driven boundary feeds the cleaning potential without bound
+   (known-issues §13), so there is no reference to be equal to and the
+   boundary this task writes is accepted by what it does: in a column with no
+   plasma the applied rotating field fills it as the closed form says, to a
+   stated bound; at an amplitude too small for the Hall term to matter the
+   field falls off as the linear closed form says, which is the resistive
+   skin depth with the correction for electron inertia where that is not
+   small; the cleaning potential over
+   the electric field stays under a bound stated from the vacuum run, where
+   the solver's reaches 12 in 210 steps; and two runs that differ in the
+   cleaning speed alone agree to a stated bound, where the solver's differ by
+   0.9 in B_x. Mutation: write the applied field into the ghost state as the
+   solver does: the cleaning bound fails.
+2. *One run of the 30 G case to its 15 µs*, which is 11.9 periods where the
+   formation run dies at 1.73. Reported with it: how often the limiter acted
+   and in which frames, the electrons' speed against the deck's speed of
+   light, and the cleaning check. If the run does not get there sound, the
+   window of the fit is what it reaches with the limiter's count at 0, and
+   the report leads with that.
+3. *The cost, before any fit*: from `apollo estimate` and steps 1 and 2, the
+   mesh (the column alone has no antenna region), the `cfl`, the card and the
+   GPU-hours for the fit, the two digitizations, the four variations and the
+   prediction. On a mesh like the formation deck's and at its `cfl` one run of
+   the 30 G case would be about four and a half hours on an L4, and a fit is
+   tens of runs, so the estimate is where the mesh and the `cfl` are chosen.
+   The `cfl` is chosen by a rule written before the runs it governs, from the
+   core's agreement with itself at half of it; the deck's 1/3 is the solver's
+   (`gates/G3.md` §5). One measurement toward it, on the formation deck over
+   the first eighth of its first interval: against itself at a `cfl` of 1/6,
+   the core at 1/3 differs by 2e-4 to 4e-4 of the tolerance the solver's own
+   two steps allow, and at 1 by 0.013 to 0.021 (`gates/G3.md` §3.2). The owner
+   names the hours.
+4. The fit, the variations and the prediction, as in the table. Each fitted
+   number comes with the limiter's count of the runs behind it.
+
+**T405** is unchanged, and its cost estimate is made in the units T404 will
+by then have measured on the card it means to use: the cost of a period, of a
+derivative and of a fit. It states the resolution as known-issues §19 does,
+in cells to the Debye length, the electron skin depth and the resistive skin
+depth, since the formation run failed where those were 0.27, 0.36 and 0.84.
+Whether it can be afforded is held against a number of GPU-hours the owner
+names beforehand.
 
 ## Milestone 5 — sweeps and a dataset (prototype)
 
@@ -671,6 +913,21 @@ hardware, the precision, the versions and the date; the configuration names the
 mesh by file name only, so two meshes of one name give one hash. `run.json` has
 the mesh's hash and `compare` uses it, but a frame taken out of its run folder,
 which is what a row is, has lost it (`gates/G2.md` §5).
+
+### Carried into Milestone 5 from Gate G3
+
+**T501, the bound.** A batched member is held to "the bound of T302", which
+was stated as twice what rounding alone does. One of six device comparisons
+is at 1.76 of that, and the two measures of rounding in the evidence differ
+by 5.6 times on the longest case (`gates/G3.md` §3.5). The bound T501 uses is
+the one restated by the action of that review: ten times the largest of at
+least three measures, each taken by the route of the comparison. A member in
+a batch is not identical to the member alone (up to 8.4e-10 on the gap deck);
+its position in the batch is.
+
+**T503, what fits.** Whether a batch fits a card is read from the card's own
+peak, which was 1.05 to 12 times what the estimate names for the same loop
+(`notes/T301.md`).
 
 ## Milestone 6 — an agent study, and the showing
 

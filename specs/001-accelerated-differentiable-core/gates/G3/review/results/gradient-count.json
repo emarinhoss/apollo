@@ -1,0 +1,27 @@
+{
+ "jax": "0.12.2",
+ "rows": [
+  {
+   "case": "the limiter never acts",
+   "speed": 0.2,
+   "number": {
+    "40": 100.8079127673896,
+    "41": 100.80791276768029,
+    "80": 100.80791276926843
+   },
+   "one_step_more_changes_it_by": 2.8836932841613816e-12,
+   "twice_the_steps_change_it_by": 1.8637758003592353e-11
+  },
+  {
+   "case": "the limiter as it is",
+   "speed": 4.0,
+   "number": {
+    "40": 269.0892250967762,
+    "41": 269.11929863148686,
+    "80": 269.7428946580957
+   },
+   "one_step_more_changes_it_by": 0.00011176045677729896,
+   "twice_the_steps_change_it_by": 0.002429192625919452
+  }
+ ]
+}

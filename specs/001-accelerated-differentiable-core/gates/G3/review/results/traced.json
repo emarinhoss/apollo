@@ -1,0 +1,703 @@
+{
+ "commit": "940ee2311f7a40585610113a34035a2ae791ea91",
+ "rows": [
+  {
+   "what": "the window was first committed in",
+   "quoted": "17fb427",
+   "found": "17fb427",
+   "found_again": true
+  },
+  {
+   "what": "times the window file was changed after that",
+   "quoted": 0,
+   "found": 0,
+   "found_again": true
+  },
+  {
+   "what": "the rule for the window was committed before the window",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "the rule as first committed says twice the difference of the two steps, and frame 6",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "compare-larger-L4.json (469e751) was committed after the window",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4.json (d43f704) was committed after the window",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4.json (37a091c) was committed after the window",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu.json (3418b1d) was committed after the window",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "compare-solver-steps-T4.json (36ca53e) was committed after the window",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "result files of a core run of this deck in the tree before the window",
+   "quoted": 0,
+   "found": 0,
+   "found_again": true
+  },
+  {
+   "what": "the factor of the window",
+   "quoted": 2.0,
+   "found": 2.0,
+   "found_again": true
+  },
+  {
+   "what": "the last frame of the window",
+   "quoted": 6,
+   "found": 6,
+   "found_again": true
+  },
+  {
+   "what": "the tolerances of the window are twice the step errors of solver.json: largest difference",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "least density or pressure of the solver over its floor, frames 1 to 6",
+   "quoted": 48,
+   "found": 48,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4, frame 1: largest difference over the tolerance",
+   "quoted": 0.815,
+   "found": 0.815,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4, frame 2: largest difference over the tolerance",
+   "quoted": 0.701,
+   "found": 0.701,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4, frame 3: largest difference over the tolerance",
+   "quoted": 0.692,
+   "found": 0.692,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4, frame 4: largest difference over the tolerance",
+   "quoted": 0.637,
+   "found": 0.637,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4, frame 5: largest difference over the tolerance",
+   "quoted": 0.68,
+   "found": 0.68,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-L4, frame 6: largest difference over the tolerance",
+   "quoted": 0.641,
+   "found": 0.641,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4, frame 1: largest difference over the tolerance",
+   "quoted": 0.815,
+   "found": 0.815,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4, frame 2: largest difference over the tolerance",
+   "quoted": 0.701,
+   "found": 0.701,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4, frame 3: largest difference over the tolerance",
+   "quoted": 0.692,
+   "found": 0.692,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4, frame 4: largest difference over the tolerance",
+   "quoted": 0.637,
+   "found": 0.637,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4, frame 5: largest difference over the tolerance",
+   "quoted": 0.68,
+   "found": 0.68,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-T4, frame 6: largest difference over the tolerance",
+   "quoted": 0.641,
+   "found": 0.641,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu, frame 1: largest difference over the tolerance",
+   "quoted": 0.815,
+   "found": 0.815,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu, frame 2: largest difference over the tolerance",
+   "quoted": 0.701,
+   "found": 0.701,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu, frame 3: largest difference over the tolerance",
+   "quoted": 0.692,
+   "found": 0.692,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu, frame 4: largest difference over the tolerance",
+   "quoted": 0.637,
+   "found": 0.637,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu, frame 5: largest difference over the tolerance",
+   "quoted": 0.68,
+   "found": 0.68,
+   "found_again": true
+  },
+  {
+   "what": "compare-run-cpu, frame 6: largest difference over the tolerance",
+   "quoted": 0.641,
+   "found": 0.641,
+   "found_again": true
+  },
+  {
+   "what": "compare-larger-L4, frame 1: largest difference over the tolerance",
+   "quoted": 1.438,
+   "found": 1.438,
+   "found_again": true
+  },
+  {
+   "what": "the 108 differences of the L4 run against those of the T4 and CPU runs, largest relative difference",
+   "found": 2.645347575835899e-05
+  },
+  {
+   "what": "the core with the solver's own integrator and step: largest difference over the tolerance",
+   "found": 1.3291514762343823e-05
+  },
+  {
+   "what": "and over the size of the component",
+   "found": 5.013434965969008e-13
+  },
+  {
+   "what": "one right-hand side at each frame of the window, over its terms: largest",
+   "quoted": 2.4e-15,
+   "found": 2.397616472350038e-15,
+   "found_again": true
+  },
+  {
+   "what": "what a core with no time error would show against a second-order solver, of the tolerance",
+   "found": 0.6666666666666666
+  },
+  {
+   "what": "run-L4-jax0.12.2: minutes to 1.73 periods",
+   "quoted": 75.8,
+   "found": 75.8,
+   "found_again": true
+  },
+  {
+   "what": "run-L4-jax0.12.2: steps",
+   "quoted": 101765,
+   "found": 101765,
+   "found_again": true
+  },
+  {
+   "what": "run-L4-jax0.12.2: minutes at 1.67 periods, at 1.75, and for the six intervals of the window",
+   "found": [
+    59.5,
+    81.0,
+    13.6
+   ]
+  },
+  {
+   "what": "run-L4-jax0.12.2: on gpu NVIDIA L4, 12 cores, JAX 0.12.2, commit 6086de4, refusals 4, scalings",
+   "found": 95
+  },
+  {
+   "what": "run-L4-larger-jax0.12.2: minutes to 1.73 periods",
+   "quoted": 20.5,
+   "found": 20.5,
+   "found_again": true
+  },
+  {
+   "what": "run-L4-larger-jax0.12.2: steps",
+   "quoted": 17068,
+   "found": 17068,
+   "found_again": true
+  },
+  {
+   "what": "run-L4-larger-jax0.12.2: minutes at 1.67 periods, at 1.75, and for the six intervals of the window",
+   "found": [
+    16.7,
+    21.7,
+    3.9
+   ]
+  },
+  {
+   "what": "run-L4-larger-jax0.12.2: on gpu NVIDIA L4, 12 cores, JAX 0.12.2, commit 6086de4, refusals 4, scalings",
+   "found": 49
+  },
+  {
+   "what": "run-T4-jax0.11.1: minutes to 1.73 periods",
+   "quoted": 291.4,
+   "found": 291.4,
+   "found_again": true
+  },
+  {
+   "what": "run-T4-jax0.11.1: steps",
+   "quoted": 101065,
+   "found": 101065,
+   "found_again": true
+  },
+  {
+   "what": "run-T4-jax0.11.1: minutes at 1.67 periods, at 1.75, and for the six intervals of the window",
+   "found": [
+    246.2,
+    305.7,
+    55.6
+   ]
+  },
+  {
+   "what": "run-T4-jax0.11.1: on gpu Tesla T4, 2 cores, JAX 0.11.1, commit 6086de4, refusals 3, scalings",
+   "found": 96
+  },
+  {
+   "what": "run-cpu-jax0.12.2: minutes to 1.73 periods",
+   "quoted": 1409.1,
+   "found": 1409.1,
+   "found_again": true
+  },
+  {
+   "what": "run-cpu-jax0.12.2: steps",
+   "quoted": 101327,
+   "found": 101327,
+   "found_again": true
+  },
+  {
+   "what": "run-cpu-jax0.12.2: minutes at 1.67 periods, at 1.75, and for the six intervals of the window",
+   "found": [
+    1182.0,
+    1480.8,
+    253.3
+   ]
+  },
+  {
+   "what": "run-cpu-jax0.12.2: on cpu Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, JAX 0.12.2, commit 6086de4, refusals 3, scalings",
+   "found": 96
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.10GHz: steps to 1.73 periods",
+   "quoted": 60916,
+   "found": 60916,
+   "found_again": true
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.10GHz: seconds a step",
+   "quoted": 0.814,
+   "found": 0.814,
+   "found_again": true
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.10GHz: minutes, calculated",
+   "quoted": 827,
+   "found": 827,
+   "found_again": true
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.10GHz: steps it was measured over, and right-hand sides a step",
+   "found": [
+    202,
+    5.0
+   ]
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.30GHz: steps to 1.73 periods",
+   "quoted": 60916,
+   "found": 60916,
+   "found_again": true
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.30GHz: seconds a step",
+   "quoted": 0.551,
+   "found": 0.551,
+   "found_again": true
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.30GHz: minutes, calculated",
+   "quoted": 560,
+   "found": 560,
+   "found_again": true
+  },
+  {
+   "what": "the C++ solver, Intel(R) Xeon(R) Processor @ 2.30GHz: steps it was measured over, and right-hand sides a step",
+   "found": [
+    202,
+    5.0
+   ]
+  },
+  {
+   "what": "the L4 run against the C++ figure of the 2.3 GHz machine, and of the 2.1 GHz one: times faster",
+   "found": [
+    7.4,
+    10.9
+   ]
+  },
+  {
+   "what": "the CPU run on four cores against the C++ figure of the same processor on one: times slower",
+   "found": 2.52
+  },
+  {
+   "what": "SC-005 asks for 20 times the 13.8 hours: minutes",
+   "found": 41.4
+  },
+  {
+   "what": "right-hand sides to 1.73 periods: the solver (5 a step), the core (10 a step, kept steps only), ratio",
+   "found": [
+    304580,
+    1017650,
+    3.34
+   ]
+  },
+  {
+   "what": "the L4 run: intervals whose number of steps the file has",
+   "found": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    21
+   ]
+  },
+  {
+   "what": "the L4 run: seconds a step in its first interval",
+   "found": 0.03115
+  },
+  {
+   "what": "the L4 run: seconds beyond their steps of the intervals 2 to 6, each with a new number of steps",
+   "found": [
+    29.6,
+    29.4,
+    29.9,
+    30.4,
+    31.6
+   ]
+  },
+  {
+   "what": "the L4 run to 1.75 periods: minutes in all, of the kept steps at that rate, and the rest (compiling again, and attempts thrown away)",
+   "found": [
+    81.0,
+    52.8,
+    28.1
+   ]
+  },
+  {
+   "what": "if each of the 20 later intervals and each of the 4 refusals compiled once: minutes of compiling",
+   "found": 12.1
+  },
+  {
+   "what": "the L4 run: minutes of its last four intervals, of 21",
+   "found": 40.0
+  },
+  {
+   "what": "41 minutes at the plan's 67,700 steps ask for seconds a step",
+   "quoted": 0.036,
+   "found": 0.036,
+   "found_again": true
+  },
+  {
+   "what": "41 minutes at the steps this run took ask for seconds a step, with nothing else in them",
+   "found": 0.0242
+  },
+  {
+   "what": "T301 NVIDIA-L4-jax0.12.2 pulse: seconds taken over estimated",
+   "quoted": 1.26,
+   "found": 1.26,
+   "found_again": true
+  },
+  {
+   "what": "T301 NVIDIA-L4-jax0.12.2 pulse: memory estimated and the card's own peak, MB",
+   "found": [
+    21,
+    249
+   ]
+  },
+  {
+   "what": "T301 NVIDIA-L4-jax0.12.2 formation-first-frame: seconds taken over estimated",
+   "quoted": 1.04,
+   "found": 1.04,
+   "found_again": true
+  },
+  {
+   "what": "T301 NVIDIA-L4-jax0.12.2 formation-first-frame: memory estimated and the card's own peak, MB",
+   "found": [
+    173,
+    383
+   ]
+  },
+  {
+   "what": "T301 Tesla-T4-jax0.11.1 pulse: seconds taken over estimated",
+   "quoted": 1.06,
+   "found": 1.06,
+   "found_again": true
+  },
+  {
+   "what": "T301 Tesla-T4-jax0.11.1 pulse: memory estimated and the card's own peak, MB",
+   "found": [
+    25,
+    98
+   ]
+  },
+  {
+   "what": "T301 Tesla-T4-jax0.11.1 formation-first-frame: seconds taken over estimated",
+   "quoted": 1.02,
+   "found": 1.02,
+   "found_again": true
+  },
+  {
+   "what": "T301 Tesla-T4-jax0.11.1 formation-first-frame: memory estimated and the card's own peak, MB",
+   "found": [
+    169,
+    178
+   ]
+  },
+  {
+   "what": "T302 pulse, 105 steps: CPU against T4 3.5e-15 is within twice what rounding does (3.9e-15)",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 pulse, 105 steps: CPU against T4 over what rounding does",
+   "found": 0.92
+  },
+  {
+   "what": "T302 vortex, 17 steps: CPU against T4 4.2e-15 is within twice what rounding does (4.6e-15)",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 vortex, 17 steps: CPU against T4 over what rounding does",
+   "found": 0.91
+  },
+  {
+   "what": "T302 vortex-P3, 14 steps: CPU against T4 1.0e-14 is within twice what rounding does (5.7e-15)",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 vortex-P3, 14 steps: CPU against T4 over what rounding does",
+   "found": 1.76
+  },
+  {
+   "what": "T302 formation, 33 steps: CPU against T4 5.3e-14 is within twice what rounding does (6.4e-14)",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 formation, 33 steps: CPU against T4 over what rounding does",
+   "found": 0.83
+  },
+  {
+   "what": "T302 formation, 33 steps: the two measures of rounding, through the driver (each set of signs) and in one loop",
+   "found": [
+    [
+     5.856162470404542e-14,
+     6.373951385321273e-14,
+     5.87306917299569e-14
+    ],
+    4.3492156380067513e-14
+   ]
+  },
+  {
+   "what": "T302 gap, 145 steps: CPU against T4 9.1e-04 is within twice what rounding does (6.1e-04)",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 gap, 145 steps: CPU against T4 over what rounding does",
+   "found": 1.49
+  },
+  {
+   "what": "T302 formation-long, 327 steps: CPU against T4 3.3e-13 is within twice what rounding does (6.8e-13)",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 formation-long, 327 steps: CPU against T4 over what rounding does",
+   "found": 0.48
+  },
+  {
+   "what": "T302 formation-long, 327 steps: the two measures of rounding, through the driver (each set of signs) and in one loop",
+   "found": [
+    [
+     6.788924836995655e-13,
+     6.432225981420951e-13,
+     6.108026325053476e-13
+    ],
+    1.224180039786459e-13
+   ]
+  },
+  {
+   "what": "T302 threads-four-cores: every case identical",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 threads-two-cores: every case identical",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 batch-T4: the position in a batch never matters",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 batch-T4: a member in a batch against itself alone, largest difference",
+   "found": 2.49119258707885e-10
+  },
+  {
+   "what": "T302 batch-cpu: the position in a batch never matters",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T302 batch-cpu: a member in a batch against itself alone, largest difference",
+   "found": 8.399316094932723e-10
+  },
+  {
+   "what": "T302 gap: CPU against T4 after 145 steps",
+   "quoted": 0.00091,
+   "found": 0.0009141637837657652,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: steps",
+   "quoted": 2830,
+   "found": 2830,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: scalings",
+   "quoted": 1424411,
+   "found": 1424411,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: least electron pressure, Pa",
+   "quoted": 0.00013,
+   "found": 0.00013078987646227464,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: greatest electron speed over c0",
+   "quoted": 3.05,
+   "found": 3.05,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: frames in which it does nothing, of 60",
+   "quoted": 35,
+   "found": 35,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: frames in which electrons are above c0, of 61",
+   "quoted": 52,
+   "found": 52,
+   "found_again": true
+  },
+  {
+   "what": "T304 limited: the status its record has",
+   "found": "running"
+  },
+  {
+   "what": "T304 unlimited: status, last frame at, and why",
+   "found": [
+    "failed",
+    2.5e-09,
+    "frame 6, t = 2.5e-09 to 3e-09, refused 6 time(s); the last time the state is not finite or not admissible after steps of 3.90625e-13: stage 1 of step 1215 of 1280, t = 2.97421875e-09: the pressure of "
+   ]
+  },
+  {
+   "what": "T306 NVIDIA-L4-jax0.12.2 before: least seconds a step",
+   "quoted": 0.0512,
+   "found": 0.0512,
+   "found_again": true
+  },
+  {
+   "what": "T306 NVIDIA-L4-jax0.12.2 before: greatest seconds a step",
+   "quoted": 0.0522,
+   "found": 0.0522,
+   "found_again": true
+  },
+  {
+   "what": "T306 NVIDIA-L4-jax0.12.2 after: least seconds a step",
+   "quoted": 0.0302,
+   "found": 0.0302,
+   "found_again": true
+  },
+  {
+   "what": "T306 NVIDIA-L4-jax0.12.2 after: greatest seconds a step",
+   "quoted": 0.0305,
+   "found": 0.0305,
+   "found_again": true
+  },
+  {
+   "what": "mutations seen",
+   "quoted": 76,
+   "found": 76,
+   "found_again": true
+  },
+  {
+   "what": "mutations not seen",
+   "quoted": 0,
+   "found": 0,
+   "found_again": true
+  }
+ ],
+ "not_found_again": []
+}

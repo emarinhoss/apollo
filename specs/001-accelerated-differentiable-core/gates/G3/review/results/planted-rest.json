@@ -1,0 +1,250 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/core/limiter.py",
+  "old": "FRACTION = 1e-3",
+  "new": "FRACTION = 1e-3",
+  "tests": [
+   "test_component_first",
+   "test_exact",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_server"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 52 tests in 2719.629s",
+  "seconds": 2724,
+  "first_pass": [
+   "test_limiter"
+  ],
+  "import_the_file": [
+   "test_component_first",
+   "test_driver",
+   "test_estimate",
+   "test_exact",
+   "test_formation",
+   "test_independence",
+   "test_io",
+   "test_limiter",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_problem",
+   "test_runs",
+   "test_server"
+  ]
+ },
+ "limiter: it acts only once a value is not positive": {
+  "file": "apollo/core/limiter.py",
+  "old": "low = sound & (least < FRACTION * mean)",
+  "new": "low = sound & (least <= 0)",
+  "tests": [
+   "test_component_first",
+   "test_exact",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_server"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 52 tests in 2608.797s",
+  "seconds": 2613,
+  "first_pass": [
+   "test_limiter"
+  ],
+  "import_the_file": [
+   "test_component_first",
+   "test_driver",
+   "test_estimate",
+   "test_exact",
+   "test_formation",
+   "test_independence",
+   "test_io",
+   "test_limiter",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_problem",
+   "test_runs",
+   "test_server"
+  ]
+ },
+ "driver: after a state that is not finite the frame is tried again with the same step": {
+  "file": "apollo/core/driver.py",
+  "old": "if sound else dt / 2",
+  "new": "if sound else dt",
+  "tests": [
+   "test_component_first",
+   "test_exact",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_server"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 52 tests in 2724.457s",
+  "seconds": 2729,
+  "first_pass": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "import_the_file": [
+   "test_component_first",
+   "test_driver",
+   "test_estimate",
+   "test_exact",
+   "test_formation",
+   "test_independence",
+   "test_io",
+   "test_limiter",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_problem",
+   "test_runs",
+   "test_server"
+  ]
+ },
+ "driver: where a limited run went wrong is looked for without the limiter": {
+  "file": "apollo/core/driver.py",
+  "old": "acts = limiter.acts(system, loop.positivity)",
+  "new": "acts = False",
+  "tests": [
+   "test_component_first",
+   "test_exact",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_server"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 52 tests in 2609.271s",
+  "seconds": 2614,
+  "first_pass": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "import_the_file": [
+   "test_component_first",
+   "test_driver",
+   "test_estimate",
+   "test_exact",
+   "test_formation",
+   "test_independence",
+   "test_io",
+   "test_limiter",
+   "test_oscillation",
+   "test_parity_euler",
+   "test_parity_maxwell",
+   "test_parity_twofluid",
+   "test_problem",
+   "test_runs",
+   "test_server"
+  ]
+ },
+ "formation: a run from another initial state is the same problem": {
+  "file": "apollo/verify/formation.py",
+  "old": "'dt', 'end', 'frames', 'name'):",
+  "new": "'dt', 'end', 'frames', 'name', 'initial'):",
+  "tests": [],
+  "first_pass": [
+   "test_formation"
+  ],
+  "import_the_file": [
+   "test_formation"
+  ],
+  "exit": 0,
+  "verdict": "no other module of the suite imports the file"
+ },
+ "formation: a right-hand side may differ by a thousandth of its terms": {
+  "file": "apollo/verify/formation.py",
+  "old": "for n in ('numpy', 'jax')) > 1e-13)",
+  "new": "for n in ('numpy', 'jax')) > 1e-3)",
+  "tests": [],
+  "first_pass": [
+   "test_formation"
+  ],
+  "import_the_file": [
+   "test_formation"
+  ],
+  "exit": 0,
+  "verdict": "no other module of the suite imports the file"
+ },
+ "independence: each position of a batch is compared with itself": {
+  "file": "apollo/verify/independence.py",
+  "old": "places = [difference(p.system, a, same[0]) for a in same]",
+  "new": "places = [difference(p.system, a, a) for a in same]",
+  "tests": [],
+  "first_pass": [
+   "test_independence.Batch"
+  ],
+  "import_the_file": [
+   "test_formation",
+   "test_independence"
+  ],
+  "exit": 0,
+  "verdict": "no other module of the suite imports the file"
+ },
+ "independence: one compiled loop beside itself starts from the same values": {
+  "file": "apollo/verify/independence.py",
+  "old": "for v in (u, u * (1 + 2e-16 * signs)):",
+  "new": "for v in (u, u * (1 + 0 * signs)):",
+  "tests": [],
+  "first_pass": [
+   "test_independence.Rounding"
+  ],
+  "import_the_file": [
+   "test_formation",
+   "test_independence"
+  ],
+  "exit": 0,
+  "verdict": "no other module of the suite imports the file"
+ },
+ "estimate: the loop it times is the one without the limiter": {
+  "file": "apollo/config/estimate.py",
+  "old": "advance = driver.frame_loop(p.system, loop, n)",
+  "new": "advance = driver._compiled(loop.integrator, n)",
+  "tests": [
+   "test_component_first",
+   "test_server"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 11 tests in 59.374s",
+  "seconds": 62,
+  "first_pass": [
+   "test_estimate",
+   "test_runs"
+  ],
+  "import_the_file": [
+   "test_component_first",
+   "test_estimate",
+   "test_formation",
+   "test_limiter",
+   "test_problem",
+   "test_runs",
+   "test_server"
+  ]
+ }
+}

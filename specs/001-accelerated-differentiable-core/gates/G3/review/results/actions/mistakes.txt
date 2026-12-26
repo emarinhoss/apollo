@@ -1,0 +1,29 @@
+50 decks
+  key     4829 mistakes: 3255 named, 130 refused, 1254 missing, 37 unused, 153 no change
+  kind     629 mistakes: 602 named, 27 no change
+  name     637 mistakes: 623 named, 14 no change
+  equals  4829 mistakes: 4829 refused with the line
+  where the message does not have both words:
+       602  key, missing: Kind
+       602  key, missing: Type
+        60  key, refused: gamma
+        50  key, missing: exprList
+        47  key, refused: progn
+         4  key, refused: coilRadius
+         4  key, refused: numberOfHarmonics
+         1  key, refused: atom_sym
+         1  key, refused: filterCutoff
+         1  key, refused: filterOrder
+         1  key, refused: fxdNe_bool
+         1  key, refused: intNe_bool
+         1  key, refused: intTe_bool
+         1  key, refused: intTh_bool
+         1  key, refused: ird_bool
+         1  key, refused: p2
+         1  key, refused: plasma_radius
+         1  key, refused: print_spectra
+         1  key, refused: rad_bool
+         1  key, refused: relative_permeability
+         1  key, refused: relative_permittivity
+         1  key, refused: rise_time
+exit 0

@@ -1,0 +1,120 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_config",
+   "test_mesh",
+   "test_runs"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "seconds": 118
+ },
+ "T301: a GPU that is not there is replaced by the CPU": {
+  "file": "apollo/core/backend.py",
+  "tests": [
+   "test_backend",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_device_that_is_not_there_is_refused (apollo.tests.test_backend.Devices.test_a_device_that_is_not_there_is_refused)"
+  ],
+  "says": "AssertionError: DeviceError not raised",
+  "seconds": 3
+ },
+ "T301: an array in single precision goes through": {
+  "file": "apollo/tools/runs.py",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_no_other_device_and_no_other_precision (apollo.tests.test_runs.Refusals.test_no_other_device_and_no_other_precision) (code='not_double', args='run')"
+  ],
+  "says": "AssertionError: Tuples differ: (0, None) != (2, 'not_double')",
+  "seconds": 126
+ },
+ "T303: the limiter is disabled": {
+  "file": "apollo/core/limiter.py",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=1)"
+  ],
+  "says": "apollo.core.driver.RunFailure: frame 1, t = 0 to 0.5, refused 3 time(s); the last time the state is not finite or not admissible after steps of 0.015625: stage 2 of step 2 of 32, t = 0.0182291667: the pressure of fluid 1 is -5.27e-05 in element 143, at the node (4.63442, 3.89904); 1 element(s) are b",
+  "seconds": 36
+ },
+ "T303: a refused run does not say where": {
+  "file": "apollo/core/driver.py",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_without_it_the_run_is_refused_and_says_where (apollo.tests.test_limiter.NearVacuum.test_without_it_the_run_is_refused_and_says_where)"
+  ],
+  "says": "AssertionError: None is not true : frame 1, t = 0 to 0.5, refused 3 time(s); the last time the state is not finite or not admissible after steps of 0.015625",
+  "seconds": 110
+ },
+ "T306: a component is read from the other end": {
+  "file": "apollo/core/component_first.py",
+  "tests": [
+   "test_component_first"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_every_operation (apollo.tests.test_component_first.Arrays.test_every_operation) [held] (what='a component')"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 7
+ },
+ "T302: threads runs both on every core": {
+  "file": "apollo/verify/independence.py",
+  "tests": [
+   "test_independence.Threads"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_one_thread_and_every_thread (apollo.tests.test_independence.Threads.test_one_thread_and_every_thread)"
+  ],
+  "says": "AssertionError: 4 != 1",
+  "seconds": 206
+ },
+ "T302: a batch is measured against itself": {
+  "file": "apollo/verify/independence.py",
+  "tests": [
+   "test_independence.Batch"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_term_that_depends_on_the_batch_is_seen (apollo.tests.test_independence.Batch.test_a_term_that_depends_on_the_batch_is_seen) [leaking]"
+  ],
+  "says": "AssertionError: AssertionError not raised",
+  "seconds": 164
+ },
+ "T305: frames of another deck are compared": {
+  "file": "apollo/verify/formation.py",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_run_of_another_deck_is_refused (apollo.tests.test_formation.Comparison.test_a_run_of_another_deck_is_refused) [another problem: sources\\[7\\].B_rmf differ]"
+  ],
+  "says": "AssertionError: Incomparable not raised",
+  "seconds": 4
+ }
+}

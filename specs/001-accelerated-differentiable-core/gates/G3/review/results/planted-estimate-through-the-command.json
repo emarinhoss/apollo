@@ -1,0 +1,20 @@
+{
+ "estimate: the loop it times is the one without the limiter": {
+  "file": "apollo/config/estimate.py",
+  "old": "advance = driver.frame_loop(p.system, loop, n)",
+  "new": "advance = driver._compiled(loop.integrator, n)",
+  "tests": [
+   "test_independence"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 7 tests in 307.322s",
+  "seconds": 309,
+  "first_pass": [
+   "test_estimate",
+   "test_runs"
+  ]
+ }
+}

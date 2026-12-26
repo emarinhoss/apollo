@@ -1,0 +1,553 @@
+{
+ "jax": "0.12.2",
+ "arrays": [
+  {
+   "deck": "pulse",
+   "array": "[0].V",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].V must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].Dr",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].Dr must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.cor"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].Ds",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].Ds must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.cor"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].interp",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].interp must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].inv_mass",
+   "shape": [
+    3,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].inv_mass must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apol"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].cub_w",
+   "shape": [
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].cub_w must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo."
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].x",
+   "shape": [
+    4304,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].x must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].y",
+   "shape": [
+    4304,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].y must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].cub_x",
+   "shape": [
+    4304,
+    12
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].cub_x must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo."
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].cub_y",
+   "shape": [
+    4304,
+    12
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].cub_y must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo."
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].J",
+   "shape": [
+    4304,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].J must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].metric[0]",
+   "shape": [
+    4304,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[0] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].metric[1]",
+   "shape": [
+    4304,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[1] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].metric[2]",
+   "shape": [
+    4304,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[2] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].metric[3]",
+   "shape": [
+    4304,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[3] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].edge_nx",
+   "shape": [
+    4304,
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].edge_nx must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apoll"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].edge_ny",
+   "shape": [
+    4304,
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].edge_ny must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apoll"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].edge_w",
+   "shape": [
+    4304,
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].edge_w must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].boundary[0][1]",
+   "shape": [
+    640
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][1] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].boundary[0][2]",
+   "shape": [
+    640
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][2] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].boundary[0][3]",
+   "shape": [
+    640
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][3] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "pulse",
+   "array": "[0].boundary[0][4]",
+   "shape": [
+    640
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][4] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "pulse",
+   "array": "[2]",
+   "shape": [
+    4304,
+    3,
+    8
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[2] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core.b"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].V",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].V must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].Dr",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].Dr must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.cor"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].Ds",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].Ds must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.cor"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].interp",
+   "shape": [
+    12,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].interp must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].inv_mass",
+   "shape": [
+    3,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].inv_mass must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apol"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].cub_w",
+   "shape": [
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].cub_w must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo."
+  },
+  {
+   "deck": "formation",
+   "array": "[0].x",
+   "shape": [
+    11989,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].x must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].y",
+   "shape": [
+    11989,
+    3
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].y must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].cub_x",
+   "shape": [
+    11989,
+    12
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].cub_x must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo."
+  },
+  {
+   "deck": "formation",
+   "array": "[0].cub_y",
+   "shape": [
+    11989,
+    12
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].cub_y must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo."
+  },
+  {
+   "deck": "formation",
+   "array": "[0].J",
+   "shape": [
+    11989,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].J must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].metric[0]",
+   "shape": [
+    11989,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[0] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].metric[1]",
+   "shape": [
+    11989,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[1] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].metric[2]",
+   "shape": [
+    11989,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[2] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].metric[3]",
+   "shape": [
+    11989,
+    1,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].metric[3] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apo"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].edge_nx",
+   "shape": [
+    11989,
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].edge_nx must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apoll"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].edge_ny",
+   "shape": [
+    11989,
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].edge_ny must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apoll"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].edge_w",
+   "shape": [
+    11989,
+    12,
+    1
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].edge_w must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].boundary[0][1]",
+   "shape": [
+    844
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][1] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].boundary[0][2]",
+   "shape": [
+    844
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][2] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].boundary[0][3]",
+   "shape": [
+    844
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][3] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "formation",
+   "array": "[0].boundary[0][4]",
+   "shape": [
+    844
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[0].boundary[0][4] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy fro"
+  },
+  {
+   "deck": "formation",
+   "array": "[2]",
+   "shape": [
+    11989,
+    3,
+    18
+   ],
+   "refused": true,
+   "names_it": true,
+   "said": "not_double: problem[2] must be a float64 array, got float32. The core does not convert: make the array in double precision, and get jax.numpy from apollo.core.b"
+  }
+ ],
+ "no_gpu": [
+  {
+   "command": "run",
+   "exit": 2,
+   "refused": "no_such_device",
+   "message": "no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+   "run_folders_left": []
+  },
+  {
+   "command": "estimate",
+   "exit": 2,
+   "refused": "no_such_device",
+   "message": "no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+   "run_folders_left": []
+  },
+  {
+   "command": "case.py, which asks for a GPU unless told otherwise",
+   "exit": 2,
+   "refused": "no_such_device",
+   "message": "no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+   "run_folders_left": []
+  },
+  {
+   "command": "run, a device nobody knows",
+   "exit": 2,
+   "refused": "no_such_device",
+   "message": "unknown device 'cuda': ask for one of cpu, gpu",
+   "run_folders_left": []
+  }
+ ],
+ "went_through": [],
+ "not_refused": []
+}

@@ -1,0 +1,546 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/core/limiter.py",
+  "old": "FRACTION = 1e-3",
+  "new": "FRACTION = 1e-3",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 12 tests in 96.463s",
+  "seconds": 99
+ },
+ "limiter: an element scaled for its pressure alone is not counted": {
+  "file": "apollo/core/limiter.py",
+  "old": "count = count + ((first < 1) | (second < 1)).sum()",
+  "new": "count = count + (first < 1).sum()",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=2)"
+  ],
+  "says": "AssertionError: 12 not greater than 100",
+  "ran": "Ran 2 tests in 37.828s",
+  "seconds": 40
+ },
+ "limiter: above P1 the points on the edges are not looked at": {
+  "file": "apollo/core/limiter.py",
+  "old": "[q, xp.matmul(disc.V, q), xp.matmul(disc.interp, q)], axis=1)",
+  "new": "[q, xp.matmul(disc.V, q)], axis=1)",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=2)"
+  ],
+  "says": "apollo.core.driver.RunFailure: the state at the start, t = 0, is not admissible: timestep bound nan; the density of fluid 1 is -0.00743 in element 21, at the edge point (4.34235, -3.08025); 19 element(s) are below 0",
+  "ran": "Ran 2 tests in 24.409s",
+  "seconds": 26
+ },
+ "limiter: it acts only once a value is not positive": {
+  "file": "apollo/core/limiter.py",
+  "old": "low = sound & (least < FRACTION * mean)",
+  "new": "low = sound & (least <= 0)",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 12 tests in 72.818s",
+  "seconds": 75
+ },
+ "limiter: the pressure is looked at with the density as it was before it was scaled": {
+  "file": "apollo/core/limiter.py",
+  "old": "[rho[..., None] + first[..., None] * (points[..., :1] - rho[..., None]),",
+  "new": "[points[..., :1],",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=1)"
+  ],
+  "says": "apollo.core.driver.RunFailure: frame 1, t = 0 to 0.5, refused 3 time(s); the last time the state is not finite or not admissible after steps of 0.015625: stage 9 of step 2 of 32, t = 0.0286458333: the pressure of fluid 1 is -0.0157 in element 143, at the node (4.63442, 3.89904); 1 element(s) are bel",
+  "ran": "Ran 2 tests in 29.077s",
+  "seconds": 31
+ },
+ "limiter: the place named is that of the largest value": {
+  "file": "apollo/core/limiter.py",
+  "old": "k, n = np.unravel_index(np.nanargmin(v), v.shape)",
+  "new": "k, n = np.unravel_index(np.nanargmax(v), v.shape)",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_at_p2_the_start_itself_is_negative_between_its_nodes (apollo.tests.test_limiter.NearVacuum.test_at_p2_the_start_itself_is_negative_between_its_nodes)"
+  ],
+  "says": "apollo.core.driver.RunFailure: the state at the start, t = 0, is not admissible: timestep bound nan; the density of fluid 1 is 1 in element 80, at the cubature point (5.11839, 0.26807); 19 element(s) are below 0",
+  "ran": "Ran 1 test in 0.478s",
+  "seconds": 2
+ },
+ "limiter: momentum and energy are scaled with the density": {
+  "file": "apollo/core/limiter.py",
+  "old": "[first * second] + [second] * (s.stop - s.start - 1)",
+  "new": "[first * second] * (s.stop - s.start)",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_only_the_density_is_scaled_where_that_is_enough (apollo.tests.test_limiter.WhatItDoes.test_only_the_density_is_scaled_where_that_is_enough)"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 8 tests in 91.368s",
+  "seconds": 94
+ },
+ "driver: the last step of a limited frame is taken at the time after it": {
+  "file": "apollo/core/driver.py",
+  "old": "return one(carry, t0 + (steps - 1) * dt, last_dt)",
+  "new": "return one(carry, t0 + steps * dt, last_dt)",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_estimate",
+   "test_runs",
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_source_that_depends_on_time_is_asked_at_the_right_one (apollo.tests.test_driver.Loop.test_a_source_that_depends_on_time_is_asked_at_the_right_one) (how={'fixed_dt': 0.008}, t=0.05)"
+  ],
+  "says": "AssertionError: np.float64(2.2799062679851323e-05) not less than 1e-08",
+  "ran": "Ran 2 tests in 20.558s",
+  "seconds": 22
+ },
+ "driver: every step of a limited frame is taken at the time the frame begins": {
+  "file": "apollo/core/driver.py",
+  "old": "return one(carry, t0 + i * dt, dt), None",
+  "new": "return one(carry, t0, dt), None",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_estimate",
+   "test_runs",
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_source_that_depends_on_time_is_asked_at_the_right_one (apollo.tests.test_driver.Loop.test_a_source_that_depends_on_time_is_asked_at_the_right_one) (how={'fixed_dt': 0.008}, t=0.05)"
+  ],
+  "says": "AssertionError: np.float64(0.0004833246802928015) not less than 1e-08",
+  "ran": "Ran 2 tests in 17.699s",
+  "seconds": 19
+ },
+ "driver: a frame is accepted if its step is within the larger of the two bounds": {
+  "file": "apollo/core/driver.py",
+  "old": "within = sound and dt <= min(allowed, after) * (1 + 1e-12)",
+  "new": "within = sound and dt <= max(allowed, after) * (1 + 1e-12)",
+  "tests": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor (apollo.tests.test_driver.Loop.test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor)"
+  ],
+  "says": "AssertionError: 0 != 1",
+  "ran": "Ran 1 test in 6.309s",
+  "seconds": 8
+ },
+ "driver: after a state that is not finite the frame is tried again with the same step": {
+  "file": "apollo/core/driver.py",
+  "old": "if sound else dt / 2",
+  "new": "if sound else dt",
+  "tests": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 30 tests in 822.436s",
+  "seconds": 829
+ },
+ "driver: the bound is read from the state before it is limited": {
+  "file": "apollo/core/driver.py",
+  "old": "u = _positive()(disc, system, u)[0]",
+  "new": "pass",
+  "tests": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=2)"
+  ],
+  "says": "apollo.core.driver.RunFailure: the state at the start, t = 0, is not admissible: timestep bound nan; the density of fluid 1 is -0.00743 in element 21, at the edge point (4.34235, -3.08025); 19 element(s) are below 0",
+  "ran": "Ran 20 tests in 812.965s",
+  "seconds": 823
+ },
+ "driver: where a limited run went wrong is looked for without the limiter": {
+  "file": "apollo/core/driver.py",
+  "old": "acts = limiter.acts(system, loop.positivity)",
+  "new": "acts = False",
+  "tests": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 30 tests in 1065.572s",
+  "seconds": 1075
+ },
+ "formation: a difference is the mean over the nodes, not the largest": {
+  "file": "apollo/verify/formation.py",
+  "old": "return np.abs(a - b).max(axis=(0, 1)) / size",
+  "new": "return np.abs(a - b).mean(axis=(0, 1)) / size",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_window_is_twice_the_solvers_own_step_error (apollo.tests.test_formation.Comparison.test_the_window_is_twice_the_solvers_own_step_error)"
+  ],
+  "says": "AssertionError: 4.44446840273799e-05 != np.float64(4.488886761539056e-05) within 1e-15 delta (np.float64(4.441835880106566e-07) difference)",
+  "ran": "Ran 4 tests in 6.894s",
+  "seconds": 9
+ },
+ "formation: the tolerance is four times the difference of the two steps": {
+  "file": "apollo/verify/formation.py",
+  "old": "tolerance=[FACTOR * e for e in r['step_error']]) for r in rows])",
+  "new": "tolerance=[FACTOR * FACTOR * e for e in r['step_error']]) for r in rows])",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_window_is_twice_the_solvers_own_step_error (apollo.tests.test_formation.Comparison.test_the_window_is_twice_the_solvers_own_step_error)"
+  ],
+  "says": "AssertionError: 8.977773523078111e-05 != np.float64(4.488886761539056e-05) within 1e-15 delta (np.float64(4.488886761539056e-05) difference)",
+  "ran": "Ran 4 tests in 6.729s",
+  "seconds": 9
+ },
+ "formation: the floor is held against the largest density": {
+  "file": "apollo/verify/formation.py",
+  "old": "said[block.name] = [float(q[..., 0].min() / block.minDensity),",
+  "new": "said[block.name] = [float(q[..., 0].max() / block.minDensity),",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_a_window_cannot_be_made_of (apollo.tests.test_formation.Comparison.test_what_a_window_cannot_be_made_of)"
+  ],
+  "says": "AssertionError: Incomparable not raised",
+  "ran": "Ran 5 tests in 8.254s",
+  "seconds": 10
+ },
+ "formation: the frame the solver is still writing is read": {
+  "file": "apollo/verify/formation.py",
+  "old": "return list(range(last + 1))",
+  "new": "return list(range(last + 2))",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: setUpClass (apollo.tests.test_formation.Comparison)"
+  ],
+  "says": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpr_78wf4d/run/formation_3.vtu'",
+  "ran": "Ran 0 tests in 5.363s",
+  "seconds": 8
+ },
+ "formation: a run from another initial state is the same problem": {
+  "file": "apollo/verify/formation.py",
+  "old": "'dt', 'end', 'frames', 'name'):",
+  "new": "'dt', 'end', 'frames', 'name', 'initial'):",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 6 tests in 7.915s",
+  "seconds": 10
+ },
+ "formation: a right-hand side may differ by a thousandth of its terms": {
+  "file": "apollo/verify/formation.py",
+  "old": "for n in ('numpy', 'jax')) > 1e-13)",
+  "new": "for n in ('numpy', 'jax')) > 1e-3)",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 6 tests in 7.399s",
+  "seconds": 9
+ },
+ "formation: the component named is the one that agrees best": {
+  "file": "apollo/verify/formation.py",
+  "old": "worst = int(share.argmax())",
+  "new": "worst = int(share.argmin())",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_component_the_solver_has_exactly (apollo.tests.test_formation.Comparison.test_a_component_the_solver_has_exactly)"
+  ],
+  "says": "AssertionError: Tuples differ: (False, 'eulerElc.rho_u', 0.0) != (False, 'maxwell.By', inf)",
+  "ran": "Ran 1 test in 5.959s",
+  "seconds": 9
+ },
+ "formation: only the first frame of the window is compared": {
+  "file": "apollo/verify/formation.py",
+  "old": "for f in w['frames'][:last]:",
+  "new": "for f in w['frames'][:1]:",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_within_and_what_is_not (apollo.tests.test_formation.Comparison.test_what_is_within_and_what_is_not)"
+  ],
+  "says": "AssertionError: Lists differ: [True] != [True, True]",
+  "ran": "Ran 6 tests in 8.233s",
+  "seconds": 10
+ },
+ "independence: a difference that is not a number is passed over": {
+  "file": "apollo/verify/independence.py",
+  "old": "float(d.max() if np.isfinite(d).all() else np.inf)",
+  "new": "float(np.nanmax(d))",
+  "tests": [
+   "test_independence.Sizes",
+   "test_independence.Rounding"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_a_difference_is_measured_against (apollo.tests.test_independence.Sizes.test_what_a_difference_is_measured_against)"
+  ],
+  "says": "AssertionError: 0.0 != inf",
+  "ran": "Ran 2 tests in 0.132s",
+  "seconds": 2
+ },
+ "independence: each position of a batch is compared with itself": {
+  "file": "apollo/verify/independence.py",
+  "old": "places = [difference(p.system, a, same[0]) for a in same]",
+  "new": "places = [difference(p.system, a, a) for a in same]",
+  "tests": [
+   "test_independence.Batch"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 3 tests in 449.425s",
+  "seconds": 453
+ },
+ "independence: a momentum is measured against the smaller of its two sizes": {
+  "file": "apollo/verify/independence.py",
+  "old": "momentum = max(most[s.start + 1:s.start + 4].max(), (q[..., 0] * sound).max())",
+  "new": "momentum = min(most[s.start + 1:s.start + 4].max(), (q[..., 0] * sound).max())",
+  "tests": [
+   "test_independence.Sizes"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_a_difference_is_measured_against (apollo.tests.test_independence.Sizes.test_what_a_difference_is_measured_against)"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 2 tests in 0.099s",
+  "seconds": 2
+ },
+ "independence: one compiled loop beside itself starts from the same values": {
+  "file": "apollo/verify/independence.py",
+  "old": "for v in (u, u * (1 + 2e-16 * signs)):",
+  "new": "for v in (u, u * (1 + 0 * signs)):",
+  "tests": [
+   "test_independence.Rounding"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 1 test in 11.576s",
+  "seconds": 13
+ },
+ "component first: a negation is lost": {
+  "file": "apollo/core/component_first.py",
+  "old": "Held.__neg__ = lambda self: Held(-self.first)",
+  "new": "Held.__neg__ = lambda self: Held(self.first)",
+  "tests": [
+   "test_component_first"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_every_operation (apollo.tests.test_component_first.Arrays.test_every_operation) [held] (what='negative')"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 1 test in 2.982s",
+  "seconds": 5
+ },
+ "component first: of two sources kept apart only the first is added": {
+  "file": "apollo/core/component_first.py",
+  "old": "return Held(parts=[a + b for a, b in zip(self._parts, other._parts)])",
+  "new": "return Held(parts=[a + 0 * b for a, b in zip(self._parts, other._parts)])",
+  "tests": [
+   "test_component_first"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_batch_and_a_gradient_go_through_it (apollo.tests.test_component_first.Operator.test_a_batch_and_a_gradient_go_through_it)"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 2 tests in 34.914s",
+  "seconds": 37
+ },
+ "runs: the seconds of a frame are those since the run began": {
+  "file": "apollo/tools/runs.py",
+  "old": "            began = now\n",
+  "new": "",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_each_frame_took_and_the_memory (apollo.tests.test_runs.Operations.test_what_each_frame_took_and_the_memory)"
+  ],
+  "says": "AssertionError: 1.3210626250029236 != 0.4043634170002406 within 0.1 delta (0.916699208002683 difference)",
+  "ran": "Ran 17 tests in 50.277s",
+  "seconds": 52
+ },
+ "runs: the count of a run is that of its last frame": {
+  "file": "apollo/tools/runs.py",
+  "old": "status['limited'] = status.get('limited', 0) + f.limited",
+  "new": "status['limited'] = f.limited",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_noted (apollo.tests.test_runs.Operations.test_what_is_noted)"
+  ],
+  "says": "AssertionError: 2 != 3",
+  "ran": "Ran 18 tests in 52.971s",
+  "seconds": 55
+ },
+ "runs: resume goes on with the default device whatever was asked for": {
+  "file": "apollo/tools/runs.py",
+  "old": "with _on(device), _claimed(folder):",
+  "new": "with _on(None), _claimed(folder):",
+  "tests": [
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_no_other_device_and_no_other_precision (apollo.tests.test_runs.Refusals.test_no_other_device_and_no_other_precision) (code='no_such_device', args='resume')"
+  ],
+  "says": "AssertionError: Tuples differ: (0, None) != (2, 'no_such_device')",
+  "ran": "Ran 23 tests in 65.139s",
+  "seconds": 67
+ },
+ "runs: estimate is made on the default device whatever was asked for": {
+  "file": "apollo/tools/runs.py",
+  "old": "    with _on(device):\n        return dataclasses.asdict(",
+  "new": "    with _on(None):\n        return dataclasses.asdict(",
+  "tests": [
+   "test_runs",
+   "test_estimate"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_no_other_device_and_no_other_precision (apollo.tests.test_runs.Refusals.test_no_other_device_and_no_other_precision) (code='no_such_device', args='estimate')"
+  ],
+  "says": "AssertionError: Tuples differ: (0, None) != (2, 'no_such_device')",
+  "ran": "Ran 23 tests in 67.566s",
+  "seconds": 70
+ },
+ "backend: a device name nobody knows is taken for the default device": {
+  "file": "apollo/core/backend.py",
+  "old": "        raise DeviceError(f'unknown device {platform!r}: ask for one of {\", \".join(PLATFORMS)}')",
+  "new": "        return None",
+  "tests": [
+   "test_backend",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_device_that_is_not_there_is_refused (apollo.tests.test_backend.Devices.test_a_device_that_is_not_there_is_refused)"
+  ],
+  "says": "AssertionError: DeviceError not raised",
+  "ran": "Ran 1 test in 0.012s",
+  "seconds": 1
+ },
+ "schema: a configuration that does not say gets no limiter": {
+  "file": "apollo/config/schema.py",
+  "old": "positivity: Literal['zhang-shu', 'none'] = 'zhang-shu'",
+  "new": "positivity: Literal['zhang-shu', 'none'] = 'none'",
+  "tests": [
+   "test_config",
+   "test_problem",
+   "test_runs"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_each_difference_names_its_known_issue (apollo.tests.test_problem.Refusals.test_each_difference_names_its_known_issue)"
+  ],
+  "says": "AssertionError: False is not true",
+  "ran": "Ran 30 tests in 29.521s",
+  "seconds": 31
+ },
+ "estimate: the loop it times is the one without the limiter": {
+  "file": "apollo/config/estimate.py",
+  "old": "advance = driver.frame_loop(p.system, loop, n)",
+  "new": "advance = driver._compiled(loop.integrator, n)",
+  "tests": [
+   "test_estimate",
+   "test_runs"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 36 tests in 108.270s",
+  "seconds": 111
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "jax": "0.12.2",
+ "deck": "formation",
+ "triangles": 11989,
+ "device": "cpu:0",
+ "rows": [
+  {
+   "steps": 1,
+   "state_bytes": 5179248,
+   "forward": {
+    "temporaries_bytes": 164323512,
+    "arguments_bytes": 12584728,
+    "output_bytes": 8
+   },
+   "reverse": {
+    "temporaries_bytes": 2034223664,
+    "arguments_bytes": 12584728,
+    "output_bytes": 5179248
+   }
+  },
+  {
+   "steps": 2,
+   "state_bytes": 5179248,
+   "forward": {
+    "temporaries_bytes": 168927416,
+    "arguments_bytes": 12584728,
+    "output_bytes": 8
+   },
+   "reverse": {
+    "temporaries_bytes": 3846622256,
+    "arguments_bytes": 12584728,
+    "output_bytes": 5179248
+   }
+  },
+  {
+   "steps": 4,
+   "state_bytes": 5179248,
+   "forward": {
+    "temporaries_bytes": 173151968,
+    "arguments_bytes": 12584728,
+    "output_bytes": 8
+   },
+   "reverse": {
+    "temporaries_bytes": 10094633408,
+    "arguments_bytes": 12584728,
+    "output_bytes": 5179248
+   }
+  }
+ ]
+}

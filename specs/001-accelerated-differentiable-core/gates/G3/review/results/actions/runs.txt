@@ -1,0 +1,9 @@
+1. killed with SIGKILL when frame_0002.npz was on disk; run.json said "running". resume: exit 0, status "finished", resumed from frame [2]. The run left alone took 420 steps.
+   compare at frames [5, 5]: identical True, largest difference 0
+2. a budget of 0.001 s: exit 2, refused "over_budget", estimate 137.0 s in the answer; the folder does not exist afterwards
+3. into a folder with {'notes.txt': 10}: exit 2, refused "folder_in_use"; afterwards it has {'notes.txt': 10}
+3. into a folder with {'.lock': 17, 'notes.txt': 10}: exit 2, refused "folder_in_use"; afterwards it has {'.lock': 17, 'notes.txt': 10}
+1: as it should be
+2: as it should be
+3: as it should be
+exit 0

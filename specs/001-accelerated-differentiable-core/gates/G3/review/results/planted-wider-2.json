@@ -1,0 +1,74 @@
+{
+ "formation: a run from another initial state is the same problem": {
+  "file": "apollo/verify/formation.py",
+  "old": "'dt', 'end', 'frames', 'name'):",
+  "new": "'dt', 'end', 'frames', 'name', 'initial'):",
+  "tests": [],
+  "first_pass": [
+   "test_formation"
+  ],
+  "import_the_file": [
+   "test_formation"
+  ],
+  "exit": 0,
+  "verdict": "no other module of the eight imports the file"
+ },
+ "formation: a right-hand side may differ by a thousandth of its terms": {
+  "file": "apollo/verify/formation.py",
+  "old": "for n in ('numpy', 'jax')) > 1e-13)",
+  "new": "for n in ('numpy', 'jax')) > 1e-3)",
+  "tests": [],
+  "first_pass": [
+   "test_formation"
+  ],
+  "import_the_file": [
+   "test_formation"
+  ],
+  "exit": 0,
+  "verdict": "no other module of the eight imports the file"
+ },
+ "independence: each position of a batch is compared with itself": {
+  "file": "apollo/verify/independence.py",
+  "old": "places = [difference(p.system, a, same[0]) for a in same]",
+  "new": "places = [difference(p.system, a, a) for a in same]",
+  "tests": [
+   "test_formation",
+   "test_independence"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 13 tests in 565.108s",
+  "seconds": 567,
+  "first_pass": [
+   "test_independence.Batch"
+  ],
+  "import_the_file": [
+   "test_formation",
+   "test_independence"
+  ]
+ },
+ "independence: one compiled loop beside itself starts from the same values": {
+  "file": "apollo/verify/independence.py",
+  "old": "for v in (u, u * (1 + 2e-16 * signs)):",
+  "new": "for v in (u, u * (1 + 0 * signs)):",
+  "tests": [
+   "test_formation",
+   "test_independence"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 13 tests in 476.660s",
+  "seconds": 480,
+  "first_pass": [
+   "test_independence.Rounding"
+  ],
+  "import_the_file": [
+   "test_formation",
+   "test_independence"
+  ]
+ }
+}

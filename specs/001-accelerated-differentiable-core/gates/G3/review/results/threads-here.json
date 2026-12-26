@@ -1,0 +1,70 @@
+{
+ "what": "threads",
+ "jax": "0.12.2",
+ "commit": "562522eb4a1b09a01b1e39599fa83b98469986ea",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": [
+    105,
+    105
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.10GHz"
+   ],
+   "cores": [
+    1,
+    4
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "vortex",
+   "steps": [
+    17,
+    17
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.10GHz"
+   ],
+   "cores": [
+    1,
+    4
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "formation",
+   "steps": [
+    33,
+    33
+   ],
+   "on": [
+    "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cpu Intel(R) Xeon(R) Processor @ 2.10GHz"
+   ],
+   "cores": [
+    1,
+    4
+   ],
+   "limited": [
+    0,
+    0
+   ],
+   "identical": true,
+   "over_the_size": 0.0
+  }
+ ]
+}

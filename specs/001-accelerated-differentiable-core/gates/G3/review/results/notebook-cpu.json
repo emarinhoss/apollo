@@ -1,0 +1,62 @@
+{
+ "notebook": "specs/001-accelerated-differentiable-core/evidence/formation/case.ipynb",
+ "code_cells": 5,
+ "case": "pulse",
+ "device": "cpu",
+ "cells": [
+  {
+   "cell": 1,
+   "raised": null,
+   "commands": [
+    [
+     "nvidia-smi",
+     127
+    ]
+   ]
+  },
+  {
+   "cell": 2,
+   "raised": null,
+   "commands": []
+  },
+  {
+   "cell": 3,
+   "raised": null,
+   "commands": [
+    [
+     "git",
+     0
+    ]
+   ]
+  },
+  {
+   "cell": 4,
+   "raised": null,
+   "commands": [
+    [
+     "python",
+     0
+    ]
+   ]
+  },
+  {
+   "cell": 5,
+   "raised": null,
+   "commands": []
+  }
+ ],
+ "run_folder_left": true,
+ "zip_left": true,
+ "zip": [
+  "configuration.json",
+  "estimate.json",
+  "frame_0005.npz",
+  "run.json"
+ ],
+ "run": {
+  "status": "finished",
+  "steps": 1045,
+  "limited": 0
+ },
+ "as_it_should_be": true
+}

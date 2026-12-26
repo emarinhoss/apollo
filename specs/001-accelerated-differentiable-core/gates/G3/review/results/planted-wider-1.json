@@ -1,0 +1,116 @@
+{
+ "limiter: it acts only once a value is not positive": {
+  "file": "apollo/core/limiter.py",
+  "old": "low = sound & (least < FRACTION * mean)",
+  "new": "low = sound & (least <= 0)",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_formation",
+   "test_independence",
+   "test_estimate",
+   "test_runs",
+   "test_io",
+   "test_problem"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 116 tests in 1133.940s",
+  "seconds": 1143
+ },
+ "driver: after a state that is not finite the frame is tried again with the same step": {
+  "file": "apollo/core/driver.py",
+  "old": "if sound else dt / 2",
+  "new": "if sound else dt",
+  "tests": [
+   "test_formation",
+   "test_independence",
+   "test_estimate",
+   "test_runs",
+   "test_io",
+   "test_problem"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 86 tests in 672.010s",
+  "seconds": 677,
+  "first_pass": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "import_the_file": [
+   "test_driver",
+   "test_limiter",
+   "test_formation",
+   "test_independence",
+   "test_estimate",
+   "test_runs",
+   "test_io",
+   "test_problem"
+  ]
+ },
+ "driver: where a limited run went wrong is looked for without the limiter": {
+  "file": "apollo/core/driver.py",
+  "old": "acts = limiter.acts(system, loop.positivity)",
+  "new": "acts = False",
+  "tests": [
+   "test_formation",
+   "test_independence",
+   "test_estimate",
+   "test_runs",
+   "test_io",
+   "test_problem"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 86 tests in 444.139s",
+  "seconds": 448,
+  "first_pass": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "import_the_file": [
+   "test_driver",
+   "test_limiter",
+   "test_formation",
+   "test_independence",
+   "test_estimate",
+   "test_runs",
+   "test_io",
+   "test_problem"
+  ]
+ },
+ "estimate: the loop it times is the one without the limiter": {
+  "file": "apollo/config/estimate.py",
+  "old": "advance = driver.frame_loop(p.system, loop, n)",
+  "new": "advance = driver._compiled(loop.integrator, n)",
+  "tests": [
+   "test_limiter",
+   "test_formation",
+   "test_problem"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 41 tests in 108.452s",
+  "seconds": 111,
+  "first_pass": [
+   "test_estimate",
+   "test_runs"
+  ],
+  "import_the_file": [
+   "test_limiter",
+   "test_formation",
+   "test_estimate",
+   "test_runs",
+   "test_problem"
+  ]
+ }
+}
