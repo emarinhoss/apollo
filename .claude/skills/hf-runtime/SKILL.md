@@ -21,26 +21,30 @@ Three rules that are not findings:
 
 ## What is known to work
 
-Checked on 25 December 2026, on an account without a Pro subscription whose connector has the `jobs` scope.
+Checked on 25 and 26 December 2026, on an account without a Pro subscription whose connector has the `jobs` scope.
 
 - **The whole route on a GPU.** A Job on flavor `l4x1` with image `python:3.12` cloned a public GitHub repository, installed `jax[cuda13]` into two environments, ran a timing program for 11 minutes in each, and printed two result files of 16.5 kB into its log. Both were rebuilt in the session with the checksums the job printed. 23 minutes 15 seconds from creation to end: $0.31 at the list price.
-- **A machine comes at once.** The command began 15 seconds after the job was created on `l4x1` (one job) and 2 to 11 seconds after on `cpu-basic` (four jobs). An L4 was asked for twice and a CPU machine thirteen times, and every request was granted. No other flavor was asked for.
+- **The same on an A100, with `job.sh` as it is.** On the 26th a Job on flavor `a100-large` ran `scripts/job.sh` with a `RUN` of 44 lines: it made a second environment, checked out a second commit, and ran a measuring program three times, 7 to 12 minutes each. Eleven files, 44 kB together, came back in a log of 311 lines and 24,243 characters and were rebuilt with the checksums the job printed. 27 minutes 35 seconds from creation to end: $1.15 at the list price, where the owner had been told 30 to 40 minutes.
+- **A machine comes at once.** The command began 15 seconds after the job was created on `l4x1` (one job), 12 seconds after on `a100-large` (one job) and 2 to 11 seconds after on `cpu-basic` (four jobs). An L4 was asked for twice, an A100 once and a `cpu-basic` machine fifteen times, and every request was granted.
 - **A job ends by itself, and says how.** Stage `COMPLETED` when the command ends with status 0; `ERROR` with "Job failed with exit code: 124" when it ends with another; `ERROR` with "Job timeout" at its `timeout`, which counts from creation (a job with `timeout: "1m"` was gone 60.7 seconds after it was created, and the line it had printed stayed in its log); `CANCELED` after `cancel`.
 - **A restart of the session does nothing to a job.** The session's worker was restarted while the L4 job ran. The job finished and its log was read afterwards.
 - **A log outlives its job.** The L4 job's log was read again 65 minutes after the job ended. How long it is kept was not established.
-- **The machine** (`python:3.12` on `l4x1`): Debian 13, Python 3.12.16, 8 CPUs (AMD EPYC 7R13), 30 GB, an NVIDIA L4 with 23,034 MiB, driver 620.73.04. `nvidia-smi` works in the plain image. git, curl, gzip, base64, sha256sum and timeout are there. The command runs as root with `HOME=/root`, and reaches GitHub and PyPI. `pip install "jax[cuda13]==0.11.1"` and `"jax[cuda13]==0.12.2"` each gave a JAX that sees the card with float64; the clone and the first install took about 47 seconds, the second install about 30. `cpu-basic` has 2 CPUs.
+- **The machine** (`python:3.12` on `l4x1`): Debian 13, Python 3.12.16, 8 CPUs (AMD EPYC 7R13), 30 GB, an NVIDIA L4 with 23,034 MiB, driver 620.73.04. `nvidia-smi` works in the plain image. git, curl, gzip, base64, sha256sum and timeout are there. The command runs as root with `HOME=/root`, and reaches GitHub and PyPI. `pip install "jax[cuda13]==0.11.1"` and `"jax[cuda13]==0.12.2"` each gave a JAX that sees the card with float64; the clone and the first install took about 47 seconds, the second install about 30. `cpu-basic` has 2 CPUs. On `a100-large` the same image has an NVIDIA A100-SXM4-80GB with 81,920 MiB and driver 595.112.13, the clone and the first install took 55 seconds and a second environment about 40. Python's `os.cpu_count()` and `os.sched_getaffinity(0)` both say 96 there (Xeon Platinum 8275CL) where the flavor lists 12 vCPU.
 - **Results come back through the log.** `scripts/job.sh` prints each result file as base64 between marker lines with its size and SHA-256, and `scripts/from_transcript.py` rebuilds it from the session's own transcript and holds it to that checksum. A file of 22,000 random bytes came back this way: 387 lines of base64, in a log of 401 lines and 31,265 characters that one `logs` call returned whole. The largest result of any kind the session kept in one piece from this connector was 36,479 characters.
 - **The transcript keeps what was read.** Files were rebuilt again, to the same bytes, after the conversation had been summarized and after the session's container had restarted.
-- **The script that ran is the script that was checked.** `scripts/from_transcript.py --job-command` compares the text a job was started with against `scripts/job.sh`, character for character. The text of `job.sh` as it is in this folder ran as a Job on `cpu-basic`, with a package list that has brackets and a `>=` in it, and its files came back. The L4 job ran an earlier form of the same steps, written into its command: `job.sh` itself has not run on a GPU flavor.
-- **Prices**, per hour at the list price, read on the day at 04:20 and again at 15:38 UTC, billed by the minute: `cpu-basic` $0.01 (2 CPUs, 16 GB), `cpu-upgrade` $0.03, `t4-small` $0.40, `t4-medium` $0.60, `l4x1` $0.80 (8 CPUs, 30 GB, 24 GB card), `a10g-small` $1.00, `a10g-large` $1.50, `l40sx1` $1.80 (48 GB card), `a100-large` $2.50 (12 CPUs, 142 GB, 80 GB card), `rtx-pro-6000` $2.75 (96 GB card), `h200` $5.00 (141 GB card). Read them again before you quote one: step 1.
-- **Cost seen.** Everything done that day, which was one L4 job of 23 minutes, one L4 sandbox that lasted 91 minutes, four CPU sandboxes and nine CPU jobs, comes to about $1.54 at these prices. The bill itself was not read: no tool shows it.
+- **The script that ran is the script that was checked.** `scripts/from_transcript.py --job-command` compares the text a job was started with against `scripts/job.sh`, character for character. The text of `job.sh` as it is in this folder ran as a Job on `cpu-basic`, with a package list that has brackets and a `>=` in it, and its files came back. The L4 job ran an earlier form of the same steps, written into its command; the A100 job ran `job.sh` as it is. Given a file as its last argument, the comparison holds the job's `RUN` to that file as well: the A100 job's `RUN` was the 2,106 characters of a file, written out in the call, and was found the same.
+- **The job can be rehearsed here first, for nothing.** `job.sh` runs on this machine as it runs there (step 2). Before the A100 was rented, the job ran here in 9.5 minutes with the program in its small form and the CPU's JAX: it showed that the three runs gave their files the names they were meant to have, each with the JAX it was meant to have, and that the log would be 243 lines. The A100 job then ran once, and nothing in it had to be changed.
+- **Prices**, per hour at the list price, read on the 25th at 04:20 and 15:38 UTC and on the 26th at 03:41 and 13:25, the same each time, billed by the minute: `cpu-basic` $0.01 (2 CPUs, 16 GB), `cpu-upgrade` $0.03, `t4-small` $0.40, `t4-medium` $0.60, `l4x1` $0.80 (8 CPUs, 30 GB, 24 GB card), `a10g-small` $1.00, `a10g-large` $1.50, `l40sx1` $1.80 (48 GB card), `a100-large` $2.50 (12 CPUs, 142 GB, 80 GB card), `rtx-pro-6000` $2.75 (96 GB card), `h200` $5.00 (141 GB card). Read them again before you quote one: step 1.
+- **Cost seen.** Everything done on the 25th, which was one L4 job of 23 minutes, one L4 sandbox that lasted 91 minutes, four CPU sandboxes and nine CPU jobs, comes to about $1.54 at these prices. On the 26th: one A100 job of 27.6 minutes, $1.15, and two price lists of seconds each. The bill itself was not read: no tool shows it.
 
-Do not spend time on these, which went wrong or misled on that day:
+Do not spend time on these, which went wrong or misled:
 
 - **A sandbox for a run.** The first timing run was started detached in an L4 sandbox. The session was then away for eight hours, the sandbox ended 45 minutes after the last call to it, and the result files went with it: 91 minutes of an L4, $1.22, for nothing. A sandbox is for trying commands by hand. A run is a Job.
 - **Settings in the job's `env`.** A value given there is hidden wherever it appears in the log and in the command the tools show: a commit id given as `COMMIT` read `<redacted>` in the log, and `numpy==2.5.3` given as `PIP` was blanked inside the script's own comment. Values of one to three characters were not hidden. `inspect` shows the names of env variables and not their values. `job.sh` takes its settings as words of the command, which are shown as they are.
 - **The `finished` and `truncated` fields of a `logs` result.** `finished` read `false` for jobs that had completed, and `truncated` read `false` for the last 3 lines of 401. The stage is in `inspect`; that a file is whole is what its checksum says.
 - **`ps` with no arguments to find a finished job.** It lists running jobs only. `{"all": true}` lists every job of the account.
+- **`ps` with `all` to read one job's times.** It returned 60 kB, every job of the account with its whole command, and the session did not keep that in one piece. `inspect` of the one job has `created_at`, `finished_at` and the stage.
+- **A `run` call that waits for the owner.** On the 26th one `run` call, for a `cpu-upgrade` machine, waited for an answer in the owner's app, got none while the owner was away, and was closed with nothing started: `ps` showed no job. The `run` calls before it and after it, the A100's among them, were not held. After a `run` call that returned no job id, look with `ps` before you start the job again; and what can be tried here is tried here (step 2), not on a machine that needs a call.
 - **A foreground command in a sandbox that takes more than 55 seconds.** It is killed with signal 9 at its limit, which is 30 seconds unless `--timeout` says more, and 55 at most.
 
 ## Not established
@@ -48,7 +52,9 @@ Do not spend time on these, which went wrong or misled on that day:
 - How long a finished job's log is kept beyond an hour.
 - The largest log a session takes in one piece. 31,265 characters did; `hf_jobs logs` returns the last `tail` lines, 2000 at most, and has no way to read a log in parts.
 - A bucket or a volume for results too large for a log. Not tried: it needs storage on the Hub, which needs the owner's word.
-- Any flavor other than `cpu-basic` and `l4x1`, and any image other than `python:3.12`.
+- Any flavor other than `cpu-basic`, `l4x1` and `a100-large`, and any image other than `python:3.12`.
+- Why one `run` call waited for the owner's answer and the others did not.
+- How many of the 96 CPUs that an `a100-large` machine shows a job may use.
 - `hf_jobs uv` and scheduled jobs.
 - How minutes are rounded. Costs here are minutes from `created_at` to `finished_at` times the list price.
 - A `logs` call made by a subagent. `from_transcript.py` reads the transcript of the main conversation, and the calls here were made there.
@@ -69,13 +75,27 @@ Then `{"operation": "logs", "args": {"job_id": "<id>", "tail": 60}}`: one line f
 
 Tell the owner the flavor, its price per hour, how long you expect the run to take, and the job's `timeout`, which is the most the run can cost. The owner asking for that run is the approval for that run. A larger card, a longer limit or a second run is a new question.
 
-### 2. Check the script here
+### 2. Check the script here, and rehearse the job
 
 ```bash
 python3 -I scripts/check_job.py        # CHECK PASSED: 27 cases, in about 20 seconds on four cores
 ```
 
-It runs `job.sh` on this machine against a small repository it makes, for every way a job can end, and rebuilds each file the script sends. Nothing is rented. After any change to `job.sh` or to `from_transcript.py`, also run `python3 -I scripts/mutate.py`: it breaks each guard in turn (75 replacements, about 13 minutes) and must end with `0 not seen` twice.
+It runs `job.sh` on this machine against a small repository it makes, for every way a job can end, and rebuilds each file the script sends. Nothing is rented. After any change to `job.sh` or to `from_transcript.py`, also run `python3 -I scripts/mutate.py`: it breaks each guard in turn (91 replacements, about 13 minutes) and must end with `0 not seen` twice.
+
+Then run the job itself here, when its program has a small form that a CPU can run:
+
+```bash
+W=$(mktemp -d "$SCRATCH/rehearsal.XXXXXX")
+/bin/sh -lc "$(cat scripts/job.sh)" job.sh "REPO=file://$(git -C /path/to/checkout rev-parse --show-toplevel)" \
+    BRANCH=main COMMIT=<commit id> "PIP=jax==0.12.2 numpy==2.5.3" "RUN=$(cat "$SCRATCH/run-small.sh")" \
+    LIMIT=40m "WORK=$W" > "$W.log" 2>&1; echo "status $?"; tail -n 3 "$W.log"; ls -l "$W/out"
+```
+
+- It is the job's own script and the job's own `RUN`, with the program in its small form and the packages in their CPU form. Keep the `RUN` in a file, and make the small form differ from the real one in as few words as you can: here it was two lines, `REHEARSE=--rehearse` for `REHEARSE=` and `JAX=jax` for `JAX=jax[cuda13]`.
+- `REPO=file://...` clones the checkout here, so the work must be committed here, and need not be pushed. `WORK` is a new folder: the script clones into it and makes its environment there.
+- Read the log as the job's log will read: the notes on descriptor 3, the `FILE` lines with the names you expect, how many lines of the 400 the files took, and `JOB DONE`.
+- What a rehearsal cannot show: the GPU's packages, and whatever the program does only on a GPU.
 
 ### 3. Start the job
 
@@ -93,6 +113,7 @@ The job's command is `/bin/sh -lc`, the text of `scripts/job.sh`, a name, and on
 
 - The settings are listed at the top of `job.sh`. `RUN` is run by `sh` in the repository's top folder; `"$PY"` is the Python that has `PIP`'s packages; a file written to `"$OUT"` is sent back.
 - `python3 -I -c "import json; print(json.dumps(open('scripts/job.sh').read()))"` prints the text as the JSON string to put in the call.
+- A `RUN` of more than a line goes in a file, and the whole `command` is made from the two files, not typed: `python3 -I -c "import json, sys; print(json.dumps(['/bin/sh', '-lc', open('scripts/job.sh').read(), 'job.sh'] + sys.argv[2:] + ['RUN=' + open(sys.argv[1]).read()]))" "$SCRATCH/run.sh" REPO=https://github.com/OWNER/NAME BRANCH=main "PIP=jax[cuda13]==0.12.2 numpy==2.5.3" LIMIT=30m` prints it as JSON.
 - The fourth word is the script's name and is not read. A setting put there is refused, not dropped.
 - `timeout` is the job's hard limit and what the run can cost at most. Its default is 30 minutes. At that limit the machine is taken away and nothing more is printed.
 - `LIMIT` stops `RUN` while the job still has time to send what was written. Set it some minutes under `timeout`.
@@ -103,9 +124,10 @@ Then, before anything else, see that the job runs the text that was checked:
 ```bash
 T=$(ls -t ~/.claude/projects/*/*.jsonl | head -n 1)      # this session's transcript
 python3 -I scripts/from_transcript.py --job-command "$T" JOB_ID scripts/job.sh
+python3 -I scripts/from_transcript.py --job-command "$T" JOB_ID scripts/job.sh "$SCRATCH/run.sh"   # when RUN is a file
 ```
 
-`SAME: job ... ran the 5334 characters of scripts/job.sh`, and the settings as the job has them. `DIFFERENT` names the first character that differs: cancel the job and start it again.
+`SAME: job ... ran the 5334 characters of scripts/job.sh`, and the settings as the job has them; with the file, `RUN=<the 2106 characters of .../run.sh>` among them, which says that the job's `RUN` is that file's text, its last newline included. `DIFFERENT` names the first character that differs, in the script or in the `RUN`: cancel the job and start it again.
 
 ### 4. Watch it
 
@@ -136,8 +158,16 @@ python3 -I scripts/from_transcript.py --job-log "$T" JOB_ID result.json "$SCRATC
 
 `REBUILT ...: <n> bytes from <k> lines of the log, SHA-256 ... as the job printed`, or `NOT REBUILT` with the reason, and then nothing is written. Put the files in a new folder of their own and open them as data, not as code.
 
+For a job with several files, the same command without a name and a place lists the names on the log's `FILE` lines, and a loop rebuilds each:
+
+```bash
+mkdir "$SCRATCH/results" && names=$(python3 -I scripts/from_transcript.py --job-log "$T" JOB_ID) && for n in $names; do
+  python3 -I scripts/from_transcript.py --job-log "$T" JOB_ID "$n" "$SCRATCH/results/$n" || break
+done
+```
+
 - A file's name may hold letters, digits, dot, dash and underscore. Folders inside `$OUT` are not sent.
-- All files of one job share 400 lines of base64 (`SEND_LINES`): about 22 kB of files that do not compress, and a JSON result of 16.5 kB took 55. A file that does not fit is `NOT SENT` and the job fails with status 6. Raise `SEND_LINES` only in steps, and only after a log of that length has come back whole.
+- All files of one job share 400 lines of base64 (`SEND_LINES`): about 22 kB of files that do not compress; a JSON result of 16.5 kB took 55, and eleven files of JSON and text, 44 kB together, took 263. A file that does not fit is `NOT SENT` and the job fails with status 6. Raise `SEND_LINES` only in steps, and only after a log of that length has come back whole.
 
 ### 6. See that nothing is running, and say what it cost
 
@@ -147,7 +177,7 @@ python3 -I scripts/from_transcript.py --job-log "$T" JOB_ID result.json "$SCRATC
 
 `"jobs": []`. Then `inspect` gives `created_at` and `finished_at`: the minutes between them times the price is the cost to report, as an estimate. Say it beside what you told the owner in step 1.
 
-`{"operation": "ps", "args": {"all": true}}` shows every job of the account with its whole command, jobs of other work among them. Read it; do not paste it into a file that is committed.
+`{"operation": "ps", "args": {"all": true}}` shows every job of the account with its whole command, jobs of other work among them, and is long: use it only to find a job whose id is lost, and do not paste it into a file that is committed.
 
 ## A sandbox, for trying commands by hand
 

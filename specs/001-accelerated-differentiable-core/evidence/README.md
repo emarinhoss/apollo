@@ -110,7 +110,8 @@ limited to states a deck happens to reach.
 | `probe/results/gpu-NVIDIA-L4-pulse-runs.json`, `gpu-Tesla-T4-pulse-runs.json`, `cpu-container-pulse-runs.json` | `probe/timed_runs.py` | the L4, the T4 and the development container: three runs of the pulse deck against their estimates |
 | `probe/results/cpu-container-compile-reuse.json` | `probe/compile_reuse.py` | the development container |
 | `probe/results/gpu-NVIDIA-L4-batch-4304.json` | `probe/bench.py --refine 0 --steps 400 --batch 1 4 16 64 --batch-level 0 --batch-steps 100 --skip rhs gradient` | the L4: the batch section with the smallest mesh as the member. `judge.py` does not score it: the bars name 17,216 triangles |
-| `probe/results/gpu-*.json` for an A100 | `probe/colab_probe.py`, or `probe/gpu_probe.ipynb` | **not yet measured**: Colab refused an A100 every time it was asked for on 2026-12-24 |
+| `probe/results/gpu-NVIDIA-A100-SXM4-80GB-hf-562522e-jax0.12.2.json`, `-hf-607d97a-jax0.11.1.json` and `-hf-607d97a-jax0.12.2.json`, each with its `-core-estimate.json` | `probe/colab_probe.py --here`, three times in one job: at commit 562522e in an environment made with `pip install "jax[cuda13]==0.12.2" "numpy==2.5.3" "scipy>=1.14" "pydantic>=2.0"`, at 607d97a in one made the same way with `0.11.1` and `2.4.6`, and at 607d97a in the first again | a Hugging Face A100 (flavor `a100-large`: an A100-SXM4-80GB, driver 595.112.13, Python 3.12.16) on 2026-12-26: one job, 27.6 minutes (`.claude/skills/hf-runtime/`). Colab refused an A100 every time it was asked for on 2026-12-24 |
+| `probe/results/gpu-NVIDIA-A100-SXM4-80GB-hf-jax0.11.1-packages.txt`, `-hf-jax0.12.2-packages.txt` | `pip freeze` in each of the two environments of that job, after its run | same |
 
 Timings on a shared container move by several percent between runs; the
 baseline file keeps all three repeats so the spread can be read off it.

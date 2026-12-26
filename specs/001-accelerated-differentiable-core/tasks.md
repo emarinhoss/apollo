@@ -554,6 +554,25 @@ taken with one JAX, and that one is named. `pip install "jax[cuda13]==0.12.2"`
 gave a JAX that saw the L4 on a plain Debian machine in under a minute;
 whether it does on a Colab machine was not tried.
 
+**SC-005 on an A100, 2026-12-26.** A rented A100 was probed with the core of
+607d97a and with the core as Milestone 3 left it (`research.md` §6, "An
+A100"). The formation step is 0.01114 s for the first, with JAX 0.11.1 and
+with 0.12.2 alike, and 0.00624 s for the second with the pinned JAX, where
+the L4 takes 0.0303. No formation run was made on that card. *Estimated*
+from the intervals of the L4's run of T305: 26 to 28 minutes to 1.73
+periods, about half of it compiling the loop again for each interval's
+number of steps. A time claimed for SC-005 on an A100 is a run by T305's
+own job with the pinned JAX, held to the C++ frames as the L4's run was.
+*Not tried:* how to hold it to them on a rented machine that gives back
+only what its log carries, some tens of kB, when the L4's frames were
+copied back to the session and compared there. What the record offers for
+it: the part `solver` of that job makes, on the card, the frames of the
+core with the solver's own integrator and step, which are 0.000 of the
+tolerance from the C++ frames on the T4 (`compare-solver-steps-T4.json`);
+`solver.json` has the size of every component in each C++ frame, and
+`compare-run-L4.json` the L4 run's 108 differences from them, to set a
+run's own beside.
+
 ### Carried into Milestone 3 from Gate G2
 
 **T301 builds on what Milestone 2 delivered, not beside it.** `python3 -m
@@ -637,7 +656,12 @@ with the core's own operator and the sweep's own member, on the card the
 sweeps will use; it reports members per GPU-hour run one after another beside
 members per GPU-hour run together; and where the two agree, the sweep is one
 member to a card and its throughput is the number of cards. Nothing yet says
-whether batching gains on an A100.
+whether batching gains on an A100. *2026-12-26: it does, and little. On a
+rented A100 sixteen members of 17,216 triangles go through 1.10 to 1.28
+times the member-steps of one in a second and sixty-four 1.14 to 1.34 times,
+so bar (c) fails there as on the other two cards (`research.md` §6, "An
+A100"). That is again the probe's Maxwell operator, and the first
+measurement this task owes is unchanged.*
 
 ### Carried into Milestone 5 from Gate G2
 

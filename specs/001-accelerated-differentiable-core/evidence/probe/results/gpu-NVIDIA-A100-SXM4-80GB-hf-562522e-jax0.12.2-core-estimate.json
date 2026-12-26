@@ -1,0 +1,91 @@
+{
+ "commit": "562522eb4a1b09a01b1e39599fa83b98469986ea",
+ "formation": [
+  {
+   "configuration_hash": "89e1d25c9b505bec3ae91f8a881c07370aa1a934a74490c99948802990361719",
+   "device": "gpu NVIDIA A100-SXM4-80GB",
+   "cores": 96,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 170490368,
+   "seconds_per_step": 0.006237077114845405,
+   "seconds": 4914.55256140261,
+   "version": 1,
+   "first_loop_seconds": 33.16652824000266
+  },
+  {
+   "configuration_hash": "89e1d25c9b505bec3ae91f8a881c07370aa1a934a74490c99948802990361719",
+   "device": "gpu NVIDIA A100-SXM4-80GB",
+   "cores": 96,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 170490368,
+   "seconds_per_step": 0.00624381587178318,
+   "seconds": 4919.966461508389,
+   "version": 1,
+   "first_loop_seconds": 33.3064076160008
+  },
+  {
+   "configuration_hash": "89e1d25c9b505bec3ae91f8a881c07370aa1a934a74490c99948802990361719",
+   "device": "gpu NVIDIA A100-SXM4-80GB",
+   "cores": 96,
+   "steps": 782640,
+   "steps_exact": false,
+   "fastest": "maxwell",
+   "dt": 3.215083766931753e-11,
+   "memory_bytes": 170490368,
+   "seconds_per_step": 0.006248331233782901,
+   "seconds": 4922.598785931849,
+   "version": 1,
+   "first_loop_seconds": 32.40482912399966
+  }
+ ],
+ "pulse": [
+  {
+   "configuration_hash": "2c4298b43266bbee5b82e0048df4a24f35dc4e103599d329c54a8370a9226d56",
+   "device": "gpu NVIDIA A100-SXM4-80GB",
+   "cores": 96,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25813976,
+   "seconds_per_step": 0.0005353731110030016,
+   "seconds": 3.685798400998465,
+   "version": 1,
+   "first_loop_seconds": 3.126333500000328
+  },
+  {
+   "configuration_hash": "2c4298b43266bbee5b82e0048df4a24f35dc4e103599d329c54a8370a9226d56",
+   "device": "gpu NVIDIA A100-SXM4-80GB",
+   "cores": 96,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25813976,
+   "seconds_per_step": 0.0005322602497611215,
+   "seconds": 3.8135219310024695,
+   "version": 1,
+   "first_loop_seconds": 3.2573099700020975
+  },
+  {
+   "configuration_hash": "2c4298b43266bbee5b82e0048df4a24f35dc4e103599d329c54a8370a9226d56",
+   "device": "gpu NVIDIA A100-SXM4-80GB",
+   "cores": 96,
+   "steps": 1045,
+   "steps_exact": true,
+   "fastest": "maxwell",
+   "dt": 0.0009587910449840805,
+   "memory_bytes": 25813976,
+   "seconds_per_step": 0.0005305742545441321,
+   "seconds": 3.745626808995439,
+   "version": 1,
+   "first_loop_seconds": 3.191176712996821
+  }
+ ]
+}

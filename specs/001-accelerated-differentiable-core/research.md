@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4 and, later that day, on an L4: on both, (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. An A100 was refused every time it was asked for. The same day's measurements say where the real core's right-hand side spends its time on each device, and give a form of it with which the formation step on the L4 is 0.0292 s, measured, where the core's is 0.0455 and the headline of SC-005 needs 0.036; the core does not have that form (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
+| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4 and, later that day, on an L4: on both, (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. An A100 was refused every time it was asked for on Colab that day; a rented one was probed on 2026-12-26 and gives the same verdict, with batching gaining 1.1 to 1.3 times where the bar asks for 4, and a formation step of 0.0062 s for the core as Milestone 3 left it (§6, "An A100"). The first day's measurements say where the real core's right-hand side spends its time on each device, and give a form of it with which the formation step on the L4 is 0.0292 s, measured, where the core's is 0.0455 and the headline of SC-005 needs 0.036; the core does not have that form (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -53,6 +53,11 @@ Three kinds of statement appear here and are kept apart:
    L4, which is inside the headline, and in 0.076 s on the T4, which is twice
    it. These are measured candidates, the best form differs from one device
    to the next, and the core has none of them yet (§6).
+   *Measured on 2026-12-26, on a rented A100:* the same verdict a third time.
+   A right-hand side takes 0.05 to 0.06 ms, a batch of sixteen gains 1.1 to
+   1.3 times where the bar asks for 4, and the formation step of the core as
+   Milestone 3 left it is 0.0062 s, where the L4 takes 0.030. No formation
+   run was made on that card (§6, "An A100").
 7. **The discretization stays; the time integrator changes.** The C++ default
    amplifies every undamped oscillation; SSPRK(10,4) does not, and costs the
    same per unit of simulated time (§7).
@@ -410,7 +415,9 @@ What the same files say about (c), and what they do not:
   batch is as large as the mesh this card takes best. The formation mesh,
   11,989 triangles of 18 components, has 1.6 times the unknowns of that mesh.
 - **An A100 has not been measured.** Nothing here says that (c) passes there,
-  and nothing says that it fails.
+  and nothing says that it fails. *Measured on 2026-12-26: it fails there as
+  well, with sixteen members taking 12.5 to 14.5 times as long as one. See
+  "An A100" at the end of this section.*
 - Single precision is 3.1 times faster than double at 17,216 triangles and 3.6
   times at 1.1 million on the T4, and 1.9 and 1.5 times on the L4, where it is
   3.9 times at 68,864; all for one right-hand side called singly. Why it is
@@ -593,7 +600,9 @@ steps only:
   output are computed by different code is the suspicion, and nothing here
   tested it. Whether a faster form changes the memory of the compiled loop,
   the cost of the reverse gradient, or what a batch costs. Anything on an
-  A100. And the core has none of these forms: they are candidates for T306,
+  A100. *(The probe and the core's step were measured on an A100 on
+  2026-12-26, at the end of this section; none of these forms was.)* And the
+  core has none of these forms: they are candidates for T306,
   whose own acceptance, parity and a timing before and after, is still owed
   for whichever it takes.
 
@@ -646,6 +655,123 @@ The files are `evidence/probe/results/gpu-NVIDIA-L4-hf-jax0.11.1-core-pieces.jso
 and `gpu-NVIDIA-L4-hf-jax0.12.2-core-pieces.json`. They came from a Hugging
 Face Job, 23 minutes of an L4 at $0.80 an hour; `.claude/skills/hf-runtime/`
 has how.
+
+**An A100.** Measured on 2026-12-26, on a rented Hugging Face machine (flavor
+`a100-large`: an NVIDIA A100-SXM4-80GB, driver 595.112.13, on a host that
+reports 96 cores of a Xeon Platinum 8275CL; Python 3.12.16). One job ran
+`colab_probe.py --here` three times, one after the other on the one machine:
+at commit 562522e, the branch as Milestone 3 left it, with the JAX 0.12.2 and
+NumPy 2.5.3 that `requirements-core.txt` pins; at 607d97a with the JAX 0.11.1
+and NumPy 2.4.6 that Colab ships, which is the core and the JAX that the T4
+and the L4 above were probed with; and at 607d97a with the pinned pair.
+`bench.py` is the same file at both commits and does not use the core, so in
+the rows of the bars the second and the third column are two runs of one
+program with one JAX. The core's files at 562522e are those of 6086de4, the
+commit Milestone 3 timed on the L4 (`gates/G3-evidence.md`). `judge.py` on
+each pair of files, with exit status 0 each time:
+
+| | core of 607d97a, JAX 0.11.1 | the same core, JAX 0.12.2 | core of 562522e, JAX 0.12.2 | bar | |
+| --- | --- | --- | --- | --- | --- |
+| (a) JAX against NumPy, the worst of five mesh sizes | 5.7e-16 | 5.7e-16 | 5.7e-16 | 1e-12 | pass |
+| (a) a batched member against itself alone | 3.2e-15 | 0 | 0 | 1e-12 | pass |
+| (a) reverse against forward gradient | 2.2e-15 | 2.7e-15 | 2.7e-15 | 1e-9 | pass |
+| (a) reverse gradient against differences | 1.8e-10 | 1.8e-10 | 1.8e-10 | 1e-6 | pass |
+| (b) one right-hand side inside the loop, 17,216 triangles | 0.055 ms | 0.051 ms | 0.062 ms | 2.4 ms | pass |
+| (c) sixteen members against one, 17,216 triangles | 14.5 times as long | 12.8 times | 12.5 times | 4 times | **fail** |
+| no bar: the formation deck, seconds per step | 0.01114 | 0.01114 | 0.00624 | | |
+| no bar: the pulse deck, seconds per step | 0.00055 | 0.00053 | 0.00053 | | |
+
+- **The same verdict a third time: go, with (c) failed.** (a) and (b) pass in
+  all three runs, (b) 39 to 47 times over, and sixteen members take 12.5 to
+  14.5 times as long as one where the bar allows four.
+- **For the probe this card is four to six times an L4, and less than that
+  at the smallest mesh.** Inside the loop a right-hand side costs 6.9, 3.2,
+  3.3, 3.7 and 3.6 ns per triangle at the five sizes with JAX 0.11.1, where
+  the L4 took 19, 13, 15, 21 and 20 with the same JAX: 2.8, 3.9, 4.5, 5.8
+  and 5.6 times faster. With the pinned JAX it is 6.9 to 7.0, 3.0 to 3.6,
+  3.0 to 3.1, 3.1 and 3.0 in the two runs, which at the two largest sizes
+  is 0.83 of the time with 0.11.1.
+- **Batching gains on this card, and little.** Sixteen members of 17,216
+  triangles go through 1.10 times the member-steps of one in a second with
+  JAX 0.11.1, and 1.25 and 1.28 times with 0.12.2; sixty-four go through
+  1.14, 1.30 and 1.34 times. On the T4 and the L4 the same batch lost: 0.71
+  and 0.61. From 17,216 triangles up a run on this card costs 3.0 to 3.7 ns
+  per triangle whatever its size, so that sixteen members are close to
+  sixteen runs' work, which is how the bar failed on the other two. A single
+  run on sixteen times the triangles takes 16.3 to 18.4 times as long as the
+  run on 17,216, and the batch of sixteen 0.76 to 0.79 of that; in one of
+  the six pairs of rows the figures are 13.5 and 0.93, and its smaller run
+  is the slow row of the last bullet. Only the smallest mesh, at 6.9 ns per
+  triangle, leaves this card room, and a batch with that mesh as the member
+  was not run here.
+- **The real core's step is 4.1 to 4.9 times faster than the L4's.**
+  `python3 -m apollo estimate` ran three times for each deck in each of the
+  three runs, and its three times agree to 1% or better. For the core of
+  607d97a the formation step is 0.01114 s with either JAX, where the L4 took
+  0.0458 with JAX 0.11.1 and 0.0519 with 0.12.2 (both above): 4.1 and 4.7
+  times. For the core as it is now the step is 0.00624 s, where the L4 takes
+  0.0303 (`gates/G3-evidence.md`, T306): 4.9 times. From the one core to the
+  other the L4's step went to 0.58 of what it was, and this card's goes to
+  0.56. The pulse deck's step is 0.00055 s with JAX 0.11.1, 3.5 times faster
+  than the L4's 0.00195 with the same JAX, and 0.00053 with 0.12.2 at either
+  commit.
+- **On this card the JAX does not move the core's step.** It is 0.01114 s
+  with both, where the L4 was 1.18 times slower with the pinned one.
+- **The headline of SC-005 has not been run for on this card.** *Estimated:*
+  26 to 28 minutes to 1.73 periods, about half of it compiling, where the
+  headline has 41. The step the headline needed at 67,700 steps is 0.036 s,
+  and this card's is 0.00624; but a run is more than its steps. The L4's
+  run of this core (`gates/G3/results/T305/run-L4-jax0.12.2.json`) took
+  81.0 minutes to 1.75 periods, and 75.8 to 1.73 as `gates/G3-evidence.md`
+  counts its last interval. Of the 81.0, the 101,765 steps it kept are 52.8,
+  at the 0.0312 s a step of its first interval. A loop with a new number of
+  steps is compiled again, which took 30 s in each of the five intervals
+  the record lists; *taken here, not separated in the record:* twenty
+  intervals and four refused attempts each did so, 12.1 minutes, and the
+  other 16.0 are the four refused attempts themselves, since the driver
+  throws a refused interval's steps away and does the interval again with
+  a smaller step. On the A100 a step takes 1/4.86 of the L4's, and the loop
+  of the first interval took 33.0 s to compile where the L4's machine took
+  26.7 (`first_loop_seconds` in the estimates of the two). With the steps,
+  kept and thrown away, 4.86 times faster and every compilation 1.23 times
+  slower, that run is 29 minutes to 1.75 periods, 14 of steps and 15 of
+  compiling, and 28 to 1.73. The T4's run was refused three times and threw
+  away 0.59 times as many steps; with its count the figure is 26. If only
+  the steps that were kept went faster it would be 36. No formation run has
+  been made on an A100, and SC-005 is judged on a run.
+- **What that estimate says about the loop.** *Derived, not measured:* a
+  loop compiled once for any number of steps would leave the A100 about 14
+  minutes of the 28, and take 12 of the L4's 76. No such loop was written
+  or timed.
+- **The reverse gradient gains less from the card than a run does.** Through
+  1,000 steps it takes 3.0 to 3.1 s, where the L4 took 6.8 and the T4 10.6,
+  and the forward run takes 0.24 to 0.27 s against 0.74 and 1.45. That is
+  11.0 forward runs with JAX 0.11.1 and 12.8 and 12.6 with 0.12.2, where the
+  L4 had 9.2 and the T4 7.3. The temporaries with checkpointing are 1,065
+  and 1,071 MB, as on the other two cards, and the most memory in use on
+  the card was 2,430 and 2,632 MB.
+- Single precision is 1.2 to 1.3 times faster than double at 17,216
+  triangles and 2.0 to 2.2 times at 1.1 million, for one right-hand side
+  called singly. At 4,304 triangles the two take the same time to within 7%.
+- **At the list prices of the day the A100 does more steps for a dollar
+  than the L4.** *Derived from the steps above and from Hugging Face's list
+  prices, not from a bill:* with the core as it is now and the pinned JAX,
+  $2.50 an hour for this card and $0.80 for an L4 are 231,000 formation
+  steps for a dollar against 149,000, 1.55 times.
+- **Not established.** Any form of `core_pieces.py` on an A100. A run of the
+  formation deck there. A batch with the core's own operator, or with the
+  smallest mesh as the member. Whether another A100, Colab's among them,
+  gives these figures. The spread between runs: the two runs of the probe
+  with JAX 0.12.2 agree within 1.6% on eight of the ten rows of the loop,
+  differ by 5% on one, and by 21% on one, 0.0513 and 0.0621 ms for a
+  right-hand side with the five-stage integrator at 17,216 triangles. That
+  row is the one (b) is read from in the third column.
+
+The files are `evidence/probe/results/gpu-NVIDIA-A100-SXM4-80GB-hf-<commit>-jax<version>.json`
+with a `-core-estimate.json` beside each, three pairs, and the packages each
+of the two environments held, `gpu-NVIDIA-A100-SXM4-80GB-hf-jax<version>-packages.txt`.
+The job was 27.6 minutes of an A100 at $2.50 an hour, $1.15 at the list
+price.
 
 ## 7. Numerics: what stays, what changes, what waits
 
@@ -971,6 +1097,10 @@ they read "needs measurement":
   the estimate against a run of the formation deck on a GPU, and its memory
   against the card's own count; what the faster forms of the operator do to
   the gradient's cost and to a batch.*
+  *An A100 was probed on 2026-12-26 (§6, "An A100"): speed, float64, the
+  batch, the gradient's cost and memory, and the core's step. Still not
+  established there: the faster forms of the operator, and a run of the
+  formation deck.*
 - **Parity for Euler and the two-fluid system, and above P1.**
 - The C++ cost on a refined mesh (one figure in §4 is an estimate).
 - Whether the formation run survives longer in the new core. Known-issues §19

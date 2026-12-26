@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Rebuild a file that came back from a Hugging Face machine, from this session's own record.
 
-    python3 -I from_transcript.py --job-command TRANSCRIPT.jsonl JOB_ID SCRIPT
+    python3 -I from_transcript.py --job-command TRANSCRIPT.jsonl JOB_ID SCRIPT [RUN_FILE]
+    python3 -I from_transcript.py --job-log TRANSCRIPT.jsonl JOB_ID
     python3 -I from_transcript.py --job-log TRANSCRIPT.jsonl JOB_ID NAME OUT
     python3 -I from_transcript.py TRANSCRIPT.jsonl /path/in/sandbox OUT [SHA256]
     python3 -I from_transcript.py --self-test
@@ -19,6 +20,10 @@ nothing about a job that ran a slip of the pen. The tool shows every job's
 command when it is started, inspected or listed; this compares that text with
 the file, character for character, and prints the job's settings. Exit status
 0 when they are the same, 2 with the place of the first difference when not.
+With RUN_FILE the job's one RUN setting is held to the text of that file in
+the same way, its last newline included: a RUN of many lines is kept in a
+file, the call's words are made from the file, and the job is then compared
+with it. The RUN is not printed again after it was found the same.
 
 `--job-log`: a file that a Job printed into its own log, which is all that a
 job leaves behind. The job prints
@@ -31,7 +36,12 @@ job leaves behind. The job prints
 and this program takes those lines from the newest `hf_jobs logs` result for
 JOB_ID that holds all of them, undoes the base64 and the gzip, and holds the
 result to the size and the SHA-256 on the FILE line. Where the log printed
-NAME more than once, the last one is taken.
+NAME more than once, the last one is taken. Without NAME and OUT it prints
+the names on the FILE lines of the newest log of the job that has any, one
+to a line and each once, for a loop that rebuilds every file. It lists a
+name of letters, digits, dot, dash and underscore that begins with a letter
+or a digit, and refuses the log when it names a file in any other way. What
+it refuses it says on the standard error, so that a loop gets no words.
 
 Without `--job-log`: a file read from a sandbox with `hf_sandbox_fs cat`, in
 one piece or in several (`--offset`). The pieces are put in the order of
@@ -56,6 +66,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import zlib
@@ -111,8 +122,13 @@ def jobs_in(obj):
             yield from jobs_in(v)
 
 
-def job_command(transcript, job, script):
-    """Whether a job was started as `/bin/sh -lc` with the text of this file."""
+def first_difference(a, b):
+    """Where two texts first differ: the length of the shorter one when it begins the other."""
+    return next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+
+
+def job_command(transcript, job, script, run=None):
+    """Whether a job was started as `/bin/sh -lc` with the text of this file, and its RUN with that one's."""
     command = None
     for _, r in tool_results(transcript, job):
         for j in jobs_in(r):
@@ -129,15 +145,61 @@ def job_command(transcript, job, script):
         want = fh.read()
     ran = command[2]
     if ran != want:
-        at = next((i for i, (a, b) in enumerate(zip(ran, want)) if a != b), min(len(ran), len(want)))
+        at = first_difference(ran, want)
         hidden = ('. A value given in the job\'s env is hidden wherever the command is shown: give the settings as words'
                   if '<redacted>' in ran and '<redacted>' not in want else '')
         print(f'DIFFERENT: job {job} ran {len(ran)} characters and {script} has {len(want)}. They first differ at '
               f'character {at}: the job has {ran[at:at + 40]!r}, the file {want[at:at + 40]!r}{hidden}')
         return 2
+    settings = command[4:]
+    if run is not None:
+        with open(run) as fh:
+            want_run = fh.read()
+        runs = [w[4:] for w in settings if w.startswith('RUN=')]
+        if len(runs) != 1:
+            print(f'NOT COMPARED: job {job} has {len(runs)} RUN settings, and one is held to {run}')
+            return 2
+        if runs[0] != want_run:
+            at = first_difference(runs[0], want_run)
+            print(f'DIFFERENT: the RUN of job {job} has {len(runs[0])} characters and {run} has {len(want_run)}. '
+                  f'They first differ at character {at}: the job has {runs[0][at:at + 40]!r}, '
+                  f'the file {want_run[at:at + 40]!r}')
+            return 2
+        settings = [f'RUN=<the {len(want_run)} characters of {run}>' if w.startswith('RUN=') else w for w in settings]
     print(f'SAME: job {job} ran the {len(want)} characters of {script}, with the settings')
-    for word in command[4:]:
+    for word in settings:
         print('  ' + word)
+    return 0
+
+
+def logs_of(transcript, job):
+    """The lines of every `hf_jobs logs` result for a job that the transcript holds, the oldest first."""
+    for _, r in tool_results(transcript, job):
+        o = r.get('outcome')
+        if not isinstance(o, dict) or o.get('job_id') != job or not isinstance(o.get('lines'), list):
+            continue
+        yield o['lines']
+
+
+def job_files(transcript, job):
+    """The names on the FILE lines of the newest log of a job that has any."""
+    names, read = [], False
+    for lines in logs_of(transcript, job):
+        read = True
+        here = [p[1] for p in (x.split() for x in lines if x.startswith('FILE '))
+                if len(p) == 6 and p[3:5] == ['bytes', 'sha256']]
+        if here:
+            names = here                 # the newest read that names a file
+    if not names:
+        print('NO FILES: ' + (f'no log of job {job} read so far has a FILE line' if read
+                              else f'no log of job {job} is in {transcript}'), file=sys.stderr)
+        return 2
+    for name in names:
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name):
+            print(f'NO FILES: the log of job {job} names {name!r}, which is not a name this program lists',
+                  file=sys.stderr)
+            return 2
+    print('\n'.join(dict.fromkeys(names)))
     return 0
 
 
@@ -145,11 +207,7 @@ def from_job_log(transcript, job, name, out):
     """A file a job printed between BEGIN and END, held to its FILE line."""
     head, begin, end = f'FILE {name} ', f'BEGIN {name}', f'END {name}'
     found, why = None, f'no log of job {job} is in {transcript}'
-    for _, r in tool_results(transcript, job):
-        o = r.get('outcome')
-        if not isinstance(o, dict) or o.get('job_id') != job or not isinstance(o.get('lines'), list):
-            continue
-        lines = o['lines']
+    for lines in logs_of(transcript, job):
         if end not in lines:
             why = f'no log of job {job} read so far has the line {end}'
         elif begin not in lines or not any(x.startswith(head) for x in lines):
@@ -284,7 +342,8 @@ def self_test():
         return result({'operation': how, 'outcome': outcome}, how == 'ps')
 
     script = 'set -u\necho "one $1"\n# numpy==2.5.3\n'
-    start = ['/bin/sh', '-lc', script, 'job.sh', 'REPO=https://example.invalid/r', 'RUN=echo "$OUT"']
+    run_text = 'echo "$OUT"'
+    start = ['/bin/sh', '-lc', script, 'job.sh', 'REPO=https://example.invalid/r', 'RUN=' + run_text]
     whole = ['RUN'] + printed(body) + ['RUNS DONE']
     assert len(whole) == 7, whole                    # the file is lines 3 and 4, which the cases below take out
     stale = printed(b'an earlier state of the file, which the job printed first\n')
@@ -343,25 +402,58 @@ def self_test():
          'give the settings as words'),
         (['--job-command', 'j1'], [shown(start[:2] + [script.replace('one', 'two')] + start[3:])], 2,
          "the file 'one $1"),
+        (['--job-command', 'j1', 'run'], [shown(start)], 0, '\n  RUN=<the %d characters of ' % len(run_text)),
+        (['--job-command', 'j1', 'run'], [shown(start)], 0, '\n  REPO=https://example.invalid/r\n'),
+        (['--job-command', 'j1', 'run'], [shown(start[:5] + [start[5] + ' more'])], 2,
+         "They first differ at character %d: the job has ' more', the file ''" % len(run_text)),
+        (['--job-command', 'j1', 'run'], [shown(start[:5] + ['RUN=echo'])], 2,
+         "the RUN of job j1 has 4 characters and"),
+        (['--job-command', 'j1', 'run'], [shown(start[:5] + ['RUN=echo'])], 2,
+         "They first differ at character 4: the job has '', the file ' \"$OUT\"'"),
+        (['--job-command', 'j1', 'run'], [shown(start[:5])], 2, 'has 0 RUN settings'),
+        (['--job-command', 'j1', 'run'], [shown(start + [start[5]])], 2, 'has 2 RUN settings'),
+        (['--job-command', 'j1', 'run'], [shown(start[:2] + [script + 'more\n'] + start[3:])], 2,
+         "They first differ at character %d: the job has 'more" % len(script)),
+        (['--job-log', 'j1'], [log(whole)], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(printed(b'x\n', name='a.txt') + whole)], 0, 'a.txt\nf.json'),
+        (['--job-log', 'j1'], [log(stale + whole)], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(printed(b'x\n', name='a.txt')), log(whole)], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(whole), log(['RUN'])], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(['FILE of the day'] + whole)], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(['FILE x.bin 3 octets sha256 ' + good] + whole)], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(['FILE y.bin 3 bytes sha256'] + whole)], 0, 'f.json'),
+        (['--job-log', 'j1'], [log(whole + ['see j1'], 'j2')], 2, 'no log of job j1 is in'),
+        (['--job-log', 'j1'], [log(['RUN', 'RUNS DONE'])], 2, 'read so far has a FILE line'),
+        (['--job-log', 'j1'], [log(printed(body, name='../x') + whole)], 2, "names '../x', which is not a name"),
+        (['--job-log', 'j1'], [log(printed(body, name='-x') + whole)], 2, "names '-x', which is not a name"),
     ]
     failed = 0
     with tempfile.TemporaryDirectory() as d:
         t, out, sh = os.path.join(d, 't.jsonl'), os.path.join(d, 'out'), os.path.join(d, 'job.sh')
+        rn = os.path.join(d, 'run.sh')
         with open(sh, 'w') as fh:
             fh.write(script)
+        with open(rn, 'w') as fh:
+            fh.write(run_text)
         for args, lines, status, words in cases:
             if os.path.exists(out):
                 os.remove(out)
             with open(t, 'w') as fh:
                 fh.write('\n'.join(lines) + '\n')
-            said = io.StringIO()
-            with contextlib.redirect_stdout(said):
-                got = main(['x'] + ([args[0], t, args[1], sh] if args[0] == '--job-command'
+            said, aside = io.StringIO(), io.StringIO()
+            names = args[0] == '--job-log' and len(args) == 2       # the files of a log are asked for
+            with contextlib.redirect_stdout(said), contextlib.redirect_stderr(aside):
+                got = main(['x'] + ([args[0], t, args[1], sh] + [rn] * (args[2:] == ['run']) if args[0] == '--job-command'
+                                    else [args[0], t, args[1]] if names
                                     else [args[0], t] + args[1:] + [out] if args[0] == '--job-log'
                                     else [t, args[0], out] + args[1:]))
-            answer = said.getvalue().strip()
-            makes = status == 0 and args[0] != '--job-command'      # a comparison writes no file
+            answer = (said.getvalue() + aside.getvalue()).strip()
+            makes = status == 0 and args[0] != '--job-command' and not names    # only a rebuilt file is written
             ok = got == status and words in answer and os.path.exists(out) == makes
+            if names:                       # these names and no others, or nothing that a loop would take for a name
+                ok = ok and said.getvalue().strip() == (words if status == 0 else '')
+            else:
+                ok = ok and not aside.getvalue()
             if ok and makes:
                 with open(out, 'rb') as fh:
                     ok = fh.read() == body
@@ -375,8 +467,10 @@ def self_test():
 def main(argv):
     if argv[1:] == ['--self-test']:
         return self_test()
-    if len(argv) == 5 and argv[1] == '--job-command':
+    if len(argv) in (5, 6) and argv[1] == '--job-command':
         return job_command(*argv[2:])
+    if len(argv) == 4 and argv[1] == '--job-log':
+        return job_files(*argv[2:])
     if len(argv) == 6 and argv[1] == '--job-log':
         return from_job_log(*argv[2:])
     if len(argv) in (4, 5) and not argv[1].startswith('--'):
