@@ -12,7 +12,7 @@ one whose text is not in the file exactly once as NOT APPLIED, and the exit
 status is then 1.
 
 Run it after any change to one of the two files or to its check. The table
-for job.sh takes about twelve minutes; give `rebuild` or `job` for one table.
+for job.sh takes ten to twelve minutes; give `rebuild` or `job` for one table.
 """
 import os
 import subprocess

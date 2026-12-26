@@ -81,7 +81,7 @@ Tell the owner the flavor, its price per hour, how long you expect the run to ta
 python3 -I scripts/check_job.py        # CHECK PASSED: 27 cases, in about 20 seconds on four cores
 ```
 
-It runs `job.sh` on this machine against a small repository it makes, for every way a job can end, and rebuilds each file the script sends. Nothing is rented. After any change to `job.sh` or to `from_transcript.py`, also run `python3 -I scripts/mutate.py`: it breaks each guard in turn (91 replacements, about 13 minutes) and must end with `0 not seen` twice.
+It runs `job.sh` on this machine against a small repository it makes, for every way a job can end, and rebuilds each file the script sends. Nothing is rented. After any change to `job.sh` or to `from_transcript.py`, also run `python3 -I scripts/mutate.py`: it breaks each guard in turn (91 replacements, 10 to 13 minutes) and must end with `0 not seen` twice.
 
 Then run the job itself here, when its program has a small form that a CPU can run:
 
