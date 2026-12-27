@@ -1,0 +1,77 @@
+{
+ "old": "22525f0b7f85c611262963cc129bbf917fce906c",
+ "commit": "25b5bdabb9e27ab3ac5adf4d241f9bacdf75e73c-dirty",
+ "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "rows": [
+  {
+   "case": "pulse",
+   "steps": [
+    53,
+    53
+   ],
+   "steps_now": [
+    53,
+    53
+   ],
+   "limited": 0,
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "vortex",
+   "steps": [
+    9,
+    8
+   ],
+   "steps_now": [
+    9,
+    8
+   ],
+   "limited": 0,
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "vortex-P3",
+   "steps": [
+    7,
+    7
+   ],
+   "steps_now": [
+    7,
+    7
+   ],
+   "limited": 0,
+   "identical": true,
+   "over_the_size": 0.0
+  },
+  {
+   "case": "formation",
+   "steps": [
+    17,
+    17
+   ],
+   "steps_now": [
+    17,
+    17
+   ],
+   "limited": 0,
+   "identical": false,
+   "over_the_size": 6.988695119367009e-15
+  },
+  {
+   "case": "gap",
+   "steps": [
+    58,
+    77
+   ],
+   "steps_now": [
+    58,
+    77
+   ],
+   "limited": 687259,
+   "identical": false,
+   "over_the_size": 0.00017565168934459112
+  }
+ ]
+}

@@ -95,9 +95,20 @@ class Run:
         return limiter.acts(system, self.record.positivity)
 
     def _start(self, values):
-        system, u = self.make(values)
+        system, u = self._made(values)
         backend.require_float64(u, 'the state that make() gives')
         return system, u
+
+    @functools.cached_property
+    def _made(self):
+        import jax
+        return jax.jit(self.make)
+
+    @functools.cached_property
+    def _start_pushed(self):
+        import jax
+        return jax.jit(lambda values, seeds: jax.vmap(
+            lambda s: jax.jvp(lambda p: self.make(p)[1], (values,), (s,))[1])(seeds))
 
     # --- the run itself, and forward mode ----------------------------------------------------
 
@@ -137,17 +148,19 @@ class Run:
                 (w, n), (dw, _) = jax.jvp(lambda p, v: self._primal(disc, p, v, *interval),
                                           (values, u), (seed, d))
                 return w, n, dw
+            if len(seeds) == 1:             # a batch of one costs a third more than none
+                u, n, one = along(seeds[0], du[0])
+                return u, n, one[None]
             return jax.vmap(along, out_axes=(None, None, 0))(seeds, du)
         return jax.jit(advance)
 
     def forward(self, values):
         """(u, du, how often the limiter acted) at the start and at every frame;
         du[k] is the derivative of u with respect to the k-th value."""
-        import jax
         values = self._vector(values)
         seeds = self.jnp.eye(len(values))
         u = self._start(values)[1]
-        du = jax.vmap(lambda s: jax.jvp(lambda p: self.make(p)[1], (values,), (s,))[1])(seeds)
+        du = self._start_pushed(values, seeds)
         yield u, du, 0
         for interval in self.record.intervals():
             u, n, du = self._pushed(self.disc, values, u, seeds, du, *interval)

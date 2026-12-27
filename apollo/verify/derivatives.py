@@ -33,7 +33,7 @@ from apollo.verify import independence
 
 # case of independence.py: (parameters, the components that are asked for, steps)
 CASES = {
-    'pulse': (('maxwell.c0', 'maxwell.chi'), ('maxwell.Bz', 'maxwell.phi'), 40),
+    'pulse': (('maxwell.c0',), ('maxwell.Bz', 'maxwell.phi'), 40),
     'vortex': (('euler.gas_gamma', 'allSides.u0'), ('euler.rho_u', 'euler.E'), 17),
     'formation': (('Resistivity.resistivity', 'rmfAntenna.B_rmf', 'maxwell.c0'), ('eulerElc.rho_w',), 30),
     'gap': (('Resistivity.resistivity', 'rmfAntenna.B_rmf'), ('eulerElc.rho_w',), 5)}

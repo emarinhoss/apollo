@@ -270,6 +270,7 @@ class Names(unittest.TestCase):
     def test_what_is_refused(self):
         for name, why in (('initial.p0', "'initial.p0' reaches the state only through the deck's expressions"),
                           ('cfl', "'cfl' sets the steps"), ('Resistivity.boltz', 'not a number the core reads'),
+                          ('maxwell.chi', "'maxwell.chi' = 1 is where max.* has a corner"),
                           ('eulerElc.minPressure', 'not a number the core reads'),
                           ('Resistvity.resistivity', 'There are: .*Resistivity.resistivity')):
             with self.subTest(name), self.assertRaisesRegex(parameters.NotAParameter, why):

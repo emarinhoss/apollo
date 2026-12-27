@@ -80,6 +80,11 @@ def of(problem, wanted):
         if block not in parts or key not in _numbers(parts[block][0], parts[block][2]):
             raise NotAParameter(f"'{name}' is not a number the core reads from this configuration. There are: "
                                 + ', '.join(names(problem)[0]))
+        b = parts[block][0]
+        if b.kind == 'phMaxwellEqn' and key in ('chi', 'gamma') and getattr(b, key) == max(
+                1.0, (b.gamma if key == 'chi' else b.chi) or 0.0):
+            raise NotAParameter(f"'{name}' = {getattr(b, key):g} is where max(chi, gamma, 1), the speed of the "
+                                'cleaning waves, has a corner: there is no derivative there')
         chosen.append((block, *_numbers(parts[block][0], parts[block][2])[key]))
     if len(set(chosen)) < len(chosen) or not chosen:
         raise NotAParameter('name at least one parameter, and each once')
