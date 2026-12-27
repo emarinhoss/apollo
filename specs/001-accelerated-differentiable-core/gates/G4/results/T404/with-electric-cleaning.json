@@ -1,0 +1,155 @@
+{
+ "provenance": {
+  "commit": "0c4e0cb442a6a6b694649c9c3587894832950aa3",
+  "configuration_hash": "114c1e762a6836bc03a02fa979166c878b74313dc3ead8b360fa2ab3292db6a2",
+  "date": "2026-12-27T10:52:01+00:00",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3",
+   "python": "3.13.18"
+  }
+ },
+ "status": "finished",
+ "order": 2,
+ "cfl": 1.5,
+ "triangles": 629,
+ "frames": [
+  {
+   "frame": 0,
+   "t_us": 0.0,
+   "steps": 0,
+   "dt": 0.0,
+   "refusals": 0,
+   "limited": 0,
+   "well_G": 0.0,
+   "greatest_electron_speed_over_c0": 0.0,
+   "fastest_at_mm": 0.0,
+   "density": [
+    1.0,
+    1.0
+   ],
+   "cleaning_over_E": 0.0,
+   "gauss_over_ne": 3.2768000000000003e-16,
+   "axial_momentum_peaks_at_mm": 0.0,
+   "in_plane_E_peaks_at_mm": 0.0
+  },
+  {
+   "frame": 1,
+   "t_us": 0.049999999999999996,
+   "steps": 260,
+   "dt": 1.923076923076923e-10,
+   "refusals": 0,
+   "limited": 0,
+   "well_G": -9.189394661879291e-06,
+   "greatest_electron_speed_over_c0": 0.34299335977653544,
+   "fastest_at_mm": 25.0,
+   "density": [
+    0.9313387319023826,
+    1.1153424115580692
+   ],
+   "cleaning_over_E": 0.04943296498683777,
+   "gauss_over_ne": 0.059107357939900386,
+   "axial_momentum_peaks_at_mm": 25.0,
+   "in_plane_E_peaks_at_mm": 25.0
+  },
+  {
+   "frame": 2,
+   "t_us": 0.09999999999999999,
+   "steps": 260,
+   "dt": 1.923076923076923e-10,
+   "refusals": 0,
+   "limited": 0,
+   "well_G": 1.9796976870323224e-05,
+   "greatest_electron_speed_over_c0": 0.17864412939545354,
+   "fastest_at_mm": 25.0,
+   "density": [
+    0.9971116078333082,
+    1.0401118677447154
+   ],
+   "cleaning_over_E": 0.08951730097748128,
+   "gauss_over_ne": 0.01624124134905471,
+   "axial_momentum_peaks_at_mm": 25.0,
+   "in_plane_E_peaks_at_mm": 25.0
+  },
+  {
+   "frame": 3,
+   "t_us": 0.15,
+   "steps": 260,
+   "dt": 1.923076923076923e-10,
+   "refusals": 0,
+   "limited": 0,
+   "well_G": -0.0045416637900128065,
+   "greatest_electron_speed_over_c0": 0.11077690725340995,
+   "fastest_at_mm": 24.999999999999996,
+   "density": [
+    0.9911660596400266,
+    1.0158866820252044
+   ],
+   "cleaning_over_E": 0.11246489998462568,
+   "gauss_over_ne": 0.008898515654157061,
+   "axial_momentum_peaks_at_mm": 24.999999999999996,
+   "in_plane_E_peaks_at_mm": 25.0
+  },
+  {
+   "frame": 4,
+   "t_us": 0.19999999999999998,
+   "steps": 260,
+   "dt": 1.923076923076923e-10,
+   "refusals": 0,
+   "limited": 0,
+   "well_G": -1.4537474966875088,
+   "greatest_electron_speed_over_c0": 0.19717619300994482,
+   "fastest_at_mm": 24.96892303047306,
+   "density": [
+    0.8848573212571813,
+    1.1309438475023101
+   ],
+   "cleaning_over_E": 0.07366243935025515,
+   "gauss_over_ne": 0.09453549889693205,
+   "axial_momentum_peaks_at_mm": 24.999999999999996,
+   "in_plane_E_peaks_at_mm": 24.96892303047306
+  },
+  {
+   "frame": 5,
+   "t_us": 0.25,
+   "steps": 403,
+   "dt": 1.2406947890818857e-10,
+   "refusals": 1,
+   "limited": 65,
+   "well_G": 10.058511059457317,
+   "greatest_electron_speed_over_c0": 8.087524609596437,
+   "fastest_at_mm": 22.5,
+   "density": [
+    0.01783004589134059,
+    1.9550269443397295
+   ],
+   "cleaning_over_E": 0.027420516095688487,
+   "gauss_over_ne": 0.6681687892660071,
+   "axial_momentum_peaks_at_mm": 25.0,
+   "in_plane_E_peaks_at_mm": 25.0
+  },
+  {
+   "frame": 6,
+   "t_us": 0.3,
+   "steps": 386,
+   "dt": 1.2953367875647669e-10,
+   "refusals": 0,
+   "limited": 643,
+   "well_G": 5.731145970956138,
+   "greatest_electron_speed_over_c0": 1.1640751007557577,
+   "fastest_at_mm": 22.5,
+   "density": [
+    0.05683883125781409,
+    2.041490520385349
+   ],
+   "cleaning_over_E": 0.05836233269904107,
+   "gauss_over_ne": 0.6009091582183677,
+   "axial_momentum_peaks_at_mm": 24.999999999999996,
+   "in_plane_E_peaks_at_mm": 25.0
+  }
+ ]
+}

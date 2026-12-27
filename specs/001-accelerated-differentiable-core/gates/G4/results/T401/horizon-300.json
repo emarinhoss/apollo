@@ -1,0 +1,65 @@
+{
+ "what": "horizon",
+ "provenance": {
+  "commit": "59df44448931d9e39836763dfb8f1f4d50972568",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T10:49:10+00:00"
+ },
+ "rows": [
+  {
+   "case": "formation",
+   "parameters": [
+    "Resistivity.resistivity",
+    "rmfAntenna.B_rmf",
+    "maxwell.c0"
+   ],
+   "values": [
+    5e-06,
+    0.005,
+    3000000.0
+   ],
+   "steps": [
+    300
+   ],
+   "limited": 0,
+   "triangles": 11989,
+   "the_run_itself": false,
+   "number": 2.8961220600199155e-05,
+   "forward": [
+    -0.07158779174746631,
+    0.011584278320715543,
+    -2.891357866061742e-12
+   ],
+   "differences_against_forward": {
+    "0.001": [
+     2.139031174408501e-10,
+     3.436129158984613e-11,
+     1.2120303871654414e-07
+    ],
+    "0.0001": [
+     1.097808510763798e-10,
+     1.3992140779350848e-12,
+     1.2124750092823433e-09
+    ],
+    "1e-05": [
+     9.787712862419085e-10,
+     7.667644297271181e-12,
+     4.9177550920376234e-11
+    ]
+   },
+   "best": [
+    1.097808510763798e-10,
+    1.3992140779350848e-12,
+    4.9177550920376234e-11
+   ]
+  }
+ ]
+}
