@@ -2,13 +2,14 @@
 
 import dataclasses
 import os
+import re
 import tempfile
 import unittest
 
 import jax
 import numpy as np
 
-from apollo.core import backend, dg, driver, mesh, timestep
+from apollo.core import backend, dg, driver, limiter, mesh, timestep
 from apollo.core.parts import System, part
 from apollo.core.physics import advection, euler, phmaxwell, twofluid
 from apollo.verify import oracle, parity
@@ -218,6 +219,29 @@ class Loop(unittest.TestCase):
                     self.assertEqual(other[:2], seen[0][:2])
                     self.assertAlmostEqual(other[2] / seen[0][2], 1, delta=1e-12)
                     self.assertLess(np.abs(other[3] - seen[0][3]).max(), 1e-12)
+
+    def test_the_loop_is_compiled_once_whatever_the_number_of_steps(self):
+        """Two frames of different lengths, with the limiter and without."""
+        hot = self.still * (1 + 0.01 * np.random.default_rng(0).uniform(-1, 1, self.still.shape))
+        for positivity in limiter.NAMES:
+            driver._compiled.cache_clear()
+            with self.subTest(positivity), jax.log_compiles(), self.assertLogs('jax', 'WARNING') as said:
+                frames = self.frames(self.gas, hot, times=(0.0, 0.1, 0.35), positivity=positivity)
+            self.assertNotEqual(frames[1].steps, frames[2].steps)
+            loops = [m for m in said.output if re.search(r'Finished XLA compilation of jit\(.*advance', m)]
+            self.assertEqual(len(loops), 1, '\n'.join(said.output)[:2000])
+
+    def test_one_loop_for_any_number_of_steps_and_one_of_known_length(self):
+        """The two programs of the same lines, over a frame whose last step is shorter."""
+        u = self.still * (1 + 0.01 * np.random.default_rng(0).uniform(-1, 1, self.still.shape))
+        for positivity in limiter.NAMES:
+            loop = driver.TimeLoop(times=(0.0, 1.0), positivity=positivity)
+            for steps in (1, 2, 7):
+                a, b = (f(self.disc, self.gas, u, 0.0, 1e-2, 4e-3, *more) for f, more in (
+                    (driver.frame_loop(self.gas, loop), (steps,)),
+                    (driver.frame_loop(self.gas, loop, steps), ())))
+                with self.subTest(positivity, steps=steps):
+                    jax.tree.map(np.testing.assert_array_equal, a, b)
 
     def test_steps_end_on_the_frame_within_the_bound(self):
         a, b, c = self.frames(self.gas, self.still, times=(0.0, 0.2, 0.7), safety=0.8)

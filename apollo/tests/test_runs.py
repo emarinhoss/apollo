@@ -432,8 +432,8 @@ class Refusals(Case):
             self.refused('no_estimate', 'estimate', self.source, '--meshes', PULSE)
         advance = driver._compiled
 
-        def explode(integrator, steps):
-            return lambda disc, system, u, *a: advance(integrator, steps)(
+        def explode(integrator, steps=None, limited=False):
+            return lambda disc, system, u, *a: advance(integrator, steps, limited)(
                 disc, system, u, *a) * (np.nan if a[0] > 0.01 else 1)
         with mock.patch.object(driver, '_compiled', explode), mock.patch.object(
                 runs, '_estimate', lambda p: estimate.Estimate(

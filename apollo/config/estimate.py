@@ -10,9 +10,9 @@ costs a compilation and at least two times those steps.
 
 Two times are meant by "what a run takes". `seconds` is what a run costs that
 starts from nothing, its compilations included; a budget is held against it. A
-run in the process that made the estimate finds the loop of its first interval
-compiled, since the estimate had to compile it to read its memory, and pays
-`first_loop_seconds` less. `score` takes the one that belongs to the run.
+run in the process that made the estimate finds its loop compiled, since the
+estimate had to compile it to read its memory, and pays `first_loop_seconds`
+less. `score` takes the one that belongs to the run.
 """
 
 import dataclasses
@@ -47,7 +47,7 @@ class Estimate:
     seconds_per_step: float
     seconds: float              # of the whole run, compilation included
     version: int = VERSION
-    first_loop_seconds: float = 0.0     # the share of `seconds` that compiles the first interval
+    first_loop_seconds: float = 0.0     # the share of `seconds` that compiles the loop
 
 
 def here(array):
@@ -89,19 +89,18 @@ def estimate(problem, probe_seconds=1.0):
     dt = (loop.times[1] - t0) / counts[0]
 
     start = time.perf_counter()
-    compiled = driver.frame_loop(p.system, loop, counts[0]).lower(
-        p.disc, p.system, u, t0, dt, dt).compile()
+    advance = driver.frame_loop(p.system, loop)         # one for every number of steps
+    compiled = advance.lower(p.disc, p.system, u, t0, dt, dt, counts[0]).compile()
     compile_seconds = time.perf_counter() - start
 
-    # the compiler's time apart, a step costs the same in a scan of any length
+    # the compiler's time apart, a step costs the same in a loop of any length
     n = 2
     while True:
-        advance = driver.frame_loop(p.system, loop, n)
-        jax.block_until_ready(advance(p.disc, p.system, u, t0, dt, dt))
+        jax.block_until_ready(advance(p.disc, p.system, u, t0, dt, dt, n))
         times = []
         for _ in range(2):
             start = time.perf_counter()
-            jax.block_until_ready(advance(p.disc, p.system, u, t0, dt, dt))
+            jax.block_until_ready(advance(p.disc, p.system, u, t0, dt, dt, n))
             times.append(time.perf_counter() - start)
         if min(times) >= probe_seconds / 2 or n >= sum(counts):
             break
@@ -113,7 +112,7 @@ def estimate(problem, probe_seconds=1.0):
         configuration_hash=p.configuration.hash(), device=device, cores=cores, steps=sum(counts),
         steps_exact=not varies, fastest=name, dt=target, memory_bytes=_memory(compiled),
         seconds_per_step=per_step,
-        seconds=per_step * sum(counts) + compile_seconds * len(set(counts)),
+        seconds=per_step * sum(counts) + compile_seconds,
         first_loop_seconds=compile_seconds)
 
 

@@ -1,4 +1,4 @@
-"""The time loop: one compiled scan per output frame, with a fixed step in it.
+"""The time loop: one compiled loop for every output frame, with a fixed step in it.
 
     for frame in driver.run(disc, system, u0, driver.TimeLoop(times=(0, 0.2, 0.4))):
         ...                                   # frame.u, frame.t, frame.steps, ...
@@ -11,8 +11,9 @@ is counted in the frame it finally produces. After `max_refusals` the run stops
 with a RunFailure that says at what time and in which element. Nothing is
 clamped. Where `positivity` acts (limiter.py), the frame counts how often.
 
-The step sequence is a constant of the compiled function, so the gradient of a
-run is that of the discrete scheme with its steps held fixed.
+The compiled loop is given the number of steps and their size when it is called,
+so it is compiled once for a run. A derivative of a run is that of the discrete
+scheme with this step sequence held fixed (grad.py).
 """
 
 import dataclasses
@@ -60,36 +61,61 @@ class Frame:
                          # element counts once for each stage and each end of a step
 
 
-@functools.cache
-def _limited(integrator, steps):
-    """As `_compiled`, but -> (u, how many times an element was scaled), with the
-    limiter on every state the right-hand side is given and on every step's end."""
-    import jax
+def one_step(integrator, limited, stage=lambda f: f):
+    """(disc, system, u, t, h) -> (u one step of size h later, how many times an
+    element was scaled). With the limiter it is on every state the right-hand side
+    is given and on the step's end. `stage` wraps the evaluation of one stage, for a
+    derivative that does not keep what is inside it (grad.py)."""
     step = integrate.get(integrator)
 
-    def advance(disc, system, u, t0, dt, last_dt):
-        def one(carry, t, h):
-            v, total = carry
-            counts = []                 # filled while `step` is traced: it calls f in sequence
+    def one(disc, system, u, t, h):
+        def rate(w, s):
+            w, n = limiter.limit(disc, system, w) if limited else (w, 0)
+            return disc.rhs(w, s, system), n
+        kept, counts = stage(rate), []
 
-            def f(w, s):
-                w, n = limiter.limit(disc, system, w)
-                counts.append(n)
-                return disc.rhs(w, s, system)
-            v, n = limiter.limit(disc, system, step(f, v, t, h))
-            return v, total + n + sum(counts)
-
-        def body(carry, i):
-            return one(carry, t0 + i * dt, dt), None
-        carry, _ = jax.lax.scan(body, (u, jax.numpy.zeros((), int)), jax.numpy.arange(steps - 1))
-        return one(carry, t0 + (steps - 1) * dt, last_dt)
-    return jax.jit(advance)
+        def f(w, s):                    # `step` is traced once and calls it in sequence
+            r, n = kept(w, s)
+            counts.append(n)
+            return r
+        u = step(f, u, t, h)
+        u, n = limiter.limit(disc, system, u) if limited else (u, 0)
+        return u, n + sum(counts)
+    return one
 
 
-def frame_loop(system, loop, steps):
-    """The compiled loop that `run` uses for a frame of `steps` steps."""
-    return (_limited if limiter.acts(system, loop.positivity) else _compiled)(
-        loop.integrator, steps)
+def _advance(integrator, limited):
+    """(disc, system, u, t0, dt, last_dt, steps) -> u after `steps` steps, of which
+    the last has size last_dt; with the limiter, (u, how many times an element was
+    scaled). One set of lines for both loops of `_compiled`: `fori_loop` is a while
+    loop where the number of steps is traced, and a scan where it is an integer."""
+    import jax
+    jnp, one = jax.numpy, one_step(integrator, limited)
+
+    def advance(disc, system, u, t0, dt, last_dt, steps):
+        def body(i, carry):
+            v, n = one(disc, system, carry[0], t0 + i * dt, jnp.where(i == steps - 1, last_dt, dt))
+            return v, carry[1] + n
+        u, total = jax.lax.fori_loop(0, steps, body, (u, jnp.zeros((), int)))
+        return (u, total) if limited else u
+    return advance
+
+
+@functools.cache
+def _compiled(integrator, steps=None, limited=False):
+    """`_advance`, compiled. Without `steps` one program for any number of them, which
+    the call gives last; it can be differentiated in forward mode. With `steps` a
+    program for that number alone, called without it: reverse mode goes through
+    only a loop of known length."""
+    import jax
+    advance = _advance(integrator, limited)
+    return jax.jit(advance if steps is None else functools.partial(advance, steps=steps))
+
+
+def frame_loop(system, loop, steps=None):
+    """The compiled loop that `run` uses for every frame, whatever its number of
+    steps; with `steps`, the same lines as a loop of that length alone."""
+    return _compiled(loop.integrator, steps, limiter.acts(system, loop.positivity))
 
 
 @functools.cache
@@ -146,24 +172,6 @@ def _where(disc, system, loop, u, t0, dt, steps, cfl):
         return rhs(disc, look(w, s, f'stage {len(stages)}'), s, system)
     look(integrate.get(loop.integrator)(f, good, t, dt), t + dt, 'the end')
     return found[0] if found else f'step {n + 1} of {steps} leaves no timestep bound'
-
-
-@functools.cache
-def _compiled(integrator, steps):
-    """(disc, system, u, t0, dt, last_dt) -> u after `steps` steps, of which the
-    last has size last_dt."""
-    import jax
-    step = integrate.get(integrator)
-
-    def advance(disc, system, u, t0, dt, last_dt):
-        def f(v, t):
-            return disc.rhs(v, t, system)
-
-        def body(v, i):
-            return step(f, v, t0 + i * dt, dt), None
-        u, _ = jax.lax.scan(body, u, jax.numpy.arange(steps - 1))
-        return step(f, u, t0 + (steps - 1) * dt, last_dt)
-    return jax.jit(advance)
 
 
 @functools.cache
@@ -255,7 +263,7 @@ def run(disc, system, u0, loop, first=0):
             else:
                 steps, last = _fixed_steps(t0, t1, loop.fixed_dt)
                 dt = last if steps == 1 else loop.fixed_dt
-            new, limited = frame_loop(system, loop, steps)(disc, system, u, t0, dt, last), 0
+            new, limited = frame_loop(system, loop)(disc, system, u, t0, dt, last, steps), 0
             if isinstance(new, tuple):
                 new, limited = new[0], int(new[1])
             after = limit(new, t1)

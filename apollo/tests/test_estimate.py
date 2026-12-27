@@ -59,9 +59,7 @@ class Estimate(unittest.TestCase):
         with mock.patch.object(estimate.time, 'perf_counter', mock.Mock(side_effect=range(99))):
             e = estimate.estimate(p)
         self.assertEqual(e.seconds_per_step, 0.5)               # two steps in a second
-        distinct = {driver.steps_for(b - a, e.dt)
-                    for a, b in zip(p.loop.times, p.loop.times[1:])}
-        self.assertEqual(e.seconds, 0.5 * e.steps + len(distinct))
+        self.assertEqual(e.seconds, 0.5 * e.steps + 1)          # one loop to compile, for every frame
         self.assertEqual(e.first_loop_seconds, 1)
         self.assertEqual(actual(p, e).steps, e.steps)
         m = mock.Mock(argument_size_in_bytes=1, output_size_in_bytes=20, temp_size_in_bytes=300)
@@ -75,9 +73,9 @@ class Estimate(unittest.TestCase):
         name, asked = 'euler/isentropicVortex/isentropicVortex.pin', []
         real = driver.frame_loop
 
-        def loop_for(system, loop, steps):
-            f, calls = real(system, loop, steps), []
-            asked.append((loop.positivity, steps, calls))
+        def loop_for(system, loop):
+            f, calls = real(system, loop), []
+            asked.append((loop.positivity, calls))
             return mock.Mock(side_effect=lambda *a: calls.append(1) or f(*a), lower=f.lower)
         for positivity in ('zhang-shu', 'none'):
             asked.clear()
@@ -85,8 +83,7 @@ class Estimate(unittest.TestCase):
             with mock.patch.object(driver, 'frame_loop', loop_for):
                 estimate.estimate(p, probe_seconds=1e-9)
             self.assertEqual({a[0] for a in asked}, {positivity})
-            # one compiled for its memory; one run once to compile it and twice for its time
-            self.assertEqual([len(a[2]) for a in asked], [0, 3])
+            self.assertEqual([len(a[1]) for a in asked], [3])       # once to warm up, twice for its time
 
     def test_the_devices_own_peak(self):
         def on(stats):
