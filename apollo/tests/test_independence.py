@@ -3,6 +3,8 @@
 The devices need a GPU: python3 -m apollo.verify.independence devices, whose
 result is in specs/001-.../notes/T302.md."""
 
+import json
+import os
 import tempfile
 import unittest
 
@@ -13,6 +15,7 @@ from apollo.config import problem
 from apollo.core.parts import System
 from apollo.core.physics import advection, euler, phmaxwell
 from apollo.verify import independence
+from apollo.verify.oracle import REPO
 
 # Of the size of each component. Measured: notes/T302.md.
 BOUND = 1e-12
@@ -75,6 +78,34 @@ class Rounding(unittest.TestCase):
         seen = independence.rounding('vortex', steps=5)
         self.assertGreater(seen['over_the_size'], 1e-17)
         self.assertLess(seen['over_the_size'], BOUND)
+
+
+class Bound(unittest.TestCase):
+    """FR-009: ten times the largest of three measures or more, by the same route."""
+
+    def test_what_it_is(self):
+        self.assertEqual(independence.bound([1e-14, 3e-14, 2e-14]), 10 * 3e-14)
+        for few in ([1e-14, 3e-14], [1e-14, 0.0, 2e-14], [1e-14, np.nan, 2e-14]):
+            with self.subTest(few), self.assertRaisesRegex(ValueError, 'at least 3 measures'):
+                independence.bound(few)
+
+    def test_the_comparisons_of_t302_are_inside_it(self):
+        """The devices of Milestone 3, against the measures of this container's CPU."""
+        gates = os.path.join(REPO, 'specs', '001-accelerated-differentiable-core', 'gates')
+        with open(os.path.join(gates, 'G4', 'results', 'T302', 'rounding-run-cpu.json')) as fh:
+            measured = json.load(fh)
+        with open(os.path.join(gates, 'G3', 'results', 'T302', 'devices-T4.json')) as fh:
+            compared = json.load(fh)
+        rows = independence.held(measured, compared)
+        self.assertEqual({r['case'] for r in rows},
+                         {'pulse', 'vortex', 'vortex-P3', 'formation', 'formation-long', 'gap'})
+        for r in rows:
+            with self.subTest(r['case']):
+                self.assertTrue(r['within'], r)
+        with self.assertRaisesRegex(ValueError, "measures by 'rounding'"):
+            independence.held(dict(measured, what='rounding'), compared)
+        with self.assertRaisesRegex(ValueError, 'nothing says what rounding does'):
+            independence.held(dict(measured, rows=measured['rows'][:1]), compared)
 
 
 class Sizes(unittest.TestCase):

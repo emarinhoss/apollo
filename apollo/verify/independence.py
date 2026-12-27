@@ -5,6 +5,7 @@
     python3 -m apollo.verify.independence devices [CASE ...] [--out FILE]
     python3 -m apollo.verify.independence rounding [CASE ...] [--out FILE]
     python3 -m apollo.verify.independence rounding-run [CASE ...] [--out FILE]
+    python3 -m apollo.verify.independence bound MEASURES.json COMPARED.json ...
 
 `threads` runs a case through `python3 -m apollo run` in a process that may use
 one core and in one that may use every core, `devices` on the CPU and on the
@@ -16,6 +17,11 @@ moves by that much on its own cannot agree better between two orders of adding.
 `rounding` takes the steps of one compiled loop, as `batch` does; `rounding-run`
 goes through the driver, as `devices` does, with the steps a refusal leads to.
 
+`bound` holds the rows of COMPARED, whole runs of `devices`, to the bound of
+FR-009: TIMES = 10 times the largest of at least three measures of what rounding
+does to that case over that many steps, each taken by the route of the
+comparison, so by `rounding-run`. Exit status 1 if one is outside.
+
 What is reported beside `identical` is the largest difference of any component
 over the SIZE of that component (`sizes`): of the density and the energy their
 own largest value, of a momentum the density times the sound speed, of a field
@@ -26,6 +32,7 @@ speed of light. A component that is only round-off has no size of its own.
 import argparse
 import json
 import os
+import sys
 import tempfile
 
 import numpy as np
@@ -146,10 +153,10 @@ def batch(name, n=4, steps=None, advance=None):
     bound = min(float(timestep.bound(p.disc, u, t0, p.system, p.loop.cfl)) for u in states)
     steps = steps or driver.steps_for(t1 - t0, p.loop.safety * bound)
     dt = p.loop.safety * bound
-    loop = driver.frame_loop(p.system, p.loop, steps)
+    loop = driver.frame_loop(p.system, p.loop)
 
     def single(u):
-        u = loop(p.disc, p.system, u, t0, dt, dt)
+        u = loop(p.disc, p.system, u, t0, dt, dt, steps)
         return u[0] if isinstance(u, tuple) else u
     together = advance(single) if advance else jax.jit(jax.vmap(single))
     alone = [single(u) for u in states]
@@ -174,7 +181,7 @@ def rounding(name, steps=None):
     signs = np.random.default_rng(9).choice([-1, 1], u.shape)
     ends = []
     for v in (u, u * (1 + 2e-16 * signs)):
-        out = driver.frame_loop(p.system, p.loop, steps)(p.disc, p.system, v, t0, dt, dt)
+        out = driver.frame_loop(p.system, p.loop)(p.disc, p.system, v, t0, dt, dt, steps)
         ends.append(out[0] if isinstance(out, tuple) else out)
     return dict(case=name, steps=steps, on=str(u.device.device_kind),
                 over_the_size=difference(p.system, ends[1], ends[0])[1])
@@ -195,16 +202,56 @@ def rounding_run(name, seeds=(9, 10, 11)):
                 each=seen, over_the_size=max(seen))
 
 
+TIMES = 10
+AT_LEAST = 3
+
+
+def bound(measures):
+    """The bound of FR-009 from what rounding alone does, each measure taken by the
+    route of the comparison it is for."""
+    if len(measures) < AT_LEAST or not all(np.isfinite(m) and m > 0 for m in measures):
+        raise ValueError(f'the bound needs at least {AT_LEAST} measures of what rounding does, each '
+                         f'above 0, got {list(measures)}')
+    return TIMES * max(measures)
+
+
+def held(measured, compared):
+    """[row per comparison]: the bound its case has, and whether it is inside.
+    `measured` is what rounding-run wrote, `compared` what devices did."""
+    if measured['what'] != 'rounding-run':
+        raise ValueError(f'these are measures by {measured["what"]!r}: a comparison of whole runs is '
+                         'read against rounding-run')
+    of = {(r['case'], r['steps']): r['each'] for r in measured['rows']}
+    rows = []
+    for r in compared['rows']:
+        steps, = set(np.ravel(r['steps']).tolist())
+        if (r['case'], steps) not in of:
+            raise ValueError(f'nothing says what rounding does to {r["case"]} over {steps} steps')
+        limit = bound(of[r['case'], steps])
+        rows.append(dict(case=r['case'], steps=steps, over_the_size=r['over_the_size'], bound=limit,
+                         of_the_bound=r['over_the_size'] / limit, within=r['over_the_size'] <= limit))
+    return rows
+
+
 ONE = {'batch': batch, 'rounding': rounding, 'rounding-run': rounding_run}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('threads', 'devices', *ONE))
+    ap.add_argument('what', choices=('threads', 'devices', 'bound', *ONE))
     ap.add_argument('cases', nargs='*', default=QUICK)
     ap.add_argument('--out')
     ap.add_argument('--work', help='keep the run folders here')
     a = ap.parse_args()
+    if a.what == 'bound':
+        given = []
+        for path in a.cases:
+            with open(path) as fh:
+                given.append(json.load(fh))
+        rows = [r for compared in given[1:] for r in held(given[0], compared)]
+        for r in rows:
+            print(json.dumps(r))
+        return int(not rows or not all(r['within'] for r in rows))
     rows = []
     with tempfile.TemporaryDirectory() as work:
         for name in a.cases:
@@ -219,4 +266,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
