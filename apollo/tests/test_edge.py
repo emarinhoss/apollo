@@ -182,7 +182,10 @@ class Fitting(unittest.TestCase):
         slope, s, change = rng.uniform(1, 2, 9), rng.uniform(1, 2, 9), rng.uniform(-1, 1, 9)
         found = least_squares.fit(lambda p: runs.Seen(slope * p[0], slope[:, None], 0), [1.0], 3 * slope + change, s,
                                   within=0)
-        self.assertAlmostEqual(column_fit.moved(slope, s, change), found.values[0] - 3, delta=1e-12)
+        exact = np.linalg.lstsq((slope / s)[:, None], change / s, rcond=None)[0][0]
+        self.assertAlmostEqual(column_fit.moved(slope, s, change), exact, delta=1e-12)
+        # the search ends where its sum of squares no longer changes: at the root of the rounding
+        self.assertAlmostEqual(found.values[0] - 3, exact, delta=1e-7)
 
     def test_the_well_and_its_slope_come_from_one_pass(self):
         """A few steps of a coarse column with an axial field that its resistivity moves."""
