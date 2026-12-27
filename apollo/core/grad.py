@@ -37,6 +37,10 @@ import numpy as np
 from apollo.core import backend, driver, limiter
 
 CHUNK = 32
+# States that `reverse` has on the device beside its program. On a GPU a call returns before
+# it is done, so that the next chunk's state is there before the last one's is given up. An
+# L4 had 4.1 and 5.1 beyond the caller's own (notes/T401.md); this is that and one more.
+HELD = 6
 
 
 @dataclasses.dataclass(frozen=True)
@@ -70,8 +74,11 @@ def held(frames):
 
 @dataclasses.dataclass(frozen=True)
 class Memory:
-    """What a reverse pass needs, in bytes, by the compiled program's own account."""
-    device: int         # going back through one chunk: arguments, results and temporaries
+    """What a reverse pass needs, in bytes: by the compiled program's own account, and what
+    is on the device beside it."""
+    device: int         # both of these together
+    program: int        # going back through one chunk: arguments, results and temporaries
+    beside: int         # what was there when it was asked, and the states that `reverse` holds
     host: int           # the states before every chunk, and what the loss asks at every frame
     chunks: int
 
@@ -202,12 +209,17 @@ class Run:
         return sum(-(-n // self.chunk) for n in self.record.steps)
 
     def memory(self, values):
-        """`Memory` of a reverse pass, asked of the compiled program before it is run."""
+        """`Memory` of a reverse pass, said before it is run."""
+        import jax
+        there = {id(v) for v in jax.tree.leaves((self.disc, values)) if isinstance(v, jax.Array)}
+        others = sum(v.nbytes for v in jax.live_arrays() if id(v) not in there)
         u = self._start(values)[1]
         m = self._back.lower(self.disc, values, u, u, *self.record.intervals()[0], 0).compile().memory_analysis()
         if m is None:
             raise RuntimeError('this device does not say what memory a compiled program needs')
-        return Memory(device=int(m.argument_size_in_bytes + m.output_size_in_bytes + m.temp_size_in_bytes),
+        program = int(m.argument_size_in_bytes + m.output_size_in_bytes + m.temp_size_in_bytes)
+        beside = int(others + HELD * u.nbytes)
+        return Memory(device=program + beside, program=program, beside=beside,
                       host=(self._chunks() + len(self.record.steps) + 1) * int(u.nbytes), chunks=self._chunks())
 
     def reverse(self, values, loss):

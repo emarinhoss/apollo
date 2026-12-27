@@ -167,14 +167,13 @@ VARIED = [('ion_mass', column.MP), ('ion_mass', 100 * column.MP), ('electron_mas
           ('temperature', 14.0), ('rise_time', 1e-6)]
 
 
-def cost(per_step, cfl=1.5, steps=77760, evaluations=3):
+def cost(per_step, cfl=1.5, steps=77760, evaluations=3, pass_=runs.PASS, p3=2.2):
     """[(what, runs of the 30 G case, seconds)] of everything RULES.md asks for."""
-    pass_ = runs.PASS
     rule = sum(1.5 / c * 4 / 15 for c in (0.5, 0.75, 1.0, 2.0, 3.0))
     rows = [('the rule for the cfl: runs to 4 us at 0.5, 0.75, 1, 2 and 3', rule),
             ('the fit', 3 + pass_ * evaluations),
             ('its derivative against a difference: one run nearby', 1.0),
-            ('the fitted run at P3', 2.2),
+            ('the fitted run at P3', p3),
             ('six variations, one of them at twice the speed of light', 7.0),
             ('the prediction at 160 G', 4.2 / 15),
             ('the mutation, a fit at 160 G, with its run nearby', 4 + pass_ * evaluations)]
@@ -189,9 +188,11 @@ def main():
     ap.add_argument('--cfl', type=float, default=1.5)
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
+    ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
+    ap.add_argument('--p3-over-run', type=float, default=2.2, help='the run at P3 over that at P2')
     a = ap.parse_args()
     if a.what == 'cost':
-        rows = cost(a.seconds_per_step, a.cfl)
+        rows = cost(a.seconds_per_step, a.cfl, pass_=a.pass_over_run, p3=a.p3_over_run)
         for what, n, s in rows + [('all of it', sum(r[1] for r in rows), sum(r[2] for r in rows))]:
             print(f'{n:6.1f} runs  {s / 3600:6.1f} h  {what}')
         return

@@ -51,6 +51,8 @@ DEFECTS = [
      ['test_grad.Cost']),
     ('T401: the tape of every stage is kept', GRAD, 'stage=jax.checkpoint)', 'stage=lambda f: f)',
      ['test_grad.Cost']),
+    ('T401: only the program is named, not what is beside it', GRAD, 'beside = int(others + HELD * u.nbytes)',
+     'beside = 0', ['test_grad.Cost']),
     ('T401: the loss of every frame is asked of the last', GRAD, 'slope + pulls[index], index',
      'slope + pulls[-1], index', ['test_grad.ThreeWays']),
     ('T401: a constant of the initial condition is accepted', PARAMETERS,

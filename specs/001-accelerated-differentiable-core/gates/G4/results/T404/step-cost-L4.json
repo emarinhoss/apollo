@@ -1,0 +1,74 @@
+{
+ "provenance": {
+  "commit": "125da49ed6ef93ef97d85a83ccfe6aa3cfc69360",
+  "configuration_hash": "b78d864dc4725e6493afef163d72dd3d04a542c4f36a04be8c313b98c27faaa9",
+  "device": "gpu NVIDIA L4",
+  "driver": "620.73.04",
+  "precision": "float64",
+  "versions": {
+   "python": "3.12.16",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T14:27:06+00:00"
+ },
+ "rows": [
+  {
+   "order": 2,
+   "triangles": 629,
+   "steps": 2000,
+   "steps_of_the_case": 77760,
+   "estimated_seconds_per_step": 0.0034729598769235263,
+   "compile_seconds": 14.483128626998223,
+   "run": {
+    "first": 19.945148531995073,
+    "seconds": [
+     6.857765376000316,
+     6.85739867999655,
+     6.856276318001619
+    ],
+    "seconds_per_step": 0.0034281381590008093
+   },
+   "forward, one parameter": {
+    "first": 45.608568748000835,
+    "seconds": [
+     17.146860697001102,
+     17.147629775005043,
+     17.14659850099997
+    ],
+    "seconds_per_step": 0.008573299250499985
+   },
+   "forward_over_run": 2.5008616493446176,
+   "device_peak": 304349952
+  },
+  {
+   "order": 3,
+   "triangles": 629,
+   "steps": 2000,
+   "steps_of_the_case": 140670,
+   "estimated_seconds_per_step": 0.005799230541664916,
+   "compile_seconds": 13.395173721997708,
+   "run": {
+    "first": 22.645725056005176,
+    "seconds": [
+     11.410749472001044,
+     11.41034967899759,
+     11.410065348005446
+    ],
+    "seconds_per_step": 0.005705032674002723
+   },
+   "forward, one parameter": {
+    "first": 56.49957677600469,
+    "seconds": [
+     26.675635352003155,
+     26.676749796002696,
+     26.6764472559953
+    ],
+    "seconds_per_step": 0.013337817676001578
+   },
+   "forward_over_run": 2.3379038189878756,
+   "device_peak": 304349952
+  }
+ ]
+}

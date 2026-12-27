@@ -1,0 +1,35 @@
+{
+ "what": "memory",
+ "provenance": {
+  "commit": "125da49ed6ef93ef97d85a83ccfe6aa3cfc69360",
+  "device": "gpu NVIDIA L4",
+  "driver": "620.73.04",
+  "precision": "float64",
+  "versions": {
+   "python": "3.12.16",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T14:29:12+00:00"
+ },
+ "rows": [
+  {
+   "case": "formation",
+   "steps": [
+    20
+   ],
+   "chunk": 8,
+   "state_bytes": 5179248,
+   "named": {
+    "device": 617422032,
+    "host": 25896240,
+    "chunks": 3,
+    "total": 643318272
+   },
+   "device_peak": 649190656,
+   "within": false,
+   "seconds": 0.6698003860001336
+  }
+ ]
+}

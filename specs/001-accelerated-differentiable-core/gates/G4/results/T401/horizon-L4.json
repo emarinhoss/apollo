@@ -1,0 +1,51 @@
+{
+ "what": "horizon",
+ "provenance": {
+  "commit": "125da49ed6ef93ef97d85a83ccfe6aa3cfc69360",
+  "device": "gpu NVIDIA L4",
+  "driver": "620.73.04",
+  "precision": "float64",
+  "versions": {
+   "python": "3.12.16",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T14:48:27+00:00"
+ },
+ "rows": [
+  {
+   "case": "formation",
+   "parameters": [
+    "Resistivity.resistivity"
+   ],
+   "values": [
+    5e-06
+   ],
+   "steps": [
+    3261
+   ],
+   "limited": 0,
+   "triangles": 11989,
+   "the_run_itself": false,
+   "number": 0.00035141280896583155,
+   "forward": [
+    -5.38351311858229
+   ],
+   "differences_against_forward": {
+    "0.001": [
+     4.97898522411333e-09
+    ],
+    "0.0001": [
+     2.0688117885470092e-11
+    ],
+    "1e-05": [
+     1.4152390370725243e-10
+    ]
+   },
+   "best": [
+    2.0688117885470092e-11
+   ]
+  }
+ ]
+}

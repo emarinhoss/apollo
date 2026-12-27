@@ -223,7 +223,7 @@ class Cost(unittest.TestCase):
         d, make = gas()
         run, values, frames = run_of('euler')
         state = frames[0].u.nbytes
-        few, many = (grad.Run(d, make, run.record, chunk=n).memory(values).device / state for n in (8, 40))
+        few, many = (grad.Run(d, make, run.record, chunk=n).memory(values).program / state for n in (8, 40))
         self.assertLess((many - few) / 32, 1.5)
         self.assertGreater((many - few) / 32, 0.9)
 
@@ -237,6 +237,26 @@ class Cost(unittest.TestCase):
         named = grad.Run(d, make, run.record, chunk=4).memory(values)
         self.assertEqual(named.chunks, sum(-(-n // 4) for n in run.record.steps))
         self.assertEqual(named.host, (named.chunks + 3) * state)
+
+
+    def test_what_is_on_the_device_beside_the_program_is_named(self):
+        """While a chunk is gone back through, everything alive that is not handed to
+        the program: the caller's frames among it."""
+        run, values, frames = run_of('euler', chunk=4)
+        named, back, seen = run.memory(values), run._back, []
+
+        def looked_at(*args):
+            given = {id(v) for v in jax.tree.leaves(args) if isinstance(v, jax.Array)}
+            seen.append(sum(v.nbytes for v in jax.live_arrays() if id(v) not in given))
+            return back(*args)
+        run.__dict__['_back'] = looked_at
+        run.reverse(values, number)
+        self.assertEqual(len(seen), named.chunks)
+        self.assertGreater(max(seen), 3 * frames[0].u.nbytes)
+        # on a CPU a copy "on the host" is a view of the array, which it keeps alive
+        self.assertLessEqual(max(seen), named.beside + named.host)
+        self.assertGreater(max(seen), named.host)
+        self.assertEqual(named.device, named.program + named.beside)
 
 
 class Names(unittest.TestCase):
