@@ -11,6 +11,7 @@ import numpy as np
 from apollo.core import backend, dg, driver, limiter, mesh, timestep
 from apollo.core.parts import System
 from apollo.core.physics import euler, phmaxwell
+from apollo.tests.test_driver import Heating
 from apollo.tests.test_problem import ROOT
 
 MESH = os.path.join(ROOT, 'euler', 'isentropicVortex', 'grid.msh')       # 10 x 10, 250 triangles
@@ -84,6 +85,25 @@ class NearVacuum(unittest.TestCase):
         self.assertGreater(np.hypot(x - 5, y), 2)
         self.assertGreater(float(m[3]), 0)
 
+    def test_a_limited_run_is_refused_where_the_limited_loop_goes_wrong(self):
+        """Cooling takes the background's energy to nothing at t = 0.1, mean and all.
+        Without the limiter the same loop goes wrong long before, at the edge."""
+        d, u = into_a_vacuum(1)
+        cooled = dataclasses.replace(GAS, sources=(Heating(-u[..., 4].min() / 0.1),))
+        when = {}
+        for name in limiter.NAMES:
+            loop = driver.TimeLoop(times=(0.0, 0.2), positivity=name, max_refusals=0)
+            with self.assertRaises(driver.RunFailure) as refused:
+                list(driver.run(d, cooled, u, loop))
+            m = re.search(r't = ([\d.e-]+): the pressure of fluid 1 is .* in element (\d+), at the node '
+                          r'\(([\d.-]+), ([\d.-]+)\)', str(refused.exception))
+            self.assertTrue(m, str(refused.exception))
+            when[name] = float(m[1]), np.hypot(float(m[3]) - 5, float(m[4]))
+        self.assertLess(when['none'][0], 0.05)
+        self.assertLess(when['none'][1], 4)
+        self.assertAlmostEqual(when['zhang-shu'][0], 0.1, delta=0.025)     # one step
+        self.assertGreater(when['zhang-shu'][1], 4)           # in the background
+
     def test_at_p2_the_start_itself_is_negative_between_its_nodes(self):
         d, u = into_a_vacuum(2)
         self.assertGreater(u[..., 0].min(), 0)
@@ -106,6 +126,16 @@ class WhatItDoes(unittest.TestCase):
         np.testing.assert_allclose(u[7].mean(axis=0), self.u[7].mean(axis=0), rtol=1e-14)
         self.assertAlmostEqual(u[7, :, 0].min(), 1.01e-3, delta=1e-12)
         np.testing.assert_array_equal(np.delete(u, 7, 0), np.delete(self.u, 7, 0))
+
+    def test_what_is_positive_and_under_a_thousandth_of_the_mean_is_scaled(self):
+        """The margin, not the sign: the least value is above zero in both."""
+        self.u[7, :, 0], self.u[7, :, 1] = [2.0, 0.9995, 0.0005], 0.0     # mean density 1, at rest
+        self.u[3, :, 4] = [3.8745, 2.0, 0.1255]                           # pressure 2e-4, mean 0.75
+        self.assertGreater(GAS.equations[0].pressure(self.u).min(), 0)
+        u, n = limiter.limit(self.d, GAS, self.u)
+        self.assertEqual(n, 2)
+        self.assertAlmostEqual(u[7, :, 0].min(), 1.01e-3, delta=1e-12)
+        self.assertGreater(GAS.equations[0].pressure(u[3]).min(), 1e-3 * 0.75)
 
     def test_only_the_density_is_scaled_where_that_is_enough(self):
         self.u[7, :, 0], self.u[7, :, 1] = [2.0, 1.5, -0.5], 0.0

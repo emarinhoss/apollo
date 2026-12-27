@@ -37,6 +37,16 @@ class Beating:
 
 
 @part()
+class Relaxing:
+    """The energy goes to 1 at a rate of its own: stiff, and stable for a step
+    below about 14 over the rate with the default integrator."""
+    rate: float
+
+    def source(self, q, x, y, t, xp):
+        return Heating(self.rate).source(q, x, y, t, xp) * (1 - q[..., 4:])
+
+
+@part()
 class HotterOutside:
     """A ghost state whose energy grows with time: 1 + rate t times the inner."""
     rate: float
@@ -246,6 +256,17 @@ class Loop(unittest.TestCase):
             self.frames(cooling, self.still, times=(0.0, 0.1), max_refusals=2)
         with self.assertRaisesRegex(driver.RunFailure, 'at the start'):
             self.frames(self.gas, -self.still, times=(0.0, 0.1))
+
+    def test_a_frame_that_is_not_sound_is_done_again_with_half_the_step(self):
+        """One step of 20 over the rate throws the energy below 0; two of 10 do not."""
+        end = 0.5 * self.frames(self.gas, self.still, times=(0.0, 0.01))[0].bound
+        system = dataclasses.replace(self.gas, sources=(Relaxing(20 / end),))
+        hot = self.still * [1, 0, 0, 0, 1.5]
+        with self.assertRaisesRegex(driver.RunFailure, 'not finite or not admissible after steps'):
+            self.frames(system, hot, times=(0.0, end), max_refusals=0)
+        f = self.frames(system, hot, times=(0.0, end))[-1]
+        self.assertEqual((f.refusals, f.steps, f.dt), (1, 2, end / 2))
+        self.assertLess(np.abs(np.asarray(f.u)[..., 4] - 1).max(), 0.5)
 
     def test_fixed_dt_is_used_recorded_and_judged(self):
         bound = self.frames(self.gas, self.still, times=(0.0, 0.01))[0].bound

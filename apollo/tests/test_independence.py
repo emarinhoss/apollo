@@ -56,6 +56,9 @@ class Batch(unittest.TestCase):
                 seen = independence.batch('vortex', n=3, steps=5, advance=wrong)
                 with self.assertRaises(AssertionError):
                     self.check(seen)
+                # one state in every position: only the second depends on the place
+                self.assertEqual(seen['position_identical'], wrong is leaking)
+                self.assertEqual(seen['position_over_the_size'] > BOUND, wrong is by_position)
 
 
 class Rounding(unittest.TestCase):
@@ -65,6 +68,12 @@ class Rounding(unittest.TestCase):
         self.assertEqual(len(seen['each']), 2)
         self.assertEqual(seen['different_ends'], 3)
         self.assertGreater(min(seen['each']), 0)
+        self.assertLess(seen['over_the_size'], BOUND)
+
+
+    def test_one_compiled_loop_beside_itself_starts_from_other_values(self):
+        seen = independence.rounding('vortex', steps=5)
+        self.assertGreater(seen['over_the_size'], 1e-17)
         self.assertLess(seen['over_the_size'], BOUND)
 
 

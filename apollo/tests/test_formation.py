@@ -1,11 +1,14 @@
 """The comparison of the formation run with the solver's frames, on frames made up
 here: what it measures, and what it refuses to compare (T305)."""
 
+import contextlib
+import io
 import json
 import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -151,6 +154,11 @@ class Comparison(Case):
         self.refused('another problem: sources', self.window, self.solved, self.core_run(
             'no antenna', 1.0015, lambda d: d['sources'].pop()))
 
+        def started_otherwise(d):
+            d['initial']['constants']['Bz'] *= 2
+        self.refused('another problem: initial', self.window, self.solved,
+                     self.core_run('start', 1.0015, started_otherwise))
+
         def touched(path):
             with open(path, 'a') as fh:
                 fh.write('\n')
@@ -165,6 +173,19 @@ class Comparison(Case):
         changed = self.solver('changed', 1, 1.0)
         write_vtu(changed.path(1), self.state(1.0001, 1))
         self.refused('not the frame the window was made from', self.window, changed, self.core)
+
+    def test_a_right_hand_side_is_held_to_1e_13_of_its_terms(self):
+        """What the command says of rows on either side of the bound, for each backend."""
+        path = os.path.join(self.work, 'window.json')
+        with open(path, 'w') as fh:
+            json.dump(self.window, fh)
+        for numpy, jax, status in ((9e-14, 9e-14, 0), (2e-13, 1e-15, 1), (1e-15, 2e-13, 1)):
+            rows = [dict(numpy=1e-15, jax=1e-15), dict(numpy=numpy, jax=jax)]
+            with self.subTest(numpy=numpy, jax=jax), \
+                    mock.patch.object(formation, 'right_hand_sides', lambda *a: rows), \
+                    mock.patch('sys.argv', ['formation', 'rhs', path, self.solved.folder]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(formation.main(), status)
 
     def test_what_a_window_cannot_be_made_of(self):
         for why, args in (('half the step', (self.solved, self.solved, 2)),

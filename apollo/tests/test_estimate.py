@@ -69,6 +69,25 @@ class Estimate(unittest.TestCase):
         with self.assertRaisesRegex(estimate.EstimateError, 'does not say'):
             estimate._memory(mock.Mock(memory_analysis=lambda: None))
 
+    def test_the_loop_it_times_is_the_one_the_run_uses(self):
+        """Every loop that is called comes from `driver.frame_loop`, asked with the
+        configuration's own limiter."""
+        name, asked = 'euler/isentropicVortex/isentropicVortex.pin', []
+        real = driver.frame_loop
+
+        def loop_for(system, loop, steps):
+            f, calls = real(system, loop, steps), []
+            asked.append((loop.positivity, steps, calls))
+            return mock.Mock(side_effect=lambda *a: calls.append(1) or f(*a), lower=f.lower)
+        for positivity in ('zhang-shu', 'none'):
+            asked.clear()
+            p = small(name, 'grid.msh', end=0.1, positivity=positivity)
+            with mock.patch.object(driver, 'frame_loop', loop_for):
+                estimate.estimate(p, probe_seconds=1e-9)
+            self.assertEqual({a[0] for a in asked}, {positivity})
+            # one compiled for its memory; one run once to compile it and twice for its time
+            self.assertEqual([len(a[2]) for a in asked], [0, 3])
+
     def test_the_devices_own_peak(self):
         def on(stats):
             return estimate.peak_memory(mock.Mock(devices=lambda: {mock.Mock(
