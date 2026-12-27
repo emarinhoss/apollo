@@ -1,0 +1,198 @@
+{
+ "provenance": {
+  "commit": "59df44448931d9e39836763dfb8f1f4d50972568",
+  "configuration_hash": "02e7b18857090bc975b3deb36c15c71c40c5d9c72073335e05892d1f4388ac95",
+  "date": "2026-12-27T07:01:06+00:00",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3",
+   "python": "3.13.18"
+  }
+ },
+ "status": "finished",
+ "order": 2,
+ "cfl": 1.5,
+ "triangles": 629,
+ "frames": [
+  {
+   "t_us": 0.25,
+   "well_G": -0.0005034108542870119,
+   "other_well_G": -0.00047174652090947733,
+   "transverse_field_rms": 0.007824672675367834,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 0.5,
+   "well_G": 0.004590789279036722,
+   "other_well_G": 0.02506171670472318,
+   "transverse_field_rms": 0.00597955323574476,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 0.75,
+   "well_G": 2.3407154686739053,
+   "other_well_G": 2.381642927532061,
+   "transverse_field_rms": 0.004785820193416848,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 1.0,
+   "well_G": 12.219039320134836,
+   "other_well_G": 12.14209239911371,
+   "transverse_field_rms": 0.005253815222627729,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 1.25,
+   "well_G": 24.77819691316732,
+   "other_well_G": 24.7083771721706,
+   "transverse_field_rms": 0.005476152200026294,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 1.5,
+   "well_G": 38.472984434901534,
+   "other_well_G": 38.36109250039828,
+   "transverse_field_rms": 0.005033616478867971,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 1.75,
+   "well_G": 54.18629925751492,
+   "other_well_G": 54.051428048695264,
+   "transverse_field_rms": 0.005062059648395522,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 2.0,
+   "well_G": 68.48406587368058,
+   "other_well_G": 68.37228371872958,
+   "transverse_field_rms": 0.005142297051972923,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 2.25,
+   "well_G": 81.86988851148375,
+   "other_well_G": 81.75582403387767,
+   "transverse_field_rms": 0.0050564961613432605,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 2.5,
+   "well_G": 94.45615773762329,
+   "other_well_G": 94.35818883203713,
+   "transverse_field_rms": 0.005066170401459182,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 2.75,
+   "well_G": 105.82884269955662,
+   "other_well_G": 105.7494416848139,
+   "transverse_field_rms": 0.0050932797966320815,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 3.0,
+   "well_G": 116.25620290043398,
+   "other_well_G": 116.19149792624097,
+   "transverse_field_rms": 0.005082847222667189,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 3.25,
+   "well_G": 125.7209376251705,
+   "other_well_G": 125.67639794833718,
+   "transverse_field_rms": 0.005079374750523255,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 3.5,
+   "well_G": 134.27569546070944,
+   "other_well_G": 134.25121124261335,
+   "transverse_field_rms": 0.005068027834910573,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 3.75,
+   "well_G": 142.0484550880409,
+   "other_well_G": 142.0432313304955,
+   "transverse_field_rms": 0.00506253543848837,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  },
+  {
+   "t_us": 4.0,
+   "well_G": 149.11258810095518,
+   "other_well_G": 149.12583437213507,
+   "transverse_field_rms": 0.005068550811392697,
+   "differ_in": [
+    "end",
+    "equations[2].gamma",
+    "frames"
+   ]
+  }
+ ]
+}

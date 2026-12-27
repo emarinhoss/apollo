@@ -222,6 +222,23 @@ class Fitting(unittest.TestCase):
             self.assertEqual(out.read('fit'), {'resistivity': 1.0})
 
 
+    def test_the_step_is_chosen_by_the_rule(self):
+        def chosen(**change):
+            with tempfile.TemporaryDirectory() as work:
+                out = column_fit.Folder(work)
+                for c in column_fit.TRIED:
+                    said = dict(well_G=[10.0, 20.0 + 0.01 * c ** 4], limited=0, refusals=0)
+                    said.update(change.get(f'at_{c:g}'.replace('.', '_'), {}))
+                    with open(out.path(f'cfl-{c:g}'), 'w') as fh:
+                        json.dump(said, fh)
+                return column_fit.choose(out)[0]
+        self.assertEqual(chosen(), 2.0)                 # 0.15 G from its half; 3 is 0.76
+        self.assertEqual(chosen(at_2=dict(limited=1)), 1.5)
+        self.assertEqual(chosen(at_2=dict(refusals=1)), 1.5)
+        with self.assertRaisesRegex(ValueError, 'no cfl'):
+            chosen(at_0_5=dict(well_G=[0, 0]), at_0_75=dict(well_G=[0, 0]), at_2=dict(limited=1))
+
+
 class ReportsModel(unittest.TestCase):
     """verify/hall_column.py: the report's equations by other means."""
 

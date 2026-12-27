@@ -77,7 +77,7 @@ def watch(p):
 
 def by_frame(answers):
     """{what: [its value at each frame]}."""
-    return {k: [a[k] for a in answers] for k in answers[0]}
+    return {k: [float(f'{a[k]:.6g}') if isinstance(a[k], float) else a[k] for a in answers] for k in answers[0]}
 
 
 def model(p):
@@ -163,6 +163,21 @@ def one_run(out, name, gauss, cfl, resistivity=None, **more):
               by_frame=by_frame(seen))
 
 
+TRIED = (0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
+
+
+def choose(out):
+    """The largest cfl that RULES.md allows, from the runs at every one of TRIED: at every
+    frame within 0.2 G of the well at half of it, nothing refused, nothing limited."""
+    at = {c: out.read(f'cfl-{c:g}') for c in TRIED}
+    apart = {c: float(np.abs(np.subtract(at[c]['well_G'], at[c / 2]['well_G'])).max())
+             for c in TRIED if c / 2 in at}
+    good = [c for c, d in apart.items() if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])]
+    if not good:
+        raise ValueError(f'no cfl of {TRIED} is within the rule: {apart}')
+    return max(good), apart
+
+
 VARIED = [('ion_mass', column.MP), ('ion_mass', 100 * column.MP), ('electron_mass', column.ME / 2), ('c0', 6e6),
           ('temperature', 14.0), ('rise_time', 1e-6)]
 
@@ -185,19 +200,21 @@ def main():
     ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost'))
     ap.add_argument('out', nargs='?')
     ap.add_argument('--gauss', type=float, default=30.0)
-    ap.add_argument('--cfl', type=float, default=1.5)
+    ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
     ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
     ap.add_argument('--p3-over-run', type=float, default=2.2, help='the run at P3 over that at P2')
     a = ap.parse_args()
     if a.what == 'cost':
-        rows = cost(a.seconds_per_step, a.cfl, pass_=a.pass_over_run, p3=a.p3_over_run)
+        rows = cost(a.seconds_per_step, a.cfl or 1.5, pass_=a.pass_over_run, p3=a.p3_over_run)
         for what, n, s in rows + [('all of it', sum(r[1] for r in rows), sum(r[2] for r in rows))]:
             print(f'{n:6.1f} runs  {s / 3600:6.1f} h  {what}')
         return
     import jax
     out = Folder(a.out)
+    if a.what != 'cfl' and a.cfl is None:
+        a.cfl = out.read('chosen')['cfl']
     with jax.default_device(backend.device(a.device)):
         if a.what == 'fit':
             fit(out, a.gauss, a.cfl)
@@ -210,8 +227,12 @@ def main():
             one_run(out, 'refine', 30.0, a.cfl, order=3)
         else:
             CASES[30.0] = ('fig4', 4e-6, 8)
-            for c in (0.5, 0.75, 1.0, 1.5, 2.0, 3.0):
+            for c in TRIED:
                 one_run(out, f'cfl-{c:g}', 30.0, c, resistivity=column.RESISTIVITY)
+            chosen, apart = choose(out)
+            with open(out.path('chosen'), 'w') as fh:
+                json.dump(dict(cfl=chosen, from_half_of_it_G=apart), fh, indent=1)
+            print('chosen', chosen, apart)
 
 
 if __name__ == '__main__':

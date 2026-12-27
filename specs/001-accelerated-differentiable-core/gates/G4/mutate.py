@@ -82,7 +82,9 @@ DEFECTS = [
      'blocks.append((self.electrons, mirror_momentum(q[..., self.electrons:self.electrons + 5], nx, ny, xp)))',
      ['test_edge.Applied']),
     ('T404: the slope of the curve is not in the sigma of a point', 'apollo/verify/column_fit.py',
-     'np.hypot(2.0, 0.1 * np.gradient(well, t))', '0 * t + 2.0', ['test_edge.Fitting'])]
+     'np.hypot(2.0, 0.1 * np.gradient(well, t))', '0 * t + 2.0', ['test_edge.Fitting']),
+    ('T404: a step is chosen whose run was limited', 'apollo/verify/column_fit.py',
+     "if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])", 'if d <= 0.2', ['test_edge.Fitting'])]
 
 
 if __name__ == '__main__':
