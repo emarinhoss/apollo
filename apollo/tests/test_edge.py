@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -222,6 +223,21 @@ class Fitting(unittest.TestCase):
             self.assertEqual(out.read('fit'), {'resistivity': 1.0})
 
 
+    def test_a_run_that_is_refused_is_a_result_and_a_fit_without_a_value_is_none(self):
+        def refused(self, *a):
+            yield from ()
+            raise driver.RunFailure('frame 1 refused')
+        with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):
+            out = column_fit.Folder(work)
+            with mock.patch.object(problem.Problem, 'run', refused):
+                column_fit.one_run(out, 'x', 30.0, 1.5, resistivity=5e-5, h=5e-3)
+            self.assertEqual((out.read('x')['failed'], out.read('x')['well_G']), ('frame 1 refused', []))
+            for bad in (dict(resistivity=np.nan, converged=True), dict(resistivity=1.0, converged=False)):
+                with open(out.path('fit'), 'w') as fh:
+                    json.dump(dict(bad, reason='why'), fh)
+                with self.assertRaisesRegex(ValueError, 'the fit has none: why'):
+                    column_fit.one_run(out, 'predict', 160.0, 1.5)
+
     def test_the_step_is_chosen_by_the_rule(self):
         def chosen(**change):
             with tempfile.TemporaryDirectory() as work:
@@ -235,6 +251,7 @@ class Fitting(unittest.TestCase):
         self.assertEqual(chosen(), 2.0)                 # 0.15 G from its half; 3 is 0.76
         self.assertEqual(chosen(at_2=dict(limited=1)), 1.5)
         self.assertEqual(chosen(at_2=dict(refusals=1)), 1.5)
+        self.assertEqual(chosen(at_2=dict(failed='not finite', well_G=[])), 1.5)
         with self.assertRaisesRegex(ValueError, 'no cfl'):
             chosen(at_0_5=dict(well_G=[0, 0]), at_0_75=dict(well_G=[0, 0]), at_2=dict(limited=1))
 

@@ -12,6 +12,9 @@ repeat what an earlier one has left, so that a job that was stopped goes on.
 `fit` finds the resistivity from the mean of the two digitizations of Fig. 4, and
 from each by one linear step. `--gauss 160` drives the column at the other figure's field while it is
 fitted to Fig. 4: the mutation, which has to miss.
+
+A run that the scheme refuses is a result: its file has the reason under `failed`, and
+no well. `--rehearse` cuts every run to a thousandth of its length, to try the commands.
 """
 
 import argparse
@@ -23,7 +26,7 @@ import tempfile
 import numpy as np
 
 from apollo.config import parameters, problem as problems
-from apollo.core import backend
+from apollo.core import backend, driver
 from apollo.fit import least_squares, runs
 from apollo.io import provenance
 from apollo.verify import column
@@ -148,19 +151,28 @@ def one_run(out, name, gauss, cfl, resistivity=None, **more):
     """A run at the fitted value, or at the one given, and its well."""
     if out.has(name):
         return
-    eta = out.read('fit')['resistivity'] if resistivity is None else resistivity
+    eta = resistivity
+    if eta is None:
+        found = out.read('fit')
+        if not (found['converged'] and np.isfinite(found['resistivity'])):
+            raise ValueError(f'{name} is for the fitted value, and the fit has none: {found["reason"]}')
+        eta = found['resistivity']
     with tempfile.TemporaryDirectory() as work:
         p = problem(gauss, work, cfl=cfl, resistivity=eta, **more)
         depth, well, limited, refusals, steps = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial), \
             [], 0, 0, 0
         look, seen = watch(p), []
-        for f in p.run():
-            well.append(float(depth(f.u)))
-            seen.append(look(f.index, f.u, f.limited))
-            limited, refusals, steps = limited + f.limited, refusals + f.refusals, steps + f.steps
+        failed = None
+        try:
+            for f in p.run():
+                well.append(float(depth(f.u)))
+                seen.append(look(f.index, f.u, f.limited))
+                limited, refusals, steps = limited + f.limited, refusals + f.refusals, steps + f.steps
+        except driver.RunFailure as e:
+            failed = str(e)
     out.write(name, p, gauss=gauss, resistivity=eta, changed={k: v for k, v in more.items()}, cfl=cfl, steps=steps,
-              limited=limited, refusals=refusals, t_us=[v * 1e6 for v in p.loop.times[1:]], well_G=well[1:],
-              by_frame=by_frame(seen))
+              limited=limited, refusals=refusals, failed=failed, t_us=[v * 1e6 for v in p.loop.times[1:]], well_G=well[1:],
+              by_frame=by_frame(seen) if seen else {})
 
 
 TRIED = (0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
@@ -171,7 +183,7 @@ def choose(out):
     frame within 0.2 G of the well at half of it, nothing refused, nothing limited."""
     at = {c: out.read(f'cfl-{c:g}') for c in TRIED}
     apart = {c: float(np.abs(np.subtract(at[c]['well_G'], at[c / 2]['well_G'])).max())
-             for c in TRIED if c / 2 in at}
+             for c in TRIED if c / 2 in at and not (at[c].get('failed') or at[c / 2].get('failed'))}
     good = [c for c, d in apart.items() if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])]
     if not good:
         raise ValueError(f'no cfl of {TRIED} is within the rule: {apart}')
@@ -202,6 +214,7 @@ def main():
     ap.add_argument('--gauss', type=float, default=30.0)
     ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
     ap.add_argument('--device', default='cpu')
+    ap.add_argument('--rehearse', action='store_true')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
     ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
     ap.add_argument('--p3-over-run', type=float, default=2.2, help='the run at P3 over that at P2')
@@ -213,20 +226,25 @@ def main():
         return
     import jax
     out = Folder(a.out)
+    short = 1e-3 if a.rehearse else 1.0
+    for g, (figure, end, n) in list(CASES.items()):
+        CASES[g] = figure, end * short, n
     if a.what != 'cfl' and a.cfl is None:
         a.cfl = out.read('chosen')['cfl']
+    # a thousandth of a run says nothing of the resistivity, so a rehearsal goes on with this one
+    eta = column.RESISTIVITY if a.rehearse else None
     with jax.default_device(backend.device(a.device)):
         if a.what == 'fit':
             fit(out, a.gauss, a.cfl)
         elif a.what == 'vary':
             for name, v in VARIED:
-                one_run(out, f'vary-{name}-{v:.4g}', 30.0, a.cfl, **{name: v})
+                one_run(out, f'vary-{name}-{v:.4g}', 30.0, a.cfl, resistivity=eta, **{name: v})
         elif a.what == 'predict':
-            one_run(out, 'predict', 160.0, a.cfl)
+            one_run(out, 'predict', 160.0, a.cfl, resistivity=eta)
         elif a.what == 'refine':
-            one_run(out, 'refine', 30.0, a.cfl, order=3)
+            one_run(out, 'refine', 30.0, a.cfl, resistivity=eta, order=3)
         else:
-            CASES[30.0] = ('fig4', 4e-6, 8)
+            CASES[30.0] = 'fig4', 4e-6 * short, 8
             for c in TRIED:
                 one_run(out, f'cfl-{c:g}', 30.0, c, resistivity=column.RESISTIVITY)
             chosen, apart = choose(out)
