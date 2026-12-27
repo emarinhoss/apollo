@@ -6,6 +6,8 @@ import io
 import json
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -18,6 +20,7 @@ from apollo.io import frames as frames_, provenance
 from apollo.tests.test_config import FORMATION, texts
 from apollo.tests.test_problem import ROOT
 from apollo.verify import folders, formation
+from apollo.verify.oracle import REPO
 
 DISC = os.path.join(ROOT, os.path.dirname(FORMATION), 'disc.msh')
 BLOCK = {'commit': 'c', 'device': 'd', 'driver': 'r', 'precision': 'float64', 'date': 'now',
@@ -202,6 +205,35 @@ class Comparison(Case):
         with self.assertRaisesRegex(formation.Incomparable, 'below a floor'):
             formation.window(low, self.half, 2)
         self.assertEqual(formation.window(low, self.half, 1)['last'], 1)
+
+
+class EdgeRecord(Case):
+    """evidence/edge/edge.py: the table of a run says what made it (T304, FR-014)."""
+
+    def table(self, folder):
+        program = os.path.join(REPO, 'specs', '001-accelerated-differentiable-core', 'evidence', 'edge',
+                               'edge.py')
+        work, name = os.path.split(folder)
+        out = os.path.join(self.work, 'table.json')
+        r = subprocess.run([sys.executable, program, 'table', work, name, '--out', out],
+                           capture_output=True, text=True)
+        if r.returncode:
+            return r.stderr
+        with open(out) as fh:
+            return json.load(fh)
+
+    def test_it_names_the_commit_the_device_and_the_versions(self):
+        said = self.table(self.core.folder)
+        self.assertEqual(said['status'], 'finished')
+        self.assertEqual({k: said['provenance'][k] for k in ('commit', 'device', 'versions')},
+                         {k: BLOCK[k] for k in ('commit', 'device', 'versions')})
+        self.assertEqual(said['provenance']['configuration_hash'], self.core.configuration.hash())
+
+    def test_frames_of_two_commits_have_no_table(self):
+        core = self.core_run('two commits', 1.0015)
+        frames_.write(os.path.join(core.folder, 'frame_0002.npz'), core.frame(2), core.configuration.canonical(),
+                      dict(BLOCK, commit='another', configuration_hash=core.configuration.hash()))
+        self.assertIn('not all made by one commit: c and another', self.table(core.folder))
 
 
 if __name__ == '__main__':

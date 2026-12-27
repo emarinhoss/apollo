@@ -11,7 +11,8 @@ section's own recipe (16,809 triangles). The section calls it arm L1; there the
 C++ solver dies at 5.3475e-9 s. `core` runs the new core on it, in the folder
 WORK/NAME, and `solver` the C++ solver. `table` says, for each frame of a run
 of the core, how often the limiter acted, the least density and pressure of
-each fluid at the nodes and the greatest speed, and where.
+each fluid at the nodes and the greatest speed, and where. It carries the
+provenance of the frames it was made from, and is refused where they disagree.
 """
 import argparse
 import json
@@ -50,15 +51,33 @@ def make(work, background, sources):
         json.dump(c.canonical(), fh, indent=1)
 
 
+def made_by(blocks):
+    """The one provenance of a run's frames, their dates as the first and the last.
+    A run whose frames were made by two commits, devices or versions has none."""
+    from apollo.io import provenance
+    for b in blocks:
+        provenance.require_complete(b)
+    one = {k: v for k, v in blocks[0].items() if k != 'date'}
+    for b in blocks[1:]:
+        for k, v in one.items():
+            if b[k] != v:
+                raise SystemExit(f'the frames were not all made by one {k}: {v} and {b[k]}')
+    dates = sorted(b['date'] for b in blocks)
+    return dict(one, date=dates[0], last_date=dates[-1])
+
+
 def table(folder, out):
     import numpy as np
+    from apollo.io import frames
     from apollo.tools import runs
     r = runs._Run(folder)
     p = r.problem()
     radius, rows = np.hypot(p.disc.x, p.disc.y), []
+    blocks = []
     c0 = next(e.c0 for e in p.system.equations if hasattr(e, 'c0'))
     for i in r.indices:
         f = r.frame(i)
+        blocks.append(frames.read(os.path.join(folder, f'frame_{i:04d}.npz')).provenance)
         row = dict(frame=i, t=f.t, steps=f.steps, refusals=f.refusals, limited=int(f.limited))
         for name, (eq, part) in zip(('electrons', 'ions'),
                                     [x for x in p.system.slices() if hasattr(x[0], 'pressure')]):
@@ -70,7 +89,8 @@ def table(folder, out):
                              fastest_at_radius=float(radius.flat[fast]))
         rows.append(row)
     said = dict(positivity=p.loop.positivity, c0=float(c0), triangles=int(p.disc.x.shape[0]),
-                status=r.status['status'], reason=r.status.get('reason'), frames=rows,
+                provenance=made_by(blocks), resumed=r.status['resumed'], score=r.status.get('score'),
+                not_scored=r.status.get('not_scored'), status=r.status['status'], reason=r.status.get('reason'), frames=rows,
                 limited=sum(x['limited'] for x in rows), steps=sum(x['steps'] for x in rows),
                 least_electron_pressure=min(x['electrons']['min_pressure'] for x in rows),
                 greatest_electron_speed_over_c0=max(x['electrons']['max_speed_over_c0'] for x in rows))
