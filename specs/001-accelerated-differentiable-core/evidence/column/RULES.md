@@ -21,7 +21,9 @@ The sigma of a point: 2 G for the zero of the axis and the width of the line, an
 **What is fitted**: the resistivity alone, everything else as `column.configuration`
 has it, the field switched on over 0.1 us, since the report says "suddenly applied".
 Each digitization is fitted by itself as well; half their difference is a part of the
-uncertainty. If chi2 per degree of freedom is above 1 the residuals are not noise,
+uncertainty. (*Changed the same day, before any fit: that is one linear step from the
+fit to the mean, with its Jacobian, and no runs of its own. The two are 1 G either
+side of the mean; as searches they would have been a third of the whole cost.*) If chi2 per degree of freedom is above 1 the residuals are not noise,
 and the interval is widened by its square root and called that.
 
 **What is varied afterwards, one at a time, at the fitted value**: the ions' mass (the

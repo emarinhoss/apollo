@@ -2,7 +2,11 @@
 reference to be equal to."""
 
 
+import contextlib
+import dataclasses
 import functools
+import io
+import json
 import os
 import subprocess
 import sys
@@ -15,7 +19,8 @@ from apollo.config import problem
 from apollo.core import backend, dg, driver, mesh
 from apollo.core.parts import System
 from apollo.core.physics import phmaxwell, twofluid
-from apollo.verify import column, hall_column
+from apollo.fit import least_squares, runs
+from apollo.verify import column, column_fit, hall_column
 from apollo.verify.oracle import REPO
 
 jnp = backend.get('jax')
@@ -159,6 +164,49 @@ class Column(unittest.TestCase):
         wrong = c.model_copy(update=dict(boundaries=[c.boundaries[0].model_copy(update=dict(rise_time=0.0))]))
         with self.assertRaisesRegex(ValueError, 'rise_time, density and pressure have to be positive'):
             problem.system(wrong, (1,))
+
+
+class Fitting(unittest.TestCase):
+    """verify/column_fit.py: what goes into the fit, without its runs."""
+
+    def test_the_data_and_their_sigma(self):
+        t, a, b = column_fit.digitized('fig4')
+        self.assertEqual((len(t), t[0], t[-1]), (30, 0.5, 15.0))
+        s = column_fit.sigma(t, (a + b) / 2)
+        self.assertAlmostEqual(s[-1], 2, delta=0.02)            # flat
+        self.assertAlmostEqual(s[4], np.hypot(2, 0.1 * 50), delta=0.4)     # 50 G in a microsecond
+        self.assertEqual(len(column_fit.digitized('fig5')[0]), 42)
+
+    def test_the_linear_step_to_other_data_is_that_of_a_fit(self):
+        rng = np.random.default_rng(0)
+        slope, s, change = rng.uniform(1, 2, 9), rng.uniform(1, 2, 9), rng.uniform(-1, 1, 9)
+        found = least_squares.fit(lambda p: runs.Seen(slope * p[0], slope[:, None], 0), [1.0], 3 * slope + change, s,
+                                  within=0)
+        self.assertAlmostEqual(column_fit.moved(slope, s, change), found.values[0] - 3, delta=1e-12)
+
+    def test_the_well_and_its_slope_come_from_one_pass(self):
+        """A few steps of a coarse column with an axial field that its resistivity moves."""
+        with tempfile.TemporaryDirectory() as work:
+            p = column_fit.problem(30.0, work, order=1, h=5e-3, cfl=1.0)
+            p = dataclasses.replace(p, loop=dataclasses.replace(p.loop, times=(0.0, 2e-9, 5e-9)))
+        r2 = (np.asarray(p.disc.x) ** 2 + np.asarray(p.disc.y) ** 2) / column.RADIUS ** 2
+        u = np.array(p.u0)
+        u[..., 15] -= 0.01 * (1 - r2)
+        m = column_fit.model(dataclasses.replace(p, u0=u))
+        eta = np.array([5.2e-5])
+        seen = m(eta)
+        self.assertEqual((seen.predicted.shape, seen.slope.shape), ((2,), (2, 1)))
+        self.assertAlmostEqual(seen.predicted[0], 100, delta=3)
+        central = (m.predict(eta * 1.01) - m.predict(eta * 0.99)) / (0.02 * eta)
+        np.testing.assert_allclose(seen.slope[:, 0], central, rtol=1e-3)
+
+    def test_what_is_there_is_not_run_again(self):
+        with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):
+            out = column_fit.Folder(work)
+            with open(out.path('fit'), 'w') as fh:
+                json.dump({'resistivity': 1.0}, fh)
+            column_fit.fit(out, 30.0, 1.5)
+            self.assertEqual(out.read('fit'), {'resistivity': 1.0})
 
 
 class ReportsModel(unittest.TestCase):

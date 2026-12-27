@@ -50,6 +50,7 @@ class Fit:
     limited: int                # by the limiter, over every evaluation of the fit
     limited_at_the_end: int
     residuals: np.ndarray       # model less data, in the units of the data
+    slope: np.ndarray           # of the model at the end, [data, parameters]
     at: np.ndarray              # where the search ended, whatever is identified: not a result
 
     def __str__(self):
@@ -133,6 +134,7 @@ def fit(model, start, data, sigma=None, resolution=0.0, names=None, scale=None, 
                 f'; the last could not be run: {why}' if new is None else '')
             break
     chi2 = float(r @ r)
+    slope = J / weight[:, None]
     if sigma is None:
         J = J / max((chi2 / max(len(r) - len(s), 1)) ** 0.5, np.finfo(float).tiny)
     C, identified = covariance(J, scale, most)
@@ -140,4 +142,4 @@ def fit(model, start, data, sigma=None, resolution=0.0, names=None, scale=None, 
     return Fit(names=names, values=np.where(identified, at, np.nan), sigma=np.sqrt(np.diag(C)), covariance=C,
                identified=tuple(bool(i) for i in identified), chi2=chi2, freedom=freedom, converged=converged,
                reason=reason, path=tuple(path), evaluations=count, limited=limited, limited_at_the_end=last,
-               residuals=r / weight, at=at)
+               residuals=r / weight, slope=slope, at=at)
