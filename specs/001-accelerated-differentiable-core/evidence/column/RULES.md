@@ -51,3 +51,18 @@ and that with 5.2e-5 that model ends at 225 G where the figure has 227, climbs s
 0.35 us before the figure does when the field is switched on at once, and follows the
 figure to 3.3 G rms when the field takes 1 us to rise. The last is why the rise is on
 the list of what is varied, and why it is not fitted.
+
+**The prediction as ruled fails, and what is run beside it.** (*Added on 2026-12-27 after
+the fit, before the run it governs.*) At 160 G with everything as at 30 G the electrons
+reach the speed of light by 0.1 us, the density goes from 0.4 to 3.5 of the column's, and
+the run breaks up at 0.9 us (`hundred-and-sixty-as-ruled.json`). That is recorded as a
+failed prediction. The pressure of the field is 102 Pa there and the plasma's 112; what
+holds the electrons against it is a charge separation of eps0 E/(n e), and eps0 is
+1/(mu0 c0^2): it goes as (B/c0)^2, and the electrons' speed over c0 as B/c0. So one more
+run is made with the speed of light raised in the proportion of the fields, to
+3e6 x 160/30 = 1.6e7 m/s, which leaves both ratios as they were in the fitted case. The
+resistivity stays the fitted one and nothing is chosen from Fig. 5. The report's model
+has no speed of light. Whether that counts as the prediction is the owner's to say.
+
+*What came of it: that run broke up too, sooner (`hundred-and-sixty-light-raised.json`).
+The reading above was wrong, and `notes/T404.md` says what the frames show instead.*

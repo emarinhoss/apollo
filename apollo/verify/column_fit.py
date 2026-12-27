@@ -3,6 +3,7 @@
     python3 -m apollo.verify.column_fit fit OUT [--device gpu] [--cfl C]
     python3 -m apollo.verify.column_fit vary OUT NAME=VALUE ... | predict OUT | refine OUT | cfl OUT
     python3 -m apollo.verify.column_fit cost [--seconds-per-step S]
+    python3 -m apollo.verify.column_fit score OUT       # the value, its uncertainty, what each variation moves
 
 As evidence/column/RULES.md says, which was written before any of it was run. OUT is
 a folder: each command writes one JSON file there with its provenance and does not
@@ -207,9 +208,32 @@ def cost(per_step, cfl=1.5, steps=77760, evaluations=3, pass_=runs.PASS, p3=2.2)
     return [(what, n, n * steps * per_step * 1.5 / cfl) for what, n in rows]
 
 
+def score(out):
+    """The fitted value with its uncertainty by RULES.md, one sigma, and by how much each
+    variation moves the well (rms and largest, in gauss) and, through the Jacobian, the value."""
+    f = out.read('fit')
+    slope, s, well = (np.array(f[k]) for k in ('slope_G_per_ohm_m', 'sigma_G', 'well_G'))
+    moves = {}
+    for name in sorted(n[:-5] for n in os.listdir(out.folder) if n.startswith(('refine', 'vary'))):
+        r = out.read(name)
+        if r['failed'] or len(r['well_G']) != len(well):
+            moves[name] = dict(failed=r['failed'], limited=r['limited'])
+            continue
+        d = np.array(r['well_G']) - well
+        moves[name] = dict(value=-moved(slope, s, d), rms_G=float(np.sqrt((d ** 2).mean())), most_G=float(np.abs(d).max()),
+                           limited=r['limited'], refusals=r['refusals'])
+    parts = dict(of_the_residuals=f['sigma'] * max(1.0, np.sqrt(f['chi2'] / f['freedom'])),
+                 of_the_digitization=abs(f['of_the_first_digitization'] - f['of_the_second']) / 2,
+                 of_the_mesh=abs(moves['refine']['value']))
+    sigma = float(np.sqrt(sum(v ** 2 for v in parts.values())))
+    return dict(resistivity=f['resistivity'], sigma=sigma, parts=parts, published=column.RESISTIVITY,
+                sigmas_from_the_published=(column.RESISTIVITY - f['resistivity']) / sigma,
+                residual_rms_G=float(np.sqrt(((well - f['data_G']) ** 2).mean())), moves=moves)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost'))
+    ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost', 'score'))
     ap.add_argument('out', nargs='?')
     ap.add_argument('--gauss', type=float, default=30.0)
     ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
@@ -223,6 +247,9 @@ def main():
         rows = cost(a.seconds_per_step, a.cfl or 1.5, pass_=a.pass_over_run, p3=a.p3_over_run)
         for what, n, s in rows + [('all of it', sum(r[1] for r in rows), sum(r[2] for r in rows))]:
             print(f'{n:6.1f} runs  {s / 3600:6.1f} h  {what}')
+        return
+    if a.what == 'score':
+        print(json.dumps(score(Folder(a.out)), indent=1))
         return
     import jax
     out = Folder(a.out)
