@@ -3,7 +3,7 @@
     python3 -m apollo.verify.derivatives table [CASE ...] [--out FILE]
     python3 -m apollo.verify.derivatives cost [CASE ...] [--out FILE]
     python3 -m apollo.verify.derivatives memory [CASE ...] [--steps N] [--chunk C] [--out FILE]
-    python3 -m apollo.verify.derivatives horizon [CASE] --steps N [N ...] [--over H ...] [--device gpu]
+    python3 -m apollo.verify.derivatives horizon [CASE] --steps N [N ...] [--over H ...] [--only NAME ...] [--device gpu]
 
 A case is a deck, some numbers of its configuration (config/parameters.py) and the
 one number at the end that is differentiated: the mean over the nodes of the square
@@ -41,11 +41,12 @@ STEPS = (1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7)
 
 
 class Case:
-    def __init__(self, name, steps=None, device=None):
+    def __init__(self, name, steps=None, only=None):
         self.name = name
         c, meshes = independence.configuration(name)
         self.problem = p = problems.build(c, meshes)
         self.names, wanted, few = CASES[name]
+        self.names = tuple(only or self.names)
         self.values, self.make = parameters.of(p, self.names)
         jnp = backend.get('jax')
         loop, u = p.loop, jnp.asarray(p.u0)
@@ -94,8 +95,8 @@ def differences(case, run, values, steps=STEPS):
     return out
 
 
-def table(name, steps=None, over=STEPS, chunk=8, reverse=True):
-    case = Case(name, steps)
+def table(name, steps=None, over=STEPS, chunk=8, reverse=True, only=None):
+    case = Case(name, steps, only)
     run = case.run(chunk=chunk)
     last = [u for u, _ in run.states(case.values)][-1]
     number, slopes, count = forward(case, run, case.values)
@@ -180,6 +181,7 @@ def main():
     ap.add_argument('--steps', type=int, nargs='*', default=[None])
     ap.add_argument('--over', type=float, nargs='*', default=STEPS, help='the steps of the differences')
     ap.add_argument('--chunk', type=int, default=grad.CHUNK)
+    ap.add_argument('--only', nargs='*', help='of the parameters of a horizon, these')
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--out')
     a = ap.parse_args()
@@ -190,7 +192,7 @@ def main():
             for n in a.steps:
                 rows.append({'table': lambda: table(name, n, a.over), 'cost': lambda: cost(name, n),
                              'memory': lambda: memory(name, n, a.chunk), 'horizon': lambda: table(
-                                 name, n, a.over, reverse=False)}[a.what]())
+                                 name, n, a.over, reverse=False, only=a.only)}[a.what]())
                 print(json.dumps(rows[-1]), flush=True)
                 if a.out:
                     u = jax.numpy.zeros(1)
