@@ -75,7 +75,7 @@ CASES = {'euler': (gas, (0.2, 1.0), (0.0, 0.1, 0.5), False),
 def run_of(name, chunk=4, **loop):
     case, values, times, _ = CASES[name]
     d, make = case()
-    system, u = make(jnp.asarray(values))
+    system, u = jax.jit(make)(jnp.asarray(values))          # as grad.Run makes its start
     frames = list(driver.run(d, system, u, driver.TimeLoop(times=times, **loop)))
     return grad.Run(d, make, grad.held(frames), chunk=chunk), np.array(values), frames
 
