@@ -150,3 +150,71 @@ class ConductingWall:
         blocks = [(s, mirror_momentum(q[..., s:s + 5], nx, ny, xp)) for s in self.fluids]
         blocks.append((self.field, mirror_fields(q[..., self.field:self.field + 8], nx, ny, xp)))
         return xp.concatenate([b for _, b in sorted(blocks, key=lambda p: p[0])], axis=-1)
+
+
+@part(static=('electrons', 'ions', 'field'))
+class DrivenEdge:
+    """The edge of a long column in a rotating transverse field and an axial one.
+
+    Of the fields it imposes what an edge can: the axial electric field of the
+    applied flux function and the normal field that goes with it,
+
+        A = f(t) B_rmf (y cos a - x sin a),  a = 2 pi frequency t + phase
+        E_z = -dA/dt,  B_n = grad A x n,
+
+    and the axial field, B_axial. The first two are halves of one potential, so
+    that the change of B_n is the curl of E_z and nothing is fed to psi. What the
+    plasma answers with is left as it is inside: the tangential transverse field,
+    the azimuthal and the normal electric field, and psi; phi is 0. The C++
+    solver's twoFluidSimplifiedRMFBC writes the whole applied field into the ghost
+    state instead (docs/known-issues.md, section 13).
+
+    f rises from 0 to 1 over `rise_time`, twice differentiable, so that the start
+    does not ring the column as a cavity.
+
+    The ions cannot cross it. The electrons can: outside they have the density
+    `density` and the pressure `pressure`, and the velocity they have inside. The
+    radial electric field that holds them against v x B then ends at the edge. At
+    a wall it would have to end inside, in a layer a Debye length thick, since a
+    column that has lost no charge has no mean field at its edge. Without
+    `electrons` and `ions` (None) it is the edge of an empty column."""
+    frequency: float
+    B_rmf: float
+    phase: float
+    rise_time: float
+    B_axial: float
+    density: float = 0.0            # of the mass of the electrons outside
+    pressure: float = 0.0
+    gas_gamma: float = 5 / 3
+    electrons: int = 0
+    ions: int = 5
+    field: int = 10
+
+    def applied(self, x, y, t, xp):
+        """(E_z, B_x, B_y) of the applied field."""
+        s = xp.clip(t / self.rise_time, 0.0, 1.0)
+        f = s ** 3 * (10 - 15 * s + 6 * s ** 2)
+        df = 30 * (s * (1 - s)) ** 2 / self.rise_time
+        w = 2 * pi * self.frequency
+        a = w * t + self.phase
+        c, d = xp.cos(a), xp.sin(a)
+        dbx, dby = self.B_rmf * (df * c - w * f * d), self.B_rmf * (df * d + w * f * c)
+        return dby * x - dbx * y, self.B_rmf * f * c, self.B_rmf * f * d
+
+    def _reservoir(self, q, xp):
+        v = [q[..., i] / q[..., 0] for i in (1, 2, 3)]
+        zero = xp.zeros_like(q[..., 0])
+        energy = self.pressure / (self.gas_gamma - 1) + 0.5 * self.density * sum(a * a for a in v)
+        return xp.stack([zero + self.density, *(self.density * a for a in v), zero + energy], axis=-1)
+
+    def ghost(self, q, nx, ny, x, y, t, xp):
+        ex, ey, ez, bx, by, bz, phi, psi = (q[..., self.field + i] for i in range(8))
+        az, ax, ay = self.applied(x, y, t, xp)
+        jump = 2 * ((ax - bx) * nx + (ay - by) * ny)
+        blocks = [(self.field, xp.stack(
+            [ex, ey, 2 * az - ez, bx + jump * nx, by + jump * ny, 2 * self.B_axial - bz, -phi, psi], axis=-1))]
+        if self.electrons is not None:
+            blocks.append((self.electrons, self._reservoir(q[..., self.electrons:self.electrons + 5], xp)))
+        if self.ions is not None:
+            blocks.append((self.ions, mirror_momentum(q[..., self.ions:self.ions + 5], nx, ny, xp)))
+        return xp.concatenate([b for _, b in sorted(blocks, key=lambda p: p[0])], axis=-1)

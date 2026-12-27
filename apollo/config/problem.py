@@ -60,7 +60,15 @@ BOUNDARIES = {
     'eulerWallBC': ((_EULER,), lambda b: euler.SlipWall()),
     'phmConductingWallBC': ((_MAXWELL,), lambda b: phmaxwell.ConductingWall()),
     'twoFluidConductingWallBC': ((_EULER, _EULER, _MAXWELL),
-                                 lambda b: twofluid.ConductingWall())}
+                                 lambda b: twofluid.ConductingWall()),
+    'twoFluidDrivenEdgeBC': ((_EULER, _EULER, _MAXWELL), lambda b: _driven_edge(b))}
+
+
+def _driven_edge(b):
+    if min(b.rise_time, b.density, b.pressure, b.gas_gamma - 1) <= 0:
+        raise ValueError(f'<{b.name}>: rise_time, density and pressure have to be positive and gas_gamma above 1')
+    return twofluid.DrivenEdge(b.frequency, b.B_rmf, b.phase, b.rise_time, b.B_axial, b.density, b.pressure,
+                               b.gas_gamma)
 
 
 def _fluid_and_field(b):

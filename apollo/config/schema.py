@@ -112,6 +112,8 @@ BOUNDARIES = {
     'twoFluidSimplifiedRMFBC': _kind('twoFluidSimplifiedRMFBC', _RMF +
                                      ' B_axial plasma_radius flux_conserver_radius',
                                      optional='c0', unread='numberOfHarmonics coilRadius'),
+    # of this core alone: no deck of the C++ solver has it (physics/twofluid.py, DrivenEdge)
+    'twoFluidDrivenEdgeBC': _kind('twoFluidDrivenEdgeBC', _RMF + ' B_axial density pressure gas_gamma'),
     'threeFluidConstantBC': _kind('threeFluidConstantBC', 'gas_gamma ' + ' '.join(
         f'{s}_{q}' for s in ('electron', 'ion', 'neutral')
         for q in ('pressure', 'numDens', 'mass')))}
