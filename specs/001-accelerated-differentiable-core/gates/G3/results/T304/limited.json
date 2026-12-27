@@ -2,7 +2,53 @@
  "positivity": "zhang-shu",
  "c0": 3000000.0,
  "triangles": 16809,
- "status": "running",
+ "provenance": {
+  "commit": "22525f0b7f85c611262963cc129bbf917fce906c",
+  "configuration_hash": "25d644afb80971ef0a421408d99f0390ee5c5b071e3c8b356bd702e73d469f34",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3",
+   "python": "3.13.18"
+  },
+  "date": "2026-12-27T00:07:03+00:00",
+  "last_date": "2026-12-27T03:54:51+00:00",
+  "parts": [
+   {
+    "first_frame": 0,
+    "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "driver": "none: the CPU is used without a device driver",
+    "versions": {
+     "jax": "0.12.2",
+     "jaxlib": "0.12.2",
+     "numpy": "2.5.3",
+     "python": "3.13.18"
+    },
+    "last_frame": 53
+   },
+   {
+    "first_frame": 54,
+    "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "driver": "none: the CPU is used without a device driver",
+    "versions": {
+     "jax": "0.12.2",
+     "jaxlib": "0.12.2",
+     "numpy": "2.5.3",
+     "python": "3.13.18"
+    },
+    "last_frame": 60
+   }
+  ]
+ },
+ "resumed": [
+  53
+ ],
+ "score": null,
+ "not_scored": null,
+ "status": "finished",
  "reason": null,
  "frames": [
   {

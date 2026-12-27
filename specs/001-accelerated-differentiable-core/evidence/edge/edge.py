@@ -12,7 +12,7 @@ C++ solver dies at 5.3475e-9 s. `core` runs the new core on it, in the folder
 WORK/NAME, and `solver` the C++ solver. `table` says, for each frame of a run
 of the core, how often the limiter acted, the least density and pressure of
 each fluid at the nodes and the greatest speed, and where. It carries the
-provenance of the frames it was made from, and is refused where they disagree.
+provenance of the frames it was made from, and is refused where two commits made them.
 """
 import argparse
 import json
@@ -52,18 +52,23 @@ def make(work, background, sources):
 
 
 def made_by(blocks):
-    """The one provenance of a run's frames, their dates as the first and the last.
-    A run whose frames were made by two commits, devices or versions has none."""
+    """The provenance of a run from that of its frames, in order. One commit and one
+    configuration made all of them, or there is no table. A run that was resumed may
+    have gone on elsewhere: then `parts` says which frames each machine made."""
     from apollo.io import provenance
-    for b in blocks:
+    parts = []
+    for n, b in enumerate(blocks):
         provenance.require_complete(b)
+        for k in ('commit', 'configuration_hash', 'precision'):
+            if b[k] != blocks[0][k]:
+                raise SystemExit(f'the frames were not all made by one {k}: {blocks[0][k]} and {b[k]}')
+        here = {k: b[k] for k in ('device', 'driver', 'versions')}
+        if not parts or {k: parts[-1][k] for k in here} != here:
+            parts.append(dict(first_frame=n, **here))
+        parts[-1]['last_frame'] = n
     one = {k: v for k, v in blocks[0].items() if k != 'date'}
-    for b in blocks[1:]:
-        for k, v in one.items():
-            if b[k] != v:
-                raise SystemExit(f'the frames were not all made by one {k}: {v} and {b[k]}')
     dates = sorted(b['date'] for b in blocks)
-    return dict(one, date=dates[0], last_date=dates[-1])
+    return dict(one, date=dates[0], last_date=dates[-1], **({'parts': parts} if len(parts) > 1 else {}))
 
 
 def table(folder, out):

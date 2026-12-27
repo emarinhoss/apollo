@@ -11,10 +11,11 @@ import unittest
 
 import numpy as np
 
+from apollo.config import problem
 from apollo.core import backend, dg, driver, mesh
 from apollo.core.parts import System
 from apollo.core.physics import phmaxwell, twofluid
-from apollo.verify import column
+from apollo.verify import column, hall_column
 from apollo.verify.oracle import REPO
 
 jnp = backend.get('jax')
@@ -103,3 +104,77 @@ class EmptyColumn(unittest.TestCase):
         _, _, other = vacuum(cleaning=0.5)
         a, b = (np.asarray(f[-1].u)[..., 3:5] for f in (self.frames, other))
         self.assertLess(np.sqrt(((a - b) ** 2).mean() / (a ** 2).mean()), SPEEDS)
+
+
+class SmallSignal(unittest.TestCase):
+    """The report's column at a thousandth of its field: Ohm's law and nothing else."""
+
+    def test_the_field_falls_off_as_the_closed_form_says(self):
+        """Started on the closed form, a run stays on it; and it is the resistive skin
+        depth, 4.07 mm, with the electrons' inertia, 3.4 % of the friction here."""
+        period = 2 * np.pi / column.OMEGA
+        depth = 1 / column.kappa(column.OMEGA, column.RESISTIVITY, column.ME / (column.DENSITY * column.E ** 2), 1e99,
+                                 column.MU0).real
+        self.assertAlmostEqual(depth / np.sqrt(2 * column.RESISTIVITY / (column.OMEGA * column.MU0)), 1, delta=0.03)
+        self.assertGreater(abs(depth / np.sqrt(2 * column.RESISTIVITY / (column.OMEGA * column.MU0)) - 1), 0.01)
+        c = column.configuration(0.03, start=period, end=period + 2e-8, frames=1, order=3, cfl=1.5)
+        with tempfile.TemporaryDirectory() as work:
+            column.write(work, c, 2.5e-3)
+            p = problem.build(c, work)
+        end = list(p.run(column.small_signal(p)(period)))[-1]
+        off = column.off_the_closed_form(p, end.u, end.t, 4e-3)
+        self.assertLess(off['transverse field'], 0.02)             # measured: 0.011
+        self.assertLess(off['axial momentum of the electrons'], 0.02)
+        self.assertEqual(end.limited, 0)
+        # and with nothing of the plasma's answer it would not be: the applied field itself
+        bare = np.array(end.u)
+        _, bare[..., 13], bare[..., 14] = p.system.boundaries[1].applied(np.asarray(p.disc.x), np.asarray(p.disc.y),
+                                                                         end.t, np)
+        self.assertGreater(column.off_the_closed_form(p, bare, end.t, 4e-3)['transverse field'], 0.5)
+
+
+class Column(unittest.TestCase):
+    def test_gauss_and_the_well_on_states_made_up_here(self):
+        c = column.configuration(30.0, end=1e-9, frames=1, order=1)
+        with tempfile.TemporaryDirectory() as work:
+            column.write(work, c, 4e-3)
+            p = problem.build(c, work, 'numpy')
+        eps0 = 1 / (column.MU0 * 9e12)
+        self.assertLess(column.gauss(p.disc, p.u0, eps0), 1e-12)
+        u = p.u0.copy()
+        u[..., 15] -= 100e-4 * (1 - (p.disc.x ** 2 + p.disc.y ** 2) / column.RADIUS ** 2)
+        self.assertAlmostEqual(float(column.well(p.disc, p.mesh, 160e-4)(u)), 100, delta=2)
+        # a tenth of the electrons away, and then the field that goes with it
+        u[..., 0] *= 0.9
+        self.assertAlmostEqual(column.gauss(p.disc, u, eps0), 0.1, delta=1e-6)
+        for k, x in ((10, p.disc.x), (11, p.disc.y)):
+            u[..., k] = 0.05 * column.DENSITY * column.E / eps0 * x
+        self.assertLess(column.gauss(p.disc, u, eps0), 1e-6)
+
+    def test_the_configuration_says_what_the_edge_has(self):
+        c = column.configuration(30.0, end=1e-9, frames=1)
+        b = problem.system(c, (1,)).boundaries[1]
+        self.assertAlmostEqual(b.pressure, 112.15, delta=0.01)
+        self.assertEqual(b.density, column.DENSITY * column.ME)
+        wrong = c.model_copy(update=dict(boundaries=[c.boundaries[0].model_copy(update=dict(rise_time=0.0))]))
+        with self.assertRaisesRegex(ValueError, 'rise_time, density and pressure have to be positive'):
+            problem.system(wrong, (1,))
+
+
+class ReportsModel(unittest.TestCase):
+    """verify/hall_column.py: the report's equations by other means."""
+
+    def test_it_comes_to_the_linear_answer_and_to_the_largest_well(self):
+        """At a weak drive nothing is driven; at the report's 30 G the well is the
+        published one's two thirds of the largest, and the same on finer rings."""
+        _, weak = hall_column.solve(0.03, 2e-6, samples=2, rings=16, harmonics=4)
+        self.assertLess(abs(weak).max(), 1e-3)
+        t, a = hall_column.solve(30.0, 3e-6, samples=3, rings=16, harmonics=5)
+        _, b = hall_column.solve(30.0, 3e-6, samples=3, rings=24, harmonics=5)
+        self.assertLess(np.abs(a - b).max(), 5)
+        self.assertGreater(b[-1], 110)
+        self.assertLess(b[-1], 125)
+
+
+if __name__ == '__main__':
+    unittest.main()

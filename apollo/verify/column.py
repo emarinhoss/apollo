@@ -3,13 +3,15 @@
     python3 -m apollo.verify.column write FOLDER --gauss 30 --end 15e-6 --frames 60 --order 2 --h 2.5e-3 --cfl 1.5
     python3 -m apollo run FOLDER/column.json --meshes FOLDER --out FOLDER/run --no-vtu
     python3 -m apollo.verify.column table FOLDER/run [--out FILE]
+    python3 -m apollo.verify.column signal FOLDER/run [--out FILE]      # of a run at --gauss 0.03
 
 `write` makes the configuration and its mesh; any number that `configuration` takes
 can be given as NAME=VALUE at the end. `table` says, for every frame of a run, the
 depth of the well, how often the limiter acted, the electrons' greatest speed over
 the speed of light, their least and greatest density over the column's, the cleaning
 potential over the electric field, what Gauss's law is off by, and where the axial
-current and the in-plane electric field peak.
+current and the in-plane electric field peak. `signal` holds a run whose field is too
+weak for the Hall term to the closed form of the linear problem.
 """
 
 import argparse
@@ -157,6 +159,19 @@ def small_signal(p):
     return state
 
 
+def off_the_closed_form(p, u, t, margin):
+    """{name: rms difference from `small_signal` over its rms} of the transverse field and
+    the electrons' axial momentum, over the nodes further than `margin` from the edge.
+    Nearer than that the edge is a polygon: its corners carry a disturbance of their own."""
+    inside = np.hypot(np.asarray(p.disc.x), np.asarray(p.disc.y)) < RADIUS - margin
+    u, v = np.asarray(u)[inside], small_signal(p)(t)[inside]
+
+    def off(*k):
+        k = list(k)
+        return float(np.sqrt(((u[:, k] - v[:, k]) ** 2).sum() / (v[:, k] ** 2).sum()))
+    return {'transverse field': off(13, 14), 'axial momentum of the electrons': off(3)}
+
+
 def well(disc, mesh, axial, bz=15, radius=RADIUS / 100):
     """u -> how far the axial field on the axis is below the applied one, in gauss."""
     a = 2 * np.pi * np.arange(6) / 6 + 0.1
@@ -205,7 +220,7 @@ def rows(folder):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('write', 'table'))
+    ap.add_argument('what', choices=('write', 'table', 'signal'))
     ap.add_argument('folder')
     ap.add_argument('more', nargs='*', help='NAME=VALUE for configuration()')
     ap.add_argument('--gauss', type=float, default=30.0)
@@ -220,8 +235,17 @@ def main():
         more = {k: float(v) for k, _, v in (m.partition('=') for m in a.more)}
         print(write(a.folder, configuration(a.gauss, end=a.end, frames=a.frames, order=a.order, cfl=a.cfl, **more), a.h))
         return
-    said, f = rows(a.folder)
-    for r in said:
+    if a.what == 'signal':
+        f = folders.Folder(a.folder)
+        p = problems.build(f.configuration, a.folder)
+        side = float(p.mesh.length.max())
+        said = [dict(t_us=(q := f.frame(i)).t * 1e6, limited=q.limited, **off_the_closed_form(p, q.u, q.t, 1.5 * side))
+                for i in f.indices[1:]]
+        for r in said:
+            print(json.dumps(r))
+    else:
+        said, f = rows(a.folder)
+    for r in said if a.what == 'table' else ():
         print(f"{r['t_us']:7.3f} us {r['steps']:6d} steps  well {r['well_G']:7.2f} G  limited {r['limited']}  v/c0 "
               f"{r['greatest_electron_speed_over_c0']:.3f}  n {r['density'][0]:.3f} to {r['density'][1]:.3f}  psi/E "
               f"{r['cleaning_over_E']:.3f}  Gauss {r['gauss_over_ne']:.2f}")

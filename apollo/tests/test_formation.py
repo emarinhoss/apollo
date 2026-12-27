@@ -229,6 +229,14 @@ class EdgeRecord(Case):
                          {k: BLOCK[k] for k in ('commit', 'device', 'versions')})
         self.assertEqual(said['provenance']['configuration_hash'], self.core.configuration.hash())
 
+    def test_a_run_resumed_on_another_machine_names_both(self):
+        core = self.core_run('two machines', 1.0015)
+        frames_.write(os.path.join(core.folder, 'frame_0002.npz'), core.frame(2), core.configuration.canonical(),
+                      dict(BLOCK, device='another', configuration_hash=core.configuration.hash()))
+        parts = self.table(core.folder)['provenance']['parts']
+        self.assertEqual([(q['device'], q['first_frame'], q['last_frame']) for q in parts],
+                         [('d', 0, 1), ('another', 2, 2)])
+
     def test_frames_of_two_commits_have_no_table(self):
         core = self.core_run('two commits', 1.0015)
         frames_.write(os.path.join(core.folder, 'frame_0002.npz'), core.frame(2), core.configuration.canonical(),
