@@ -1,0 +1,43 @@
+{
+ "provenance": {
+  "commit": "7c2e9a56b8cf091027f7c7385f961ce284d014fc",
+  "configuration_hash": "03b2654c45921a03f33e68e3e14ccd681736e559a74275588def50be5d07b4b1",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T04:00:58+00:00"
+ },
+ "case": "formation",
+ "steps": [
+  33
+ ],
+ "run_seconds": 37.21742158549918,
+ "guessed_evaluations": 4,
+ "evaluations": 2,
+ "named_seconds": 677.3570728560851,
+ "taken_seconds": 287.058023683,
+ "taken_over_named": 0.4237912840750537,
+ "named_for_the_evaluations_it_took": 394.5046688062913,
+ "truth": [
+  5e-06,
+  0.005
+ ],
+ "values": [
+  NaN,
+  0.00499580273798904
+ ],
+ "sigma": [
+  NaN,
+  3.710151011295708e-05
+ ],
+ "converged": true,
+ "limited": 0,
+ "chi2": 36.643036260108964,
+ "freedom": 38
+}

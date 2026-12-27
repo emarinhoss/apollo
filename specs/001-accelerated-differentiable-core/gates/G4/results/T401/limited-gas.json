@@ -1,0 +1,50 @@
+{
+ "provenance": {
+  "commit": "7c2e9a56b8cf091027f7c7385f961ce284d014fc",
+  "configuration_hash": "76145e257076816ec7d06e0f4c503465bc18fa0f10b69c7ad411f2d31e56e284",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T04:04:10+00:00"
+ },
+ "rows": [
+  {
+   "speed": 0.2,
+   "steps": [
+    7
+   ],
+   "limited": 0,
+   "forward": 8.160746207979651,
+   "reverse_against_forward": 4.440892098500626e-16,
+   "differences_against_forward": {
+    "0.001": 1.3385607289251311e-08,
+    "0.0001": 1.8834911408305288e-10,
+    "1e-05": 7.28557214557668e-11,
+    "1e-06": 3.845219920250997e-09,
+    "1e-07": 1.5186142088285948e-07
+   }
+  },
+  {
+   "speed": 4.0,
+   "steps": [
+    35
+   ],
+   "limited": 14068,
+   "forward": 64.44302145392432,
+   "reverse_against_forward": 3.9968028886505635e-15,
+   "differences_against_forward": {
+    "0.001": 0.0026753527082539197,
+    "0.0001": 0.0032742318572729356,
+    "1e-05": 0.009442787157476262,
+    "1e-06": 0.00154360768929096,
+    "1e-07": 1.2628881274068249e-09
+   }
+  }
+ ]
+}

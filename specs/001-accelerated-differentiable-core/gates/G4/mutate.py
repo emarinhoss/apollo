@@ -71,7 +71,7 @@ DEFECTS = [
      'if fresh or self._allowed(values, states):', 'if True:', ['test_fit.Uncertainty']),
     # --- T404 --------------------------------------------------------------------------------
     ('T404: the whole applied field is written into the ghost state, as the C++ solver does', TWOFLUID,
-     '2 * az - ez, bx + jump * nx, by + jump * ny,', 'az, ax, ay,',
+     '2 * az - ez, bx + jump * nx, by + jump * ny,', 'az, ax + 0 * bx, ay + 0 * by,',
      ['test_edge.EmptyColumn.test_the_cleaning_potential_is_not_fed']),
     ('T404: the applied electric field turns the other way', TWOFLUID,
      'return dby * x - dbx * y,', 'return dbx * y - dby * x,', ['test_edge.Applied', 'test_edge.EmptyColumn']),

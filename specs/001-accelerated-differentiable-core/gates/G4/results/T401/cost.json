@@ -1,0 +1,46 @@
+{
+ "what": "cost",
+ "provenance": {
+  "commit": "7c2e9a56b8cf091027f7c7385f961ce284d014fc",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T04:03:37+00:00"
+ },
+ "rows": [
+  {
+   "case": "formation",
+   "steps": [
+    5
+   ],
+   "seconds": {
+    "run": [
+     3.2490821200000255,
+     3.3099826140000914,
+     3.271904614999926
+    ],
+    "forward, one parameter": [
+     6.275337951999973,
+     6.6448369089999915,
+     6.134345298000085
+    ],
+    "forward, 3 parameters": [
+     18.512167185999942,
+     17.580274970000005,
+     17.950633891000052
+    ]
+   },
+   "over_the_run": {
+    "run": 1.0,
+    "forward, one parameter": 1.888024085399244,
+    "forward, 3 parameters": 5.4108435307876634
+   }
+  }
+ ]
+}
