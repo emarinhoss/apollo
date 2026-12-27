@@ -1,0 +1,259 @@
+{
+ "fig4": {
+  "image": "im-000.png",
+  "x_axis_line_y_of_x": [
+   0.006649332999431118,
+   2111.9867800584175
+  ],
+  "y_axis_line_x_of_y": [
+   -0.010483518602929974,
+   935.1084665960487
+  ],
+  "origin_px": [
+   912.9037768308704,
+   2118.056981267004
+  ],
+  "tilt_deg": {
+   "x_axis": 0.38097310277614765,
+   "y_axis": -0.6006393667841481
+  },
+  "t_ticks": [
+   {
+    "t_us": 2,
+    "px_x": 977.06,
+    "px_y": 2118.48,
+    "residual_us": 0.0029
+   },
+   {
+    "t_us": 4,
+    "px_x": 1043.83,
+    "px_y": 2118.93,
+    "residual_us": -0.0087
+   },
+   {
+    "t_us": 6,
+    "px_x": 1109.61,
+    "px_y": 2119.36,
+    "residual_us": 0.0097
+   },
+   {
+    "t_us": 8,
+    "px_x": 1176.5,
+    "px_y": 2119.81,
+    "residual_us": -0.0053
+   },
+   {
+    "t_us": 10,
+    "px_x": 1242.78,
+    "px_y": 2120.25,
+    "residual_us": -0.0019
+   },
+   {
+    "t_us": 12,
+    "px_x": 1308.88,
+    "px_y": 2120.69,
+    "residual_us": 0.0069
+   },
+   {
+    "t_us": 14,
+    "px_x": 1375.61,
+    "px_y": 2121.13,
+    "residual_us": -0.0035
+   }
+  ],
+  "B_ticks": [
+   {
+    "dBz_G": 300,
+    "px_x": 916.01,
+    "px_y": 1822.0,
+    "residual_G": 0.461
+   },
+   {
+    "dBz_G": 250,
+    "px_x": 915.49,
+    "px_y": 1871.1,
+    "residual_G": -0.171
+   },
+   {
+    "dBz_G": 200,
+    "px_x": 914.97,
+    "px_y": 1920.5,
+    "residual_G": -0.501
+   },
+   {
+    "dBz_G": 150,
+    "px_x": 914.45,
+    "px_y": 1970.6,
+    "residual_G": -0.127
+   },
+   {
+    "dBz_G": 100,
+    "px_x": 913.93,
+    "px_y": 2020.6,
+    "residual_G": 0.146
+   },
+   {
+    "dBz_G": 50,
+    "px_x": 913.4,
+    "px_y": 2070.38,
+    "residual_G": 0.192
+   }
+  ],
+  "t_fit": {
+   "us_per_px": 0.030124333950294752,
+   "us_at_origin": 0.06448349688552885
+  },
+  "B_fit": {
+   "G_per_px": 1.0054043595615878,
+   "G_at_origin": 1.8654045195254496
+  },
+  "dashed_line": {
+   "mean_G": 318.6276016889607,
+   "left_end_G": 318.0761334686214,
+   "right_end_G": 319.1909862181306,
+   "fit_y_of_x": [
+    0.004449181343762718,
+    1799.5832859740115
+   ]
+  },
+  "excluded_x_px": [
+   [
+    1205,
+    1216
+   ],
+   [
+    1401,
+    1415
+   ]
+  ],
+  "interpolated_t": [
+   9.0,
+   15.0
+  ],
+  "uncertainty": {
+   "t_us": 0.07,
+   "dBz_G": 4,
+   "reason": "ticks fit to 0.01 us, but the drawn origin is 2 px (0.064 us) from where the tick fit puts t=0; stroke 4-5 px wide at 1.0 G/px, centre to about 1-2 px; tick-fit zero lies 1.9 G below the drawn x axis"
+  }
+ },
+ "fig5": {
+  "image": "im-002.png",
+  "x_axis_line_y_of_x": [
+   -0.0009386963140522508,
+   1627.2442345273666
+  ],
+  "y_axis_line_x_of_y": [
+   -0.011913207588313905,
+   938.6335300825043
+  ],
+  "origin_px": [
+   919.2581116765693,
+   1626.3813303262732
+  ],
+  "tilt_deg": {
+   "x_axis": -0.05378332124261291,
+   "y_axis": -0.6825442265761329
+  },
+  "t_ticks": [
+   {
+    "t_us": 1,
+    "px_x": 1031.61,
+    "px_y": 1626.28,
+    "residual_us": 0.0064
+   },
+   {
+    "t_us": 2,
+    "px_x": 1146.72,
+    "px_y": 1626.17,
+    "residual_us": -0.0068
+   },
+   {
+    "t_us": 3,
+    "px_x": 1260.22,
+    "px_y": 1626.06,
+    "residual_us": -0.0057
+   },
+   {
+    "t_us": 4,
+    "px_x": 1372.5,
+    "px_y": 1625.96,
+    "residual_us": 0.0061
+   }
+  ],
+  "B_ticks": [
+   {
+    "dBz_G": 300,
+    "px_x": 922.81,
+    "px_y": 1328.5,
+    "residual_G": -0.816
+   },
+   {
+    "dBz_G": 250,
+    "px_x": 922.2,
+    "px_y": 1379.67,
+    "residual_G": 0.73
+   },
+   {
+    "dBz_G": 200,
+    "px_x": 921.6,
+    "px_y": 1429.5,
+    "residual_G": 0.934
+   },
+   {
+    "dBz_G": 150,
+    "px_x": 921.03,
+    "px_y": 1477.5,
+    "residual_G": -0.71
+   },
+   {
+    "dBz_G": 100,
+    "px_x": 920.43,
+    "px_y": 1527.67,
+    "residual_G": -0.171
+   },
+   {
+    "dBz_G": 50,
+    "px_x": 919.84,
+    "px_y": 1577.5,
+    "residual_G": 0.033
+   }
+  ],
+  "t_fit": {
+   "us_per_px": 0.008801247019998237,
+   "us_at_origin": 0.004794523832401688
+  },
+  "B_fit": {
+   "G_per_px": 1.0073526840648832,
+   "G_at_origin": 0.7232340386050513
+  },
+  "dashed_line": {
+   "mean_G": 320.27187562481777,
+   "left_end_G": 319.9909856218972,
+   "right_end_G": 320.66189676863985,
+   "fit_y_of_x": [
+    -0.0030263434952719614,
+    1312.2952441686646
+   ]
+  },
+  "excluded_x_px": [
+   [
+    1156,
+    1168
+   ],
+   [
+    1383,
+    1396
+   ]
+  ],
+  "interpolated_t": [
+   2.1,
+   4.1
+  ],
+  "uncertainty": {
+   "t_us": 0.02,
+   "dBz_G_flat": 3,
+   "dBz_G_steep_1p2_to_1p5": 20,
+   "reason": "axes are 0.7 deg from perpendicular (affine correction used; assuming pure rotation would move t by up to 0.03 us at high B); slope on the rise is up to about 1000 G/us"
+  }
+ }
+}

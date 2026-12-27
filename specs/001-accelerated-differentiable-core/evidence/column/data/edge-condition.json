@@ -1,0 +1,23 @@
+{
+ "lag_expected_of_distant_coils_deg": 40.69683528376267,
+ "rows": [
+  {
+   "turning": "anticlockwise",
+   "behind_the_applied_field_deg": {
+    "0.5": 2.8,
+    "1.5": -1.0,
+    "2.5": 0.4,
+    "3.5": 0.0
+   }
+  },
+  {
+   "turning": "clockwise",
+   "behind_the_applied_field_deg": {
+    "0.5": -78.3,
+    "1.5": 64.9,
+    "2.5": 33.3,
+    "3.5": 0.0
+   }
+  }
+ ]
+}
