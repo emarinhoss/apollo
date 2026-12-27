@@ -31,6 +31,12 @@ were a thousand. The run of the 30 G case showed those moving: at 5 us the densi
 both fluids was 1.20 at 19 mm and 0.8 at the edge, the same at P2 and P3, and the well
 6 % behind the model whose ions stand still.*)
 
+**What each run says of itself.** (*Added on 2026-12-27 at the reviewer's request, before
+any fit.*) Beside every fitted number, for every run behind it and at every frame: the
+limiter's count, what Gauss's law is off by over n e, and the electrons' least and
+greatest density. And the derivative the fit used is held against a difference over all
+77,760 steps, by one run at a resistivity a thousandth higher with the same steps.
+
 **What is varied afterwards, one at a time, at the fitted value**: the ions' mass (the
 proton's, and 100 of them), the electrons' mass (half), the speed of light (6e6 m/s),
 the temperature (14 eV); and, sixth and not in `tasks.md`, the time over which the

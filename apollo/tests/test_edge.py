@@ -202,6 +202,16 @@ class Fitting(unittest.TestCase):
         self.assertAlmostEqual(seen.predicted[0], 100, delta=3)
         central = (m.predict(eta * 1.01) - m.predict(eta * 0.99)) / (0.02 * eta)
         np.testing.assert_allclose(seen.slope[:, 0], central, rtol=1e-3)
+        # every run made for it has said of itself, at every frame, whether it was sound
+        self.assertEqual([w for w, _, _ in m.watched], ['the run whose steps are held', 'a forward pass'] +
+                         ['a run with the held steps'] * 2)
+        for _, _, answers in m.watched:
+            said = column_fit.by_frame(answers)
+            self.assertEqual(set(said), {'limited', 'least_density', 'greatest_density', 'gauss_over_ne'})
+            self.assertEqual({len(v) for v in said.values()}, {3})
+            self.assertAlmostEqual(said['least_density'][0], 1, delta=1e-12)
+            self.assertLess(max(said['gauss_over_ne']), 0.1)
+            self.assertEqual(said['limited'], [0, 0, 0])
 
     def test_what_is_there_is_not_run_again(self):
         with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):

@@ -41,7 +41,12 @@ class Seen(NamedTuple):
 
 
 class Model:
-    def __init__(self, disc, make, loop, observe):
+    """`watch(index, u, limited)`, if given, is asked at every frame of every run made here,
+    forward passes included, and `watched` keeps what it said: one (what the run was for,
+    its values, [answer per frame]) for each run, in order."""
+
+    def __init__(self, disc, make, loop, observe, watch=None):
+        self.watch, self.watched = watch, []
         self.disc, self.make, self.loop, self.observe = disc, make, loop, observe
         self.runs = self.passes = 0
         self._run = grad.Run(disc, make, None)
@@ -61,8 +66,15 @@ class Model:
     def hold(self, values):
         """Make the run at these values and keep its steps."""
         system, u = self.make(self.jnp.asarray(values))
-        self._run.record = grad.held(list(driver.run(self.disc, system, u, self.loop)))
+        frames = list(driver.run(self.disc, system, u, self.loop))
+        self._run.record = grad.held(frames)
         self.runs += 1
+        self._say('the run whose steps are held', values, [(f.u, f.limited) for f in frames])
+
+    def _say(self, what, values, states):
+        if self.watch:
+            self.watched.append((what, np.asarray(values).tolist(),
+                                 [self.watch(i, u, n) for i, (u, n) in enumerate(states)]))
 
     @property
     def record(self):
@@ -86,25 +98,28 @@ class Model:
         while True:
             if fresh:
                 self.hold(values)
-            states, predicted, slope, limited = [], [], [], 0
+            states, predicted, slope, limited, counts = [], [], [], 0, []
             self.passes += 1
             for i, (u, du, n) in enumerate(self._run.forward(values)):
                 states.append(u)
                 limited += n
+                counts.append(n)
                 said, along = self._look(i)(u, du)
                 predicted.append(np.asarray(said))
                 slope.append(np.asarray(along))
+            self._say('a forward pass', values, zip(states, counts))
             if fresh or self._allowed(values, states):
                 return Seen(np.concatenate(predicted), np.concatenate(slope), limited)
             fresh = True
 
-    def predict(self, values, record=None):
+    def predict(self, values, record=None, what='a run with the held steps'):
         """The prediction alone, with the held steps or those of `record`."""
         if self.record is None:
             self.hold(values)
         run = self._run if record is None else grad.Run(self.disc, self.make, record)
-        return np.concatenate([np.ravel(np.asarray(self.observe(i, u)))
-                               for i, (u, _) in enumerate(run.states(np.asarray(values, dtype=np.float64)))])
+        states = list(run.states(np.asarray(values, dtype=np.float64)))
+        self._say(what, values, states)
+        return np.concatenate([np.ravel(np.asarray(self.observe(i, u))) for i, (u, _) in enumerate(states)])
 
     def one_step_more(self, values):
         """The change of each prediction when every frame takes one step more."""
@@ -113,4 +128,5 @@ class Model:
         dt = tuple(d * (n - 1) + e for d, e, n in zip(r.dt, r.last_dt, r.steps))     # of the frame
         dt = tuple(d / (n + 1) for d, n in zip(dt, r.steps))
         return self.predict(values, dataclasses.replace(
-            r, steps=tuple(n + 1 for n in r.steps), dt=dt, last_dt=dt)) - here
+            r, steps=tuple(n + 1 for n in r.steps), dt=dt, last_dt=dt),
+            what='a run with one step more in every frame') - here

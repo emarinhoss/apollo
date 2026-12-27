@@ -3,6 +3,7 @@
     python3 -m apollo.verify.column write FOLDER --gauss 30 --end 15e-6 --frames 60 --order 2 --h 2.5e-3 --cfl 1.5
     python3 -m apollo run FOLDER/column.json --meshes FOLDER --out FOLDER/run --no-vtu
     python3 -m apollo.verify.column table FOLDER/run [--out FILE]
+    python3 -m apollo.verify.column against FOLDER/run --other FOLDER/run [--out FILE]
     python3 -m apollo.verify.column signal FOLDER/run [--out FILE]      # of a run at --gauss 0.03
 
 `write` makes the configuration and its mesh; any number that `configuration` takes
@@ -11,7 +12,8 @@ depth of the well, how often the limiter acted, the electrons' greatest speed ov
 the speed of light, their least and greatest density over the column's, the cleaning
 potential over the electric field, what Gauss's law is off by, and where the axial
 current and the in-plane electric field peak. `signal` holds a run whose field is too
-weak for the Hall term to the closed form of the linear problem.
+weak for the Hall term to the closed form of the linear problem. `against` says how far
+two runs are apart at the frames they share: two cleaning speeds, or two steps.
 """
 
 import argparse
@@ -220,9 +222,29 @@ def rows(folder):
     return out, f
 
 
+def against(folder, other):
+    """One dict for every time that two runs of the column share: the two wells, and the
+    rms difference of the transverse field over its rms in the first."""
+    one, two = folders.Folder(folder), folders.Folder(other)
+    p = problems.build(one.configuration, folder)
+    if not np.array_equal(p.disc.x, problems.build(two.configuration, other).disc.x):
+        raise ValueError(f'{folder} and {other} are not on the same nodes')
+    depth, out = well(p.disc, p.mesh, one.configuration.boundaries[0].B_axial), []
+    theirs = {round(two.frame(i).t * 1e12): i for i in two.indices}
+    changed = schema.changed(one.configuration.canonical(), two.configuration.canonical())
+    for i in one.indices[1:]:
+        a = one.frame(i)
+        if round(a.t * 1e12) in theirs:
+            u, v = np.asarray(a.u), np.asarray(two.frame(theirs[round(a.t * 1e12)]).u)
+            d = np.sqrt(((u - v)[..., 13:15] ** 2).mean() / (u[..., 13:15] ** 2).mean())
+            out.append(dict(t_us=a.t * 1e6, well_G=float(depth(u)), other_well_G=float(depth(v)),
+                            transverse_field_rms=float(d), differ_in=changed))
+    return out, one
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('write', 'table', 'signal'))
+    ap.add_argument('what', choices=('write', 'table', 'signal', 'against'))
     ap.add_argument('folder')
     ap.add_argument('more', nargs='*', help='NAME=VALUE for configuration()')
     ap.add_argument('--gauss', type=float, default=30.0)
@@ -231,13 +253,18 @@ def main():
     ap.add_argument('--order', type=int, default=2)
     ap.add_argument('--h', type=float, default=2.5e-3)
     ap.add_argument('--cfl', type=float, default=1.5)
+    ap.add_argument('--other')
     ap.add_argument('--out')
     a = ap.parse_args()
     if a.what == 'write':
         more = {k: float(v) for k, _, v in (m.partition('=') for m in a.more)}
         print(write(a.folder, configuration(a.gauss, end=a.end, frames=a.frames, order=a.order, cfl=a.cfl, **more), a.h))
         return
-    if a.what == 'signal':
+    if a.what == 'against':
+        said, f = against(a.folder, a.other)
+        for r in said:
+            print(json.dumps(r))
+    elif a.what == 'signal':
         f = folders.Folder(a.folder)
         p = problems.build(f.configuration, a.folder)
         side = float(p.mesh.length.max())

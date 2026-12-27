@@ -32,6 +32,7 @@ from apollo.verify.oracle import REPO
 DATA = os.path.join(REPO, 'specs', '001-accelerated-differentiable-core', 'evidence', 'column', 'data')
 NAME = 'friction.resistivity'
 CASES = {30.0: ('fig4', 15e-6, 30), 160.0: ('fig5', 4.2e-6, 42)}       # gauss: (figure, end, frames)
+NEARBY = 1e-3                                                         # of the value: see fit()
 START = 7e-5                                                          # not the answer: a third above it
 
 
@@ -60,13 +61,32 @@ def problem(gauss, folder, *, figure=None, cfl=1.5, order=2, h=2.5e-3, **more):
     return problems.build(c, folder)
 
 
+def watch(p):
+    """(index, u, limited) -> what says at a frame whether the run is sound: the limiter's
+    count, what Gauss's law is off by, and the electrons' least and greatest density."""
+    c = p.configuration
+    friction = next(s for s in c.sources if s.kind == 'constantResistivity')
+    eps0 = 1 / (column.MU0 * c.equations[2].c0 ** 2)
+
+    def at(index, u, limited):
+        n = np.asarray(u)[..., 0] / friction.me / column.DENSITY
+        return dict(limited=int(limited), least_density=float(n.min()), greatest_density=float(n.max()),
+                    gauss_over_ne=column.gauss(p.disc, u, eps0, masses=(friction.me, friction.mi)))
+    return at
+
+
+def by_frame(answers):
+    """{what: [its value at each frame]}."""
+    return {k: [a[k] for a in answers] for k in answers[0]}
+
+
 def model(p):
     """(the resistivity) -> the well at every frame after the first, in gauss."""
     jnp = backend.get('jax')
     depth = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial)
     _, make = parameters.of(p, [NAME])
     return runs.Model(p.disc, make, p.loop,
-                      lambda i, u: depth(u)[None] if i else jnp.zeros(0))
+                      lambda i, u: depth(u)[None] if i else jnp.zeros(0), watch=watch(p))
 
 
 class Folder:
@@ -108,7 +128,10 @@ def fit(out, gauss, cfl, evaluations=8):
         m = model(p)
         found = least_squares.fit(m, [START], data, s, names=['resistivity'], scale=[column.RESISTIVITY],
                                   resolution=m.one_step_more([START]), evaluations=evaluations)
-    slope = found.slope[:, 0]
+        slope = found.slope[:, 0]
+        # the derivative against a difference, over every step of the run and with the same ones
+        near = found.at * (1 + NEARBY)
+        difference = (m.predict(near, what='the run nearby') - (data + found.residuals)) / (near - found.at)
     out.write('fit', p, gauss=gauss, resistivity=float(found.values[0]), sigma=float(found.sigma[0]),
               at=float(found.at[0]), of_the_first_digitization=float(found.at[0]) + moved(slope, s, first - data),
               of_the_second=float(found.at[0]) + moved(slope, s, second - data), chi2=found.chi2,
@@ -116,7 +139,9 @@ def fit(out, gauss, cfl, evaluations=8):
               limited=found.limited, limited_at_the_end=found.limited_at_the_end,
               path=[float(v[0]) for v in found.path], steps=int(sum(m.record.steps)), t_us=t.tolist(),
               data_G=data.tolist(), sigma_G=s.tolist(), well_G=(data + found.residuals).tolist(),
-              slope_G_per_ohm_m=slope.tolist())
+              slope_G_per_ohm_m=slope.tolist(), difference_G_per_ohm_m=difference.tolist(), nearby=NEARBY,
+              slope_off_the_difference=float(np.abs(difference - slope).max() / np.abs(slope).max()),
+              runs=[dict(what=w, resistivity=v[0], **by_frame(a)) for w, v, a in m.watched])
 
 
 def one_run(out, name, gauss, cfl, resistivity=None, **more):
@@ -128,11 +153,14 @@ def one_run(out, name, gauss, cfl, resistivity=None, **more):
         p = problem(gauss, work, cfl=cfl, resistivity=eta, **more)
         depth, well, limited, refusals, steps = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial), \
             [], 0, 0, 0
+        look, seen = watch(p), []
         for f in p.run():
             well.append(float(depth(f.u)))
+            seen.append(look(f.index, f.u, f.limited))
             limited, refusals, steps = limited + f.limited, refusals + f.refusals, steps + f.steps
     out.write(name, p, gauss=gauss, resistivity=eta, changed={k: v for k, v in more.items()}, cfl=cfl, steps=steps,
-              limited=limited, refusals=refusals, t_us=[v * 1e6 for v in p.loop.times[1:]], well_G=well[1:])
+              limited=limited, refusals=refusals, t_us=[v * 1e6 for v in p.loop.times[1:]], well_G=well[1:],
+              by_frame=by_frame(seen))
 
 
 VARIED = [('ion_mass', column.MP), ('ion_mass', 100 * column.MP), ('electron_mass', column.ME / 2), ('c0', 6e6),
@@ -145,10 +173,11 @@ def cost(per_step, cfl=1.5, steps=77760, evaluations=3):
     rule = sum(1.5 / c * 4 / 15 for c in (0.5, 0.75, 1.0, 2.0, 3.0))
     rows = [('the rule for the cfl: runs to 4 us at 0.5, 0.75, 1, 2 and 3', rule),
             ('the fit', 3 + pass_ * evaluations),
+            ('its derivative against a difference: one run nearby', 1.0),
             ('the fitted run at P3', 2.2),
             ('six variations, one of them at twice the speed of light', 7.0),
             ('the prediction at 160 G', 4.2 / 15),
-            ('the mutation, a fit at 160 G', 3 + pass_ * evaluations)]
+            ('the mutation, a fit at 160 G, with its run nearby', 4 + pass_ * evaluations)]
     return [(what, n, n * steps * per_step * 1.5 / cfl) for what, n in rows]
 
 
