@@ -284,5 +284,31 @@
   ],
   "says": "AssertionError: np.float64(2.0) != np.float64(5.385164807134504) within 0.4 delta (np.float64(3.3851648071345037) difference)",
   "seconds": 1
+ },
+ "T401: only the program is named, not what is beside it": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.Cost"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_on_the_device_beside_the_program_is_named (apollo.tests.test_grad.Cost.test_what_is_on_the_device_beside_the_program_is_named)"
+  ],
+  "says": "AssertionError: 306040 not less than or equal to 180000",
+  "seconds": 61
+ },
+ "T404: a step is chosen whose run was limited": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_step_is_chosen_by_the_rule (apollo.tests.test_edge.Fitting.test_the_step_is_chosen_by_the_rule)"
+  ],
+  "says": "AssertionError: 2.0 != 1.5",
+  "seconds": 1
  }
 }
