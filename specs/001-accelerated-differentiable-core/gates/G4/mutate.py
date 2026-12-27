@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DRIVER, GRAD = 'apollo/core/driver.py', 'apollo/core/grad.py'
 PARAMETERS, INVERSE = 'apollo/config/parameters.py', 'apollo/verify/inverse.py'
 LEAST, INDEPENDENCE = 'apollo/fit/least_squares.py', 'apollo/verify/independence.py'
+TWOFLUID = 'apollo/core/physics/twofluid.py'
 SPEC = 'specs/001-accelerated-differentiable-core/'
 
 OWN_STEPS = '''        end = [t + d * (n - 1) + e for t, d, e, n in self.record.intervals()]
@@ -67,7 +68,19 @@ DEFECTS = [
     ('T403: a fit that was stopped is called converged', LEAST,
      "converged, reason = False, f'stopped", "converged, reason = True, f'stopped", ['test_fit.Search']),
     ('T403: steps that a state does not allow are kept', 'apollo/fit/runs.py',
-     'if fresh or self._allowed(values, states):', 'if True:', ['test_fit.Uncertainty'])]
+     'if fresh or self._allowed(values, states):', 'if True:', ['test_fit.Uncertainty']),
+    # --- T404 --------------------------------------------------------------------------------
+    ('T404: the whole applied field is written into the ghost state, as the C++ solver does', TWOFLUID,
+     '2 * az - ez, bx + jump * nx, by + jump * ny,', 'az, ax, ay,',
+     ['test_edge.EmptyColumn.test_the_cleaning_potential_is_not_fed']),
+    ('T404: the applied electric field turns the other way', TWOFLUID,
+     'return dby * x - dbx * y,', 'return dbx * y - dby * x,', ['test_edge.Applied', 'test_edge.EmptyColumn']),
+    ('T404: the electrons cannot cross the edge', TWOFLUID,
+     'blocks.append((self.electrons, self._reservoir(q[..., self.electrons:self.electrons + 5], xp)))',
+     'blocks.append((self.electrons, mirror_momentum(q[..., self.electrons:self.electrons + 5], nx, ny, xp)))',
+     ['test_edge.Applied']),
+    ('T404: the slope of the curve is not in the sigma of a point', 'apollo/verify/column_fit.py',
+     'np.hypot(2.0, 0.1 * np.gradient(well, t))', '0 * t + 2.0', ['test_edge.Fitting'])]
 
 
 if __name__ == '__main__':
