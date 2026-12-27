@@ -1,7 +1,7 @@
 {
  "old": "22525f0b7f85c611262963cc129bbf917fce906c",
- "commit": "25b5bdabb9e27ab3ac5adf4d241f9bacdf75e73c-dirty",
- "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "commit": "59df44448931d9e39836763dfb8f1f4d50972568",
+ "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
  "rows": [
   {
    "case": "pulse",
