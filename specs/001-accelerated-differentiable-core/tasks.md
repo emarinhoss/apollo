@@ -899,7 +899,7 @@ Runs at tier 3. Exit: Gate G5. Refined at G4.
 
 | Task | Tier | Deliverable | Acceptance | Mutation |
 | --- | --- | --- | --- | --- |
-| T501 | 3 | A batched driver over parameter sets, grouped by step count | Each member equals the same member run alone, to the bound of T302 | Share one parameter across the batch by mistake: the test fails |
+| T501 | 3 | A batched driver over parameter sets, grouped by step count | Each member equals the same member run alone, to the bound of T302: ten times the largest of at least three measures of what rounding does to it, each a whole run through the driver | Share one parameter across the batch by mistake: the test fails |
 | T502 | 3 | A dataset: one row per member with its provenance; resumable | An interrupted sweep resumes to a dataset identical to an uninterrupted one; a row with an incomplete provenance block is refused | Drop the configuration hash from a row: refused |
 | T503 | 3 | Throughput in members per GPU-hour (owner-run) | A results file naming the hardware | — |
 
