@@ -1,0 +1,35 @@
+{
+ "what": "memory",
+ "provenance": {
+  "commit": "5504349a0b54043c89520cf9dae1d1732912cee1",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-27T02:28:45+00:00"
+ },
+ "rows": [
+  {
+   "case": "formation",
+   "steps": [
+    20
+   ],
+   "chunk": 8,
+   "state_bytes": 5179248,
+   "named": {
+    "device": 672251984,
+    "host": 25896240,
+    "chunks": 3,
+    "total": 698148224
+   },
+   "grew_by": 458178560,
+   "within": true,
+   "seconds": 73.27907492099985
+  }
+ ]
+}

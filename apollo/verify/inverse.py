@@ -75,7 +75,7 @@ def error(found):
     return float((np.abs(found.values - TRUTH) / SCALE).max())
 
 
-def study(order, levels, starts, sampled_at=END):
+def study(order, levels, starts, sampled_at=END, keep=lambda rows: None):
     rows, seen = [], data(sampled_at)
     for level in levels:
         m = model(level, order)
@@ -91,6 +91,7 @@ def study(order, levels, starts, sampled_at=END):
             rows[-1]['observed_order'] = float(np.log(max(a['errors']) / max(b['errors']))
                                                / np.log(np.sqrt(b['triangles'] / a['triangles'])))
         print(json.dumps(rows[-1]), flush=True)
+        keep(rows)
     return rows
 
 
@@ -101,12 +102,17 @@ def main():
     ap.add_argument('--starts', type=int, default=len(STARTS))
     ap.add_argument('--out')
     a = ap.parse_args()
-    rows = [r for p in a.orders for r in study(p, range(a.levels), STARTS[:a.starts])]
-    if a.out:
+    done = []
+
+    def keep(rows):                                 # written after every mesh: the last takes long
         import jax
-        block = provenance.gather({'problem': 'vortex', 'truth': TRUTH.tolist()}, jax.numpy.zeros(1))
-        with open(a.out, 'w') as fh:
-            json.dump(dict(provenance=block, truth=dict(zip(NAMES, TRUTH.tolist())), rows=rows), fh, indent=1)
+        if a.out:
+            block = provenance.gather({'problem': 'vortex', 'truth': TRUTH.tolist()}, jax.numpy.zeros(1))
+            with open(a.out, 'w') as fh:
+                json.dump(dict(provenance=block, truth=dict(zip(NAMES, TRUTH.tolist())), rows=done + rows), fh,
+                          indent=1)
+    for p in a.orders:
+        done += study(p, range(a.levels), STARTS[:a.starts], keep=keep)
 
 
 if __name__ == '__main__':
