@@ -77,14 +77,16 @@ E, ME, MP, MU0 = 1.602176634e-19, 9.1093837015e-31, 1.67262192369e-27, 4e-7 * np
 
 
 def configuration(gauss, resistivity=RESISTIVITY, *, end, frames, start=0.0, order=1, cfl=1 / 3, c0=3e6,
-                  electron_mass=ME, ion_mass=1000 * MP, temperature=TEMPERATURE, gas_gamma=1.01,
+                  electron_mass=ME, ion_mass=1e6 * MP, temperature=TEMPERATURE, gas_gamma=1.01,
                   axial=160 * GAUSS, rise_time=1e-7, cleaning=1.0, electric_cleaning=0.0, mesh='column.msh', name='column',
                   frequency=OMEGA / (2 * np.pi)):
     """The report's column as a configuration: uniform, at rest, driven at its edge.
 
     The report has ions that do not move, a temperature that does not change, no
     inertia of the electrons and no displacement current. Here the ions are a
-    thousand protons heavy; both gases have a gamma of 1.01, so that what the
+    million protons heavy: the magnetic pressure moves ions of a thousand by
+    millimetres in 5 us, the density with them, and the well falls behind by 6 %
+    (notes/T404.md); both gases have a gamma of 1.01, so that what the
     friction heats is a reservoir of heat; and the rest are the electrons' own mass
     and the reduced speed of light. The axial field that the column starts in drops
     out of the report's equations. It is half the deepest well, which keeps the
@@ -179,7 +181,7 @@ def well(disc, mesh, axial, bz=15, radius=RADIUS / 100):
     return lambda u: (axial - (w * u[k][..., bz]).sum(axis=1).mean()) / GAUSS
 
 
-def gauss(disc, u, eps0, charge=E, masses=(ME, 1000 * MP), field=10):
+def gauss(disc, u, eps0, charge=E, masses=(ME, 1e6 * MP), field=10):
     """The largest |div E - rho/eps0| at a cubature point over what the electrons alone
     would make, n e/eps0. div E is that of the polynomials inside the elements."""
     u = np.asarray(u)

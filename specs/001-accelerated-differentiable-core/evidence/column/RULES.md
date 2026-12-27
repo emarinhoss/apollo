@@ -26,6 +26,11 @@ fit to the mean, with its Jacobian, and no runs of its own. The two are 1 G eith
 side of the mean; as searches they would have been a third of the whole cost.*) If chi2 per degree of freedom is above 1 the residuals are not noise,
 and the interval is widened by its square root and called that.
 
+**The ions** are a million protons heavy. (*Changed the same day, before any fit: they
+were a thousand. The run of the 30 G case showed those moving: at 5 us the density of
+both fluids was 1.20 at 19 mm and 0.8 at the edge, the same at P2 and P3, and the well
+6 % behind the model whose ions stand still.*)
+
 **What is varied afterwards, one at a time, at the fitted value**: the ions' mass (the
 proton's, and 100 of them), the electrons' mass (half), the speed of light (6e6 m/s),
 the temperature (14 eV); and, sixth and not in `tasks.md`, the time over which the
