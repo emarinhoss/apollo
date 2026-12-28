@@ -4,6 +4,7 @@
     python3 -m apollo.verify.column_fit vary OUT NAME=VALUE ... | predict OUT | refine OUT | cfl OUT
     python3 -m apollo.verify.column_fit cost [--seconds-per-step S]
     python3 -m apollo.verify.column_fit secant OUT --gauss 15 --work FOLDER       # the mutation, by whole runs
+    python3 -m apollo.verify.column_fit bracket OUT --gauss 15 --work FOLDER      # the same from the runs of `secant`
     python3 -m apollo.verify.column_fit score OUT       # the value, its uncertainty, what each variation moves
 
 As evidence/column/RULES.md says, which was written before any of it was run. OUT is
@@ -164,22 +165,19 @@ def fit(out, gauss, cfl, evaluations=8):
               runs=[dict(what=w, resistivity=v[0], **by_frame(a)) for w, v, a in m.watched])
 
 
-def secant(out, gauss, cfl, folder, start=(1.2e-5, 0.9e-5), most=8):
-    """The mutation's fit by runs alone, which `apollo resume` carries over a stop: secant
-    steps on the sum of squares, each run in a folder of its own under `folder`."""
-    from concurrent.futures import ThreadPoolExecutor
-    from apollo.verify import folders
-    name = f'mutation-{gauss:g}'
-    if out.has(name):
-        return
-    t, first, second = digitized('fig4')
-    data = (first + second) / 2
-    s, kept = sigma(t, data), {}
+def whole_runs(gauss, cfl, folder):
+    """(make, ask, kept). `make` brings a run to its end in a folder of its own under `folder`,
+    where `apollo resume` carries it over a stop; `ask` takes its well; `kept` says of every
+    run asked for what it was like."""
+    kept = {}
 
     def make(eta):
         where = os.path.join(folder, f'{eta:.6e}')
         ran = os.path.join(where, 'run')
         if os.path.exists(os.path.join(ran, 'run.json')):
+            with open(os.path.join(ran, 'run.json')) as fh:
+                if json.load(fh)['status'] == 'finished':
+                    return ran
             how = ['resume', ran]
         else:
             _, end, frames = CASES[30.0]
@@ -197,6 +195,21 @@ def secant(out, gauss, cfl, folder, start=(1.2e-5, 0.9e-5), most=8):
                          gauss_over_ne=[q['gauss_over_ne'] for q in said],
                          greatest_speed_over_c0=[q['greatest_electron_speed_over_c0'] for q in said])
         return np.array([q['well_G'] for q in said[1:]])
+
+    return make, ask, kept
+
+
+def secant(out, gauss, cfl, folder, start=(1.2e-5, 0.9e-5), most=8):
+    """The mutation's fit by runs alone, which `apollo resume` carries over a stop: secant
+    steps on the sum of squares, each run in a folder of its own under `folder`."""
+    from concurrent.futures import ThreadPoolExecutor
+    name = f'mutation-{gauss:g}'
+    if out.has(name):
+        return
+    t, first, second = digitized('fig4')
+    data = (first + second) / 2
+    s, (make, ask, kept) = sigma(t, data), whole_runs(gauss, cfl, folder)
+
     with ThreadPoolExecutor(2) as two:                              # each needs half of four cores
         a, b = start
         A, B = (ask(e, ran) for e, ran in zip(start, list(two.map(make, start))))
@@ -217,6 +230,67 @@ def secant(out, gauss, cfl, folder, start=(1.2e-5, 0.9e-5), most=8):
               reason='the last step is less than a sigma' if converged else f'stopped after {len(path)} runs',
               chi2=float((((B - data) / s) ** 2).sum()), refusals=sum(k['refusals'] for k in kept.values()),
               t_us=t.tolist(), well_G=B.tolist(), runs=list(kept.values()))
+
+
+def bracket(out, gauss, cfl, folder, most=6, apart=1.1, near=1.25):
+    """The least sum of squares between runs that a search which did not converge has made:
+    RULES.md, "The search at 15 G is made again by bracketing"."""
+    from concurrent.futures import ThreadPoolExecutor
+    name = f'mutation-{gauss:g}-bracketed'
+    if out.has(name):
+        return
+    t, first, second = digitized('fig4')
+    data = (first + second) / 2
+    s, (make, ask, kept) = sigma(t, data), whole_runs(gauss, cfl, folder)
+    wells = {e: ask(e, make(e)) for e in out.read(f'mutation-{gauss:g}')['path']}
+    given = len(wells)
+
+    def chi2(e):
+        return float((((wells[e] - data) / s) ** 2).sum())
+
+    def least(among):
+        """Where the parabola of chi2 in the logarithm of the resistivity has its least."""
+        a, b, _ = np.polyfit(np.log(np.array(among) / among[0]), [chi2(e) for e in among], 2)
+        if not a > 0:
+            raise ValueError(f'the sum of squares has no least among {among}')
+        return float(among[0] * np.exp(-b / 2 / a))
+
+    def about():
+        """The lowest run, with those beside it."""
+        tried = sorted(wells)
+        k = min(range(len(tried)), key=lambda i: chi2(tried[i]))
+        if not 0 < k < len(tried) - 1:
+            raise ValueError(f'the lowest sum of squares is at an end of what was tried, {tried[k]:g}')
+        return tried[k - 1:k + 2]
+
+    def add(*etas):
+        etas = [e for e in (float(f'{e:.6e}') for e in etas) if e not in wells]
+        with ThreadPoolExecutor(2) as two:                              # each needs half of four cores
+            for e, ran in zip(etas, list(two.map(make, etas))):
+                wells[e] = ask(e, ran)
+                print(json.dumps(dict(at=e, chi2=chi2(e))), flush=True)
+    m = least(about())
+    add(m / apart, m * apart)
+    path, converged = [m], False
+    while True:
+        low = about()[1]
+        close = sorted(e for e in wells if low / near <= e <= low * near)
+        sides = close[0] < low < close[-1]
+        at = least(close if sides else about())
+        slope = (wells[close[-1]] - wells[close[0]]) / (close[-1] - close[0]) if sides else None
+        width = float(1 / np.sqrt((slope ** 2 / s ** 2).sum())) if sides else None
+        print(json.dumps(dict(least=at, before=path[-1], sigma=width, among=close)), flush=True)
+        converged = bool(len(path) > 1 and sides and abs(at - path[-1]) < width)
+        if converged or len(wells) - given >= most:
+            break
+        path.append(float(f'{at:.6e}'))
+        add(at)
+    low = about()[1]
+    out.write(name, problem(gauss, os.path.join(folder, 'as-run'), figure=30.0, cfl=cfl, resistivity=low), gauss=gauss,
+              how='bracketing on whole runs', resistivity=at, sigma=width, converged=converged, path=path,
+              reason='the least moved by less than a sigma' if converged else f'stopped after {len(wells) - given} runs',
+              chi2=chi2(low), lowest_run=low, among=close, refusals=sum(k['refusals'] for k in kept.values()),
+              t_us=t.tolist(), well_G=wells[low].tolist(), runs=[dict(kept[e], chi2=chi2(e)) for e in sorted(kept)])
 
 
 def one_run(out, name, gauss, cfl, resistivity=None, **more):
@@ -314,7 +388,7 @@ def mutated(m, value, sigma_):
     sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])
     last = m['resistivity'] if m['converged'] and np.isfinite(m['resistivity']) else m['path'][-1]
     off = abs(last - value) / sigma_
-    counts = m['converged'] or m.get('how') != 'secant steps on whole runs'     # RULES.md: the search by runs must converge
+    counts = m['converged'] or 'how' not in m     # RULES.md: a search by whole runs must converge
     return dict(gauss=m['gauss'], converged=m['converged'], reason=m['reason'], last=last, sound=sound, chi2=m['chi2'],
                 sigmas_from_the_fit=off, seen=bool(sound and counts and off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))
 
@@ -351,13 +425,13 @@ def score(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost', 'score', 'secant'))
+    ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost', 'score', 'secant', 'bracket'))
     ap.add_argument('out', nargs='?')
     ap.add_argument('--gauss', type=float, default=30.0)
     ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--rehearse', action='store_true')
-    ap.add_argument('--work', help='of `secant`, where its runs are kept')
+    ap.add_argument('--work', help='of `secant` and `bracket`, where their runs are kept')
     ap.add_argument('--only', help='of the variations, those of this name; of the meshes, P3 or finer')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
     ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
@@ -385,6 +459,8 @@ def main():
             fit(out, a.gauss, a.cfl)
         elif a.what == 'secant':
             secant(out, a.gauss, a.cfl, a.work)
+        elif a.what == 'bracket':
+            bracket(out, a.gauss, a.cfl, a.work)
         elif a.what == 'vary':
             for name, v in (q for q in VARIED if a.only in (None, q[0])):
                 one_run(out, f'vary-{name}-{v:.4g}', 30.0, a.cfl, resistivity=eta, **{name: v})

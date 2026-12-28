@@ -91,7 +91,10 @@ DEFECTS = [
      "sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])", "sound = m['refusals'] == 0",
      ['test_edge.Fitting']),
     ('T404: the search by whole runs counts without converging', 'apollo/verify/column_fit.py',
-     'sound and counts and off > 5', 'sound and off > 5', ['test_edge.Fitting'])]
+     'sound and counts and off > 5', 'sound and off > 5', ['test_edge.Fitting']),
+    ('T404: the bracketing search says it converged at its first least', 'apollo/verify/column_fit.py',
+     'converged = bool(len(path) > 1 and sides and abs(at - path[-1]) < width)', 'converged = True',
+     ['test_edge.Fitting'])]
 
 
 if __name__ == '__main__':

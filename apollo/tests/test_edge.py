@@ -268,6 +268,39 @@ class Fitting(unittest.TestCase):
             with self.assertRaisesRegex(driver.RunFailure, 'is failed'):
                 column_fit.secant(out, 14.0, 2.0, work)
 
+    def test_the_bracketing_search(self):
+        """Wells that never come near the data: it ends where a fine scan has the least sum of
+        squares, and one that is stopped too early does not say that it converged."""
+        t, first, second = column_fit.digitized('fig4')
+        data = (first + second) / 2
+        s, before = column_fit.sigma(t, data), [1.2e-5, 9e-6, 3.7e-5, 8e-5, 2e-5]
+
+        def well(eta):
+            return 180 * np.exp(-6 * 1.2e-5 / eta / t) / (1 + eta / 2.5e-5)
+
+        def rows(ran):
+            w = well(float(os.path.basename(os.path.dirname(ran))))
+            return [dict(well_G=v, limited=0, refusals=0, density=[1, 1], gauss_over_ne=0,
+                         greatest_electron_speed_over_c0=0) for v in (0, *w)], mock.Mock(status={'status': 'finished'})
+        fine = np.geomspace(1e-5, 4e-5, 4001)
+        exact = fine[np.argmin([(((well(e) - data) / s) ** 2).sum() for e in fine])]
+        for most, converged in ((6, True), (2, False)):
+            with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()), \
+                    mock.patch.object(column_fit, 'subprocess'), mock.patch.object(column, 'write', return_value='x'), \
+                    mock.patch.object(column, 'rows', rows), \
+                    mock.patch.object(column_fit, 'problem', lambda *a, **k: mock.Mock(configuration=mock.Mock(
+                        canonical=lambda: {'x': 1}))):
+                out = column_fit.Folder(work)
+                with open(out.path('mutation-15'), 'w') as fh:
+                    json.dump(dict(path=before), fh)
+                column_fit.bracket(out, 15.0, 2.0, work, most=most)
+                found = out.read('mutation-15-bracketed')
+            self.assertEqual(found['converged'], converged)
+            self.assertEqual(column_fit.mutated(found, 5e-5, 1e-6)['seen'], converged)
+            if converged:
+                self.assertLess(abs(found['resistivity'] - exact), found['sigma'])
+                self.assertEqual([r['resistivity'] for r in found['runs'] if r['chi2'] < found['chi2']], [])
+
     def test_what_is_there_is_not_run_again(self):
         with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):
             out = column_fit.Folder(work)

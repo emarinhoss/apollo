@@ -132,3 +132,18 @@ and rises on both sides, from 1.2e-5 to 3.72e-5. The secant steps fail because n
 brings 15 G near the figure: a slope taken between two runs is then no guide to the lowest
 sum of squares. The coarse column's chi2 quoted above were a poor guide too: 7,270 at 1.2e-5
 where this mesh gives 75,312. Why they differ so much was not looked into.
+
+**The search at 15 G is made again by bracketing.** (*Added on 2026-12-28, approved by the
+owner, after the eight runs above and before any further one: it is written knowing that the
+least lies near 2e-5 ohm m.*) `column_fit bracket`, on the same column, order, mesh and cfl,
+from the same sum of squares. The eight runs are its start. A parabola of chi2 in the
+logarithm of the resistivity through the lowest run and the two beside it says where the
+least is; two runs are made a factor 1.1 to either side of it. From then on a parabola is
+fitted to all runs within a factor 1.25 of the lowest, and a run is made at its least, again
+and again. It has converged when the least has moved by less than a sigma from where the last
+run was made, with runs on both sides of the lowest within that factor; sigma is the
+value's, from the slope between the outermost of those runs, chi2 per degree of freedom not
+counted. At most six runs are added. It counts only if it converges, and then on the conditions
+already ruled: every run behind it, the eight included, sound; the value outside 4.86e-5 to
+5.47e-5 and more than five of the real fit's sigmas from it. If it does not converge the
+mutation is not seen, and no third search is made without the reviewer.
