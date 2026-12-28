@@ -349,5 +349,18 @@
   ],
   "says": "AssertionError: True is not false",
   "seconds": 21
+ },
+ "T404: the bracketing search says it converged at its first least": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_the_bracketing_search (apollo.tests.test_edge.Fitting.test_the_bracketing_search)"
+  ],
+  "says": "TypeError: '<' not supported between instances of 'float' and 'NoneType'",
+  "seconds": 1
  }
 }
