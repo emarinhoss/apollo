@@ -236,6 +236,34 @@ class Fitting(unittest.TestCase):
         # inside what the report's figures allow, however many sigmas away
         self.assertFalse(column_fit.mutated(dict(fit, path=[5.4e-5]), 4.9e-5, 1e-7)['seen'])
 
+    def test_the_search_by_whole_runs(self):
+        """Runs whose well goes as the root of the resistivity: it ends at the data's own value,
+        and a run that did not finish ends the search instead of being used."""
+        t, first, second = column_fit.digitized('fig4')
+        class Ran:
+            status = {'status': 'finished'}
+
+        def rows(ran):
+            eta = float(os.path.basename(os.path.dirname(ran)))
+            well = (first + second) / 2 * (eta / 1e-5) ** 0.5
+            return [dict(well_G=w, limited=0, refusals=0, density=[1, 1], gauss_over_ne=0,
+                         greatest_electron_speed_over_c0=0) for w in (0, *well)], Ran
+        with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(column_fit, 'subprocess'), mock.patch.object(column, 'write', return_value='x'), \
+                mock.patch.object(column, 'rows', rows), \
+                mock.patch.object(column_fit, 'problem', lambda *a, **k: mock.Mock(configuration=mock.Mock(
+                    canonical=lambda: {'x': 1}))):
+            out = column_fit.Folder(work)
+            column_fit.secant(out, 15.0, 2.0, work, start=(2e-5, 1.6e-5))
+            found = out.read('mutation-15')
+            self.assertTrue(found['converged'])
+            self.assertLess(abs(found['resistivity'] - 1e-5), 2 * found['sigma'])
+            self.assertEqual(len(found['runs']), len(found['path']))
+            self.assertTrue(column_fit.mutated(found, 5e-5, 1e-6)['seen'])
+            Ran.status = {'status': 'failed'}
+            with self.assertRaisesRegex(driver.RunFailure, 'is failed'):
+                column_fit.secant(out, 14.0, 2.0, work)
+
     def test_what_is_there_is_not_run_again(self):
         with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):
             out = column_fit.Folder(work)
