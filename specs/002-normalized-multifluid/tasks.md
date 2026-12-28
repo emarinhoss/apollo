@@ -1,0 +1,170 @@
+# Tasks — specification 002
+
+**Status: proposed on 2026-12-28, not released.** No task starts before the
+owner has agreed `plan.md` and before Gate G4 of specification 001 is
+accepted.
+
+## Rules for every task
+
+The "Rules for every task" of
+`specs/001-accelerated-differentiable-core/tasks.md` apply as they stand, with
+the note of each task at `specs/002-normalized-multifluid/notes/N<id>.md`.
+Beside them:
+
+- No physics part is edited: `git diff --stat -- apollo/core/physics
+  apollo/core/limiter.py` is empty before every commit, as is
+  `git diff --stat -- src`.
+- No `.pin` file is edited.
+- A tolerance below is a bar set from what `analysis.md` measured. If a task
+  cannot meet it, the task stops and says why; the bar is not moved.
+
+---
+
+### N01 — The contract: `references` and `units` in the schema
+
+Tier 1 reviews the contract below before it is written; tier 3 writes it.
+
+`apollo/config/schema.py`: an optional block `references` (`n0`, `B0`, `L`
+positive; `proton_mass`, `elementary_charge` positive, defaulting to
+1.67262192369e-27 and 1.602176634e-19) and an optional `units`, `'SI'` or
+`'normalized'`. `'normalized'` without `references` is refused with a message
+that says why. Keys left out stay out of `canonical()`.
+
+- **Acceptance**: `python3 -m unittest apollo.tests.test_config` with new
+  tests: the four rows of the plan's table; and the hash of every
+  configuration file committed under `examples/` and under
+  `specs/001-accelerated-differentiable-core/evidence/` is what it was before
+  this task (the hashes are computed at the task's start and committed with
+  the test).
+- **Mutation**: give `units` the default `'SI'` in place of absent. The hash
+  test fails.
+
+### N02 — `apollo/config/units.py`: the table of units
+
+Tier 3. From `specs/002-normalized-multifluid/evidence/units.py`: the
+reference values and what follows (`V_A`, `tau`, `p0`, `delta_p`,
+`L/delta_p`), with the configuration's own two constants; for every kind in
+`problem.EQUATIONS`, `BOUNDARIES` and `SOURCES` that a two-fluid system can
+hold, the unit of every key; the units of the 18 components; and
+`normalized(configuration)`. A kind or key without an entry raises
+`problem.Unsupported` naming it. `python3 -m apollo.config.units FILE` prints
+a configuration's dimensionless numbers: L/delta_p, V_A/c0, omega_p tau, each
+A and Z, the Lundquist number.
+
+- **Acceptance**: `python3 -m unittest apollo.tests.test_units`: every key
+  that the schema gives each of those kinds has an entry; the numbers of
+  `evidence/results/numbers.txt` for the column and the formation deck are
+  reproduced to the digits written there; `normalized` applied twice is
+  refused.
+- **Mutation**: remove `conductor_radius` from the antenna's entry. The
+  completeness test fails by name.
+
+### N03 — `problem.build` in the note's units, and the comparison as a test
+
+Tier 2. `problem.build` of a configuration with `references`: mesh over L,
+`normalized` configuration, initial state divided by its units; the `Problem`
+carries the units of its state. `apollo/verify/units.py` compares one
+right-hand side on a random state and the fastest wave, SI against the note's
+units, for the column and every shipped two-fluid deck the core accepts
+(`vacuum.pin` among them, with reference values given to the function, since
+N05's files do not exist yet).
+
+- **Acceptance**: `python3 -m apollo.verify.units` prints the table of
+  `evidence/results/decks.txt` for 27 cases, and
+  `python3 -m unittest apollo.tests.test_units` asserts for each: all 18
+  components of the right-hand side nonzero (8 for `vacuum.pin`'s fields, and
+  its fluids' fluxes), largest difference over largest value at most 1e-12
+  (measured: 1.3e-14), fastest wave within 1e-14.
+- **Mutations**, each seen to fail and reverted: epsilon0's unit off by a
+  thousandth (measured 1.9e-4); the resistivity's unit without L (5.4e-4); the
+  mesh not divided by L.
+- **Stop.** The table goes to the owner before N04 to N06 begin.
+
+### N04 — Frames and `.vtu` in SI, restart exact
+
+Tier 2. A run with `references` writes every frame and every `.vtu` in SI, and
+continues at every output time from the state the frame holds. `frames.resume`
+divides by the units. A frame's stored configuration is the one the user
+wrote.
+
+- **Acceptance**: `python3 -m unittest apollo.tests.test_io
+  apollo.tests.test_runs` with new tests on the column at 30 G, 4 frames of 65
+  steps: a run stopped after frame 2 and resumed equals the straight-through
+  run bit for bit; its frames differ from those of the same configuration
+  without `references` by at most 1e-11 of the largest value (measured over
+  1040 steps: 3.8e-13); `python3 -m apollo.verify.column table` on both runs
+  gives the same lines to the digits it prints.
+- **Mutation**: leave out the round trip at output times. The restart test
+  fails.
+
+### N05 — `references.json` beside the decks, and the converter
+
+Tier 3 for the converter, tier 4 for the files. `apollo/config/deck.py` reads
+`references.json` from the deck's folder when it is there and puts it into the
+configuration; a file with a key it does not know, or without one of `n0`,
+`B0`, `L`, is refused by name. One file per folder of two-fluid decks under
+`examples/unstructuredDG/multifluid/rmf_frc/` that the core accepts:
+
+| folder | n0 [1/m3] | B0 [T] | L [m] | constants |
+| --- | --- | --- | --- | --- |
+| `antenna`, `phase3/00-divergence-gate`, `01-c-sensitivity`, `03-formation`, `04-vacuum-gap`, `05-winding-resolution` | 1e20 | 50e-4, each deck's `Bomega` | 0.030, each deck's `RAD_PLASMA` | 1.67e-27, 1.6e-19 |
+| `phase3/02-threshold-scan` | 1e20 | 50e-4, one for the nine | 0.030 | 1.67e-27, 1.6e-19 |
+
+The values are read from each deck's preamble by the person doing the task and
+checked by the test, not assumed from this table. The configurations kept
+beside the decks (`apollo.verify.decks --write`) are regenerated.
+
+- **Acceptance**: `python3 -m apollo.verify.units` now takes its reference
+  values from the files; `python3 -m unittest apollo.tests.test_units` asserts
+  for every one of the 26 decks that the ions' Z and A are 1 to 1e-12, that
+  n0 is the largest initial electron density over the electron's mass to
+  1e-12, and N03's bars; `python3 -m apollo.verify.decks` (the parity with the
+  C++ solver, which needs the built solver) reports what it reported before
+  the task.
+- **Mutation**: write 1.602176634e-19 into one file. The test of Z fails for
+  that folder's decks.
+
+### N06 — A configuration written normalized
+
+Tier 3. `units: 'normalized'`: the numbers are used as written, the mesh is
+still divided by L, the initial expressions are in x/L. `python3 -m
+apollo.config.units FILE --write-normalized OUT` writes such a configuration
+from an SI one whose initial condition is uniform (constants only), and
+refuses any other by name.
+
+- **Acceptance**: `python3 -m unittest apollo.tests.test_units`: the column
+  written normalized by that command builds a `Problem` whose initial state
+  and right-hand side equal those of the SI configuration with `references`,
+  bit for bit; its frames are in SI.
+- **Mutation**: divide the initial state by its units for a `'normalized'`
+  configuration as well. The test fails.
+
+### N07 — The column's whole run, both ways
+
+Tier 2 to run, tier 1 to read. The column at 30 G to 15 us as
+`evidence/column/RULES.md` has it, once without and once with `references`,
+on this container's CPU (measured rate: 1040 steps in 59 s, so about 75
+minutes each). No GPU.
+
+- **Acceptance**: `python3 -m apollo.verify.column against RUN --other RUN`
+  for the two, committed as `evidence/results/whole-run.txt`, with the
+  limiter's count and the steps of every frame for both. There is no bar: the
+  number is reported. If the wells differ by more than 0.2 G, the rule of
+  `RULES.md` for a time step, the task stops for tier 1.
+- **Mutation**: none; this is a measurement.
+
+### N08 — The documents
+
+Tier 4. `CLAUDE.md` gains a short entry: what `references` is, that frames are
+SI, where the files beside the decks are. `analysis.md` gets a dated line for
+each number N03, N04 and N07 measured that differs from what it says.
+`docs/known-issues.md` is not touched unless a task found an issue.
+
+- **Acceptance**: every command quoted in the new text runs as written.
+- **Mutation**: none.
+
+### Gate
+
+The owner reads the notes N01 to N07 and `whole-run.txt`, and accepts or sends
+back. Whether number density as the state, or a model from the note's ladder,
+follows is decided then and not before.
