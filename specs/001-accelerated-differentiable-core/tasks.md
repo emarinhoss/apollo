@@ -893,6 +893,65 @@ the fit is no longer than that run stays sound with the limiter's count at
 such a run stays sound past the 1.73 periods at which the formation deck
 fails.
 
+**T404, amended on 2026-12-28.** *Added after T404 stopped unaccepted, its
+160 G case having failed twice (`notes/T404.md`), on the reviewer's
+recommendation. The owner accepted the three rulings the same day.* The row
+for T404 in the table stands except in three places.
+
+1. *What the fitted value is held to.* The report states its parameter to two
+   figures, 1.7. `evidence/calibration/results/penetration.json` has the
+   5.1605e-5 Ω·m that 1.7 implies, of which 5.2e-5 is the rounding, and the
+   parameter goes as the root of the resistivity, so 1.65 to 1.75 allows
+   5.1605e-5 × (1.65/1.7)² to 5.1605e-5 × (1.75/1.7)²: 4.86e-5 to 5.47e-5.
+   The row's "agrees with the 5.2e-5 Ω·m the report implies within its stated
+   uncertainty, digitization included" is read as: the fitted value lies in
+   that interval. Beside it the note gives the distance from 5.2e-5 and from
+   5.1605e-5 in the fit's own sigmas, and says that this reading was settled
+   after the first fit. That fit gave 5.07e-5 ± 0.08e-5, which is 1.6 of its
+   sigmas from 5.2e-5 (`gates/G4/results/T404/score.json`) and, by the same
+   arithmetic, 1.1 from 5.1605e-5. The second clause, tracing the difference
+   to a term, is unchanged, and where it is not met the note goes on saying
+   so.
+2. *How the field starts.* It rises over 1 µs in both cases, where the rules
+   of the fit had 0.1 µs, and the fit is made again with it before the 160 G
+   history is predicted. There are two reasons, and neither is taken from
+   Fig. 5. The model does not make the sudden start at 160 G: the run as
+   ruled and the run with the speed of light raised both break up
+   (`gates/G4/results/T404/hundred-and-sixty-as-ruled.json`,
+   `hundred-and-sixty-light-raised.json`); on a mesh twice as fine it does
+   worse; and with the 1 µs rise the same column reaches 4.2 µs with the
+   limiter at 0. The last two are the reviewer's runs on a CPU, which are
+   not in the repository: T404 makes them again before a note cites them.
+   And Fig. 4 is followed more closely with it. `evidence/column/RULES.md`
+   recorded before the fit that the report's model follows the figure to
+   3.3 G rms when the field takes 1 µs to rise, and the core's own run with
+   it, `fit/vary-rise_time-1e-06.json`, is nearer the figure than the fitted
+   run of `fit/fit.json`: 3.8 G rms against 13.9, and a chi-squared of 51.5
+   against 372.8 for the 30 points. That is the reviewer's arithmetic on the
+   two files, with the fit's own data and sigmas; no command in the
+   repository prints it yet, and T404's scoring does when the fit is made
+   again. The rise is still not fitted. The reviewer's run of the 160 G case
+   came before this ruling, so the prediction is no longer blind, and the
+   note says so.
+3. *The mutation.* Fit Fig. 4 with the column driven at 15 G, in place of
+   160 G, which cannot be relied on to reach 15 µs. It counts as seen when
+   the runs behind it are sound, the limiter at 0 and no step refused, and
+   the comparison fails: the value the fit gives, or the last it tried if it
+   does not converge, is outside the interval of 1 and more than five of the
+   real fit's sigmas from the real fit. A fit that has no value because a
+   run broke up does not count.
+
+What the gate holds the prediction to, stated by the reviewer after that run
+of its own and before T404's: the run finishes with the limiter at 0 and no
+step refused; the well reaches half its greatest depth within 0.2 µs of the
+figure's; its mean over 2.5 to 4.2 µs is within 5 % of the figure's; and over
+2.1 to 4.2 µs it is nowhere more than 32 G from the figure. Beside these the
+note gives, by frame, the range of the electrons' density and what Gauss's
+law is off by: in the reviewer's run the density went from 0.43 to 2.10 of
+the column's and Gauss's law was off by 0.98 n e at 4 µs, with the well still
+on the figure. The job that does all this is priced and put to the owner
+before it starts, as the first was.
+
 ## Milestone 5 — sweeps and a dataset (prototype)
 
 Runs at tier 3. Exit: Gate G5. Refined at G4.
