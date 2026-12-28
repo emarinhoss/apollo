@@ -3,6 +3,7 @@
     python3 -m apollo.verify.column_fit fit OUT [--device gpu] [--cfl C]
     python3 -m apollo.verify.column_fit vary OUT NAME=VALUE ... | predict OUT | refine OUT | cfl OUT
     python3 -m apollo.verify.column_fit cost [--seconds-per-step S]
+    python3 -m apollo.verify.column_fit secant OUT --gauss 15 --work FOLDER       # the mutation, by whole runs
     python3 -m apollo.verify.column_fit score OUT       # the value, its uncertainty, what each variation moves
 
 As evidence/column/RULES.md says, which was written before any of it was run. OUT is
@@ -22,6 +23,8 @@ import argparse
 import csv
 import json
 import os
+import subprocess
+import sys
 import tempfile
 
 import numpy as np
@@ -161,6 +164,61 @@ def fit(out, gauss, cfl, evaluations=8):
               runs=[dict(what=w, resistivity=v[0], **by_frame(a)) for w, v, a in m.watched])
 
 
+def secant(out, gauss, cfl, folder, start=(1.2e-5, 0.9e-5), most=8):
+    """The mutation's fit by runs alone, which `apollo resume` carries over a stop: secant
+    steps on the sum of squares, each run in a folder of its own under `folder`."""
+    from concurrent.futures import ThreadPoolExecutor
+    from apollo.verify import folders
+    name = f'mutation-{gauss:g}'
+    if out.has(name):
+        return
+    t, first, second = digitized('fig4')
+    data = (first + second) / 2
+    s, kept = sigma(t, data), {}
+
+    def make(eta):
+        where = os.path.join(folder, f'{eta:.6e}')
+        ran = os.path.join(where, 'run')
+        if os.path.exists(os.path.join(ran, 'run.json')):
+            how = ['resume', ran]
+        else:
+            _, end, frames = CASES[30.0]
+            c = column.configuration(gauss, eta, end=end, frames=frames, order=2, cfl=cfl, rise_time=RISE)
+            how = ['run', column.write(where, c, 2.5e-3), '--meshes', where, '--out', ran, '--no-vtu']
+        subprocess.run([sys.executable, '-m', 'apollo', *how], cwd=REPO, stdout=subprocess.DEVNULL)
+        return ran
+
+    def ask(eta, ran):
+        said, f = column.rows(ran)
+        if f.status['status'] != 'finished':
+            raise driver.RunFailure(f'the run at {eta:g} is {f.status["status"]}')
+        kept[eta] = dict(what='a run', resistivity=eta, limited=[q['limited'] for q in said], refusals=sum(q['refusals'] for q in said),
+                         least_density=[q['density'][0] for q in said], greatest_density=[q['density'][1] for q in said],
+                         gauss_over_ne=[q['gauss_over_ne'] for q in said],
+                         greatest_speed_over_c0=[q['greatest_electron_speed_over_c0'] for q in said])
+        return np.array([q['well_G'] for q in said[1:]])
+    with ThreadPoolExecutor(2) as two:                              # each needs half of four cores
+        a, b = start
+        A, B = (ask(e, ran) for e, ran in zip(start, list(two.map(make, start))))
+    path, converged = [a, b], False
+    while True:
+        slope = (B - A) / (b - a)
+        width = float(1 / np.sqrt((slope ** 2 / s ** 2).sum()))
+        step = moved(slope, s, data - B)
+        print(json.dumps(dict(at=b, chi2=float((((B - data) / s) ** 2).sum()), step=step, sigma=width)), flush=True)
+        converged = abs(step) < width
+        if converged or len(path) >= most:
+            break
+        a, A, b = b, B, max(b + step, b / 2)
+        B = ask(b, make(b))
+        path.append(b)
+    out.write(name, problem(gauss, os.path.join(folder, 'as-run'), figure=30.0, cfl=cfl, resistivity=b), gauss=gauss,
+              how='secant steps on whole runs', resistivity=b, sigma=width, converged=converged, path=path,
+              reason='the last step is less than a sigma' if converged else f'stopped after {len(path)} runs',
+              chi2=float((((B - data) / s) ** 2).sum()), refusals=sum(k['refusals'] for k in kept.values()),
+              t_us=t.tolist(), well_G=B.tolist(), runs=list(kept.values()))
+
+
 def one_run(out, name, gauss, cfl, resistivity=None, **more):
     """A run at the fitted value, or at the one given, and its well."""
     if out.has(name):
@@ -292,12 +350,13 @@ def score(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost', 'score'))
+    ap.add_argument('what', choices=('cfl', 'fit', 'vary', 'predict', 'refine', 'cost', 'score', 'secant'))
     ap.add_argument('out', nargs='?')
     ap.add_argument('--gauss', type=float, default=30.0)
     ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--rehearse', action='store_true')
+    ap.add_argument('--work', help='of `secant`, where its runs are kept')
     ap.add_argument('--only', help='of the variations, those of this name; of the meshes, P3 or finer')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
     ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
@@ -323,6 +382,8 @@ def main():
     with jax.default_device(backend.device(a.device)):
         if a.what == 'fit':
             fit(out, a.gauss, a.cfl)
+        elif a.what == 'secant':
+            secant(out, a.gauss, a.cfl, a.work)
         elif a.what == 'vary':
             for name, v in (q for q in VARIED if a.only in (None, q[0])):
                 one_run(out, f'vary-{name}-{v:.4g}', 30.0, a.cfl, resistivity=eta, **{name: v})

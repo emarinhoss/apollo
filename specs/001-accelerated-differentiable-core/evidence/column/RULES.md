@@ -114,3 +114,13 @@ half height at 1.41 us against 1.35; greatest well 352 G against 334; over 2.1 t
 4.5 G rms and 8.3 G at most; the mean of 2.5 to 4.2 us 312.4 G against 315.5; density 0.88
 to 1.18 at 2.1 us, 0.73 to 1.52 at 3.1 us, 0.43 to 2.10 at 4.0 us, where Gauss's law is off
 by 0.98 n e. So the prediction is no longer blind.
+
+**The mutation's search is made on a CPU, by runs alone.** (*Added on 2026-12-28 after the
+second round, before the runs it governs.*) On the L4 the fit at 15 G was cut at 110
+minutes with no value written. The same sum of squares, on the same column at the same
+order, mesh and cfl, is now made small by secant steps: runs at 1.2e-5 and 0.9e-5 ohm m,
+near where a coarse column (P1, 5 mm: chi2 7,270 at 1.2e-5, 36,669 at 2.5e-5) was heading,
+and from then on each step's slope is the difference of the last two runs. It has
+converged when a step is less than the sigma of the value, chi2 per degree of freedom not
+counted. Since it starts away from the real fit it counts only if it converges; the other
+conditions stand.
