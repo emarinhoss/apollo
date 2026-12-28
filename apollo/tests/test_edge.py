@@ -208,11 +208,33 @@ class Fitting(unittest.TestCase):
                          ['a run with the held steps'] * 2)
         for _, _, answers in m.watched:
             said = column_fit.by_frame(answers)
-            self.assertEqual(set(said), {'limited', 'least_density', 'greatest_density', 'gauss_over_ne'})
+            self.assertEqual(set(said), {'limited', 'least_density', 'greatest_density', 'gauss_over_ne',
+                                         'greatest_speed_over_c0'})
             self.assertEqual({len(v) for v in said.values()}, {3})
             self.assertAlmostEqual(said['least_density'][0], 1, delta=1e-12)
             self.assertLess(max(said['gauss_over_ne']), 0.1)
             self.assertEqual(said['limited'], [0, 0, 0])
+
+    def test_what_the_prediction_is_held_to(self):
+        t, first, second = column_fit.digitized('fig5')
+        figure = (first + second) / 2
+        run = dict(well_G=figure, limited=0, refusals=0, failed=None)
+        self.assertTrue(column_fit.predicted(run)['holds'])
+        ripple = 40 * (np.abs(t - 3.0) < 0.05)                  # one frame, late: the plateau's mean hardly moves
+        for bad in (dict(limited=1), dict(refusals=1), dict(failed='broke up'), dict(well_G=figure[:20]),
+                    dict(well_G=1.06 * figure), dict(well_G=figure + ripple),
+                    dict(well_G=np.interp(t - 0.25, t, figure))):
+            self.assertFalse(column_fit.predicted(dict(run, **bad))['holds'], bad)
+
+    def test_when_the_mutation_is_seen(self):
+        fit = dict(gauss=15.0, converged=False, reason='', resistivity=None, path=[7e-5, 2e-5], chi2=1.0, refusals=0,
+                   runs=[dict(limited=[0, 0])])
+        self.assertTrue(column_fit.mutated(fit, 5.1e-5, 1e-6)['seen'])
+        for bad in (dict(refusals=1), dict(runs=[dict(limited=[0, 3])]), dict(failed='broke up'), dict(path=[5.4e-5])):
+            self.assertFalse(column_fit.mutated(dict(fit, **bad), 5.1e-5, 1e-6)['seen'], bad)
+        self.assertFalse(column_fit.mutated(fit, 5.1e-5, 1e-5)['seen'])         # within five sigmas
+        # inside what the report's figures allow, however many sigmas away
+        self.assertFalse(column_fit.mutated(dict(fit, path=[5.4e-5]), 4.9e-5, 1e-7)['seen'])
 
     def test_what_is_there_is_not_run_again(self):
         with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):

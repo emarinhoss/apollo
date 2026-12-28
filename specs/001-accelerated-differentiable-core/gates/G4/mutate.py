@@ -84,7 +84,12 @@ DEFECTS = [
     ('T404: the slope of the curve is not in the sigma of a point', 'apollo/verify/column_fit.py',
      'np.hypot(2.0, 0.1 * np.gradient(well, t))', '0 * t + 2.0', ['test_edge.Fitting']),
     ('T404: a step is chosen whose run was limited', 'apollo/verify/column_fit.py',
-     "if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])", 'if d <= 0.2', ['test_edge.Fitting'])]
+     "if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])", 'if d <= 0.2', ['test_edge.Fitting']),
+    ('T404: a prediction holds whatever its late difference', 'apollo/verify/column_fit.py',
+     "and said['late_most_G'] < 32)", ')', ['test_edge.Fitting']),
+    ('T404: a mutation counts though a run behind it was limited', 'apollo/verify/column_fit.py',
+     "sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])", "sound = m['refusals'] == 0",
+     ['test_edge.Fitting'])]
 
 
 if __name__ == '__main__':

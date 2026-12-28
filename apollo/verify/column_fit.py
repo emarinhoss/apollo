@@ -11,7 +11,7 @@ repeat what an earlier one has left, so that a job that was stopped goes on.
 `predict`, `vary` and `refine` take the fitted value from `fit.json`.
 
 `fit` finds the resistivity from the mean of the two digitizations of Fig. 4, and
-from each by one linear step. `--gauss 160` drives the column at the other figure's field while it is
+from each by one linear step. `--gauss 15` drives the column at half the field while it is
 fitted to Fig. 4: the mutation, which has to miss.
 
 A run that the scheme refuses is a result: its file has the reason under `failed`, and
@@ -36,6 +36,9 @@ from apollo.verify.oracle import REPO
 DATA = os.path.join(REPO, 'specs', '001-accelerated-differentiable-core', 'evidence', 'column', 'data')
 NAME = 'friction.resistivity'
 CASES = {30.0: ('fig4', 15e-6, 30), 160.0: ('fig5', 4.2e-6, 42)}       # gauss: (figure, end, frames)
+RISE = 1e-6                                                           # s: RULES.md, as re-ruled
+ALLOWED = 5.160474955343064e-05                                       # what the report's 1.7 stands for, and
+ALLOWED = ALLOWED * (1.65 / 1.7) ** 2, ALLOWED * (1.75 / 1.7) ** 2    # the interval its two figures leave
 NEARBY = 1e-3                                                         # of the value: see fit()
 START = 7e-5                                                          # not the answer: a third above it
 
@@ -57,24 +60,28 @@ def sigma(t, well):
     return np.hypot(2.0, 0.1 * np.gradient(well, t))
 
 
-def problem(gauss, folder, *, figure=None, cfl=1.5, order=2, h=2.5e-3, **more):
+def problem(gauss, folder, *, figure=None, cfl=1.5, order=2, h=2.5e-3, rise_time=RISE, **more):
     """The column driven at `gauss`, with its frames at the times of a figure."""
     _, end, frames = CASES[figure or gauss]
-    c = column.configuration(gauss, end=end, frames=frames, order=order, cfl=cfl, **more)
+    c = column.configuration(gauss, end=end, frames=frames, order=order, cfl=cfl,
+                             rise_time=rise_time, **more)
     column.write(folder, c, h)
     return problems.build(c, folder)
 
 
 def watch(p):
     """(index, u, limited) -> what says at a frame whether the run is sound: the limiter's
-    count, what Gauss's law is off by, and the electrons' least and greatest density."""
+    count, what Gauss's law is off by, the electrons' least and greatest density and their
+    greatest speed over the speed of light."""
     c = p.configuration
     friction = next(s for s in c.sources if s.kind == 'constantResistivity')
     eps0 = 1 / (column.MU0 * c.equations[2].c0 ** 2)
 
     def at(index, u, limited):
-        n = np.asarray(u)[..., 0] / friction.me / column.DENSITY
+        u = np.asarray(u)
+        n, speed = u[..., 0] / friction.me / column.DENSITY, np.sqrt((u[..., 1:4] ** 2).sum(-1)) / u[..., 0]
         return dict(limited=int(limited), least_density=float(n.min()), greatest_density=float(n.max()),
+                    greatest_speed_over_c0=float(speed.max() / c.equations[2].c0),
                     gauss_over_ne=column.gauss(p.disc, u, eps0, masses=(friction.me, friction.mi)))
     return at
 
@@ -122,7 +129,8 @@ def moved(slope, sigma_, change):
 
 
 def fit(out, gauss, cfl, evaluations=8):
-    if out.has('fit'):
+    name = 'fit' if gauss == 30.0 else f'mutation-{gauss:g}'
+    if out.has(name):
         return
     t, first, second = digitized('fig4')
     data = (first + second) / 2
@@ -130,17 +138,22 @@ def fit(out, gauss, cfl, evaluations=8):
     with tempfile.TemporaryDirectory() as work:
         p = problem(gauss, work, figure=30.0, cfl=cfl)
         m = model(p)
-        found = least_squares.fit(m, [START], data, s, names=['resistivity'], scale=[column.RESISTIVITY],
-                                  resolution=m.one_step_more([START]), evaluations=evaluations)
+        try:
+            found = least_squares.fit(m, [START], data, s, names=['resistivity'], scale=[column.RESISTIVITY],
+                                      resolution=m.one_step_more([START]), evaluations=evaluations)
+        except driver.RunFailure as e:
+            out.write(name, p, gauss=gauss, failed=str(e), converged=False, reason=f'a run broke up: {e}', resistivity=None,
+                      path=[], runs=[dict(what=w, resistivity=v[0], **by_frame(a)) for w, v, a in m.watched])
+            return
         slope = found.slope[:, 0]
         # the derivative against a difference, over every step of the run and with the same ones
         near = found.at * (1 + NEARBY)
         difference = (m.predict(near, what='the run nearby') - (data + found.residuals)) / (near - found.at)
-    out.write('fit', p, gauss=gauss, resistivity=float(found.values[0]), sigma=float(found.sigma[0]),
+    out.write(name, p, gauss=gauss, resistivity=float(found.values[0]), sigma=float(found.sigma[0]),
               at=float(found.at[0]), of_the_first_digitization=float(found.at[0]) + moved(slope, s, first - data),
               of_the_second=float(found.at[0]) + moved(slope, s, second - data), chi2=found.chi2,
               freedom=found.freedom, converged=found.converged, reason=found.reason, evaluations=found.evaluations,
-              limited=found.limited, limited_at_the_end=found.limited_at_the_end,
+              refusals=m.refusals, limited=found.limited, limited_at_the_end=found.limited_at_the_end,
               path=[float(v[0]) for v in found.path], steps=int(sum(m.record.steps)), t_us=t.tolist(),
               data_G=data.tolist(), sigma_G=s.tolist(), well_G=(data + found.residuals).tolist(),
               slope_G_per_ohm_m=slope.tolist(), difference_G_per_ohm_m=difference.tolist(), nearby=NEARBY,
@@ -192,20 +205,60 @@ def choose(out):
 
 
 VARIED = [('ion_mass', column.MP), ('ion_mass', 100 * column.MP), ('electron_mass', column.ME / 2), ('c0', 6e6),
-          ('temperature', 14.0), ('rise_time', 1e-6)]
+          ('temperature', 14.0), ('rise_time', 1.5e-6)]
 
 
-def cost(per_step, cfl=1.5, steps=77760, evaluations=3, pass_=runs.PASS, p3=2.2):
-    """[(what, runs of the 30 G case, seconds)] of everything RULES.md asks for."""
-    rule = sum(1.5 / c * 4 / 15 for c in (0.5, 0.75, 1.0, 2.0, 3.0))
-    rows = [('the rule for the cfl: runs to 4 us at 0.5, 0.75, 1, 2 and 3', rule),
-            ('the fit', 3 + pass_ * evaluations),
-            ('its derivative against a difference: one run nearby', 1.0),
+def cost(per_step, cfl=1.5, steps=77760, evaluations=5, pass_=runs.PASS, p3=2.2, finer=8.0):
+    """[(what, runs of the 30 G case, seconds)] of everything the second round asks for."""
+    rule = sum(cfl / c * 4 / 15 for c in TRIED)
+    rows = [('the rule for the cfl: runs to 4 us at each of six', rule),
+            ('the fit, its derivative against a run nearby included', 4 + pass_ * evaluations),
             ('the fitted run at P3', p3),
-            ('six variations, one of them at twice the speed of light', 7.0),
-            ('the prediction at 160 G', 4.2 / 15),
-            ('the mutation, a fit at 160 G, with its run nearby', 4 + pass_ * evaluations)]
+            ('the fitted run on triangles of half the side', finer),
+            ('the rise at 1.5 us', 1.0),
+            ('the prediction at 160 G, at P2 and at P3', (1 + p3) * 4.2 / 15),
+            ('the mutation, a fit at 15 G, all eight evaluations', 4 + pass_ * 8)]
     return [(what, n, n * steps * per_step * 1.5 / cfl) for what, n in rows]
+
+
+def crossing(t, well, level):
+    """When a curve first reaches `level`, between two of its points."""
+    k = int(np.argmax(np.asarray(well) >= level))
+    if not well[k] >= level:
+        return float('nan')
+    if k == 0:
+        return float(t[0])
+    return float(np.interp(level, well[k - 1:k + 1], t[k - 1:k + 1]))
+
+
+def predicted(r):
+    """A run at 160 G against Fig. 5, and what RULES.md, as re-ruled, holds it to."""
+    t, first, second = digitized('fig5')
+    data, well = (first + second) / 2, np.array(r['well_G'])
+    if r['failed'] or len(well) != len(data):
+        return dict(failed=r['failed'], frames=len(well), limited=r['limited'], refusals=r['refusals'], holds=False)
+    d, s, late, plateau = well - data, sigma(t, data), t >= 2.1 - 1e-9, t >= 2.5 - 1e-9
+    half = data.max() / 2
+    said = dict(limited=r['limited'], refusals=r['refusals'], chi2=float(((d / s) ** 2).sum()), points=len(t),
+                rms_G=float(np.sqrt((d ** 2).mean())), most_G=float(np.abs(d).max()), most_at_us=float(t[np.abs(d).argmax()]),
+                half_height_us=[crossing(t, well, half), crossing(t, data, half)], greatest_G=[float(well.max()), float(data.max())],
+                late_rms_G=float(np.sqrt((d[late] ** 2).mean())), late_most_G=float(np.abs(d[late]).max()),
+                plateau_G=[float(well[plateau].mean()), float(data[plateau].mean())])
+    (a, b), (m, n) = said['half_height_us'], said['plateau_G']
+    said['holds'] = bool(r['limited'] == 0 and r['refusals'] == 0 and abs(a - b) <= 0.2 and abs(m / n - 1) <= 0.05
+                         and said['late_most_G'] < 32)
+    return said
+
+
+def mutated(m, value, sigma_):
+    """Whether the fit with a wrong amplitude is seen to fail, by RULES.md as re-ruled."""
+    if m.get('failed'):
+        return dict(gauss=m['gauss'], failed=m['failed'], sound=False, seen=False)
+    sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])
+    last = m['resistivity'] if m['converged'] and np.isfinite(m['resistivity']) else m['path'][-1]
+    off = abs(last - value) / sigma_
+    return dict(gauss=m['gauss'], converged=m['converged'], reason=m['reason'], last=last, sound=sound, chi2=m['chi2'],
+                sigmas_from_the_fit=off, seen=bool(sound and off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))
 
 
 def score(out):
@@ -222,12 +275,18 @@ def score(out):
         d = np.array(r['well_G']) - well
         moves[name] = dict(value=-moved(slope, s, d), rms_G=float(np.sqrt((d ** 2).mean())), most_G=float(np.abs(d).max()),
                            limited=r['limited'], refusals=r['refusals'])
+    meshes = [m['value'] for n, m in moves.items() if n.startswith('refine') and 'value' in m]
     parts = dict(of_the_residuals=f['sigma'] * max(1.0, np.sqrt(f['chi2'] / f['freedom'])),
                  of_the_digitization=abs(f['of_the_first_digitization'] - f['of_the_second']) / 2,
-                 of_the_mesh=abs(moves['refine']['value']))
+                 of_the_mesh=max(map(abs, meshes)))
     sigma = float(np.sqrt(sum(v ** 2 for v in parts.values())))
-    return dict(resistivity=f['resistivity'], sigma=sigma, parts=parts, published=column.RESISTIVITY,
-                sigmas_from_the_published=(column.RESISTIVITY - f['resistivity']) / sigma,
+    value, more = f['resistivity'], {}
+    for name in sorted(n[:-5] for n in os.listdir(out.folder) if n.startswith(('predict', 'mutation'))):
+        r = out.read(name)
+        more[name] = mutated(r, value, sigma) if name.startswith('mutation') else predicted(r)
+    return dict(resistivity=value, sigma=sigma, parts=parts, allowed=ALLOWED, agrees=ALLOWED[0] <= value <= ALLOWED[1],
+                mesh_converged=len(meshes) > 1 and max(meshes) - min(meshes) < parts['of_the_mesh'] / 2,
+                sigmas_from={'5.2e-5': (5.2e-5 - value) / sigma, '5.1605e-5': (5.1605e-5 - value) / sigma}, **more,
                 residual_rms_G=float(np.sqrt(((well - f['data_G']) ** 2).mean())), moves=moves)
 
 
@@ -239,6 +298,7 @@ def main():
     ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--rehearse', action='store_true')
+    ap.add_argument('--only', help='of the variations, those of this name; of the meshes, P3 or finer')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
     ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
     ap.add_argument('--p3-over-run', type=float, default=2.2, help='the run at P3 over that at P2')
@@ -264,12 +324,15 @@ def main():
         if a.what == 'fit':
             fit(out, a.gauss, a.cfl)
         elif a.what == 'vary':
-            for name, v in VARIED:
+            for name, v in (q for q in VARIED if a.only in (None, q[0])):
                 one_run(out, f'vary-{name}-{v:.4g}', 30.0, a.cfl, resistivity=eta, **{name: v})
         elif a.what == 'predict':
             one_run(out, 'predict', 160.0, a.cfl, resistivity=eta)
+            one_run(out, 'predict-P3', 160.0, a.cfl, resistivity=eta, order=3)
         elif a.what == 'refine':
-            one_run(out, 'refine', 30.0, a.cfl, resistivity=eta, order=3)
+            for which, how in (('P3', dict(order=3)), ('finer', dict(h=1.25e-3))):
+                if a.only in (None, which):
+                    one_run(out, f'refine-{which}', 30.0, a.cfl, resistivity=eta, **how)
         else:
             CASES[30.0] = 'fig4', 4e-6 * short, 8
             for c in TRIED:

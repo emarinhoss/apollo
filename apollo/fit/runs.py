@@ -48,7 +48,7 @@ class Model:
     def __init__(self, disc, make, loop, observe, watch=None):
         self.watch, self.watched = watch, []
         self.disc, self.make, self.loop, self.observe = disc, make, loop, observe
-        self.runs = self.passes = 0
+        self.runs = self.passes = self.refusals = 0       # refusals: in the runs whose steps were held
         self._run = grad.Run(disc, make, None)
         self.jnp = backend.get('jax')
         self._looks = {}
@@ -69,6 +69,7 @@ class Model:
         frames = list(driver.run(self.disc, system, u, self.loop))
         self._run.record = grad.held(frames)
         self.runs += 1
+        self.refusals += sum(f.refusals for f in frames)
         self._say('the run whose steps are held', values, [(f.u, f.limited) for f in frames])
 
     def _say(self, what, values, states):
