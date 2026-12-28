@@ -336,5 +336,18 @@
   ],
   "says": "AssertionError: True is not false : {'runs': [{'limited': [0, 3]}]}",
   "seconds": 21
+ },
+ "T404: the search by whole runs counts without converging": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_when_the_mutation_is_seen (apollo.tests.test_edge.Fitting.test_when_the_mutation_is_seen)"
+  ],
+  "says": "AssertionError: True is not false",
+  "seconds": 21
  }
 }
