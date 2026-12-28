@@ -124,3 +124,11 @@ and from then on each step's slope is the difference of the last two runs. It ha
 converged when a step is less than the sigma of the value, chi2 per degree of freedom not
 counted. Since it starts away from the real fit it counts only if it converges; the other
 conditions stand.
+
+**What that search gave** (*added on 2026-12-28, after its eight runs*). It did not converge,
+so by the paragraph above it does not count and the mutation is not seen. Its runs are sound
+and are in `fifteen-tried.json`, written by `tried.py`: chi2 falls to 62,226 at 1.99e-5 ohm m
+and rises on both sides, from 1.2e-5 to 3.72e-5. The secant steps fail because no resistivity
+brings 15 G near the figure: a slope taken between two runs is then no guide to the lowest
+sum of squares. The coarse column's chi2 quoted above were a poor guide too: 7,270 at 1.2e-5
+where this mesh gives 75,312. Why they differ so much was not looked into.
