@@ -273,7 +273,8 @@ def score(out):
             continue
         d = np.array(r['well_G']) - well
         moves[name] = dict(value=-moved(slope, s, d), rms_G=float(np.sqrt((d ** 2).mean())), most_G=float(np.abs(d).max()),
-                           chi2=float((((well + d - f['data_G']) / s) ** 2).sum()), limited=r['limited'], refusals=r['refusals'])
+                           chi2=float((((well + d - f['data_G']) / s) ** 2).sum()),
+                           rms_from_the_figure_G=float(np.sqrt(((well + d - f['data_G']) ** 2).mean())), limited=r['limited'], refusals=r['refusals'])
     meshes = [m['value'] for n, m in moves.items() if n.startswith('refine') and 'value' in m]
     parts = dict(of_the_residuals=f['sigma'] * max(1.0, np.sqrt(f['chi2'] / f['freedom'])),
                  of_the_digitization=abs(f['of_the_first_digitization'] - f['of_the_second']) / 2,
