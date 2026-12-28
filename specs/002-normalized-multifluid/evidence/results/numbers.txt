@@ -1,0 +1,20 @@
+column, B0 the rotating field of 30 G: n0 = 1e+20 /m3, B0 = 0.003 T, L = 0.025 m
+    V_A = 6544 m/s   tau = 3.821e-06 s   delta_p = 0.02277 m   L/delta_p = 1.098   A_e = 0.0005446   p0 = 7.162 Pa
+    the speed of light: V_A/c = 2.183e-05   omega_p tau = 5.03e+04   (V_A/c)^2 = 4.764e-10
+    c0 = 3e+06 m/s: V_A/c = 0.002181   omega_p tau = 503.3   (V_A/c)^2 = 4.758e-06
+column, B0 the axial field of 160 G: n0 = 1e+20 /m3, B0 = 0.016 T, L = 0.025 m
+    V_A = 3.49e+04 m/s   tau = 7.163e-07 s   delta_p = 0.02277 m   L/delta_p = 1.098   A_e = 0.0005446   p0 = 203.7 Pa
+    the speed of light: V_A/c = 0.0001164   omega_p tau = 9431   (V_A/c)^2 = 1.355e-08
+    c0 = 3e+06 m/s: V_A/c = 0.01163   omega_p tau = 94.38   (V_A/c)^2 = 0.0001353
+formation deck, B0 the rotating field of 50 G, L the column of 30 mm: n0 = 1e+20 /m3, B0 = 0.005 T, L = 0.03 m
+    V_A = 1.091e+04 m/s   tau = 2.751e-06 s   delta_p = 0.02277 m   L/delta_p = 1.317   A_e = 0.0005438   p0 = 19.89 Pa
+    the speed of light: V_A/c = 3.638e-05   omega_p tau = 3.622e+04   (V_A/c)^2 = 1.323e-09
+    c0 = 3e+06 m/s: V_A/c = 0.003635   omega_p tau = 362.4   (V_A/c)^2 = 1.322e-05
+formation deck, B0 the bias of 60 G: n0 = 1e+20 /m3, B0 = 0.006 T, L = 0.03 m
+    V_A = 1.309e+04 m/s   tau = 2.292e-06 s   delta_p = 0.02277 m   L/delta_p = 1.317   A_e = 0.0005438   p0 = 28.65 Pa
+    the speed of light: V_A/c = 4.365e-05   omega_p tau = 3.018e+04   (V_A/c)^2 = 1.906e-09
+    c0 = 3e+06 m/s: V_A/c = 0.004362   omega_p tau = 302   (V_A/c)^2 = 1.903e-05
+column at 30 G in these units: c0 = 458.46, resistivity = 0.25295 (Lundquist number 3.953), frequency = 3.0403, B_axial = 5.3333, rise_time = 0.026174, pressure = 15.659, end = 3.9262
+    initial state, SI: [9.1094e-11 1.1215e+04 1.6726e-01 1.1215e+04 1.6000e-02] (electron density, energy; ion density, energy; B_z)
+    initial state, note units, mass density: [5.4462e-04 1.5659e+03 1.0000e+06 1.5659e+03 5.3333e+00] (electron density, energy; ion density, energy; B_z)
+    initial state, note units, number density: [1.0000e+00 1.5659e+03 1.0000e+00 1.5659e+03 5.3333e+00] (electron density, energy; ion density, energy; B_z)

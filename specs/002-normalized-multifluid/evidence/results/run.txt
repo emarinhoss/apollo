@@ -1,0 +1,8 @@
+SI: 1040 steps, 59 s
+note units, number density: 1040 steps, 59 s
+frame  time [s]     steps (SI, note)   dt [s] (SI, note)            limited   largest difference over largest value;  the largest difference of B_z [G]
+ 0.00000e+00  0.00000e+00       0      0   0.000000e+00 0.000000e+00  0 0   0.0e+00   0.0e+00
+ 5.00000e-08  5.00000e-08     260    260   1.923077e-10 1.923077e-10  0 0   1.5e-13   1.1e-12
+ 1.00000e-07  1.00000e-07     260    260   1.923077e-10 1.923077e-10  0 0   1.3e-13   1.4e-12
+ 1.50000e-07  1.50000e-07     260    260   1.923077e-10 1.923077e-10  0 0   3.3e-13   1.8e-12
+ 2.00000e-07  2.00000e-07     260    260   1.923077e-10 1.923077e-10  0 0   3.8e-13   2.0e-12

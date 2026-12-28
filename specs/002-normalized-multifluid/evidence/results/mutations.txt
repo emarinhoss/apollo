@@ -1,0 +1,9 @@
+mutations: each line is the comparison of formation.pin with one thing wrong
+s|eps = 1 / (MU0 \* r.v0 \*\* 2)|eps = 1.001 / (MU0 * r.v0 ** 2)|
+phase3/03-formation/formation.pin                               1.9e-04    1.9e-04   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+s|f\[d\] = f\[d\] + p / self.A|f[d] = f[d] + p|
+phase3/03-formation/formation.pin                               3.8e-15    1.4e-01   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+s|self.k \* self.Z \* (mx \* ex|self.k * self.Z / self.A * (mx * ex|
+phase3/03-formation/formation.pin                               3.8e-15    4.9e+01   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+s|resistivity=MU0 \* r.v0 \* r.L,|resistivity=MU0 * r.v0,|
+phase3/03-formation/formation.pin                               5.4e-04    5.4e-04   2.2e-16     2.1958  3.64e-03  0.9986  0.99843

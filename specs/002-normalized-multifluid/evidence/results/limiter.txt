@@ -1,0 +1,4 @@
+SI                          : the limiter acted 180 times, on 90 of 629 elements; largest difference from the SI result over the largest value 0.0e+00
+note units, mass density    : the limiter acted 180 times, on 90 of 629 elements; largest difference from the SI result over the largest value 2.1e-14
+note units, number density  : the limiter acted 180 times, on 90 of 629 elements; largest difference from the SI result over the largest value 5.0e-14
+limiter.FRACTION = 0.001, of the element's own mean: a ratio, the same in any units
