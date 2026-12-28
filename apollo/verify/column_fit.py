@@ -314,8 +314,9 @@ def mutated(m, value, sigma_):
     sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])
     last = m['resistivity'] if m['converged'] and np.isfinite(m['resistivity']) else m['path'][-1]
     off = abs(last - value) / sigma_
+    counts = m['converged'] or m.get('how') != 'secant steps on whole runs'     # RULES.md: the search by runs must converge
     return dict(gauss=m['gauss'], converged=m['converged'], reason=m['reason'], last=last, sound=sound, chi2=m['chi2'],
-                sigmas_from_the_fit=off, seen=bool(sound and off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))
+                sigmas_from_the_fit=off, seen=bool(sound and counts and off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))
 
 
 def score(out):

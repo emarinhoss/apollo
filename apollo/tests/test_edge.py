@@ -232,6 +232,10 @@ class Fitting(unittest.TestCase):
         self.assertTrue(column_fit.mutated(fit, 5.1e-5, 1e-6)['seen'])
         for bad in (dict(refusals=1), dict(runs=[dict(limited=[0, 3])]), dict(failed='broke up'), dict(path=[5.4e-5])):
             self.assertFalse(column_fit.mutated(dict(fit, **bad), 5.1e-5, 1e-6)['seen'], bad)
+        # the search by whole runs starts away from the fit, so it counts only if it converges
+        by_runs = dict(fit, how='secant steps on whole runs', resistivity=2e-5)
+        self.assertFalse(column_fit.mutated(by_runs, 5.1e-5, 1e-6)['seen'])
+        self.assertTrue(column_fit.mutated(dict(by_runs, converged=True), 5.1e-5, 1e-6)['seen'])
         self.assertFalse(column_fit.mutated(fit, 5.1e-5, 1e-5)['seen'])         # within five sigmas
         # inside what the report's figures allow, however many sigmas away
         self.assertFalse(column_fit.mutated(dict(fit, path=[5.4e-5]), 4.9e-5, 1e-7)['seen'])

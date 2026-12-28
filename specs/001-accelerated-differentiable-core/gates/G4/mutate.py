@@ -89,7 +89,9 @@ DEFECTS = [
      "and said['late_most_G'] < 32)", ')', ['test_edge.Fitting']),
     ('T404: a mutation counts though a run behind it was limited', 'apollo/verify/column_fit.py',
      "sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])", "sound = m['refusals'] == 0",
-     ['test_edge.Fitting'])]
+     ['test_edge.Fitting']),
+    ('T404: the search by whole runs counts without converging', 'apollo/verify/column_fit.py',
+     'sound and counts and off > 5', 'sound and off > 5', ['test_edge.Fitting'])]
 
 
 if __name__ == '__main__':
