@@ -310,5 +310,31 @@
   ],
   "says": "AssertionError: 2.0 != 1.5",
   "seconds": 1
+ },
+ "T404: a prediction holds whatever its late difference": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_the_prediction_is_held_to (apollo.tests.test_edge.Fitting.test_what_the_prediction_is_held_to)"
+  ],
+  "says": "AssertionError: True is not false : {'well_G': array([  0.375,   0.365,   0.71 ,   1.155,   1.145,   1.94 ,   2.635,",
+  "seconds": 21
+ },
+ "T404: a mutation counts though a run behind it was limited": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_when_the_mutation_is_seen (apollo.tests.test_edge.Fitting.test_when_the_mutation_is_seen)"
+  ],
+  "says": "AssertionError: True is not false : {'runs': [{'limited': [0, 3]}]}",
+  "seconds": 21
  }
 }

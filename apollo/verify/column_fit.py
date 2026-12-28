@@ -238,10 +238,9 @@ def predicted(r):
     if r['failed'] or len(well) != len(data):
         return dict(failed=r['failed'], frames=len(well), limited=r['limited'], refusals=r['refusals'], holds=False)
     d, s, late, plateau = well - data, sigma(t, data), t >= 2.1 - 1e-9, t >= 2.5 - 1e-9
-    half = data.max() / 2
     said = dict(limited=r['limited'], refusals=r['refusals'], chi2=float(((d / s) ** 2).sum()), points=len(t),
                 rms_G=float(np.sqrt((d ** 2).mean())), most_G=float(np.abs(d).max()), most_at_us=float(t[np.abs(d).argmax()]),
-                half_height_us=[crossing(t, well, half), crossing(t, data, half)], greatest_G=[float(well.max()), float(data.max())],
+                half_height_us=[crossing(t, v, v.max() / 2) for v in (well, data)], greatest_G=[float(well.max()), float(data.max())],
                 late_rms_G=float(np.sqrt((d[late] ** 2).mean())), late_most_G=float(np.abs(d[late]).max()),
                 plateau_G=[float(well[plateau].mean()), float(data[plateau].mean())])
     (a, b), (m, n) = said['half_height_us'], said['plateau_G']
@@ -274,7 +273,7 @@ def score(out):
             continue
         d = np.array(r['well_G']) - well
         moves[name] = dict(value=-moved(slope, s, d), rms_G=float(np.sqrt((d ** 2).mean())), most_G=float(np.abs(d).max()),
-                           limited=r['limited'], refusals=r['refusals'])
+                           chi2=float((((well + d - f['data_G']) / s) ** 2).sum()), limited=r['limited'], refusals=r['refusals'])
     meshes = [m['value'] for n, m in moves.items() if n.startswith('refine') and 'value' in m]
     parts = dict(of_the_residuals=f['sigma'] * max(1.0, np.sqrt(f['chi2'] / f['freedom'])),
                  of_the_digitization=abs(f['of_the_first_digitization'] - f['of_the_second']) / 2,
