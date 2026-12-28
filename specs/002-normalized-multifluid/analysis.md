@@ -289,7 +289,11 @@ Each run took 59 s on this container's CPU: the units change no cost.
 - Single precision was not tried. The owner did not ask for it, and the core
   refuses anything but float64 (`backend.require_float64`).
 - Gradients were not compared. A fitted resistivity of 0.25 in place of 5.2e-5
-  ohm m is the same derivative times a constant.
+  ohm m is the same derivative times a constant, and the fit already works in
+  each parameter's own size: `apollo/fit/least_squares.py` takes
+  `scale = np.abs(at)` when none is given and decomposes the Jacobian with each
+  column times that scale (read on 2026-12-28, not run). So a fit gains
+  nothing from the note's units either.
 
 ## 8. What Apollo has that the note does not, and what a deck does not say
 
