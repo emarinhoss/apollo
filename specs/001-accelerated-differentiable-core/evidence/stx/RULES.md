@@ -1,0 +1,28 @@
+# T405's opening: what its runs are held to
+
+Written on 2026-12-29 before the runs it governs. Nothing here is fitted, and nothing is
+chosen from how close a run comes to the thesis's figures.
+
+**The drive.** The probe's azimuthal field at the wall is about 50 G where the coils alone
+make 25 (p. 88 and its text on p. 86): the plasma keeps the field out and doubles it at its
+edge, all through 100 to 300 us. T404's edge holds the normal field at the wall, whatever the
+plasma answers. Given 25 G it would make a tangential field R sqrt(omega mu0/eta) = 30 times
+that before the field gets in, 740 G. So its amplitude is not the coils' 25 G. The runs take
+3.3 G, which aims at 50 G at the wall: the trial before this (10 G, rising over 2 us) had
+15.7 G there at 0.5 us, when 1.04 G was applied, a ratio of 15. That ratio depends on the
+resistivity to be fitted, so an edge of this kind does not stand for distant coils in a fit.
+
+**The start.** The field rises over 5 us. The experiment takes about 40; 5 us is a choice that
+reaches the full amplitude within what a CPU can run, 1.75 periods, and the runs go to 8 us,
+2.8 periods, past the 1.73 at which the formation deck fails.
+
+**The density at the wall**, the unknown the task asks about. Two runs side by side: 0.05 of
+the peak, thin as the probe has it (it could not tell less than 0.12 from none), and 0.3.
+A current sheet of 50 G is 4 kA/m; in one centimetre at 0.05 of the peak density it takes
+electrons at about 1.8 times the c0 of 1e7 m/s, and at 0.3 of it 0.3 c0. So the thin wall is
+expected to fail and the other to be at the reviewer's limit. P2, cells of 10 mm, cfl 1.5.
+
+**Sound** means, at every frame: the limiter at 0, no step refused, the electrons at 0.3 c0 or
+under, their density above half of the least at the start and under 1.5 of the peak, and
+Gauss's law off by less than 0.3 of n e at the peak density. A run is sound as far as the last
+frame before one of these fails, and the report leads with that time.

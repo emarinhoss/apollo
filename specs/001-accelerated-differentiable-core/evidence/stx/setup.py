@@ -1,10 +1,10 @@
-"""DRAFT of T405's one run. T405 has not begun: T404 stopped before its end (notes/T404.md).
-Kept because it holds numbers read from the thesis's page images; not tested, not accepted.
+"""The opening of T405: a model of the STX standard shot at 100 us, with nothing fitted.
+The rules its runs are held to, written before them: RULES.md beside this file.
 
-    python3 .../evidence/stx/draft_setup.py write FOLDER --rmf 10 [--h 10e-3] [--end 40e-6] [NAME=VALUE ...]
+    python3 .../evidence/stx/setup.py write FOLDER --rmf 10 [--h 10e-3] [--end 40e-6] [NAME=VALUE ...]
     python3 -m apollo run FOLDER/stx.json --meshes FOLDER --out FOLDER/run --no-vtu
-    python3 .../evidence/stx/draft_setup.py table FOLDER/run [--out FILE]
-    python3 .../evidence/stx/draft_setup.py scales
+    python3 .../evidence/stx/setup.py table FOLDER/run [--out FILE]
+    python3 .../evidence/stx/setup.py scales
 
 STX is K. E. Miller's thesis (University of Washington, 2001), shot 4957. Every number
 below was read from the page's image, whose number is given; what is a choice says so.
