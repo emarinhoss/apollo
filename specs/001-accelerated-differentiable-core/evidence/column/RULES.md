@@ -147,3 +147,6 @@ counted. At most six runs are added. It counts only if it converges, and then on
 already ruled: every run behind it, the eight included, sound; the value outside 4.86e-5 to
 5.47e-5 and more than five of the real fit's sigmas from it. If it does not converge the
 mutation is not seen, and no third search is made without the reviewer.
+
+**What the bracketing gave** (*added on 2026-12-29*). Converged after three runs, at 1.872e-5,
+2.265e-5 and 2.036e-5: 2.036e-5 +- 0.037e-5 ohm m, chi2 62,205. The mutation is seen.

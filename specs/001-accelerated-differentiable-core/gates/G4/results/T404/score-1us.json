@@ -26,6 +26,16 @@
   "sigmas_from_the_fit": 22.214832894825626,
   "seen": false
  },
+ "mutation-15-bracketed": {
+  "gauss": 15.0,
+  "converged": true,
+  "reason": "the least moved by less than a sigma",
+  "last": 2.0360303414841427e-05,
+  "sound": true,
+  "chi2": 62204.56859669655,
+  "sigmas_from_the_fit": 48.1202407250181,
+  "seen": true
+ },
  "predict": {
   "limited": 0,
   "refusals": 0,
