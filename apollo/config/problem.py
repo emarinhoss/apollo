@@ -61,7 +61,8 @@ BOUNDARIES = {
     'phmConductingWallBC': ((_MAXWELL,), lambda b: phmaxwell.ConductingWall()),
     'twoFluidConductingWallBC': ((_EULER, _EULER, _MAXWELL),
                                  lambda b: twofluid.ConductingWall()),
-    'twoFluidDrivenEdgeBC': ((_EULER, _EULER, _MAXWELL), lambda b: _driven_edge(b))}
+    'twoFluidDrivenEdgeBC': ((_EULER, _EULER, _MAXWELL), lambda b: _driven_edge(b)),
+    'twoFluidCoilEdgeBC': ((_EULER, _EULER, _MAXWELL), lambda b: _coil_edge(b))}
 
 
 def _driven_edge(b):
@@ -69,6 +70,19 @@ def _driven_edge(b):
         raise ValueError(f'<{b.name}>: rise_time, density and pressure have to be positive and gas_gamma above 1')
     return twofluid.DrivenEdge(b.frequency, b.B_rmf, b.phase, b.rise_time, b.B_axial, b.density, b.pressure,
                                b.gas_gamma)
+
+
+def _coil_edge(b):
+    t = np.array(b.times)
+    if len(t) < 2 or not len(t) == len(b.vacuum) == len(b.axial) or not (np.diff(t) > 0).all():
+        raise ValueError(f'<{b.name}>: times has to rise, with a value of vacuum and of axial for each of two or more')
+    return twofluid.CoilEdge(b.frequency, b.phase, t, np.array(b.vacuum), np.array(b.axial))
+
+
+def _supply(b, e, i):
+    if min(b.density, b.time, b.me, b.mi, b.electron_temperature, b.ion_temperature, b.gas_gamma - 1) <= 0:
+        raise ValueError(f'<{b.name}>: every number has to be positive and gas_gamma above 1')
+    return twofluid.PairSupply(b.density, b.time, b.me, b.mi, b.electron_temperature, b.ion_temperature, b.gas_gamma, e, i)
 
 
 def _fluid_and_field(b):
@@ -109,6 +123,7 @@ SOURCES = {
                 lambda b, f, e: twofluid.Charge(b.charge, b.mass, b.epsilon0, b.chi, f, e)),
     'constantResistivity': (_pair, (_EULER, _EULER), lambda b, e, i: twofluid.Resistivity(
         b.charge, b.me, b.mi, b.gas_gamma, b.resistivity, e, i)),
+    'pairSupply': (lambda b: ((0, 5), [5], [0, 4, 5, 9]), (_EULER, _EULER), _supply),
     'maxwellRMFAntenna': (lambda b: ((b.OutRange[0] - 2,), None, b.OutRange[:1]), (_MAXWELL,),
                           _antenna)}
 

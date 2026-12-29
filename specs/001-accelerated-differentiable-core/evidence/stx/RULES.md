@@ -46,3 +46,24 @@ that ends at 1.75 us on all three; between frames, by a straight line, at 1.56, 
 on 14, 10 and 7 mm. By the rule the edge is the cause and refining buys no window. What the
 rule does not cover: no mesh here resolves the Debye length at the wall (0.13, 0.18 and 0.26
 of a cell), and no run has yet changed the edge, so the cause is by exclusion.
+
+## The new edge: what its runs are held to
+
+Written on 2026-12-29 before the first of them. The owner accepted `PROPOSAL.md` that day ("Build
+the new edge as proposed"), which leaves at most two tries at 5 us.
+
+**The first try**, `setup.py coils FOLDER --end 5e-6 --frames 20`: the start of the opening's
+runs, with the edge's axial field at 100 us from Fig. 5.2 (82.3 G, where Fig. 5.15 has 79.5) and
+4.8e17 1/m3 at the wall, the density the supply keeps; c0 2e7, 130 uohm m, P2, 10 mm, cfl 1.5. The
+run begins at 100 us of the shot. The coils' field is the mean of the two readings of Fig. 5.6,
+times a smooth rise over the first 5 us, since the shot has 4 G there already.
+
+**Sound** is what it was above, frame by frame, with one more bar for the edge itself: the normal
+field at the wall no more than 0.05 of the 2 B it holds. That bar begins at 5 us. Before
+that 2 B rises from nothing, and a field that has just been put on and one that has been on for
+long do not have the same normal part.
+
+**What 5 us shows, and what it does not.** The measured field rises slowly. At 5 us this edge holds
+15 G, where the opening's had made 30 to 33 at the wall by then. So passing the 5 us is
+less than it was thought to be when the proposal was written, and the 20 us of the next step, where
+it holds 37 G, is the test.

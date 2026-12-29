@@ -218,3 +218,78 @@ class DrivenEdge:
         if self.ions is not None:
             blocks.append((self.ions, mirror_momentum(q[..., self.ions:self.ions + 5], nx, ny, xp)))
         return xp.concatenate([b for _, b in sorted(blocks, key=lambda p: p[0])], axis=-1)
+
+
+@part(static=('fluids', 'field'))
+class CoilEdge:
+    """The wall of a long column whose rotating field comes from coils far outside.
+
+    Outside a column of radius R the flux function of such a field is A = B r + c/r, so
+    that at the wall B_theta is twice the coils' own less the part that crosses the wall.
+    A plasma that keeps the field out leaves that part small, and this edge holds
+
+        B_theta = 2 B(t) sin(a - theta),  a = 2 pi frequency t + phase,
+
+    B(t) being the field of the coils with no plasma. It is an approximation, and only
+    while the normal field at the wall is small beside 2 B, which a run has to look at. With nothing in the column it would make twice the coils' field.
+
+    It holds the axial field at `axial` too. Both are straight lines between the values at
+    `times`, and constant outside them. The normal field, the axial and the normal electric
+    field are left as they are inside; so is the azimuthal one, which the axial field
+    answers. psi and phi are 0: with the normal field free, psi has to be what is held.
+
+    No fluid crosses it. DrivenEdge holds the electrons at a density instead, and a column
+    that the field pushes off the wall charges up through it (notes/T405.md)."""
+    frequency: float
+    phase: float
+    times: object
+    vacuum: object
+    axial: object
+    fluids: tuple = (0, 5)
+    field: int = 10
+
+    def azimuthal(self, x, y, t, xp):
+        """What it holds B_theta at, at the angle of (x, y)."""
+        a = 2 * pi * self.frequency * t + self.phase
+        return 2 * xp.interp(t, self.times, self.vacuum) * (xp.sin(a) * x - xp.cos(a) * y) / root(x * x + y * y, xp)
+
+    def ghost(self, q, nx, ny, x, y, t, xp):
+        """The mesh's wall is a polygon. What is held on it is B_theta of the circle, so along
+        an edge B_theta cos d + B_r sin d, d being the angle from the radius to its normal and
+        B_r that inside. Held at the edge's own angle instead, the field jumps at every corner
+        and those jumps, times c0, are more than the electric field there is."""
+        ex, ey, ez, bx, by, bz, phi, psi = (q[..., self.field + i] for i in range(8))
+        r = root(x * x + y * y, xp)
+        cos, sin = (x * nx + y * ny) / r, (y * nx - x * ny) / r
+        along = self.azimuthal(x, y, t, xp) * cos + (bx * x + by * y) / r * sin
+        jump = 2 * (along - (by * nx - bx * ny))
+        blocks = [(s, mirror_momentum(q[..., s:s + 5], nx, ny, xp)) for s in self.fluids]
+        blocks.append((self.field, xp.stack(
+            [ex, ey, ez, bx - jump * ny, by + jump * nx, 2 * xp.interp(t, self.times, self.axial) - bz, -phi, -psi], axis=-1)))
+        return xp.concatenate([b for _, b in sorted(blocks, key=lambda p: p[0])], axis=-1)
+
+
+@part(static=('electrons', 'ions'))
+class PairSupply:
+    """Electrons and ions at one place and one rate where the ions run thin,
+
+        S = max(density - n_i, 0)/time,
+
+    at rest and at temperatures of their own (in joules). It adds no charge and no
+    current. It is not physics that is solved for: it stands for ionization and for the
+    plasma that flows around the ends of a real column, neither of which an r-theta model has."""
+    density: float          # 1/m^3
+    time: float
+    electron_mass: float
+    ion_mass: float
+    electron_temperature: float
+    ion_temperature: float
+    gas_gamma: float
+    electrons: int = 0
+    ions: int = 5
+
+    def source(self, q, x, y, t, xp):
+        rate = xp.maximum(self.density - q[..., self.ions] / self.ion_mass, 0.0) / self.time
+        heat = rate / (self.gas_gamma - 1)
+        return _place(q, {self.electrons: rate * self.electron_mass, self.electrons + 4: heat * self.electron_temperature,
+                          self.ions: rate * self.ion_mass, self.ions + 4: heat * self.ion_temperature}, xp)
