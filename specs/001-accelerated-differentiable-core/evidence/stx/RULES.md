@@ -39,3 +39,10 @@ Before its two runs: the 0.3 wall again to 2.5 us, all else the same, with cells
 of 7 mm. The mesh is the cause if the time to which the run is sound, or the time at which the
 ions' least density passes half of its start, moves later by more than one frame (0.25 us) from
 10 to 7 mm. If neither does, the edge is the cause and refining does not buy a window.
+
+**What came of it** (06:02 UTC). All three meshes are sound to 1.75 us and the limiter acts first
+in the frame that ends at 2.00. The ions' least density passes half of its start in the frame
+that ends at 1.75 us on all three; between frames, by a straight line, at 1.56, 1.64 and 1.55 us
+on 14, 10 and 7 mm. By the rule the edge is the cause and refining buys no window. What the
+rule does not cover: no mesh here resolves the Debye length at the wall (0.13, 0.18 and 0.26
+of a cell), and no run has yet changed the edge, so the cause is by exclusion.
