@@ -26,3 +26,16 @@ expected to fail and the other to be at the reviewer's limit. P2, cells of 10 mm
 under, their density above half of the least at the start and under 1.5 of the peak, and
 Gauss's law off by less than 0.3 of n e at the peak density. A run is sound as far as the last
 frame before one of these fails, and the report leads with that time.
+
+## Added at 03:45 UTC, the runs' verdicts known: is it the mesh?
+
+By the rule above the thin wall is sound to 0.75 us and the other to 1.75 us. In both the
+limiter acts on the ions, in the cells at the wall: the edge holds the electrons' density
+there and lets no ion across, the ions leave the wall inward, and their density at it goes to
+nothing. The thin run was stopped by hand in its sixth frame, which it had been refused and was
+doing over with smaller steps for 1 h 50 min; its verdict does not depend on that frame.
+
+Before its two runs: the 0.3 wall again to 2.5 us, all else the same, with cells of 14 mm and
+of 7 mm. The mesh is the cause if the time to which the run is sound, or the time at which the
+ions' least density passes half of its start, moves later by more than one frame (0.25 us) from
+10 to 7 mm. If neither does, the edge is the cause and refining does not buy a window.
