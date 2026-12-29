@@ -362,5 +362,57 @@
   ],
   "says": "TypeError: '<' not supported between instances of 'float' and 'NoneType'",
   "seconds": 1
+ },
+ "T405: the normal field is held and not the tangential one": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.CoilEdge.test_the_field_falls_off_as_the_closed_form_says"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_field_falls_off_as_the_closed_form_says (apollo.tests.test_edge.CoilEdge.test_the_field_falls_off_as_the_closed_form_says)"
+  ],
+  "says": "AssertionError: 153.6616947067061 not less than 0.02",
+  "seconds": 42
+ },
+ "T405: the field is held at the angle of the side and not of the circle": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.CoilEdge.test_from_rest_the_field_comes_in_as_another_method_has_it"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_from_rest_the_field_comes_in_as_another_method_has_it (apollo.tests.test_edge.CoilEdge.test_from_rest_the_field_comes_in_as_another_method_has_it)"
+  ],
+  "says": "AssertionError: np.float64(0.34320756209774084) not less than 0.09",
+  "seconds": 42
+ },
+ "T405: what is held is the field of the coils and not twice that": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 1
+ },
+ "T405: the supply puts in ions alone": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.Supply"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_alone_in_a_box_both_fluids_gain_the_same_number (apollo.tests.test_edge.Supply.test_alone_in_a_box_both_fluids_gain_the_same_number)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 11
  }
 }
