@@ -27,7 +27,7 @@ under, their density above half of the least at the start and under 1.5 of the p
 Gauss's law off by less than 0.3 of n e at the peak density. A run is sound as far as the last
 frame before one of these fails, and the report leads with that time.
 
-## Added at 03:45 UTC, the runs' verdicts known: is it the mesh?
+## Added at 03:43 UTC, the runs' verdicts known: is it the mesh?
 
 By the rule above the thin wall is sound to 0.75 us and the other to 1.75 us. In both the
 limiter acts on the ions, in the cells at the wall: the edge holds the electrons' density

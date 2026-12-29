@@ -1,0 +1,73 @@
+{
+ "measured": {
+  "seconds_a_step_629": 0.0034281381590008093,
+  "seconds_a_step_four_times_as_many": 0.012122770919067216,
+  "derivative_over_run": 2.5008616493446176,
+  "P3_over_P2": 3.010544529339759,
+  "evaluations": 5
+ },
+ "triangles": 2516,
+ "dollars_an_hour": 0.8,
+ "windows": {
+  "one period": {
+   "us": 2.857142857142857,
+   "steps": 12343,
+   "run_h": 0.041563786008230456,
+   "derivative_h": 0.10394527842954997,
+   "fit_h": 0.5197263921477498,
+   "fit_dollars": 0.4157811137181999,
+   "fit_and_its_mesh_h": 0.9773663087993201,
+   "fit_and_its_mesh_dollars": 0.7818930470394561,
+   "fit_on_half_the_side_h": 4.157811137181999,
+   "fit_on_half_the_side_dollars": 3.3262489097455994
+  },
+  "the thin wall, sound to": {
+   "us": 0.75,
+   "steps": 3240,
+   "run_h": 0.010910493827160495,
+   "derivative_h": 0.027285635587756863,
+   "fit_h": 0.1364281779387843,
+   "fit_dollars": 0.10914254235102745,
+   "fit_and_its_mesh_h": 0.25655865605982153,
+   "fit_and_its_mesh_dollars": 0.20524692484785723,
+   "fit_on_half_the_side_h": 1.0914254235102745,
+   "fit_on_half_the_side_dollars": 0.8731403388082196
+  },
+  "the 0.3 wall, sound to": {
+   "us": 1.75,
+   "steps": 7560,
+   "run_h": 0.025457818930041152,
+   "derivative_h": 0.06366648303809934,
+   "fit_h": 0.3183324151904967,
+   "fit_dollars": 0.25466593215239736,
+   "fit_and_its_mesh_h": 0.5986368641395835,
+   "fit_and_its_mesh_dollars": 0.4789094913116668,
+   "fit_on_half_the_side_h": 2.5466593215239737,
+   "fit_on_half_the_side_dollars": 2.037327457219179
+  },
+  "the field's rise in the shot, 100 to 140 us": {
+   "us": 40.0,
+   "steps": 172800,
+   "run_h": 0.5818930041152264,
+   "derivative_h": 1.4552338980136994,
+   "fit_h": 7.276169490068497,
+   "fit_dollars": 5.8209355920547985,
+   "fit_and_its_mesh_h": 13.68312832319048,
+   "fit_and_its_mesh_dollars": 10.946502658552385,
+   "fit_on_half_the_side_h": 58.20935592054798,
+   "fit_on_half_the_side_dollars": 46.56748473643839
+  },
+  "the build-up, 100 to 300 us": {
+   "us": 200.0,
+   "steps": 864000,
+   "run_h": 2.909465020576132,
+   "derivative_h": 7.276169490068497,
+   "fit_h": 36.380847450342486,
+   "fit_dollars": 29.10467796027399,
+   "fit_and_its_mesh_h": 68.41564161595241,
+   "fit_and_its_mesh_dollars": 54.73251329276193,
+   "fit_on_half_the_side_h": 291.0467796027399,
+   "fit_on_half_the_side_dollars": 232.8374236821919
+  }
+ }
+}

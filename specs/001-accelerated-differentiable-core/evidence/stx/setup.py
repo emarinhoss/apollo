@@ -104,23 +104,40 @@ def rows(folder):
     friction = next(s for s in c.sources if s.kind == 'constantResistivity')
     c0, masses, peak = c.equations[2].c0, (friction.me, friction.mi), peak_density()
     depth, out = column.well(p.disc, p.mesh, c.boundaries[0].B_axial, radius=RADIUS / 100), []
+    area = (np.asarray(p.disc.cub_w) * np.asarray(p.disc.V)).sum(axis=0) * np.asarray(p.disc.J).reshape(-1, 1)
     outer = r > RADIUS - 1.5 * float(p.mesh.length.max())
     for i in f.indices:
         frame = f.frame(i)
         u = np.asarray(frame.u)
         speed, n = np.sqrt((u[..., 1:4] ** 2).sum(-1)) / u[..., 0], u[..., 0] / masses[0] / peak
-        turning = np.hypot(u[..., 13], u[..., 14])
+        turning, ions = np.hypot(u[..., 13], u[..., 14]), u[..., 5] / masses[1] / peak
         out.append(dict(
             frame=i, t_us=frame.t * 1e6, steps=frame.steps, refusals=frame.refusals, limited=frame.limited,
             B_z_on_the_axis_G=c.boundaries[0].B_axial / GAUSS - float(depth(u)),
             greatest_electron_speed_over_c0=float(speed.max() / c0), fastest_at_mm=float(r.flat[speed.argmax()] * 1e3),
             density=[float(n.min()), float(n.max())], thinnest_at_mm=float(r.flat[n.argmin()] * 1e3),
+            ions_density=[float(ions.min()), float(ions.max())], ions_thinnest_at_mm=float(r.flat[ions.argmin()] * 1e3),
+            electrons_over_ions=float((n * area).sum() / (ions * area).sum()),
             transverse_field_at_the_wall_G=float(turning[outer].max() / GAUSS),
             transverse_field_on_the_axis_G=float(turning[r < RADIUS / 20].max() / GAUSS),
             cleaning_over_E=column.cleaning(u, 10),
             gauss_over_ne=column.gauss(p.disc, u, 1 / (MU0 * c0 ** 2), masses=masses) * column.DENSITY / peak,
             peaks_at_mm={k: float(r.flat[np.abs(u[..., j]).argmax()] * 1e3) for j, k in enumerate(NAMES)}))
     return out, f
+
+
+def sound_to(said):
+    """(us, what failed in the frame after) by the rule of RULES.md, in its order."""
+    least = 0.5 * said[0]['density'][0]
+    for before, r in zip(said, said[1:]):
+        bad = [name for name, holds in (
+            ('limiter', r['limited'] == 0), ('refusals', r['refusals'] == 0),
+            ("the electrons' speed", r['greatest_electron_speed_over_c0'] <= 0.3),
+            ("the electrons' density", r['density'][0] > least and r['density'][1] < 1.5),
+            ("Gauss's law", r['gauss_over_ne'] < 0.3)) if not holds]
+        if bad:
+            return before['t_us'], bad
+    return said[-1]['t_us'], []
 
 
 def scales(h, c0=1e7, edge=0.05, resistivity=RESISTIVITY, temperature=TEMPERATURE):
@@ -159,11 +176,14 @@ def main():
               f"{r['greatest_electron_speed_over_c0']:.3f} at {r['fastest_at_mm']:.0f} mm  n {r['density'][0]:.4f} to "
               f"{r['density'][1]:.3f}  B_t wall {r['transverse_field_at_the_wall_G']:.1f} axis "
               f"{r['transverse_field_on_the_axis_G']:.1f} G  psi/E {r['cleaning_over_E']:.2f}  Gauss {r['gauss_over_ne']:.2f}")
+        print(f"            ions {r['ions_density'][0]:.4f} at {r['ions_thinnest_at_mm']:.0f} mm  electrons over ions in all {r['electrons_over_ions']:.4f}")
+    print('sound to %.2f us; what fails after it: %s' % sound_to(said))
     if a.out:
         last = stored_frames.read(os.path.join(a.folder, f'frame_{f.indices[-1]:04d}.npz'))
         with open(a.out, 'w') as fh:
             json.dump(dict(provenance=last.provenance, status=f.status['status'], order=f.configuration.order,
-                           cfl=f.configuration.cfl, triangles=int(last.frame.u.shape[0]), frames=said), fh, indent=1)
+                           cfl=f.configuration.cfl, triangles=int(last.frame.u.shape[0]), sound_to_us=sound_to(said)[0], fails_by=sound_to(said)[1],
+                           frames=said), fh, indent=1)
 
 
 if __name__ == '__main__':
