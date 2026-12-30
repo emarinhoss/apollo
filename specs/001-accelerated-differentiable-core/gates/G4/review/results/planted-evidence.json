@@ -1,0 +1,259 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/core/grad.py",
+  "old": "CHUNK = 32",
+  "new": "CHUNK = 32",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 141
+ },
+ "inverse: the order is counted by the number of triangles, not by their side": {
+  "file": "apollo/verify/inverse.py",
+  "old": "rows[-1]['observed_order'] = float(np.log(max(a['errors']) / max(b['errors']))\n                                               / np.log(np.sqrt(b['triangles'] / a['triangles'])))",
+  "new": "rows[-1]['observed_order'] = float(np.log(max(a['errors']) / max(b['errors']))\n                                               / np.log(b['triangles'] / a['triangles']) * 4)",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 132
+ },
+ "inverse: the error of a fit is its smallest, not its largest": {
+  "file": "apollo/verify/inverse.py",
+  "old": "return float((np.abs(found.values - TRUTH) / SCALE).max())",
+  "new": "return float((np.abs(found.values - TRUTH) / SCALE).min())",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 103
+ },
+ "column: the interval that 1.7 allows is twice as wide": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "ALLOWED = ALLOWED * (1.65 / 1.7) ** 2, ALLOWED * (1.75 / 1.7) ** 2",
+  "new": "ALLOWED = ALLOWED * (1.6 / 1.7) ** 2, ALLOWED * (1.8 / 1.7) ** 2",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 1,
+  "says": [
+   "+| rise 0.1 us, first round | 5.075 +- 0.079 | 4.57 to 5.79 | yes | NO | 1.6 | 13.9 |",
+   "+| rise 1 us, second round | 5.029 +- 0.062 | 4.57 to 5.79 | yes | yes | 2.7 | 3.7 |",
+   " ",
+   " The 160 G history with that value and nothing refitted; bars: 0, 0, 0.2 us, 5 %, 32 G:"
+  ],
+  "seconds": 119
+ },
+ "column: the mesh gives the smaller of its two shifts to the uncertainty": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "of_the_mesh=max(map(abs, meshes)))",
+  "new": "of_the_mesh=min(map(abs, meshes)))",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 1,
+  "says": [
+   "+| mutation-15 | 6.411 | NO | yes | 23 | NO |",
+   "+| mutation-15-bracketed | 2.036 | yes | yes | 49 | yes |",
+   " ",
+   " ## T405 \u2014 STX, closed without a fit"
+  ],
+  "seconds": 123
+ },
+ "column: the mesh is called converged whatever the two runs say": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "mesh_converged=len(meshes) > 1 and max(meshes) - min(meshes) < parts['of_the_mesh'] / 2,",
+  "new": "mesh_converged=True,",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 1,
+  "says": [
+   "+| rise 0.1 us, first round | 5.075 +- 0.079 | 4.86 to 5.47 | yes | yes | 1.6 | 13.9 |",
+   " | rise 1 us, second round | 5.029 +- 0.062 | 4.86 to 5.47 | yes | yes | 2.7 | 3.7 |",
+   " ",
+   " The 160 G history with that value and nothing refitted; bars: 0, 0, 0.2 us, 5 %, 32 G:"
+  ],
+  "seconds": 96
+ },
+ "column: the uncertainty leaves out the digitization": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "of_the_digitization=abs(f['of_the_first_digitization'] - f['of_the_second']) / 2,",
+  "new": "of_the_digitization=0.0,",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 1,
+  "says": [
+   "+| mutation-15 | 6.411 | NO | yes | 24 | NO |",
+   "+| mutation-15-bracketed | 2.036 | yes | yes | 52 | yes |",
+   " ",
+   " ## T405 \u2014 STX, closed without a fit"
+  ],
+  "seconds": 107
+ },
+ "column: the interval is not widened where chi2 is above its freedom": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "of_the_residuals=f['sigma'] * max(1.0, np.sqrt(f['chi2'] / f['freedom'])),",
+  "new": "of_the_residuals=f['sigma'],",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 1,
+  "says": [
+   "+| mutation-15 | 6.411 | NO | yes | 23 | NO |",
+   "+| mutation-15-bracketed | 2.036 | yes | yes | 49 | yes |",
+   " ",
+   " ## T405 \u2014 STX, closed without a fit"
+  ],
+  "seconds": 142
+ },
+ "column: the fitted value agrees wherever it is": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "agrees=ALLOWED[0] <= value <= ALLOWED[1],",
+  "new": "agrees=True,",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 139
+ },
+ "column: a prediction holds whatever its half height": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "abs(a - b) <= 0.2 and abs(m / n - 1) <= 0.05",
+  "new": "abs(m / n - 1) <= 0.05",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 164
+ },
+ "column: a prediction holds whatever its mean": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "abs(a - b) <= 0.2 and abs(m / n - 1) <= 0.05",
+  "new": "abs(a - b) <= 0.2",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 147
+ },
+ "column: a prediction holds though the limiter acted": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "said['holds'] = bool(r['limited'] == 0 and r['refusals'] == 0 and",
+  "new": "said['holds'] = bool(r['refusals'] == 0 and",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 111
+ },
+ "column: a prediction holds though a step was refused": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "said['holds'] = bool(r['limited'] == 0 and r['refusals'] == 0 and",
+  "new": "said['holds'] = bool(r['limited'] == 0 and",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 130
+ },
+ "column: the mutation is seen at any distance from the fit": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "counts and off > 5 and",
+  "new": "counts and off > 0 and",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 135
+ },
+ "column: the mutation is seen inside the interval too": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))",
+  "new": "off > 5))",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 146
+ },
+ "column: the bracketing search ends before a run is made at its least": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "converged = bool(len(path) > 1 and sides and abs(at - path[-1]) < width)",
+  "new": "converged = bool(sides and abs(at - path[-1]) < width)",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 137
+ },
+ "column: the search by whole runs ends at twice a sigma": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "converged = abs(step) < width",
+  "new": "converged = abs(step) < 2 * width",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 153
+ },
+ "column: a step is chosen 0.5 G from the well at half of it": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "good = [c for c, d in apart.items() if d <= 0.2 and not",
+  "new": "good = [c for c, d in apart.items() if d <= 0.5 and not",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 108
+ },
+ "column: a step is chosen whose run was refused a step": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "and not (at[c]['limited'] or at[c]['refusals'])]",
+  "new": "and not at[c]['limited']]",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 125
+ },
+ "column: the digitized zero of time is worth 0.01 us": {
+  "file": "apollo/verify/column_fit.py",
+  "old": "return np.hypot(2.0, 0.1 * np.gradient(well, t))",
+  "new": "return np.hypot(2.0, 0.01 * np.gradient(well, t))",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 113
+ },
+ "column: the well is read at one point beside the axis": {
+  "file": "apollo/verify/column.py",
+  "old": "return lambda u: (axial - (w * u[k][..., bz]).sum(axis=1).mean()) / GAUSS",
+  "new": "return lambda u: (axial - (w * u[k][..., bz]).sum(axis=1)[0]) / GAUSS",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 132
+ },
+ "column: the charge of the electrons is left out of Gauss": {
+  "file": "apollo/verify/column.py",
+  "old": "rho = charge * (q[..., 5] / masses[1] - q[..., 0] / masses[0])",
+  "new": "rho = charge * (q[..., 5] / masses[1])",
+  "command": "python3 -m apollo.verify.gate_g4 --check",
+  "exit": 0,
+  "says": [
+   "the committed evidence is reproduced"
+  ],
+  "seconds": 123
+ }
+}

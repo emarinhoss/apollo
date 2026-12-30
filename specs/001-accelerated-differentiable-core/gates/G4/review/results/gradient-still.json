@@ -1,0 +1,28 @@
+{
+ "what": "still",
+ "provenance": {
+  "commit": "e0430d9bee4978471103f3fea8223f50cd912cb6-dirty",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-30T13:00:04+00:00"
+ },
+ "three frames": {
+  "steps": [
+   2,
+   2
+  ],
+  "slope": 0.07000000000000005,
+  "exact": 0.07,
+  "off": 6.661338147750939e-16
+ },
+ "the second without a step": {
+  "refused": "ValueError: times must hold a start and at least one later time, finite and increasing"
+ }
+}

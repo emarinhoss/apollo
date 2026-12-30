@@ -1,0 +1,30 @@
+{
+ "planted_together": [
+  "runs: one step more is said to change nothing"
+ ],
+ "did_not_fit_beside_the_others": [],
+ "suite": {
+  "modules": [
+   "test_fit"
+  ],
+  "limit_s": 4500.0,
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "apollo.tests.test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them"
+  ],
+  "seconds": 802
+ },
+ "alone": {
+  "apollo.tests.test_fit.Uncertainty": {
+   "runs: one step more is said to change nothing": [
+    "apollo.tests.test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them"
+   ]
+  }
+ },
+ "seen_by_a_test_of_those_run": [
+  "runs: one step more is said to change nothing"
+ ],
+ "seen_by_none_of_those_run": [],
+ "seconds_of_the_last_start": 1417
+}

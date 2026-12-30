@@ -1,0 +1,1857 @@
+{
+ "evidence": "e0430d9bee4978471103f3fea8223f50cd912cb6",
+ "quoted": 270,
+ "found_again": 270,
+ "not_found_again": [],
+ "rows": [
+  {
+   "what": "T401 table-smooth vortex euler.gas_gamma: steps",
+   "quoted": 17.0,
+   "found": 17.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex euler.gas_gamma: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex euler.gas_gamma: forward against differences",
+   "quoted": 2.9e-10,
+   "found": 2.911815233375137e-10,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex euler.gas_gamma: reverse against forward",
+   "quoted": 3.3e-15,
+   "found": 3.3306690738754696e-15,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex allSides.u0: steps",
+   "quoted": 17.0,
+   "found": 17.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex allSides.u0: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex allSides.u0: forward against differences",
+   "quoted": 2.7e-09,
+   "found": 2.7151154657900634e-09,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth vortex allSides.u0: reverse against forward",
+   "quoted": 2.2e-16,
+   "found": 2.220446049250313e-16,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.c0: steps",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.c0: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.c0: forward against differences",
+   "quoted": 4.2e-11,
+   "found": 4.224498528770937e-11,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.c0: reverse against forward",
+   "quoted": 4.4e-16,
+   "found": 4.440892098500626e-16,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.chi: steps",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.chi: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.chi: forward against differences",
+   "quoted": 0.091,
+   "found": 0.09103672618549452,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-smooth pulse maxwell.chi: reverse against forward",
+   "quoted": 6.9e-15,
+   "found": 6.8833827526759706e-15,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation Resistivity.resistivity: steps",
+   "quoted": 30.0,
+   "found": 30.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation Resistivity.resistivity: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation Resistivity.resistivity: forward against differences",
+   "quoted": 3e-11,
+   "found": 2.991473735391992e-11,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation Resistivity.resistivity: reverse against forward",
+   "quoted": 2.2e-16,
+   "found": 2.220446049250313e-16,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation rmfAntenna.B_rmf: steps",
+   "quoted": 30.0,
+   "found": 30.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation rmfAntenna.B_rmf: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation rmfAntenna.B_rmf: forward against differences",
+   "quoted": 4.7e-13,
+   "found": 4.71289673953379e-13,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation rmfAntenna.B_rmf: reverse against forward",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation maxwell.c0: steps",
+   "quoted": 30.0,
+   "found": 30.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation maxwell.c0: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation maxwell.c0: forward against differences",
+   "quoted": 2.5e-11,
+   "found": 2.5341506670883973e-11,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-formation formation maxwell.c0: reverse against forward",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap Resistivity.resistivity: steps",
+   "quoted": 13.0,
+   "found": 13.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap Resistivity.resistivity: scalings",
+   "quoted": 72037.0,
+   "found": 72037.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap Resistivity.resistivity: forward against differences",
+   "quoted": 1.6e-07,
+   "found": 1.592652929538474e-07,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap Resistivity.resistivity: reverse against forward",
+   "quoted": 6.8e-15,
+   "found": 6.772360450213455e-15,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap rmfAntenna.B_rmf: steps",
+   "quoted": 13.0,
+   "found": 13.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap rmfAntenna.B_rmf: scalings",
+   "quoted": 72037.0,
+   "found": 72037.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap rmfAntenna.B_rmf: forward against differences",
+   "quoted": 5.3e-14,
+   "found": 5.3290705182007514e-14,
+   "found_again": true
+  },
+  {
+   "what": "T401 table-limited gap rmfAntenna.B_rmf: reverse against forward",
+   "quoted": 2.2e-16,
+   "found": 2.220446049250313e-16,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation Resistivity.resistivity: steps",
+   "quoted": 300.0,
+   "found": 300.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation Resistivity.resistivity: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation Resistivity.resistivity: forward against differences",
+   "quoted": 1.1e-10,
+   "found": 1.097808510763798e-10,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation Resistivity.resistivity: reverse against forward",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation rmfAntenna.B_rmf: steps",
+   "quoted": 300.0,
+   "found": 300.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation rmfAntenna.B_rmf: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation rmfAntenna.B_rmf: forward against differences",
+   "quoted": 1.4e-12,
+   "found": 1.3992140779350848e-12,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation rmfAntenna.B_rmf: reverse against forward",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation maxwell.c0: steps",
+   "quoted": 300.0,
+   "found": 300.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation maxwell.c0: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation maxwell.c0: forward against differences",
+   "quoted": 4.9e-11,
+   "found": 4.9177550920376234e-11,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-300 formation maxwell.c0: reverse against forward",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-L4 formation Resistivity.resistivity: steps",
+   "quoted": 3261.0,
+   "found": 3261.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-L4 formation Resistivity.resistivity: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-L4 formation Resistivity.resistivity: forward against differences",
+   "quoted": 2.1e-11,
+   "found": 2.0688117885470092e-11,
+   "found_again": true
+  },
+  {
+   "what": "T401 horizon-L4 formation Resistivity.resistivity: reverse against forward",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T401: the most steps over which a stored reverse pass is held to a forward one, smooth and limited",
+   "found": [
+    40,
+    13
+   ]
+  },
+  {
+   "what": "T401: the most steps over which a stored forward pass is held to differences",
+   "found": 3261
+  },
+  {
+   "what": "T401 memory-L4: steps",
+   "quoted": 20.0,
+   "found": 20.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4: chunk",
+   "quoted": 8.0,
+   "found": 8.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4: MB named",
+   "quoted": 617.0,
+   "found": 617.422032,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4: MB at the peak",
+   "quoted": 649.0,
+   "found": 649.190656,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4: within",
+   "quoted": "NO",
+   "found": "NO",
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4: the peak over what was named, and states on the card beyond the compiled program",
+   "found": [
+    1.0514536611158702,
+    6.133829467134997
+   ]
+  },
+  {
+   "what": "T401 memory-L4-recheck: steps",
+   "quoted": 20.0,
+   "found": 20.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-recheck: chunk",
+   "quoted": 8.0,
+   "found": 8.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-recheck: MB named",
+   "quoted": 659.0,
+   "found": 658.856024,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-recheck: MB at the peak",
+   "quoted": 649.0,
+   "found": 649.190656,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-recheck: within",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-recheck: the peak over what was named, and states on the card beyond the compiled program",
+   "found": [
+    0.9853300756949595,
+    6.133829467134997
+   ]
+  },
+  {
+   "what": "T401 memory-L4-48-steps: steps",
+   "quoted": 48.0,
+   "found": 48.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-48-steps: chunk",
+   "quoted": 16.0,
+   "found": 16.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-48-steps: MB named",
+   "quoted": 700.0,
+   "found": 700.28988,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-48-steps: MB at the peak",
+   "quoted": 691.0,
+   "found": 690.624512,
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-48-steps: within",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T401 memory-L4-48-steps: the peak over what was named, and states on the card beyond the compiled program",
+   "found": [
+    0.9861980470144734,
+    6.133829467134997
+   ]
+  },
+  {
+   "what": "T401 frame-L4: steps",
+   "quoted": 3261.0,
+   "found": 3261.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 frame-L4: chunk",
+   "quoted": 57.0,
+   "found": 57.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 frame-L4: MB named",
+   "quoted": 871.0,
+   "found": 871.205328,
+   "found_again": true
+  },
+  {
+   "what": "T401 frame-L4: MB at the peak",
+   "quoted": 908.0,
+   "found": 908.154624,
+   "found_again": true
+  },
+  {
+   "what": "T401 frame-L4: within",
+   "quoted": "NO",
+   "found": "NO",
+   "found_again": true
+  },
+  {
+   "what": "T401 frame-L4: the peak over what was named, and states on the card beyond the compiled program",
+   "found": [
+    1.0424116965455472,
+    7.134104410524462
+   ]
+  },
+  {
+   "what": "T401 frame-L4: what was named for the whole frame with what the later runs add beside the program, MB, the peak, and the room left",
+   "found": [
+    912.63932,
+    908.154624,
+    0.004913985077916627
+   ]
+  },
+  {
+   "what": "T401: the commits of the four memory records, in the order of the table",
+   "found": [
+    "125da49",
+    "57d5716",
+    "6ea643c",
+    "125da49"
+   ]
+  },
+  {
+   "what": "T401 the loop compiled once, pulse: steps",
+   "quoted": "[53, 53]",
+   "found": "[53, 53]",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, pulse: identical",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, pulse: over the size",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, vortex: steps",
+   "quoted": "[9, 8]",
+   "found": "[9, 8]",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, vortex: identical",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, vortex: over the size",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, vortex-P3: steps",
+   "quoted": "[7, 7]",
+   "found": "[7, 7]",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, vortex-P3: identical",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, vortex-P3: over the size",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, formation: steps",
+   "quoted": "[17, 17]",
+   "found": "[17, 17]",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, formation: identical",
+   "quoted": "NO",
+   "found": "NO",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, formation: over the size",
+   "quoted": 7e-15,
+   "found": 6.988695119367009e-15,
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, gap: steps",
+   "quoted": "[58, 77]",
+   "found": "[58, 77]",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, gap: identical",
+   "quoted": "NO",
+   "found": "NO",
+   "found_again": true
+  },
+  {
+   "what": "T401 the loop compiled once, gap: over the size",
+   "quoted": 0.00018,
+   "found": 0.00017565168934459112,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 250: the row",
+   "quoted": [
+    "P1",
+    250
+   ],
+   "found": [
+    "P1",
+    250
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 250: largest error",
+   "quoted": 0.201,
+   "found": 0.20057585096739744,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 250: the error of the first start, from its stored values",
+   "quoted": 0.201,
+   "found": 0.2005754606527553,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 250: apart",
+   "quoted": 3e-06,
+   "found": 2.784349870665892e-06,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 250: all converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 250: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 1000: the row",
+   "quoted": [
+    "P1",
+    1000
+   ],
+   "found": [
+    "P1",
+    1000
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 1000: largest error",
+   "quoted": 0.0684,
+   "found": 0.06837843601407556,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 1000: the error of the first start, from its stored values",
+   "quoted": 0.0684,
+   "found": 0.06837843601407556,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 1000: apart",
+   "quoted": 4e-07,
+   "found": 4.365640142722782e-07,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 1000: all converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 1000: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 4000: the row",
+   "quoted": [
+    "P1",
+    4000
+   ],
+   "found": [
+    "P1",
+    4000
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 4000: largest error",
+   "quoted": 0.0172,
+   "found": 0.017216817820312435,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 4000: the error of the first start, from its stored values",
+   "quoted": 0.0172,
+   "found": 0.017216817820312435,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 4000: apart",
+   "quoted": 3e-08,
+   "found": 3.056749373064882e-08,
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 4000: all converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T402 P1 4000: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 250: the row",
+   "quoted": [
+    "P2",
+    250
+   ],
+   "found": [
+    "P2",
+    250
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 250: largest error",
+   "quoted": 0.0179,
+   "found": 0.01792809229659582,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 250: the error of the first start, from its stored values",
+   "quoted": 0.0179,
+   "found": 0.01792805220081366,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 250: apart",
+   "quoted": 2e-07,
+   "found": 1.8261959411347561e-07,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 250: all converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 250: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 1000: the row",
+   "quoted": [
+    "P2",
+    1000
+   ],
+   "found": [
+    "P2",
+    1000
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 1000: largest error",
+   "quoted": 0.0018,
+   "found": 0.0017981110888172225,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 1000: the error of the first start, from its stored values",
+   "quoted": 0.0018,
+   "found": 0.0017981109012064067,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 1000: apart",
+   "quoted": 4e-08,
+   "found": 4.154793278865476e-08,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 1000: all converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 1000: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 4000: the row",
+   "quoted": [
+    "P2",
+    4000
+   ],
+   "found": [
+    "P2",
+    4000
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 4000: largest error",
+   "quoted": 0.000451,
+   "found": 0.00045126050400945417,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 4000: the error of the first start, from its stored values",
+   "quoted": 0.000451,
+   "found": 0.000451254022508607,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 4000: apart",
+   "quoted": 6e-09,
+   "found": 6.481500847144162e-09,
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 4000: all converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T402 P2 4000: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 250: sets",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 250: rms error",
+   "quoted": 0.178,
+   "found": 0.17819121132228707,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 1000: sets",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 1000: rms error",
+   "quoted": 0.0559,
+   "found": 0.05594693074384471,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 1000: observed order",
+   "quoted": 1.67,
+   "found": 1.6712952905291176,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 1000: the order of each of x0, y0 and beta by itself",
+   "found": [
+    1.66,
+    2.42,
+    1.64
+   ]
+  },
+  {
+   "what": "T402 over sets P1 4000: sets",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 4000: rms error",
+   "quoted": 0.0142,
+   "found": 0.014238989980206777,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 4000: observed order",
+   "quoted": 1.97,
+   "found": 1.9742121722410253,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P1 4000: the order of each of x0, y0 and beta by itself",
+   "found": [
+    2.38,
+    2.11,
+    1.97
+   ]
+  },
+  {
+   "what": "T402 over sets P2 250: sets",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 250: rms error",
+   "quoted": 0.0168,
+   "found": 0.016772281952265926,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 1000: sets",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 1000: rms error",
+   "quoted": 0.00166,
+   "found": 0.001663632917076404,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 1000: observed order",
+   "quoted": 3.33,
+   "found": 3.3336699470486413,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 1000: the order of each of x0, y0 and beta by itself",
+   "found": [
+    2.87,
+    2.98,
+    3.47
+   ]
+  },
+  {
+   "what": "T402 over sets P2 4000: sets",
+   "quoted": 40.0,
+   "found": 40.0,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 4000: rms error",
+   "quoted": 0.000213,
+   "found": 0.00021328105067267876,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 4000: observed order",
+   "quoted": 2.96,
+   "found": 2.963509438195902,
+   "found_again": true
+  },
+  {
+   "what": "T402 over sets P2 4000: the order of each of x0, y0 and beta by itself",
+   "found": [
+    2.69,
+    2.61,
+    3.18
+   ]
+  },
+  {
+   "what": "T404 second round: the value, 1e-5 ohm m (column_again.py)",
+   "quoted": 5.029,
+   "found": 5.028973330211147,
+   "found_again": true
+  },
+  {
+   "what": "T404 second round: its uncertainty",
+   "quoted": 0.062,
+   "found": 0.062197174071304005,
+   "found_again": true
+  },
+  {
+   "what": "T404: what rounds to 1.7 allows, from",
+   "quoted": 4.86,
+   "found": 4.861381683709858,
+   "found_again": true
+  },
+  {
+   "what": "T404: and to",
+   "quoted": 5.47,
+   "found": 5.468496384338455,
+   "found_again": true
+  },
+  {
+   "what": "T404 second round: sigmas from 5.2e-5",
+   "quoted": 2.7,
+   "found": 2.7497498454316363,
+   "found_again": true
+  },
+  {
+   "what": "T404 second round: rms from Fig. 4, G",
+   "quoted": 3.7,
+   "found": 3.681267326967021,
+   "found_again": true
+  },
+  {
+   "what": "T404 second round: agrees, and the two meshes within half of the larger",
+   "quoted": [
+    "yes",
+    "yes"
+   ],
+   "found": [
+    "yes",
+    "yes"
+   ],
+   "found_again": true
+  },
+  {
+   "what": "T404: under the heading \"the mesh moves it by under a sigma\" the larger shift is, of the sigma as ruled and of the sigma without the part of the mesh",
+   "found": [
+    0.8890936582998036,
+    1.942417478925772
+   ]
+  },
+  {
+   "what": "T404 predict: the value it was run with is the fitted one",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: refusals",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: half height of the run, us",
+   "quoted": 1.42,
+   "found": 1.4174355711654152,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: half height of the figure, us",
+   "quoted": 1.35,
+   "found": 1.3450856477631798,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: mean of the run from 2.5 us, G",
+   "quoted": 312.4,
+   "found": 312.44219470305467,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: mean of the figure from 2.5 us, G",
+   "quoted": 315.5,
+   "found": 315.4958333333334,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: most from 2.1 us, G",
+   "quoted": 8.2,
+   "found": 8.159260036588819,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: rms over all, G",
+   "quoted": 17.1,
+   "found": 17.146303219799876,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: most over all, G",
+   "quoted": 47.6,
+   "found": 47.59700850655924,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: holds",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T404 predict: the greatest speed of the electrons over c0, the least and the greatest density, in any frame",
+   "found": [
+    0.320363,
+    0.406205,
+    2.08656
+   ]
+  },
+  {
+   "what": "T404 predict: most over all is at, us, and the half-height bar is used up to",
+   "found": [
+    1.2,
+    0.3617496170111767
+   ]
+  },
+  {
+   "what": "T404 predict-P3: the value it was run with is the fitted one",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: scalings",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: refusals",
+   "quoted": 0.0,
+   "found": 0.0,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: half height of the run, us",
+   "quoted": 1.46,
+   "found": 1.4621499203052948,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: half height of the figure, us",
+   "quoted": 1.35,
+   "found": 1.3450856477631798,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: mean of the run from 2.5 us, G",
+   "quoted": 313.3,
+   "found": 313.33889696110674,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: mean of the figure from 2.5 us, G",
+   "quoted": 315.5,
+   "found": 315.4958333333334,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: most from 2.1 us, G",
+   "quoted": 5.5,
+   "found": 5.492722268366833,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: rms over all, G",
+   "quoted": 24.5,
+   "found": 24.537322649742542,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: most over all, G",
+   "quoted": 92.8,
+   "found": 92.75589035340334,
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: holds",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T404 predict-P3: the greatest speed of the electrons over c0, the least and the greatest density, in any frame",
+   "found": [
+    0.340449,
+    0.441862,
+    1.73372
+   ]
+  },
+  {
+   "what": "T404 predict-P3: most over all is at, us, and the half-height bar is used up to",
+   "found": [
+    1.5,
+    0.5853213627105747
+   ]
+  },
+  {
+   "what": "T404 mutation-15: last value",
+   "quoted": 6.411,
+   "found": 6.410673158735547,
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15: converged",
+   "quoted": "NO",
+   "found": "NO",
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15: sigmas from the fit",
+   "quoted": 22.0,
+   "found": 22.214832894825637,
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15: seen",
+   "quoted": "NO",
+   "found": "NO",
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15-bracketed: last value",
+   "quoted": 2.036,
+   "found": 2.0360303414841425,
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15-bracketed: converged",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15-bracketed: sigmas from the fit",
+   "quoted": 48.0,
+   "found": 48.12024072501812,
+   "found_again": true
+  },
+  {
+   "what": "T404 mutation-15-bracketed: seen",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.05: triangles",
+   "quoted": 2516.0,
+   "found": 2516.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.05: sound to, us",
+   "quoted": 0.75,
+   "found": 0.75,
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.05: what fails next",
+   "quoted": "limiter",
+   "found": "limiter",
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.05: last frame, us",
+   "quoted": 1.25,
+   "found": 1.25,
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.05: normal field at the wall there",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.05: scalings in all",
+   "found": 538220
+  },
+  {
+   "what": "T405 open-0.3: triangles",
+   "quoted": 2516.0,
+   "found": 2516.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.3: sound to, us",
+   "quoted": 1.75,
+   "found": 1.75,
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.3: what fails next",
+   "quoted": "limiter",
+   "found": "limiter",
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.3: last frame, us",
+   "quoted": 8.0,
+   "found": 8.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.3: normal field at the wall there",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T405 open-0.3: scalings in all",
+   "found": 40570188
+  },
+  {
+   "what": "T405 mesh-14: triangles",
+   "quoted": 1412.0,
+   "found": 1412.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-14: sound to, us",
+   "quoted": 1.75,
+   "found": 1.7500000000000002,
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-14: what fails next",
+   "quoted": "limiter",
+   "found": "limiter",
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-14: last frame, us",
+   "quoted": 2.5,
+   "found": 2.5,
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-14: normal field at the wall there",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-14: scalings in all",
+   "found": 1983545
+  },
+  {
+   "what": "T405 mesh-7: triangles",
+   "quoted": 5287.0,
+   "found": 5287.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-7: sound to, us",
+   "quoted": 1.75,
+   "found": 1.7500000000000002,
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-7: what fails next",
+   "quoted": "limiter",
+   "found": "limiter",
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-7: last frame, us",
+   "quoted": 2.5,
+   "found": 2.5,
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-7: normal field at the wall there",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "T405 mesh-7: scalings in all",
+   "found": 7224536
+  },
+  {
+   "what": "T405 coils-1: triangles",
+   "quoted": 2516.0,
+   "found": 2516.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 coils-1: sound to, us",
+   "quoted": 2.25,
+   "found": 2.25,
+   "found_again": true
+  },
+  {
+   "what": "T405 coils-1: what fails next",
+   "quoted": "limiter",
+   "found": "limiter",
+   "found_again": true
+  },
+  {
+   "what": "T405 coils-1: last frame, us",
+   "quoted": 5.0,
+   "found": 5.0,
+   "found_again": true
+  },
+  {
+   "what": "T405 coils-1: normal field at the wall there",
+   "quoted": 0.18,
+   "found": 0.17762444592266993,
+   "found_again": true
+  },
+  {
+   "what": "T405 coils-1: the normal field at the wall is first over the bar of 0.05 at, us",
+   "found": 1.25
+  },
+  {
+   "what": "T405 coils-1: scalings in all",
+   "found": 2457404
+  },
+  {
+   "what": "T405 the linear growth at 20 waves, 1e6/s",
+   "quoted": 1.7,
+   "found": 1.702750883050407,
+   "found_again": true
+  },
+  {
+   "what": "T405 the linear growth at 20 waves peaks at, mm",
+   "quoted": 203.0,
+   "found": 202.56,
+   "found_again": true
+  },
+  {
+   "what": "T405 the linear growth at 40 waves, 1e6/s",
+   "quoted": 7.2,
+   "found": 7.203091339380085,
+   "found_again": true
+  },
+  {
+   "what": "T405 the linear growth at 40 waves peaks at, mm",
+   "quoted": 184.0,
+   "found": 183.84,
+   "found_again": true
+  },
+  {
+   "what": "T405 the linear growth at 80 waves, 1e6/s",
+   "quoted": 11.5,
+   "found": 11.45779486815694,
+   "found_again": true
+  },
+  {
+   "what": "T405 the linear growth at 80 waves peaks at, mm",
+   "quoted": 187.0,
+   "found": 186.72,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, as run",
+   "quoted": 11.46,
+   "found": 11.45779486815694,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, c0 5e7",
+   "quoted": 13.55,
+   "found": 13.549276600588755,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, c0 1e7",
+   "quoted": 8.7,
+   "found": 8.69992206995454,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, resistivity 60",
+   "quoted": 11.79,
+   "found": 11.787579944515644,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, resistivity 1000",
+   "quoted": 8.13,
+   "found": 8.127466920669363,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, resistivity 3000",
+   "quoted": 4.48,
+   "found": 4.479617093128206,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, ions 10 eV",
+   "quoted": 11.93,
+   "found": 11.92554153361274,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, ions 55 eV",
+   "quoted": 13.54,
+   "found": 13.539162738807297,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, wall 0.3 of the peak",
+   "quoted": 6.04,
+   "found": 6.044709264180729,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, wall 0.6 of the peak",
+   "quoted": 0.1,
+   "found": 0.09904658228548406,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, electrons 100 times heavier",
+   "quoted": 0.81,
+   "found": 0.8096709032468814,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, the opening, wall 0.3",
+   "quoted": 4.9,
+   "found": 4.897393889236851,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, the opening, wall 0.05",
+   "quoted": 12.24,
+   "found": 12.240908548195723,
+   "found_again": true
+  },
+  {
+   "what": "T405 the fastest growth, as run, twice the points",
+   "quoted": 11.56,
+   "found": 11.55567899568951,
+   "found_again": true
+  },
+  {
+   "what": "T405: of the cases of ripple-rates.json, those with ions heavier than deuterium",
+   "found": []
+  },
+  {
+   "what": "T405 the ripple at 0.375 us: the linear problem",
+   "quoted": 0.0227,
+   "found": 0.022692383227902083,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.375 us: the core at P3",
+   "quoted": 0.0239,
+   "found": 0.02388084923441873,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.375 us: the core at P2",
+   "quoted": 0.0159,
+   "found": 0.015907785669060863,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.450 us: the linear problem",
+   "quoted": 0.0362,
+   "found": 0.036173899782757785,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.450 us: the core at P3",
+   "quoted": 0.035,
+   "found": 0.03495745020417207,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.450 us: the core at P2",
+   "quoted": 0.0202,
+   "found": 0.020248209425635114,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.525 us: the linear problem",
+   "quoted": 0.0453,
+   "found": 0.04532662493266103,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.525 us: the core at P3",
+   "quoted": 0.0431,
+   "found": 0.043088210778947686,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.525 us: the core at P2",
+   "quoted": 0.0246,
+   "found": 0.024568619943711647,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.600 us: the linear problem",
+   "quoted": 0.0775,
+   "found": 0.07753436992590808,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.600 us: the core at P3",
+   "quoted": 0.0735,
+   "found": 0.07351580434223848,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.600 us: the core at P2",
+   "quoted": 0.04,
+   "found": 0.03997014610761813,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.675 us: the linear problem",
+   "quoted": 0.1315,
+   "found": 0.13147954614586155,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.675 us: the core at P3",
+   "quoted": 0.1239,
+   "found": 0.12386895707800664,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.675 us: the core at P2",
+   "quoted": 0.0591,
+   "found": 0.05909777439954676,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.750 us: the linear problem",
+   "quoted": 0.2024,
+   "found": 0.20237949408388542,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.750 us: the core at P3",
+   "quoted": 0.1855,
+   "found": 0.18545045315969755,
+   "found_again": true
+  },
+  {
+   "what": "T405 the ripple at 0.750 us: the core at P2",
+   "quoted": 0.0835,
+   "found": 0.08348820281632613,
+   "found_again": true
+  },
+  {
+   "what": "T405 the seeded runs: scalings in all, P2 and P3",
+   "found": [
+    0,
+    0
+   ]
+  },
+  {
+   "what": "mutations.json: planted",
+   "quoted": 31.0,
+   "found": 31.0,
+   "found_again": true
+  },
+  {
+   "what": "mutations.json: seen",
+   "quoted": 31.0,
+   "found": 31.0,
+   "found_again": true
+  },
+  {
+   "what": "mutations.json: the control unseen",
+   "quoted": "yes",
+   "found": "yes",
+   "found_again": true
+  },
+  {
+   "what": "mutations seen by an error that is not a failed assertion",
+   "found": {
+    "G3-2: the table of the edge run does not name the commit": "KeyError: 'commit'",
+    "T404: the bracketing search says it converged at its first least": "TypeError: '<' not supported between instances of 'float' and 'NoneType'"
+   }
+  },
+  {
+   "what": "planted.json: planted",
+   "quoted": 33.0,
+   "found": 33.0,
+   "found_again": true
+  },
+  {
+   "what": "planted.json: seen",
+   "quoted": 33.0,
+   "found": 33.0,
+   "found_again": true
+  },
+  {
+   "what": "the stored run of the frozen suite: 244 tests, OK, no skip",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "the stored run of the C++ checks: checks, failures",
+   "quoted": [
+    86,
+    0
+   ],
+   "found": [
+    86,
+    0
+   ],
+   "found_again": true
+  },
+  {
+   "what": "the stored run of the core: 295 ran, 0 skipped",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "the evidence's three suites are those of the stored files",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "the edge's tests were committed before the rules of the fit",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "the rules of the fit were committed before its first result",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "the rules were changed between the two rounds, before the second result",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "commits to the rules of the fit between its two results",
+   "found": 2
+  },
+  {
+   "what": "T404/fit/fit.json: the commit it names is on the branch and had the tests of the edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit/fit.json: its commit is before the commit that stored it",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit-1us/fit.json: the commit it names is on the branch and had the tests of the edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit-1us/fit.json: its commit is before the commit that stored it",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit-1us/predict.json: the commit it names is on the branch and had the tests of the edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit-1us/predict.json: its commit is before the commit that stored it",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit-1us/mutation-15-bracketed.json: the commit it names is on the branch and had the tests of the edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T404/fit-1us/mutation-15-bracketed.json: its commit is before the commit that stored it",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T401/horizon-L4.json: the commit it names is on the branch and had the tests of the edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T401/horizon-L4.json: its commit is before the commit that stored it",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T401/frame-L4.json: the commit it names is on the branch and had the tests of the edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "T401/frame-L4.json: its commit is before the commit that stored it",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "STX: the rules were committed before the first try with the coils' edge",
+   "quoted": true,
+   "found": true,
+   "found_again": true
+  },
+  {
+   "what": "nothing under src/ has changed since Gate G3 was accepted (22525f0)",
+   "quoted": "",
+   "found": "",
+   "found_again": true
+  },
+  {
+   "what": "commits since Gate G3 was accepted",
+   "found": 59
+  },
+  {
+   "what": "cards, T401: horizon and memory: 46 min at $0.80 an hour is its cost within the rounding of the time",
+   "quoted": 0.61,
+   "found": 0.6133333333333334,
+   "found_again": true
+  },
+  {
+   "what": "cards, T404, first round: 3.9 h at $0.80 an hour is its cost within the rounding of the time",
+   "quoted": 3.08,
+   "found": 3.12,
+   "found_again": true
+  },
+  {
+   "what": "cards, T404, second round: 3.8 h at $0.80 an hour is its cost within the rounding of the time",
+   "quoted": 3.07,
+   "found": 3.04,
+   "found_again": true
+  },
+  {
+   "what": "cards: the three costs add to",
+   "quoted": 6.76,
+   "found": 6.76,
+   "found_again": true
+  },
+  {
+   "what": "T405: a fit over 100 to 140 us, hours and dollars on an L4",
+   "quoted": [
+    7.3,
+    5.82
+   ],
+   "found": [
+    7.3,
+    5.82
+   ],
+   "found_again": true
+  }
+ ]
+}

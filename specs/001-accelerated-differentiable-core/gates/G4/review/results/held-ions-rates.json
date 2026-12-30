@@ -1,0 +1,555 @@
+{
+ "kg": {
+  "deuterium": 3.34524384738e-27,
+  "a million protons": 1.67262192369e-21,
+  "a billion protons": 1.67262192369e-18
+ },
+ "start": {
+  "edge": 0.16565,
+  "axial": 0.0082265,
+  "c0": 20000000.0,
+  "eta": 0.00013
+ },
+ "rows": [
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 10,
+   "rate": 315248.1147696616,
+   "frequency": -33572.653369519816,
+   "E_theta_peaks_at_mm": 108.96000000000001,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 20,
+   "rate": 856177.4092868449,
+   "frequency": -120958.2490921947,
+   "E_theta_peaks_at_mm": 111.83999999999999,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 30,
+   "rate": 1436449.7853239954,
+   "frequency": -239539.10978445268,
+   "E_theta_peaks_at_mm": 120.47999999999999,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 40,
+   "rate": 1896819.3644859085,
+   "frequency": -292245.12397030706,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 60,
+   "rate": 1802002.3078119226,
+   "frequency": 373381.19712333364,
+   "E_theta_peaks_at_mm": 165.11999999999998,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 80,
+   "rate": 540947.3031209724,
+   "frequency": -898607.4803284871,
+   "E_theta_peaks_at_mm": 132.0,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 100,
+   "waves": 120,
+   "rate": 705829.461504961,
+   "frequency": -717255.0898519388,
+   "E_theta_peaks_at_mm": 132.0,
+   "seconds": 2
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 10,
+   "rate": 81245.52615667498,
+   "frequency": -10675.416102300507,
+   "E_theta_peaks_at_mm": 100.32,
+   "seconds": 15
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 20,
+   "rate": 258544.75731609273,
+   "frequency": -15952.340380707157,
+   "E_theta_peaks_at_mm": 115.43999999999998,
+   "seconds": 16
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 30,
+   "rate": 475032.6973635741,
+   "frequency": -32171.56976578349,
+   "E_theta_peaks_at_mm": 120.47999999999999,
+   "seconds": 20
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 40,
+   "rate": 666660.1525703567,
+   "frequency": -26005.690900681653,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 16
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 60,
+   "rate": 518392.6123660121,
+   "frequency": 295027.21660795074,
+   "E_theta_peaks_at_mm": 165.83999999999997,
+   "seconds": 19
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 80,
+   "rate": 156417.16261998823,
+   "frequency": -303675.137709476,
+   "E_theta_peaks_at_mm": 114.71999999999998,
+   "seconds": 17
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 200,
+   "waves": 120,
+   "rate": 204236.32525522765,
+   "frequency": -286349.1670261746,
+   "E_theta_peaks_at_mm": 121.92,
+   "seconds": 16
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 400,
+   "waves": 20,
+   "rate": 69400.70465752255,
+   "frequency": -24166.91786317126,
+   "E_theta_peaks_at_mm": 115.43999999999998,
+   "seconds": 149
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 400,
+   "waves": 40,
+   "rate": 194978.43225034935,
+   "frequency": -19215.29887180589,
+   "E_theta_peaks_at_mm": 135.23999999999998,
+   "seconds": 129
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 400,
+   "waves": 60,
+   "rate": 139966.82122461437,
+   "frequency": 48766.35282469941,
+   "E_theta_peaks_at_mm": 166.55999999999997,
+   "seconds": 132
+  },
+  {
+   "ions": "a million protons",
+   "kg": 1.67262192369e-21,
+   "points": 400,
+   "waves": 80,
+   "rate": 33417.991530884596,
+   "frequency": -139066.1742492335,
+   "E_theta_peaks_at_mm": 90.23999999999998,
+   "seconds": 138
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 10,
+   "rate": 316786.70963058097,
+   "frequency": -31884.035568227566,
+   "E_theta_peaks_at_mm": 108.96000000000001,
+   "seconds": 2
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 20,
+   "rate": 856738.8309367346,
+   "frequency": -119721.94758419527,
+   "E_theta_peaks_at_mm": 113.27999999999999,
+   "seconds": 2
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 30,
+   "rate": 1436719.069439485,
+   "frequency": -238393.79947087352,
+   "E_theta_peaks_at_mm": 120.47999999999999,
+   "seconds": 2
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 40,
+   "rate": 1896966.3801372722,
+   "frequency": -291023.0611172382,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 3
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 60,
+   "rate": 1802379.7682582235,
+   "frequency": 375881.8183885719,
+   "E_theta_peaks_at_mm": 165.11999999999998,
+   "seconds": 2
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 80,
+   "rate": 542231.8839631774,
+   "frequency": -895947.2800758685,
+   "E_theta_peaks_at_mm": 132.0,
+   "seconds": 2
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 100,
+   "waves": 120,
+   "rate": 708444.7722143952,
+   "frequency": -714262.6415590193,
+   "E_theta_peaks_at_mm": 132.0,
+   "seconds": 3
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 10,
+   "rate": 86843.36730134315,
+   "frequency": -2690.063740252629,
+   "E_theta_peaks_at_mm": 109.68,
+   "seconds": 22
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 20,
+   "rate": 260564.18713630753,
+   "frequency": -10084.538448514228,
+   "E_theta_peaks_at_mm": 116.15999999999998,
+   "seconds": 21
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 30,
+   "rate": 475997.1442855258,
+   "frequency": -26718.437663726345,
+   "E_theta_peaks_at_mm": 120.47999999999999,
+   "seconds": 24
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 40,
+   "rate": 667210.1017220342,
+   "frequency": -20190.829349735523,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 20
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 60,
+   "rate": 519777.32944030233,
+   "frequency": 308127.80368800863,
+   "E_theta_peaks_at_mm": 165.83999999999997,
+   "seconds": 22
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 80,
+   "rate": 161907.4121090095,
+   "frequency": -291095.93947969563,
+   "E_theta_peaks_at_mm": 114.71999999999998,
+   "seconds": 21
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 200,
+   "waves": 120,
+   "rate": 213501.97441440987,
+   "frequency": -272645.46201592183,
+   "E_theta_peaks_at_mm": 121.92,
+   "seconds": 19
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 400,
+   "waves": 20,
+   "rate": 69339.12724792959,
+   "frequency": -49.53420923287063,
+   "E_theta_peaks_at_mm": 116.15999999999998,
+   "seconds": 172
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 400,
+   "waves": 40,
+   "rate": 193466.83251002603,
+   "frequency": 6506.756748614644,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 149
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 400,
+   "waves": 60,
+   "rate": 118263.08166700923,
+   "frequency": 101685.13362655448,
+   "E_theta_peaks_at_mm": 165.83999999999997,
+   "seconds": 264
+  },
+  {
+   "ions": "a billion protons",
+   "kg": 1.67262192369e-18,
+   "points": 400,
+   "waves": 80,
+   "rate": 46121.569798244134,
+   "frequency": -84398.17501837811,
+   "E_theta_peaks_at_mm": 88.79999999999998,
+   "seconds": 231
+  },
+  {
+   "ions": "deuterium",
+   "kg": 3.34524384738e-27,
+   "points": 100,
+   "waves": 40,
+   "rate": 7203091.339379706,
+   "frequency": -12299709.58170371,
+   "E_theta_peaks_at_mm": 183.84,
+   "seconds": 2
+  },
+  {
+   "ions": "deuterium",
+   "kg": 3.34524384738e-27,
+   "points": 200,
+   "waves": 40,
+   "rate": 7231162.938079111,
+   "frequency": -12385656.781849274,
+   "E_theta_peaks_at_mm": 183.84,
+   "seconds": 19
+  },
+  {
+   "ions": "deuterium",
+   "kg": 3.34524384738e-27,
+   "points": 400,
+   "waves": 40,
+   "rate": 7237865.6527291685,
+   "frequency": -12405053.06148918,
+   "E_theta_peaks_at_mm": 183.48,
+   "seconds": 175
+  },
+  {
+   "ions": "20 protons",
+   "kg": 3.34524384738e-26,
+   "points": 100,
+   "waves": 40,
+   "rate": 5428915.480481155,
+   "frequency": -4632512.836529319,
+   "E_theta_peaks_at_mm": 137.76,
+   "seconds": 2
+  },
+  {
+   "ions": "20 protons",
+   "kg": 3.34524384738e-26,
+   "points": 200,
+   "waves": 40,
+   "rate": 5309789.864699797,
+   "frequency": -4621384.248460754,
+   "E_theta_peaks_at_mm": 137.04,
+   "seconds": 23
+  },
+  {
+   "ions": "20 protons",
+   "kg": 3.34524384738e-26,
+   "points": 400,
+   "waves": 40,
+   "rate": 5279672.721843013,
+   "frequency": -4621396.390276161,
+   "E_theta_peaks_at_mm": 137.4,
+   "seconds": 177
+  },
+  {
+   "ions": "200 protons",
+   "kg": 3.3452438473800003e-25,
+   "points": 100,
+   "waves": 40,
+   "rate": 2998553.891602446,
+   "frequency": -2318415.597986029,
+   "E_theta_peaks_at_mm": 133.44,
+   "seconds": 3
+  },
+  {
+   "ions": "200 protons",
+   "kg": 3.3452438473800003e-25,
+   "points": 200,
+   "waves": 40,
+   "rate": 2662089.783897114,
+   "frequency": -2324687.8954838705,
+   "E_theta_peaks_at_mm": 134.16,
+   "seconds": 20
+  },
+  {
+   "ions": "200 protons",
+   "kg": 3.3452438473800003e-25,
+   "points": 400,
+   "waves": 40,
+   "rate": 2580338.9129557936,
+   "frequency": -2331452.629316721,
+   "E_theta_peaks_at_mm": 133.79999999999998,
+   "seconds": 153
+  },
+  {
+   "ions": "2000 protons",
+   "kg": 3.34524384738e-24,
+   "points": 100,
+   "waves": 40,
+   "rate": 1984395.2028270648,
+   "frequency": -807459.5914140868,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 3
+  },
+  {
+   "ions": "2000 protons",
+   "kg": 3.34524384738e-24,
+   "points": 200,
+   "waves": 40,
+   "rate": 1245226.4369104481,
+   "frequency": -884629.4881118538,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 17
+  },
+  {
+   "ions": "2000 protons",
+   "kg": 3.34524384738e-24,
+   "points": 400,
+   "waves": 40,
+   "rate": 1079517.9886232074,
+   "frequency": -918396.7690107077,
+   "E_theta_peaks_at_mm": 134.16,
+   "seconds": 132
+  },
+  {
+   "ions": "20000 protons",
+   "kg": 3.34524384738e-23,
+   "points": 100,
+   "waves": 40,
+   "rate": 1892011.117287759,
+   "frequency": -352005.2229797136,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 2
+  },
+  {
+   "ions": "20000 protons",
+   "kg": 3.34524384738e-23,
+   "points": 200,
+   "waves": 40,
+   "rate": 726883.7590288764,
+   "frequency": -256653.4057064411,
+   "E_theta_peaks_at_mm": 135.6,
+   "seconds": 21
+  },
+  {
+   "ions": "20000 protons",
+   "kg": 3.34524384738e-23,
+   "points": 400,
+   "waves": 40,
+   "rate": 442085.9102297538,
+   "frequency": -326005.3753855358,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 202
+  },
+  {
+   "ions": "200000 protons",
+   "kg": 3.3452438473800003e-22,
+   "points": 100,
+   "waves": 40,
+   "rate": 1896250.5745249165,
+   "frequency": -297138.07008550304,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 3
+  },
+  {
+   "ions": "200000 protons",
+   "kg": 3.3452438473800003e-22,
+   "points": 200,
+   "waves": 40,
+   "rate": 665627.1686409595,
+   "frequency": -49296.03426702534,
+   "E_theta_peaks_at_mm": 134.88,
+   "seconds": 23
+  },
+  {
+   "ions": "200000 protons",
+   "kg": 3.3452438473800003e-22,
+   "points": 400,
+   "waves": 40,
+   "rate": 227725.01710832352,
+   "frequency": -88951.75231920774,
+   "E_theta_peaks_at_mm": 135.23999999999998,
+   "seconds": 186
+  }
+ ]
+}

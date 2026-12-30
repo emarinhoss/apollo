@@ -1,0 +1,30 @@
+{
+ "planted_together": [
+  "fit: the search goes on to a hundredth of what was asked"
+ ],
+ "did_not_fit_beside_the_others": [],
+ "suite": {
+  "modules": [
+   "test_fit"
+  ],
+  "limit_s": 4500.0,
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "apollo.tests.test_fit.Vortex.test_the_error_falls_at_the_design_order"
+  ],
+  "seconds": 1311
+ },
+ "alone": {
+  "apollo.tests.test_fit.Vortex": {
+   "fit: the search goes on to a hundredth of what was asked": [
+    "apollo.tests.test_fit.Vortex.test_the_error_falls_at_the_design_order"
+   ]
+  }
+ },
+ "seen_by_a_test_of_those_run": [
+  "fit: the search goes on to a hundredth of what was asked"
+ ],
+ "seen_by_none_of_those_run": [],
+ "seconds_of_the_last_start": 2535
+}

@@ -1,0 +1,64 @@
+{
+ "integrator": "ssprk104",
+ "stable_on_the_imaginary_axis_to": {
+  "ssprk104": 4.92145,
+  "ssprk33": 1.73205,
+  "rks2": 0.00282
+ },
+ "cfl": 2.0,
+ "step_s": 2.5720164609053495e-10,
+ "steps": 58320,
+ "end_us": 15.0,
+ "plasma_frequency_rad_s": 5645365731.293648,
+ "plasma_frequency_times_step": 1.451997358871823,
+ "friction_rate_1_s": 141713467.38895932,
+ "friction_rate_times_step": 0.03644893708563768,
+ "at_the_field": {
+  "the drive of the fit, 30 G": {
+   "gauss": 30.0,
+   "cyclotron_times_step": 0.13571142058427185,
+   "both_times_step": 1.4583257248803334,
+   "of_the_limit": 0.2963203374778436
+  },
+  "the drive of the prediction, 160 G": {
+   "gauss": 160.0,
+   "cyclotron_times_step": 0.7237942431161165,
+   "both_times_step": 1.622397743014573,
+   "of_the_limit": 0.32965848337676357
+  },
+  "the deepest well of the prediction": {
+   "gauss": 352.73892071610146,
+   "cyclotron_times_step": 1.5956900008581654,
+   "both_times_step": 2.157434334808242,
+   "of_the_limit": 0.4383737180725684
+  }
+ },
+ "plasma_frequency_times_step_at_each_cfl_tried": {
+  "0.5": {
+   "times_step": 0.3629993397179557,
+   "refusals": 0
+  },
+  "0.75": {
+   "times_step": 0.5444990095769335,
+   "refusals": 0
+  },
+  "1.5": {
+   "times_step": 1.088998019153867,
+   "refusals": 0
+  },
+  "1": {
+   "times_step": 0.7259986794359115,
+   "refusals": 0
+  },
+  "2": {
+   "times_step": 1.451997358871823,
+   "refusals": 0
+  },
+  "3": {
+   "times_step": 2.177996038307734,
+   "refusals": 8
+  }
+ },
+ "density_could_rise_by": 11.488266500249699,
+ "field_at_the_limit_G": 1039.4953274929708
+}

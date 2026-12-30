@@ -1,0 +1,93 @@
+{
+ "what": "column",
+ "provenance": {
+  "commit": "e0430d9bee4978471103f3fea8223f50cd912cb6-dirty",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-30T15:48:11+00:00"
+ },
+ "cfl": 2.0,
+ "resistivity": 5.028973330211147e-05,
+ "held_at": 7e-05,
+ "below": 5.023944356880936e-05,
+ "frames": 3,
+ "frames_of_the_fit": 30,
+ "steps": 5832,
+ "steps_of_the_fit": 58320,
+ "end_us": 1.5,
+ "triangles": 629,
+ "order": 2,
+ "limited_in_the_held_run": 0,
+ "refusals_in_the_held_run": 0,
+ "well_G": [
+  -0.0003141037058576601,
+  0.2633747497165356,
+  11.354910724010372
+ ],
+ "well_below_G": [
+  -0.00031292233144963877,
+  0.26144706777704585,
+  11.32492561951059
+ ],
+ "kept_in_the_folder": {
+  "frames": [
+   3,
+   3,
+   3
+  ],
+  "limited": [
+   0,
+   0,
+   0
+  ],
+  "seconds": [
+   2161.178430080414,
+   3723.17094039917,
+   3712.3589148521423
+  ]
+ },
+ "one_side_below_G_per_ohm_m": [
+  -23.491363553757267,
+  38331.520430014134,
+  596247.037534465
+ ],
+ "against_what_the_fit_stored": {
+  "their_device": "gpu NVIDIA L4",
+  "t_us": [
+   0.5,
+   1.0,
+   1.5
+  ],
+  "times_the_same": true,
+  "well_largest_difference_G": 1.06332720406499e-11,
+  "well_largest_over_the_deepest": 9.36446996291694e-13,
+  "their_one_side_above_over_the_largest_slope": 0.00017444605649285578,
+  "this_one_side_below_over_the_largest_slope": 0.00017582481544861132,
+  "central_over_the_largest_slope": 6.893794779753737e-07,
+  "central_largest_of_a_frame_over_its_own_slope": 6.893794779472273e-07,
+  "frames_left_out_of_that": 1,
+  "central_G_per_ohm_m": [
+   -23.500409068762337,
+   38398.91440398547,
+   596351.4798828864
+  ],
+  "slope_G_per_ohm_m": [
+   -23.500471753845627,
+   38398.90891625716,
+   596351.8909956417
+  ],
+  "their_one_side_above_G_per_ohm_m": [
+   -23.509454583767404,
+   38466.308377956804,
+   596455.922231308
+  ]
+ },
+ "seconds_of_this_start": 5136.338927745819
+}
