@@ -96,10 +96,13 @@ def the_column():
     rows = []
     for name, note in (('fit', 'rise 0.1 us, first round'), ('fit-1us', 'rise 1 us, second round')):
         s = column_fit.score(column_fit.Folder(os.path.join(RESULTS, 'T404', name)))
+        p = s['parts']
         rows.append((note, f'{s["resistivity"] * 1e5:.3f} +- {s["sigma"] * 1e5:.3f}',
                      '{:.2f} to {:.2f}'.format(*(x * 1e5 for x in s['allowed'])), yes(s['agrees']), yes(s['mesh_converged']),
-                     f'{s["sigmas_from"]["5.2e-5"]:.1f}', f'{s["residual_rms_G"]:.1f}'))
-    out += table(('fit', 'resistivity, 1e-5 ohm m', 'what rounds to 1.7 allows', 'agrees', 'the mesh moves it by under a sigma', 'sigmas from 5.2e-5', 'rms from Fig. 4, G'), rows)
+                     f'{s["sigmas_from"]["5.2e-5"]:.1f}', f'{s["residual_rms_G"]:.1f}', f'{p["of_the_mesh"] / s["sigma"]:.2f}',
+                     f'{p["of_the_mesh"] / np.hypot(p["of_the_residuals"], p["of_the_digitization"]):.2f}'))
+    out += table(('fit', 'resistivity, 1e-5 ohm m', 'what rounds to 1.7 allows', 'agrees', 'the two refinements agree to within half the larger shift',
+                  'sigmas from 5.2e-5', 'rms from Fig. 4, G', 'the larger shift over the sigma', 'over the sigma without its part for the mesh'), rows)
     rows = []
     for name in ('predict', 'predict-P3'):
         r = s[name]

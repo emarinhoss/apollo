@@ -81,10 +81,10 @@ The coverage and the parameter that is not identified are tests (`test_fit.Uncer
 
 Scored here from the stored runs, `column_fit.score`:
 
-| fit | resistivity, 1e-5 ohm m | what rounds to 1.7 allows | agrees | the mesh moves it by under a sigma | sigmas from 5.2e-5 | rms from Fig. 4, G |
-| --- | --- | --- | --- | --- | --- | --- |
-| rise 0.1 us, first round | 5.075 +- 0.079 | 4.86 to 5.47 | yes | NO | 1.6 | 13.9 |
-| rise 1 us, second round | 5.029 +- 0.062 | 4.86 to 5.47 | yes | yes | 2.7 | 3.7 |
+| fit | resistivity, 1e-5 ohm m | what rounds to 1.7 allows | agrees | the two refinements agree to within half the larger shift | sigmas from 5.2e-5 | rms from Fig. 4, G | the larger shift over the sigma | over the sigma without its part for the mesh |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| rise 0.1 us, first round | 5.075 +- 0.079 | 4.86 to 5.47 | yes | NO | 1.6 | 13.9 | 0.70 | 0.98 |
+| rise 1 us, second round | 5.029 +- 0.062 | 4.86 to 5.47 | yes | yes | 2.7 | 3.7 | 0.89 | 1.94 |
 
 The 160 G history with that value and nothing refitted; bars: 0, 0, 0.2 us, 5 %, 32 G:
 
