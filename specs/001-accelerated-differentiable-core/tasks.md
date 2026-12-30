@@ -21,12 +21,25 @@ T401 to T404 are done, T404 as it was amended on 2026-12-28. **T405 was
 closed without a fit on the owner's word of 2026-12-30**, given in the
 session that ran the milestone; its acceptance is not met, and SC-007 is met
 in the step that was added to it and not in its first sentence. What the
-reason for closing it covers is in `gates/G4.md` §3.7. Milestone 5 is refined
-below from what that review measured and is not released until the owner has
-accepted the gate: first "From the review at Gate G4", then T501 to T503 as
-refined; stop at Gate G5. Whether T405 is tried again with ions at rest
-(`gates/G4.md` §5) and whether SC-005 is tried again are the owner's to say,
-and open.
+reason for closing it covers is in `gates/G4.md` §3.7.
+
+**Gate G4 was accepted by the project owner on 2026-12-30** as reviewed
+there, with its actions, and the owner decided the same day what the review
+had left open:
+
+- the session that ran Milestone 4 closes what "From the review at Gate G4"
+  lists, at tier 2, and stops there;
+- Milestone 5, refined below from what that review measured, is released for
+  implementation at tier 3 once those are closed: T501 to T503 as refined,
+  stopping at Gate G5;
+- T405 stays closed, and is not tried again with ions at rest
+  (`gates/G4.md` §5);
+- specification 002 (`specs/002-normalized-multifluid/`, on a branch of its
+  own) runs beside Milestone 5 once the owner has agreed its plan, and meets
+  this one as action 10 of the gate says;
+- SC-005 is tried once more as the core stands: the formation window timed
+  on a rented A100, and the number reported whatever it is
+  (`gates/G3.md` §5).
 
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
@@ -983,7 +996,8 @@ stored result; one makes the evidence file again with a heading corrected.
 None needs a GPU. The session that wrote the code is the one best placed to
 do them, at tier 2. If Milestone 5's session does them instead, at tier 3,
 the acceptance of each is the same, and `gates/G4/review/planted.py` is
-what says the first is done.
+what says the first is done. *Decided by the owner on 2026-12-30:* the
+session that ran Milestone 4 does them.
 
 - **A test for each defect the review planted and no test saw**
   (`gates/G4.md` §3.8), by the names they have in `gates/G4/review/planted.py`.
@@ -1102,7 +1116,8 @@ The review's other actions are written where they are done: Milestone 5's
 tasks in "Milestone 5, refined at G4" below; what the tools of Milestone 6
 return for a fit, and what the merge with specification 002 checks, in
 `gates/G4.md` §5 and §6. T405 again with ions at rest, or not, and SC-005
-again, or not, are the owner's.
+again, or not, are the owner's. *Decided on 2026-12-30:* T405 is not tried
+again, and SC-005 is tried once on an A100 (the top of this file).
 
 ## Milestone 5 — sweeps and a dataset (prototype)
 
