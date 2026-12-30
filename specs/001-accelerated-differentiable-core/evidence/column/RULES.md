@@ -106,6 +106,9 @@ relied on to reach 15 us. It is seen when the runs behind it are sound (the limi
 nothing refused) and the comparison fails: the value it gives, or the last it tried if it
 does not converge, is outside 4.86e-5 to 5.47e-5 and more than five of the real fit's
 sigmas from the real fit. A fit without a value because a run broke up does not count.
+(*Withdrawn on 2026-12-30, at Gate G4:* "or the last it tried if it does not converge". A
+search that did not converge has no value to compare, whatever kind of search it was, and
+does not count. No stored result had counted by the clause.)
 
 **What had been seen before this.** The first round. And the reviewer's run at 160 G with
 the 1 us rise to 4.2 us, at 5.0747e-5 ohm m, a cfl of 1, P2: limiter 0, nothing refused, electrons at

@@ -368,18 +368,22 @@ class Fitting(unittest.TestCase):
         self.assertAlmostEqual(scored(chi2=0.3)['parts']['of_the_residuals'] / 3e-7, 1, delta=1e-9)     # never narrowed
 
     def test_when_the_mutation_is_seen(self):
-        fit = dict(gauss=15.0, converged=False, reason='', resistivity=None, path=[7e-5, 2e-5], chi2=1.0, refusals=0,
+        fit = dict(gauss=15.0, converged=True, reason='', resistivity=2e-5, path=[7e-5, 2e-5], chi2=1.0, refusals=0,
                    runs=[dict(limited=[0, 0])])
         self.assertTrue(column_fit.mutated(fit, 5.1e-5, 1e-6)['seen'])
-        for bad in (dict(refusals=1), dict(runs=[dict(limited=[0, 3])]), dict(failed='broke up'), dict(path=[5.4e-5])):
+        for bad in (dict(refusals=1), dict(runs=[dict(limited=[0, 3])]), dict(failed='broke up'),
+                    dict(resistivity=5.4e-5)):
             self.assertFalse(column_fit.mutated(dict(fit, **bad), 5.1e-5, 1e-6)['seen'], bad)
-        # the search by whole runs starts away from the fit, so it counts only if it converges
-        by_runs = dict(fit, how='secant steps on whole runs', resistivity=2e-5)
-        self.assertFalse(column_fit.mutated(by_runs, 5.1e-5, 1e-6)['seen'])
-        self.assertTrue(column_fit.mutated(dict(by_runs, converged=True), 5.1e-5, 1e-6)['seen'])
+        # whatever kind of search it was, one that did not converge has no value to compare, however
+        # far off the last it tried was
+        for how in ({}, dict(how='secant steps on whole runs')):
+            self.assertTrue(column_fit.mutated(dict(fit, **how), 5.1e-5, 1e-6)['seen'])
+            for bad in (dict(converged=False), dict(converged=False, resistivity=None), dict(resistivity=np.nan)):
+                said = column_fit.mutated(dict(fit, **how, **bad), 5.1e-5, 1e-6)
+                self.assertEqual((said['seen'], said['last']), (False, 2e-5), (how, bad))
         self.assertFalse(column_fit.mutated(fit, 5.1e-5, 1e-5)['seen'])         # within five sigmas
         # inside what the report's figures allow, however many sigmas away
-        self.assertFalse(column_fit.mutated(dict(fit, path=[5.4e-5]), 4.9e-5, 1e-7)['seen'])
+        self.assertFalse(column_fit.mutated(dict(fit, resistivity=5.4e-5), 4.9e-5, 1e-7)['seen'])
 
     def test_the_search_by_whole_runs(self):
         """Runs whose well goes as the root of the resistivity: it ends at the data's own value,

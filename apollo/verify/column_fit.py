@@ -382,13 +382,14 @@ def predicted(r):
 
 
 def mutated(m, value, sigma_):
-    """Whether the fit with a wrong amplitude is seen to fail, by RULES.md as re-ruled."""
+    """Whether the fit with a wrong amplitude is seen to fail, by RULES.md as re-ruled. Only a
+    search that converged has a value to compare; `last` is then that, and else where it stopped."""
     if m.get('failed'):
         return dict(gauss=m['gauss'], failed=m['failed'], sound=False, seen=False)
     sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])
-    last = m['resistivity'] if m['converged'] and np.isfinite(m['resistivity']) else m['path'][-1]
+    counts = bool(m['converged'] and np.isfinite(m['resistivity']))
+    last = m['resistivity'] if counts else m['path'][-1]
     off = abs(last - value) / sigma_
-    counts = m['converged'] or 'how' not in m     # RULES.md: a search by whole runs must converge
     return dict(gauss=m['gauss'], converged=m['converged'], reason=m['reason'], last=last, sound=sound, chi2=m['chi2'],
                 sigmas_from_the_fit=off, seen=bool(sound and counts and off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))
 
