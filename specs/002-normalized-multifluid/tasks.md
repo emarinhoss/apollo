@@ -195,6 +195,25 @@ refuses any other by name.
 - **Mutation**: divide the initial state by its units for a `'normalized'`
   configuration as well. The test fails.
 
+### Reviewed on 2026-12-30: N04 to N06
+
+Done (`notes/N04.md` to `N06.md`) and checked by the session that wrote this
+plan: 148 tests of `test_config`, `test_units`, `test_io`, `test_runs`,
+`test_problem` and `test_driver` re-run and passing, 3 skipped for want of the
+C++ solver in that container; `evidence/bits.py` giving the file made at the
+merge, so that a configuration without `references` builds and evaluates bit
+for bit as before; nothing changed under `src/`, the physics parts, the
+limiter, specification 001, any `.pin` or any configuration kept beside a
+deck; and two mutations of its own seen to fail (L = 0.05 in `03-formation`:
+its 2 decks; B0 = 60e-4 in the scan: its 9). The comparison with the C++
+solver, `apollo.verify.decks`, was run by the implementation and not by the
+reviewer: the same text before and after, 29 decks run, 21 refused, 2.8e-16
+and 4.8e-15.
+
+For N07, from `notes/N05.md` and `N06.md`: `column_fit` builds one problem
+that it both runs and reads the well from, so it has to build the second with
+`problem.in_si`, as well as convert the parameters.
+
 ### N07 — The column's whole run, both ways
 
 Tier 2 to run, tier 1 to read. The column at 30 G to 15 us as
