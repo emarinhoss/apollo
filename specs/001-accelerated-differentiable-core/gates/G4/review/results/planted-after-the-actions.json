@@ -1,0 +1,1346 @@
+{
+ "commit": "8e7a19b3665d69b32a57d0a005e1f0ae582e9ff3",
+ "how": "gates/G4/review/planted.py in four clean clones at once on the four cores of the review's container, each with a quarter of the names after OUT.json, JAX_PLATFORMS=cpu, and APOLLO_BIN naming a built solver; the four OUT.json put together here in the order of the program's list. 35 minutes from the first to the last.",
+ "results": {
+  "control: nothing is changed": {
+   "file": "apollo/core/grad.py",
+   "old": "CHUNK = 32",
+   "new": "CHUNK = 32",
+   "tests": [
+    "test_grad.StepsHeld"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "says": "",
+   "ran": "Ran 4 tests in 84.182s",
+   "seconds": 86
+  },
+  "grad: what the loss asks at the start is not carried back": {
+   "file": "apollo/core/grad.py",
+   "old": "        slope = slope + pulls[0]\n",
+   "new": "        slope = slope + 0 * pulls[0]\n",
+   "tests": [
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_field_is_a_parameter_of_reverse_mode (apollo.tests.test_grad.ThreeWays.test_a_field_is_a_parameter_of_reverse_mode)"
+   ],
+   "says": "AssertionError: np.float64(0.8685328545654418) != 1 within 1e-12 delta (np.float64(0.13146714543455817) difference)",
+   "ran": "Ran 12 tests in 215.341s",
+   "seconds": 217
+  },
+  "grad: reverse mode leaves out that the start depends on the values": {
+   "file": "apollo/core/grad.py",
+   "old": "gathered, pull(slope)[0])",
+   "new": "gathered, pull(0 * slope)[0])",
+   "tests": [
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_field_is_a_parameter_of_reverse_mode (apollo.tests.test_grad.ThreeWays.test_a_field_is_a_parameter_of_reverse_mode)"
+   ],
+   "says": "AssertionError: np.float64(-0.0) != 1 within 1e-12 delta (np.float64(1.0) difference)",
+   "ran": "Ran 12 tests in 237.415s",
+   "seconds": 239
+  },
+  "grad: reverse mode takes every step of a frame at the time of its first": {
+   "file": "apollo/core/grad.py",
+   "old": "w, t0 + i * dt, h)[0]",
+   "new": "w, t0, h)[0]",
+   "tests": [
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_reverse_forward_and_differences (apollo.tests.test_grad.ThreeWays.test_reverse_forward_and_differences) [two fluids]"
+   ],
+   "says": "AssertionError: 1.0000001030136982 != 1 within 1e-13 delta (1.0301369823828566e-07 difference)",
+   "ran": "Ran 13 tests in 448.237s",
+   "seconds": 451
+  },
+  "grad: reverse mode takes the last step of a frame at the size of the others": {
+   "file": "apollo/core/grad.py",
+   "old": "h = self.jnp.where(i == steps - 1, last_dt, dt)",
+   "new": "h = dt",
+   "tests": [
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is (apollo.tests.test_grad.StepsHeld.test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is)"
+   ],
+   "says": "AssertionError: 1.1200000000000003 != 1 within 1e-11 delta (0.12000000000000033 difference)",
+   "ran": "Ran 8 tests in 203.169s",
+   "seconds": 205
+  },
+  "grad: reverse mode takes one step more than a frame has": {
+   "file": "apollo/core/grad.py",
+   "old": "jax.lax.cond(i < steps,",
+   "new": "jax.lax.cond(i <= steps,",
+   "tests": [
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is (apollo.tests.test_grad.StepsHeld.test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is)"
+   ],
+   "says": "AssertionError: 1.1600000000000001 != 1 within 1e-11 delta (0.16000000000000014 difference)",
+   "ran": "Ran 8 tests in 171.573s",
+   "seconds": 174
+  },
+  "grad: forward mode with one value forgets what was pushed so far": {
+   "file": "apollo/core/grad.py",
+   "old": "u, n, one = along(seeds[0], du[0])",
+   "new": "u, n, one = along(seeds[0], 0 * du[0])",
+   "tests": [
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_field_is_a_parameter_of_reverse_mode (apollo.tests.test_grad.ThreeWays.test_a_field_is_a_parameter_of_reverse_mode)"
+   ],
+   "says": "AssertionError: np.float64(7.606463171422432) != 1 within 1e-12 delta (np.float64(6.606463171422432) difference)",
+   "ran": "Ran 12 tests in 259.795s",
+   "seconds": 262
+  },
+  "grad: forward mode with several values forgets what was pushed so far": {
+   "file": "apollo/core/grad.py",
+   "old": "return jax.vmap(along, out_axes=(None, None, 0))(seeds, du)",
+   "new": "return jax.vmap(along, out_axes=(None, None, 0))(seeds, 0 * du)",
+   "tests": [
+    "test_grad.ThreeWays"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_reverse_forward_and_differences (apollo.tests.test_grad.ThreeWays.test_reverse_forward_and_differences) [euler]"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 2 tests in 55.470s",
+   "seconds": 58
+  },
+  "grad: forward mode starts from a state that does not depend on the values": {
+   "file": "apollo/core/grad.py",
+   "old": "du = self._start_pushed(values, seeds)",
+   "new": "du = 0 * self._start_pushed(values, seeds)",
+   "tests": [
+    "test_grad.ThreeWays"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_field_is_a_parameter_of_reverse_mode (apollo.tests.test_grad.ThreeWays.test_a_field_is_a_parameter_of_reverse_mode)"
+   ],
+   "says": "AssertionError: np.float64(-inf) != 1 within 1e-12 delta (np.float64(inf) difference)",
+   "ran": "Ran 1 test in 32.350s",
+   "seconds": 34
+  },
+  "grad: the states held beside the program are two, not six": {
+   "file": "apollo/core/grad.py",
+   "old": "HELD = 6",
+   "new": "HELD = 2",
+   "tests": [
+    "test_grad.Cost"
+   ],
+   "exit": 0,
+   "verdict": "OK",
+   "failing": [],
+   "says": "",
+   "ran": "Ran 3 tests in 133.109s",
+   "seconds": 135
+  },
+  "grad: the record takes the last step of a frame for one of the others": {
+   "file": "apollo/core/grad.py",
+   "old": "last_dt=tuple(f.last_dt for f in kept)",
+   "new": "last_dt=tuple(f.dt for f in kept)",
+   "tests": [
+    "test_grad.StepsHeld"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is (apollo.tests.test_grad.StepsHeld.test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 40.002s",
+   "seconds": 42
+  },
+  "grad: values of single precision are taken": {
+   "file": "apollo/core/grad.py",
+   "old": "values = backend.require_float64(self.jnp.asarray(values), 'values')",
+   "new": "values = self.jnp.asarray(values)",
+   "tests": [
+    "test_grad.StepsHeld"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_is_not_the_record_of_a_run (apollo.tests.test_grad.StepsHeld.test_what_is_not_the_record_of_a_run)"
+   ],
+   "says": "AssertionError: PrecisionError not raised",
+   "ran": "Ran 4 tests in 98.790s",
+   "seconds": 101
+  },
+  "grad: the host is said to keep the states before the chunks alone": {
+   "file": "apollo/core/grad.py",
+   "old": "host=(self._chunks() + len(self.record.steps) + 1) * int(u.nbytes)",
+   "new": "host=self._chunks() * int(u.nbytes)",
+   "tests": [
+    "test_grad.Cost"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_a_chunk_keeps (apollo.tests.test_grad.Cost.test_what_a_chunk_keeps)"
+   ],
+   "says": "AssertionError: 90000 != 180000",
+   "ran": "Ran 2 tests in 141.816s",
+   "seconds": 144
+  },
+  "driver: every step of a frame is taken at the time of its first": {
+   "file": "apollo/core/driver.py",
+   "old": "one(disc, system, carry[0], t0 + i * dt, jnp.where(",
+   "new": "one(disc, system, carry[0], t0, jnp.where(",
+   "tests": [
+    "test_driver",
+    "test_limiter",
+    "test_estimate",
+    "test_runs",
+    "test_formation",
+    "test_grad"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_source_that_depends_on_time_is_asked_at_the_right_one (apollo.tests.test_driver.Loop.test_a_source_that_depends_on_time_is_asked_at_the_right_one) (how={'fixed_dt': 0.008}, t=0.05)"
+   ],
+   "says": "AssertionError: np.float64(0.000548007930121136) not less than 1e-08",
+   "ran": "Ran 3 tests in 35.350s",
+   "seconds": 38
+  },
+  "parameters: of two numbers of one block the second undoes the first": {
+   "file": "apollo/config/parameters.py",
+   "old": "new[block] = dataclasses.replace(new[block], **{field: v})",
+   "new": "new[block] = dataclasses.replace(parts[block][2], **{field: v})",
+   "tests": [
+    "test_grad.Names"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_two_numbers_of_one_block (apollo.tests.test_grad.Names.test_two_numbers_of_one_block)"
+   ],
+   "says": "AssertionError: 1.0 != 2 within 7 places (1.0 difference)",
+   "ran": "Ran 3 tests in 2.533s",
+   "seconds": 4
+  },
+  "parameters: a number of a boundary is put at its first tag alone": {
+   "file": "apollo/config/parameters.py",
+   "old": "**dict.fromkeys(tags, part)})",
+   "new": "**dict.fromkeys(tags[:1], part)})",
+   "tests": [
+    "test_grad.Names"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_number_of_a_boundary (apollo.tests.test_grad.Names.test_a_number_of_a_boundary)"
+   ],
+   "says": "AssertionError: {1: 10.0, 2: 5.0, 7: 5.0} != {1: 10, 2: 10, 7: 10}",
+   "ran": "Ran 1 test in 3.814s",
+   "seconds": 5
+  },
+  "parameters: a key is taken though the part has another value for it": {
+   "file": "apollo/config/parameters.py",
+   "old": "if isinstance(v, float) and field in fields and getattr(part, field) == v:",
+   "new": "if isinstance(v, float) and field in fields:",
+   "tests": [
+    "test_grad.Names"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_is_refused (apollo.tests.test_grad.Names.test_what_is_refused)"
+   ],
+   "says": "AssertionError: NotAParameter not raised",
+   "ran": "Ran 4 tests in 5.639s",
+   "seconds": 7
+  },
+  "parameters: what sets the steps is not refused as that": {
+   "file": "apollo/config/parameters.py",
+   "old": "if name in _STEPS:",
+   "new": "if False:",
+   "tests": [
+    "test_grad.Names"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_is_refused (apollo.tests.test_grad.Names.test_what_is_refused) [cfl]"
+   ],
+   "says": "AssertionError: \"'cfl' sets the steps\" does not match \"'cfl' is not a number the core reads from this configuration. There are: eulerElc.gas_gamma, eulerIon.gas_gamma, maxwell.c0, maxwell.chi, maxwell.gamma, lorentzElc.mass, lorentzElc.charge, lorentzIon.mass, lorentzIon.charge, ionCurrents.mass, io",
+   "ran": "Ran 4 tests in 5.981s",
+   "seconds": 8
+  },
+  "parameters: the corner is looked for at chi alone": {
+   "file": "apollo/config/parameters.py",
+   "old": "and key in ('chi', 'gamma') and",
+   "new": "and key in ('chi',) and",
+   "tests": [
+    "test_grad.Names"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_is_refused (apollo.tests.test_grad.Names.test_what_is_refused) (gamma=1.0, chi=0.5)"
+   ],
+   "says": "AssertionError: NotAParameter not raised",
+   "ran": "Ran 4 tests in 8.634s",
+   "seconds": 10
+  },
+  "fit: the degrees of freedom are the number of data": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "freedom = len(r) - len(s)",
+   "new": "freedom = len(r)",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_an_unknown_sigma_is_taken_from_the_residuals (apollo.tests.test_fit.Uncertainty.test_an_unknown_sigma_is_taken_from_the_residuals)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 11 tests in 342.980s",
+   "seconds": 346
+  },
+  "fit: an unknown sigma is taken from the residuals over the number of data": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "J = J / max((chi2 / max(len(r) - len(s), 1)) ** 0.5, np.finfo(float).tiny)",
+   "new": "J = J / max((chi2 / len(r)) ** 0.5, np.finfo(float).tiny)",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_an_unknown_sigma_is_taken_from_the_residuals (apollo.tests.test_fit.Uncertainty.test_an_unknown_sigma_is_taken_from_the_residuals)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 11 tests in 223.763s",
+   "seconds": 228
+  },
+  "fit: what the run resolves is not looked at": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "enough = np.linalg.norm(np.broadcast_to(resolution, data.shape) * weight)",
+   "new": "enough = 0 * np.linalg.norm(np.broadcast_to(resolution, data.shape) * weight)",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_it_goes_no_further_than_the_resolution (apollo.tests.test_fit.Search.test_it_goes_no_further_than_the_resolution)"
+   ],
+   "says": "AssertionError: 7 not less than 7",
+   "ran": "Ran 5 tests in 14.164s",
+   "seconds": 16
+  },
+  "fit: the count of the limiter is that of the last evaluation alone": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "limited += getattr(seen, 'limited', 0)",
+   "new": "limited = getattr(seen, 'limited', 0)",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_far_start_and_the_count_of_the_limiter (apollo.tests.test_fit.Search.test_a_far_start_and_the_count_of_the_limiter)"
+   ],
+   "says": "AssertionError: Tuples differ: (7, 7) != (105, 7)",
+   "ran": "Ran 1 test in 0.007s",
+   "seconds": 2
+  },
+  "fit: a step is taken though the sum of squares does not fall": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "if new is not None and new[0] @ new[0] < r @ r:",
+   "new": "if new is not None:",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_step_that_makes_it_worse_is_not_taken (apollo.tests.test_fit.Search.test_a_step_that_makes_it_worse_is_not_taken)"
+   ],
+   "says": "AssertionError: False is not true : stopped after 40 evaluations without converging",
+   "ran": "Ran 4 tests in 10.128s",
+   "seconds": 12
+  },
+  "fit: a parameter with a sigma above its scale is called identified": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "identified = (np.sqrt(np.diag(C)) <= most * scale) & ~(np.abs(none) > SHARE).any(axis=0)",
+   "new": "identified = ~(np.abs(none) > SHARE).any(axis=0)",
+   "tests": [
+    "test_fit.Search",
+    "test_fit.Uncertainty.test_what_the_data_do_not_constrain_has_no_value"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_data_do_not_constrain_has_no_value (apollo.tests.test_fit.Uncertainty.test_what_the_data_do_not_constrain_has_no_value)"
+   ],
+   "says": "AssertionError: Tuples differ: (True, True, True, True) != (True, True, True, False)",
+   "ran": "Ran 11 tests in 260.986s",
+   "seconds": 264
+  },
+  "fit: what is not identified is given a value all the same": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "values=np.where(identified, at, np.nan)",
+   "new": "values=at",
+   "tests": [
+    "test_fit.Search",
+    "test_fit.Uncertainty.test_what_the_data_do_not_constrain_has_no_value"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_data_do_not_constrain_has_no_value (apollo.tests.test_fit.Uncertainty.test_what_the_data_do_not_constrain_has_no_value)"
+   ],
+   "says": "AssertionError: np.False_ is not true",
+   "ran": "Ran 11 tests in 247.409s",
+   "seconds": 250
+  },
+  "fit: the search goes on to a hundredth of what was asked": {
+   "file": "apollo/fit/least_squares.py",
+   "old": "<= max(enough, within * one):",
+   "new": "<= max(enough, 0.01 * within * one):",
+   "tests": [
+    "test_fit.Search",
+    "test_fit.Vortex.test_the_error_falls_at_the_design_order"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_error_falls_at_the_design_order (apollo.tests.test_fit.Vortex.test_the_error_falls_at_the_design_order)"
+   ],
+   "says": "AssertionError: False is not true : no step makes the sum of squares smaller",
+   "ran": "Ran 11 tests in 1048.918s",
+   "seconds": 1052
+  },
+  "runs: one step more is said to change nothing": {
+   "file": "apollo/fit/runs.py",
+   "old": "what='a run with one step more in every frame') - here",
+   "new": "what='a run with one step more in every frame') * 0",
+   "tests": [
+    "test_fit.Search",
+    "test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_steps_are_held_until_a_state_does_not_allow_them (apollo.tests.test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them)"
+   ],
+   "says": "AssertionError: np.float64(0.0) not greater than 1e-14",
+   "ran": "Ran 11 tests in 366.593s",
+   "seconds": 369
+  },
+  "runs: the count of the limiter in a forward pass is not passed on": {
+   "file": "apollo/fit/runs.py",
+   "old": "                limited += n\n",
+   "new": "                limited += 0 * n\n",
+   "tests": [
+    "test_fit.Search"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_a_model_says_of_its_runs (apollo.tests.test_fit.Search.test_what_a_model_says_of_its_runs)"
+   ],
+   "says": "AssertionError: 0 != 933",
+   "ran": "Ran 9 tests in 24.312s",
+   "seconds": 26
+  },
+  "runs: the refusals of the run whose steps are held are not counted": {
+   "file": "apollo/fit/runs.py",
+   "old": "self.refusals += sum(f.refusals for f in frames)",
+   "new": "self.refusals += 0",
+   "tests": [
+    "test_fit.Search",
+    "test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_a_model_says_of_its_runs (apollo.tests.test_fit.Search.test_what_a_model_says_of_its_runs)"
+   ],
+   "says": "AssertionError: Tuples differ: (1, 0) != (1, 1)",
+   "ran": "Ran 9 tests in 46.437s",
+   "seconds": 48
+  },
+  "runs: a state is asked about the step before it alone": {
+   "file": "apollo/fit/runs.py",
+   "old": "if not bound >= max(dt[max(i - 1, 0)], dt[min(i, len(dt) - 1)]) * (1 - 1e-12):",
+   "new": "if not bound >= dt[max(i - 1, 0)] * (1 - 1e-12):",
+   "tests": [
+    "test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them",
+    "test_fit.Search"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_state_has_to_allow_the_step_after_it_too (apollo.tests.test_fit.Search.test_a_state_has_to_allow_the_step_after_it_too)"
+   ],
+   "says": "AssertionError: 1 != 2",
+   "ran": "Ran 4 tests in 296.588s",
+   "seconds": 299
+  },
+  "runs: the cost of a fit leaves out one of its three runs": {
+   "file": "apollo/fit/runs.py",
+   "old": "return run_seconds * (3 + PASS * parameters * evaluations)",
+   "new": "return run_seconds * (2 + PASS * parameters * evaluations)",
+   "tests": [
+    "test_fit.Search"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_cost_that_is_named (apollo.tests.test_fit.Search.test_the_cost_that_is_named)"
+   ],
+   "says": "AssertionError: 2100.0 != 2200.0",
+   "ran": "Ran 7 tests in 10.632s",
+   "seconds": 13
+  },
+  "sample: a point outside the mesh is given the nearest triangle": {
+   "file": "apollo/fit/sample.py",
+   "old": "if (inside[k, n] < -1e-9).any():",
+   "new": "if False:",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_point_outside_the_mesh (apollo.tests.test_fit.Search.test_a_point_outside_the_mesh)"
+   ],
+   "says": "AssertionError: ValueError not raised",
+   "ran": "Ran 2 tests in 0.011s",
+   "seconds": 2
+  },
+  "sample: the two coordinates inside a triangle are exchanged": {
+   "file": "apollo/fit/sample.py",
+   "old": "basis = element.vandermonde(order, 2 * a[k, n] - 1, 2 * b[k, n] - 1)",
+   "new": "basis = element.vandermonde(order, 2 * b[k, n] - 1, 2 * a[k, n] - 1)",
+   "tests": [
+    "test_fit",
+    "test_edge.Column"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_point_outside_the_mesh (apollo.tests.test_fit.Search.test_a_point_outside_the_mesh)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 2 tests in 0.016s",
+   "seconds": 2
+  },
+  "inverse: the order is counted by the number of triangles, not by their side": {
+   "file": "apollo/verify/inverse.py",
+   "old": "rows[-1]['observed_order'] = float(np.log(max(a['errors']) / max(b['errors']))\n                                               / np.log(np.sqrt(b['triangles'] / a['triangles'])))",
+   "new": "rows[-1]['observed_order'] = float(np.log(max(a['errors']) / max(b['errors']))\n                                               / np.log(b['triangles'] / a['triangles']) * 4)",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_order_between_two_meshes (apollo.tests.test_fit.Vortex.test_the_order_between_two_meshes)"
+   ],
+   "says": "AssertionError: 4.000000000000012 != 2 within 1e-09 delta (2.0000000000000124 difference)",
+   "ran": "Ran 19 tests in 808.693s",
+   "seconds": 813
+  },
+  "inverse: the error of a fit is its smallest, not its largest": {
+   "file": "apollo/verify/inverse.py",
+   "old": "return float((np.abs(found.values - TRUTH) / SCALE).max())",
+   "new": "return float((np.abs(found.values - TRUTH) / SCALE).min())",
+   "tests": [
+    "test_fit"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_samples_of_another_time_give_another_answer (apollo.tests.test_fit.Vortex.test_samples_of_another_time_give_another_answer)"
+   ],
+   "says": "AssertionError: AssertionError not raised",
+   "ran": "Ran 17 tests in 533.886s",
+   "seconds": 538
+  },
+  "column: the interval that 1.7 allows is twice as wide": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "ALLOWED = ALLOWED * (1.65 / 1.7) ** 2, ALLOWED * (1.75 / 1.7) ** 2",
+   "new": "ALLOWED = ALLOWED * (1.6 / 1.7) ** 2, ALLOWED * (1.8 / 1.7) ** 2",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_score (apollo.tests.test_edge.Fitting.test_the_score)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 5 tests in 0.610s",
+   "seconds": 2
+  },
+  "column: the mesh gives the smaller of its two shifts to the uncertainty": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "of_the_mesh=max(map(abs, meshes)))",
+   "new": "of_the_mesh=min(map(abs, meshes)))",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_score (apollo.tests.test_edge.Fitting.test_the_score)"
+   ],
+   "says": "AssertionError: 0.6666666666666666 != 1 within 1e-09 delta (0.33333333333333337 difference)",
+   "ran": "Ran 5 tests in 0.389s",
+   "seconds": 2
+  },
+  "column: the mesh is called converged whatever the two runs say": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "mesh_converged=len(meshes) > 1 and max(meshes) - min(meshes) < parts['of_the_mesh'] / 2,",
+   "new": "mesh_converged=True,",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_score (apollo.tests.test_edge.Fitting.test_the_score)"
+   ],
+   "says": "AssertionError: True is not false",
+   "ran": "Ran 5 tests in 0.410s",
+   "seconds": 2
+  },
+  "column: the uncertainty leaves out the digitization": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "of_the_digitization=abs(f['of_the_first_digitization'] - f['of_the_second']) / 2,",
+   "new": "of_the_digitization=0.0,",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_score (apollo.tests.test_edge.Fitting.test_the_score)"
+   ],
+   "says": "AssertionError: 0.0 != 1 within 1e-09 delta (1.0 difference)",
+   "ran": "Ran 5 tests in 0.543s",
+   "seconds": 3
+  },
+  "column: the interval is not widened where chi2 is above its freedom": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "of_the_residuals=f['sigma'] * max(1.0, np.sqrt(f['chi2'] / f['freedom'])),",
+   "new": "of_the_residuals=f['sigma'],",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_score (apollo.tests.test_edge.Fitting.test_the_score)"
+   ],
+   "says": "AssertionError: 0.5 != 1 within 1e-09 delta (0.5 difference)",
+   "ran": "Ran 5 tests in 0.491s",
+   "seconds": 2
+  },
+  "column: the fitted value agrees wherever it is": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "agrees=ALLOWED[0] <= value <= ALLOWED[1],",
+   "new": "agrees=True,",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_score (apollo.tests.test_edge.Fitting.test_the_score)"
+   ],
+   "says": "AssertionError: True is not false : 4.86e-05",
+   "ran": "Ran 5 tests in 0.388s",
+   "seconds": 2
+  },
+  "column: a prediction holds whatever its half height": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "abs(a - b) <= 0.2 and abs(m / n - 1) <= 0.05",
+   "new": "abs(m / n - 1) <= 0.05",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_prediction_is_held_to (apollo.tests.test_edge.Fitting.test_what_the_prediction_is_held_to)"
+   ],
+   "says": "AssertionError: True is not false : {'well_G': array([  0.375 ,   0.375 ,   0.375 ,   0.37  ,   0.5375,   0.9325,",
+   "ran": "Ran 10 tests in 47.355s",
+   "seconds": 49
+  },
+  "column: a prediction holds whatever its mean": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "abs(a - b) <= 0.2 and abs(m / n - 1) <= 0.05",
+   "new": "abs(a - b) <= 0.2",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_prediction_is_held_to (apollo.tests.test_edge.Fitting.test_what_the_prediction_is_held_to)"
+   ],
+   "says": "AssertionError: True is not false : {'well_G': array([  0.3975,   0.3869,   0.7526,   1.2243,   1.2137,   2.0564,",
+   "ran": "Ran 10 tests in 63.656s",
+   "seconds": 66
+  },
+  "column: a prediction holds though the limiter acted": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "said['holds'] = bool(r['limited'] == 0 and r['refusals'] == 0 and",
+   "new": "said['holds'] = bool(r['refusals'] == 0 and",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_prediction_is_held_to (apollo.tests.test_edge.Fitting.test_what_the_prediction_is_held_to)"
+   ],
+   "says": "AssertionError: True is not false : {'limited': 1}",
+   "ran": "Ran 10 tests in 50.973s",
+   "seconds": 53
+  },
+  "column: a prediction holds though a step was refused": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "said['holds'] = bool(r['limited'] == 0 and r['refusals'] == 0 and",
+   "new": "said['holds'] = bool(r['limited'] == 0 and",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_prediction_is_held_to (apollo.tests.test_edge.Fitting.test_what_the_prediction_is_held_to)"
+   ],
+   "says": "AssertionError: True is not false : {'refusals': 1}",
+   "ran": "Ran 10 tests in 51.053s",
+   "seconds": 54
+  },
+  "column: the mutation is seen at any distance from the fit": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "counts and off > 5 and",
+   "new": "counts and off > 0 and",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_when_the_mutation_is_seen (apollo.tests.test_edge.Fitting.test_when_the_mutation_is_seen)"
+   ],
+   "says": "AssertionError: True is not false",
+   "ran": "Ran 11 tests in 42.051s",
+   "seconds": 45
+  },
+  "column: the mutation is seen inside the interval too": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "off > 5 and not ALLOWED[0] <= last <= ALLOWED[1]))",
+   "new": "off > 5))",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_when_the_mutation_is_seen (apollo.tests.test_edge.Fitting.test_when_the_mutation_is_seen)"
+   ],
+   "says": "AssertionError: True is not false",
+   "ran": "Ran 11 tests in 48.552s",
+   "seconds": 51
+  },
+  "column: the bracketing search ends before a run is made at its least": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "converged = bool(len(path) > 1 and sides and abs(at - path[-1]) < width)",
+   "new": "converged = bool(sides and abs(at - path[-1]) < width)",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_bracketing_search (apollo.tests.test_edge.Fitting.test_the_bracketing_search)"
+   ],
+   "says": "AssertionError: 1 not greater than 1",
+   "ran": "Ran 2 tests in 0.373s",
+   "seconds": 2
+  },
+  "column: the search by whole runs ends at twice a sigma": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "converged = abs(step) < width",
+   "new": "converged = abs(step) < 2 * width",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_search_by_whole_runs (apollo.tests.test_edge.Fitting.test_the_search_by_whole_runs)"
+   ],
+   "says": "AssertionError: 2 != 3",
+   "ran": "Ran 6 tests in 0.396s",
+   "seconds": 2
+  },
+  "column: a step is chosen 0.5 G from the well at half of it": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "good = [c for c, d in apart.items() if d <= 0.2 and not",
+   "new": "good = [c for c, d in apart.items() if d <= 0.5 and not",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_step_is_chosen_by_the_rule (apollo.tests.test_edge.Fitting.test_the_step_is_chosen_by_the_rule)"
+   ],
+   "says": "AssertionError: 2.0 != 1.5",
+   "ran": "Ran 7 tests in 0.458s",
+   "seconds": 2
+  },
+  "column: a step is chosen whose run was refused a step": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "and not (at[c]['limited'] or at[c]['refusals'])]",
+   "new": "and not at[c]['limited']]",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_step_is_chosen_by_the_rule (apollo.tests.test_edge.Fitting.test_the_step_is_chosen_by_the_rule)"
+   ],
+   "says": "AssertionError: 2.0 != 1.5",
+   "ran": "Ran 7 tests in 0.396s",
+   "seconds": 2
+  },
+  "column: the digitized zero of time is worth 0.01 us": {
+   "file": "apollo/verify/column_fit.py",
+   "old": "return np.hypot(2.0, 0.1 * np.gradient(well, t))",
+   "new": "return np.hypot(2.0, 0.01 * np.gradient(well, t))",
+   "tests": [
+    "test_edge.Fitting"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_data_and_their_sigma (apollo.tests.test_edge.Fitting.test_the_data_and_their_sigma)"
+   ],
+   "says": "AssertionError: np.float64(2.058320249621035) != np.float64(5.385164807134504) within 0.4 delta (np.float64(3.3268445575134686) difference)",
+   "ran": "Ran 3 tests in 0.446s",
+   "seconds": 2
+  },
+  "column: the well is read at one point beside the axis": {
+   "file": "apollo/verify/column.py",
+   "old": "return lambda u: (axial - (w * u[k][..., bz]).sum(axis=1).mean()) / GAUSS",
+   "new": "return lambda u: (axial - (w * u[k][..., bz]).sum(axis=1)[0]) / GAUSS",
+   "tests": [
+    "test_edge"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_gauss_and_the_well_on_states_made_up_here (apollo.tests.test_edge.Column.test_gauss_and_the_well_on_states_made_up_here)"
+   ],
+   "says": "AssertionError: -4.9750208263901055 != 0 within 1e-09 delta (4.9750208263901055 difference)",
+   "ran": "Ran 7 tests in 161.810s",
+   "seconds": 164
+  },
+  "column: the charge of the electrons is left out of Gauss": {
+   "file": "apollo/verify/column.py",
+   "old": "rho = charge * (q[..., 5] / masses[1] - q[..., 0] / masses[0])",
+   "new": "rho = charge * (q[..., 5] / masses[1])",
+   "tests": [
+    "test_edge.Column"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_gauss_and_the_well_on_states_made_up_here (apollo.tests.test_edge.Column.test_gauss_and_the_well_on_states_made_up_here)"
+   ],
+   "says": "AssertionError: 1.0000000000000002 not less than 1e-12",
+   "ran": "Ran 1 test in 0.058s",
+   "seconds": 2
+  },
+  "edge: the driven edge leaves the axial field as it is inside": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "2 * self.B_axial - bz, -phi, psi], axis=-1))]",
+   "new": "bz, -phi, psi], axis=-1))]",
+   "tests": [
+    "test_edge.Applied",
+    "test_edge.EmptyColumn",
+    "test_edge.SmallSignal"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.Applied.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 2 tests in 0.007s",
+   "seconds": 1
+  },
+  "edge: the driven edge does not turn phi over": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "2 * self.B_axial - bz, -phi, psi], axis=-1))]",
+   "new": "2 * self.B_axial - bz, phi, psi], axis=-1))]",
+   "tests": [
+    "test_edge.Applied",
+    "test_edge.EmptyColumn",
+    "test_edge.SmallSignal"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.Applied.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 2 tests in 0.007s",
+   "seconds": 1
+  },
+  "edge: the rate of the rise is not the derivative of the rise": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "df = 30 * (s * (1 - s)) ** 2 / self.rise_time",
+   "new": "df = 30 * (s * (1 - s)) / self.rise_time",
+   "tests": [
+    "test_edge.Applied",
+    "test_edge.EmptyColumn",
+    "test_edge.SmallSignal"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_field_is_the_curl_of_one_potential (apollo.tests.test_edge.Applied.test_the_field_is_the_curl_of_one_potential)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.004s",
+   "seconds": 1
+  },
+  "edge: the electrons outside have no energy of motion": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "energy = self.pressure / (self.gas_gamma - 1) + 0.5 * self.density * sum(a * a for a in v)",
+   "new": "energy = self.pressure / (self.gas_gamma - 1) + 0 * sum(a * a for a in v)",
+   "tests": [
+    "test_edge.Applied",
+    "test_edge.EmptyColumn",
+    "test_edge.SmallSignal"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.Applied.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 2 tests in 0.007s",
+   "seconds": 1
+  },
+  "edge: the ions cross the driven edge as they are": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "blocks.append((self.ions, mirror_momentum(q[..., self.ions:self.ions + 5], nx, ny, xp)))",
+   "new": "blocks.append((self.ions, q[..., self.ions:self.ions + 5]))",
+   "tests": [
+    "test_edge.Applied",
+    "test_edge.EmptyColumn",
+    "test_edge.SmallSignal"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.Applied.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 2 tests in 0.008s",
+   "seconds": 2
+  },
+  "edge: the coils' edge leaves the axial field as it is inside": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "2 * xp.interp(t, self.times, self.axial) - bz, -phi, -psi]",
+   "new": "bz, -phi, -psi]",
+   "tests": [
+    "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves",
+    "test_edge.CoilEdge.test_what_is_refused"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.005s",
+   "seconds": 2
+  },
+  "edge: the coils' edge does not turn psi over": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "- bz, -phi, -psi], axis=-1)))",
+   "new": "- bz, -phi, psi], axis=-1)))",
+   "tests": [
+    "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves",
+    "test_edge.CoilEdge.test_what_is_refused"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.009s",
+   "seconds": 2
+  },
+  "edge: the coils' edge does not turn phi over": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "- bz, -phi, -psi], axis=-1)))",
+   "new": "- bz, phi, -psi], axis=-1)))",
+   "tests": [
+    "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves",
+    "test_edge.CoilEdge.test_what_is_refused"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.005s",
+   "seconds": 1
+  },
+  "edge: on a side of the polygon the radial field is left out of what is held": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "along = self.azimuthal(x, y, t, xp) * cos + (bx * x + by * y) / r * sin",
+   "new": "along = self.azimuthal(x, y, t, xp) * cos",
+   "tests": [
+    "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves",
+    "test_edge.CoilEdge.test_what_is_refused"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.005s",
+   "seconds": 2
+  },
+  "edge: the fluids cross the coils' edge as they are": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "jump = 2 * (along - (by * nx - bx * ny))\n        blocks = [(s, mirror_momentum(q[..., s:s + 5], nx, ny, xp)) for s in self.fluids]",
+   "new": "jump = 2 * (along - (by * nx - bx * ny))\n        blocks = [(s, q[..., s:s + 5]) for s in self.fluids]",
+   "tests": [
+    "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves",
+    "test_edge.CoilEdge.test_what_is_refused"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.005s",
+   "seconds": 1
+  },
+  "edge: the coils' field is that of the first time of its table": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "return 2 * xp.interp(t, self.times, self.vacuum)",
+   "new": "return 2 * xp.interp(self.times[0], self.times, self.vacuum)",
+   "tests": [
+    "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves",
+    "test_edge.CoilEdge.test_what_is_refused"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 0.005s",
+   "seconds": 1
+  },
+  "supply: each fluid comes at the other's temperature": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "self.electrons + 4: heat * self.electron_temperature,",
+   "new": "self.electrons + 4: heat * self.ion_temperature,",
+   "tests": [
+    "test_edge.Supply"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_alone_in_a_box_both_fluids_gain_the_same_number (apollo.tests.test_edge.Supply.test_alone_in_a_box_both_fluids_gain_the_same_number)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 11.864s",
+   "seconds": 13
+  },
+  "supply: it takes plasma away where there is more than its density": {
+   "file": "apollo/core/physics/twofluid.py",
+   "old": "rate = xp.maximum(self.density - q[..., self.ions] / self.ion_mass, 0.0) / self.time",
+   "new": "rate = (self.density - q[..., self.ions] / self.ion_mass) / self.time",
+   "tests": [
+    "test_edge.Supply"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_alone_in_a_box_both_fluids_gain_the_same_number (apollo.tests.test_edge.Supply.test_alone_in_a_box_both_fluids_gain_the_same_number)"
+   ],
+   "says": "AssertionError: ",
+   "ran": "Ran 1 test in 18.132s",
+   "seconds": 20
+  },
+  "problem: a coils' edge whose times do not rise is taken": {
+   "file": "apollo/config/problem.py",
+   "old": "or not len(t) == len(b.vacuum) == len(b.axial) or not (np.diff(t) > 0).all():",
+   "new": "or not len(t) == len(b.vacuum) == len(b.axial):",
+   "tests": [
+    "test_problem.Refusals",
+    "test_edge.CoilEdge.test_what_is_refused",
+    "test_edge.Supply",
+    "test_edge.Applied",
+    "test_edge.Column"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_is_refused (apollo.tests.test_edge.CoilEdge.test_what_is_refused)"
+   ],
+   "says": "AssertionError: ValueError not raised",
+   "ran": "Ran 12 tests in 4.110s",
+   "seconds": 6
+  },
+  "problem: a driven edge with nothing outside it is taken": {
+   "file": "apollo/config/problem.py",
+   "old": "if min(b.rise_time, b.density, b.pressure, b.gas_gamma - 1) <= 0:",
+   "new": "if min(b.rise_time, b.pressure, b.gas_gamma - 1) <= 0:",
+   "tests": [
+    "test_problem.Refusals",
+    "test_edge.CoilEdge.test_what_is_refused",
+    "test_edge.Supply",
+    "test_edge.Applied",
+    "test_edge.Column"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_configuration_says_what_the_edge_has (apollo.tests.test_edge.Column.test_the_configuration_says_what_the_edge_has) [density]"
+   ],
+   "says": "AssertionError: ValueError not raised",
+   "ran": "Ran 18 tests in 18.041s",
+   "seconds": 20
+  },
+  "problem: a supply with a time of 0 is taken": {
+   "file": "apollo/config/problem.py",
+   "old": "if min(b.density, b.time, b.me, b.mi, b.electron_temperature, b.ion_temperature, b.gas_gamma - 1) <= 0:",
+   "new": "if min(b.density, b.me, b.mi, b.electron_temperature, b.ion_temperature, b.gas_gamma - 1) <= 0:",
+   "tests": [
+    "test_problem.Refusals",
+    "test_edge.CoilEdge.test_what_is_refused",
+    "test_edge.Supply",
+    "test_edge.Applied",
+    "test_edge.Column"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_configuration_makes_it (apollo.tests.test_edge.Supply.test_the_configuration_makes_it)"
+   ],
+   "says": "AssertionError: ValueError not raised",
+   "ran": "Ran 14 tests in 14.681s",
+   "seconds": 16
+  },
+  "independence: two measures of what rounding does are enough": {
+   "file": "apollo/verify/independence.py",
+   "old": "AT_LEAST = 3",
+   "new": "AT_LEAST = 2",
+   "tests": [
+    "test_independence"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_is (apollo.tests.test_independence.Bound.test_what_it_is) [[1e-14, 3e-14]]"
+   ],
+   "says": "AssertionError: ValueError not raised",
+   "ran": "Ran 5 tests in 151.243s",
+   "seconds": 153
+  },
+  "independence: a comparison is read against measures by any route": {
+   "file": "apollo/verify/independence.py",
+   "old": "if measured['what'] != 'rounding-run':",
+   "new": "if False:",
+   "tests": [
+    "test_independence"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_comparisons_of_t302_are_inside_it (apollo.tests.test_independence.Bound.test_the_comparisons_of_t302_are_inside_it)"
+   ],
+   "says": "AssertionError: ValueError not raised",
+   "ran": "Ran 4 tests in 293.889s",
+   "seconds": 296
+  },
+  "independence: the bound is five times the largest measure": {
+   "file": "apollo/verify/independence.py",
+   "old": "TIMES = 10\nAT_LEAST",
+   "new": "TIMES = 5\nAT_LEAST",
+   "tests": [
+    "test_independence"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_it_is (apollo.tests.test_independence.Bound.test_what_it_is)"
+   ],
+   "says": "AssertionError: 1.5e-13 != 3e-13",
+   "ran": "Ran 5 tests in 189.131s",
+   "seconds": 191
+  },
+  "estimate: a compilation is counted for every number of steps": {
+   "file": "apollo/config/estimate.py",
+   "old": "seconds=per_step * sum(counts) + compile_seconds,",
+   "new": "seconds=per_step * sum(counts) + compile_seconds * len(set(counts)),",
+   "tests": [
+    "test_estimate"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_what_the_numbers_are_made_of (apollo.tests.test_estimate.Estimate.test_what_the_numbers_are_made_of)"
+   ],
+   "says": "AssertionError: 42.0 != 41.0",
+   "ran": "Ran 7 tests in 20.118s",
+   "seconds": 22
+  },
+  "moved, T402: the samples are of another time": {
+   "file": "apollo/verify/inverse.py",
+   "old": "def data(sampled_at=END, at=None):",
+   "new": "def data(sampled_at=END + 0.05, at=None):",
+   "tests": [
+    "test_fit.Vortex"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_five_starts_come_to_the_answer (apollo.tests.test_fit.Vortex.test_five_starts_come_to_the_answer)"
+   ],
+   "says": "AssertionError: 0.05002534508215195 not less than 0.03",
+   "ran": "Ran 1 test in 123.902s",
+   "seconds": 127
+  },
+  "moved, T303: the limiter does not act at the end of a step, only in the stages": {
+   "file": "apollo/core/driver.py",
+   "old": "        u, n = limiter.limit(disc, system, u) if limited else (u, 0)\n        return u, n + sum(counts)",
+   "new": "        n = 0\n        return u, n + sum(counts)",
+   "tests": [
+    "test_limiter",
+    "test_driver"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=1)"
+   ],
+   "says": "AssertionError: np.float64(-0.5709303815868197) not greater than 0",
+   "ran": "Ran 3 tests in 16.514s",
+   "seconds": 18
+  },
+  "moved, T303: the stages are not counted": {
+   "file": "apollo/core/driver.py",
+   "old": "return u, n + sum(counts)",
+   "new": "return u, n",
+   "tests": [
+    "test_limiter",
+    "test_driver"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_every_stage_is_counted (apollo.tests.test_limiter.WhatItLeavesAlone.test_every_stage_is_counted)"
+   ],
+   "says": "AssertionError: Tuples differ: (1, 1) != (1, 11)",
+   "ran": "Ran 14 tests in 47.192s",
+   "seconds": 50
+  },
+  "moved, G3 review: the last step of a frame is taken at the time after it": {
+   "file": "apollo/core/driver.py",
+   "old": "one(disc, system, carry[0], t0 + i * dt, jnp.where(",
+   "new": "one(disc, system, carry[0], t0 + jnp.where(i == steps - 1, i + 1, i) * dt, jnp.where(",
+   "tests": [
+    "test_driver",
+    "test_limiter",
+    "test_estimate",
+    "test_runs",
+    "test_formation"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_source_that_depends_on_time_is_asked_at_the_right_one (apollo.tests.test_driver.Loop.test_a_source_that_depends_on_time_is_asked_at_the_right_one) (how={'fixed_dt': 0.008}, t=0.05)"
+   ],
+   "says": "AssertionError: np.float64(2.2799062679851323e-05) not less than 1e-08",
+   "ran": "Ran 3 tests in 20.675s",
+   "seconds": 22
+  },
+  "moved, G3 review: the loop the estimate times is the one without the limiter": {
+   "file": "apollo/config/estimate.py",
+   "old": "advance = driver.frame_loop(p.system, loop)",
+   "new": "advance = driver._compiled(loop.integrator)",
+   "tests": [
+    "test_estimate",
+    "test_runs"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_the_loop_it_times_is_the_one_the_run_uses (apollo.tests.test_estimate.Estimate.test_the_loop_it_times_is_the_one_the_run_uses)"
+   ],
+   "says": "AssertionError: Items in the second set but not the first:",
+   "ran": "Ran 5 tests in 16.564s",
+   "seconds": 18
+  },
+  "moved, G1 review: every step one step late in time": {
+   "file": "apollo/core/driver.py",
+   "old": "one(disc, system, carry[0], t0 + i * dt, jnp.where(",
+   "new": "one(disc, system, carry[0], t0 + (i + 1) * dt, jnp.where(",
+   "tests": [
+    "test_driver",
+    "test_exact"
+   ],
+   "exit": 1,
+   "verdict": "FAILED (failures=1)",
+   "failing": [
+    "FAIL: test_a_source_that_depends_on_time_is_asked_at_the_right_one (apollo.tests.test_driver.Loop.test_a_source_that_depends_on_time_is_asked_at_the_right_one) (how={'fixed_dt': 0.008}, t=0.05)"
+   ],
+   "says": "AssertionError: np.float64(0.0003125043697043972) not less than 1e-08",
+   "ran": "Ran 3 tests in 15.185s",
+   "seconds": 17
+  }
+ }
+}

@@ -46,6 +46,11 @@ had left open:
 below has the figures, how the run was held to the C++ frames on a machine
 that gives none back, and what that leaves undone.
 
+**The seven actions were closed on 2026-12-30** (`notes/G4-actions.md`) and
+checked by the review that day (`gates/G4.md` §6). **Milestone 5 is released
+for implementation** at tier 3: T501 to T503 as "Milestone 5, refined at G4"
+has them, stopping at Gate G5.
+
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
 acceptance test and mutation, and are refined at the gate before each — their
@@ -1073,7 +1078,10 @@ None needs a GPU. The session that wrote the code is the one best placed to
 do them, at tier 2. If Milestone 5's session does them instead, at tier 3,
 the acceptance of each is the same, and `gates/G4/review/planted.py` is
 what says the first is done. *Decided by the owner on 2026-12-30:* the
-session that ran Milestone 4 does them.
+session that ran Milestone 4 does them. *Closed that day*
+(`notes/G4-actions.md`), and checked by the review with that program and
+the others of `gates/G4.md` §6: 79 of the 80 defects seen, each by an
+assertion, the control and the one for a card not.
 
 - **A test for each defect the review planted and no test saw**
   (`gates/G4.md` §3.8), by the names they have in `gates/G4/review/planted.py`.
