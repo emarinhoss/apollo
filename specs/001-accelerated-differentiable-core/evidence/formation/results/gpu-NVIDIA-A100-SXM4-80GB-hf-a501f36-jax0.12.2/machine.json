@@ -1,0 +1,66 @@
+{
+ "card": "NVIDIA A100-SXM4-80GB, 595.112.13, 81920 MiB",
+ "python": "3.12.16",
+ "versions": {
+  "jax": "0.12.2",
+  "jaxlib": "0.12.2",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "platform": "gpu",
+  "devices": [
+   "cuda:0"
+  ]
+ },
+ "commit": "a501f368c1f18d7bd0b6c37e8792698d3d0073d5",
+ "cpu": "Intel(R) Xeon(R) Platinum 8275CL CPU @ 3.00GHz",
+ "cores_shown": 96,
+ "cores_allowed": 96,
+ "date_utc": "2026-12-30T21:18:35Z",
+ "command": "specs/001-accelerated-differentiable-core/evidence/formation/timed_window.py job --out /tmp/out --log-fd 3",
+ "rehearsal": false,
+ "parts": {
+  "run": {
+   "status": 0,
+   "seconds": 857.2571474680008,
+   "stopped_at_its_limit": false,
+   "answer": {
+    "status": "finished",
+    "refused": null,
+    "message": null,
+    "score": {
+     "steps": 1.4823673719717878,
+     "seconds": 1.9398603571666535
+    },
+    "not_scored": null,
+    "memory": {
+     "estimated_bytes": 164134672,
+     "device_peak_bytes": 365906688
+    },
+    "limited": 77,
+    "actual": {
+     "configuration_hash": "22f19f98fada42367caa7ef36502cc61ed248f665d1150cf99ccd62241f28577",
+     "device": "gpu NVIDIA A100-SXM4-80GB",
+     "cores": 96,
+     "steps": 101514,
+     "refusals": 4,
+     "seconds": 832.4475981169962,
+     "after_estimate": true
+    }
+   },
+   "errors": ""
+  },
+  "steps": {
+   "status": 0,
+   "seconds": 67.3897380510025,
+   "stopped_at_its_limit": false,
+   "errors": ""
+  },
+  "window": {
+   "status": 0,
+   "seconds": 1.4998460509959841,
+   "within": true,
+   "worst": 0.8146139282198196
+  }
+ },
+ "failed": []
+}

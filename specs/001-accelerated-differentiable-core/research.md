@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4 and, later that day, on an L4: on both, (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. An A100 was refused every time it was asked for on Colab that day; a rented one was probed on 2026-12-26 and gives the same verdict, with batching gaining 1.1 to 1.3 times where the bar asks for 4, and a formation step of 0.0062 s for the core as Milestone 3 left it (§6, "An A100"). The first day's measurements say where the real core's right-hand side spends its time on each device, and give a form of it with which the formation step on the L4 is 0.0292 s, measured, where the core's is 0.0455 and the headline of SC-005 needs 0.036; the core does not have that form (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
+| **Status** | Investigation complete. The GPU measurement of §6 was taken on 2026-12-24 on a Colab T4 and, later that day, on an L4: on both, (a) and (b) pass and (c) fails, which the rule fixed in advance reads as go. An A100 was refused every time it was asked for on Colab that day; a rented one was probed on 2026-12-26 and gives the same verdict, with batching gaining 1.1 to 1.3 times where the bar asks for 4, and a formation step of 0.0062 s for the core as Milestone 3 left it (§6, "An A100"). The formation run itself was made on that card on 2026-12-30, with the core as Milestone 4 left it: 12.9 minutes to 1.73 periods, where the headline of SC-005 has 41 (§6, "An A100"). The first day's measurements say where the real core's right-hand side spends its time on each device, and give a form of it with which the formation step on the L4 is 0.0292 s, measured, where the core's is 0.0455 and the headline of SC-005 needs 0.036; the core does not have that form (§6). The owner accepted the recommendation of §8 and the thresholds of §10 on 2026-12-23, and the calibration targets of §9 later the same day |
 | **Date** | 2026-12-23 |
 | **Machine** | 4-core Intel Xeon @ 2.10 GHz container, no GPU, PETSc 3.19.6, Python 3.13, JAX 0.12.2 |
 | **Reproduce** | `evidence/README.md`; every measured number below names its result file |
@@ -58,6 +58,9 @@ Three kinds of statement appear here and are kept apart:
    1.3 times where the bar asks for 4, and the formation step of the core as
    Milestone 3 left it is 0.0062 s, where the L4 takes 0.030. No formation
    run was made on that card (§6, "An A100").
+   *Measured on 2026-12-30:* the formation run on that card, with the loop
+   compiled once that Milestone 4 wrote: 12.9 minutes to 1.73 periods, where
+   the headline of SC-005 has 41 (§6, "An A100").
 7. **The discretization stays; the time integrator changes.** The C++ default
    amplifies every undamped oscillation; SSPRK(10,4) does not, and costs the
    same per unit of simulated time (§7).
@@ -743,6 +746,47 @@ each pair of files, with exit status 0 each time:
   loop compiled once for any number of steps would leave the A100 about 14
   minutes of the 28, and take 12 of the L4's 76. No such loop was written
   or timed.
+- **The formation run on this card, measured on 2026-12-30.** The same
+  flavor of machine, the same card and driver, the pinned JAX 0.12.2, the
+  deck's `cfl`, and the core as Milestone 4 left it, whose loop is compiled
+  once for any number of steps (T401): commit a501f36, with the files under
+  `apollo/` of e0430d9. **12.9 minutes to 1.73 periods**, counted as
+  `gates/G3-evidence.md` counts the L4's 75.8; 13.9 to the 1.75 periods the
+  run ends at; 14.3 for the whole command, with its estimate and its one
+  compilation. 101,514 steps were kept and four attempts refused, with 77
+  scalings. The headline of SC-005 has 41 minutes.
+  - *Where the minutes are.* A step takes 0.00627 s in the first interval,
+    where the probe above had 0.00624. The five intervals after it took
+    within 0.1 s of their steps at that rate, where each of the L4's
+    carried 30 s of compiling. The steps that were kept are 10.6 minutes at
+    that rate. The other 3.3 are in three intervals, the 18th, the 19th and
+    the last, which took 25, 30 and 141 s more than their steps: *taken
+    here* as the four refused attempts, which the record does not separate.
+    The derivation above, about 14, was near.
+  - *Against the others.* The C++ solver on one core: 827 minutes on the
+    machine the threshold was set against and 560 on the faster one, each
+    its seconds a step times its 60,916 steps and not a run; this is 64 and
+    43 times faster. The L4's 75.8 minutes: 5.9 times, where a step of the
+    first interval is 5.0 times faster than the L4's 0.0312 s and the loop
+    compiled once is the rest. The T4's 291.4 and the 1,409 of four CPU
+    cores: 23 and 109 times.
+  - *Held to the solver's frames on the card*, since a rented machine gives
+    back some tens of kB and no frame. The job stepped the core as the
+    solver steps, over the window, and compared the run's six frames with
+    those node by node: all within, the worst 0.8146 of the tolerance. The
+    108 differences are those of Gate G3's three runs from the solver's own
+    frames to 7.4e-6, 6.8e-6 and 3.2e-5 of themselves, and those three are
+    7.8e-6 to 2.7e-5 from each other. At the first frame, four exact sums
+    of each component under fixed signs are those of the C++ frame to
+    4.4e-11 of the component's size.
+    `evidence/formation/timed_window.py` is the job and its scoring, and
+    `tasks.md`, "SC-005 on an A100, 2026-12-30", says what was not done.
+  - *The machine.* It was there 5 s after it was asked for; cloning and
+    installing took 61 s, the run 857 s, the solver's steps over the window
+    67 s, at 0.0035 s a step, and the comparison 1 s. 16.6 minutes from the
+    job's creation to its end: about $0.69 at the $2.50 an hour read that
+    day. The card's memory in use peaked at 366 MB where the estimate named
+    164, as the L4's first frame had 383 against 173 at Gate G3.
 - **The reverse gradient gains less from the card than a run does.** Through
   1,000 steps it takes 3.0 to 3.1 s, where the L4 took 6.8 and the T4 10.6,
   and the forward run takes 0.24 to 0.27 s against 0.74 and 1.45. That is

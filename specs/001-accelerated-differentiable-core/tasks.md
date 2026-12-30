@@ -41,6 +41,11 @@ had left open:
   on a rented A100, and the number reported whatever it is
   (`gates/G3.md` §5).
 
+**SC-005 was run for on 2026-12-30**, on a rented A100, once: 12.9 minutes to
+1.73 periods, under the 41 of its threshold. "SC-005 on an A100, 2026-12-30"
+below has the figures, how the run was held to the C++ frames on a machine
+that gives none back, and what that leaves undone.
+
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
 acceptance test and mutation, and are refined at the gate before each — their
@@ -607,6 +612,77 @@ tolerance from the C++ frames on the T4 (`compare-solver-steps-T4.json`);
 `compare-run-L4.json` the L4 run's 108 differences from them, to set a
 run's own beside.
 
+**SC-005 on an A100, 2026-12-30.** The run was made, once, as the owner
+decided that day: T305's command on a rented A100 with the pinned JAX, at
+the deck's `cfl`, with the core as Milestone 4 left it (commit a501f36,
+whose files under `apollo/` are those of e0430d9). **12.9 minutes to 1.73
+periods, where the headline has 41.** That is 64 times faster than the 827
+minutes of the C++ solver on one core which the threshold was set against,
+and 43 times faster than its 560 on the faster of the two machines it was
+timed on; both are its seconds a step times its 60,916 steps and not a run
+(`gates/G3-evidence.md`). The L4 took 75.8 minutes, the T4 291.4 and four
+CPU cores 1,409. The run ends at 1.75 periods, which took 13.9 minutes, and
+the whole command with its estimate and its one compilation 14.3: 101,514
+steps kept, four attempts refused, 77 scalings. A step takes 0.00627 s in
+the first interval, where the probe of 2026-12-26 had 0.00624, and since
+T401 no interval pays for compiling: the five after the first took within
+0.1 s of their steps at that rate. The estimate above said 26 to 28 minutes
+with the loop compiled again for each interval; `research.md` §6 derived
+about 14 for a loop compiled once.
+
+How the run was held to the C++ frames, which the paragraph above left as
+not tried, is `evidence/formation/timed_window.py`. Three links, and a
+check of the third:
+
+- On the card, the job made the frames of the core with the solver's own
+  integrator and step, and compared the run's six frames of the window
+  with them node by node, by the committed window and with the arithmetic
+  of `apollo/verify/formation.py`. All six are within; the worst is 0.8146
+  of the tolerance, in B_z at the first frame, as on every machine at Gate
+  G3. No scaling falls in the window.
+- The 108 differences of that comparison are the ones the L4's, the T4's
+  and the CPU's runs of Gate G3 have from the solver's own frames, to
+  7.4e-6, 6.8e-6 and 3.2e-5 of themselves. Those three are 7.8e-6 to
+  2.7e-5 from each other.
+- What stood in for the solver's frames was itself held to one. The job
+  wrote four sums of every component of each of those frames, under signs
+  fixed by a text and summed exactly, so that they are the same numbers on
+  any machine. At the first frame they are the sums of the C++ frame whose
+  digest the window carries, to 4.4e-11 of the component's size. *Estimated
+  from the four:* no node of it is further from the solver's than 2.5e-11
+  of the size, 1.2e-4 of the tolerance; that estimate is 13 to 108 times
+  the largest difference the T4 had node by node at Gate G3, where 1 to
+  190 times is what it can be over 35,967 values.
+- How near that stand-in is depends on the machine, which is why it was
+  asked of the card. The same stepping on the development container's CPU
+  is 9.7e-12 of the size from that C++ frame, node by node, and 3.0e-4 of
+  the tolerance, where the T4's was 2.3e-13 and 1.8e-6. On that pair the
+  truth is known, and it says what the four sums are worth: their root is
+  0.54 to 1.22 of the true one over the components, and the largest node
+  0.022 to 0.110 of it.
+
+*Not done.* The sums of frames 2 to 6 were not held to their C++ frames:
+those frames were not where the result was scored. The sums are in the
+result, and `timed_window.py score --solver` holds them to any folder of
+`cpp_frames.py` that has the frames. The comparison with the solver at half
+its step, which action 7 of Gate G3 asks for when the run is made again,
+was not made: no frame of the run comes back. The review of that gate made
+it for the first frame of a run on its CPU (`gates/G3.md` §3.2), and this
+run's 18 differences at that frame are that run's to 1.8e-6 of themselves.
+And the state the run ends in is not one that two machines share. This run
+and the three of Gate G3 take the same 86,754 steps to the end of the
+twentieth interval and part in the last, the one the C++ solver dies in:
+14,760 steps here and 15,011, 14,311 and 14,573 there, with the fastest
+electrons at 16, 2.6, 6.8 and 4.9 times the deck's speed of light when it
+ends. The 1.73 periods fall in that last interval, and the minutes to them
+are interpolated in it as at Gate G3 (`apollo/verify/gate_g3.py`); what the
+run holds at its end is not a result.
+
+The result is in
+`evidence/formation/results/gpu-NVIDIA-A100-SXM4-80GB-hf-a501f36-jax0.12.2/`.
+The job took 16.6 minutes from its creation to its end, about $0.69 at the
+$2.50 an hour read that day, where the owner had been told $2.50 at most.
+
 ### Carried into Milestone 3 from Gate G2
 
 **T301 builds on what Milestone 2 delivered, not beside it.** `python3 -m
@@ -1117,7 +1193,8 @@ tasks in "Milestone 5, refined at G4" below; what the tools of Milestone 6
 return for a fit, and what the merge with specification 002 checks, in
 `gates/G4.md` §5 and §6. T405 again with ions at rest, or not, and SC-005
 again, or not, are the owner's. *Decided on 2026-12-30:* T405 is not tried
-again, and SC-005 is tried once on an A100 (the top of this file).
+again, and SC-005 is tried once on an A100 (the top of this file). *Done
+that day:* 12.9 minutes to 1.73 periods ("SC-005 on an A100, 2026-12-30").
 
 ## Milestone 5 — sweeps and a dataset (prototype)
 
@@ -1316,3 +1393,13 @@ Three things, each from a measurement of `gates/G4.md`:
   are not calm by 4 µs, and the STX start that moving deuterium breaks up
   and ions at rest do not, are in the report, each with the measurement
   that shows it (§3.6, §3.7).
+
+*Added on 2026-12-30, from the run of "SC-005 on an A100, 2026-12-30":*
+
+- **The report says what the speed figure is.** 12.9 minutes on an A100
+  against 827 for the C++ solver on one core is the headline SC-005 names.
+  T602 and T604 give it with the L4's 75.8, the T4's 291.4 and the 1,409 of
+  four CPU cores beside it; say that the C++ figure is its seconds a step
+  times its steps and not a run, and that on the CPU the new core is the
+  slower of the two; and say how the run was held to the solver's frames,
+  and for which of the six that was by sums at one remove.

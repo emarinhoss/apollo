@@ -65,9 +65,10 @@ back. What cost an afternoon that day:
 Hugging Face connector, with no sign-in and no change to the network.
 `.claude/skills/hf-runtime/` holds what worked on 2026-12-25 and its four
 scripts. An L4 there costs $0.80 an hour and came within 15 seconds both
-times one was asked for; an A100 costs $2.50 and came in 12 seconds the one
-time, on 2026-12-26, when the GPU probe ran on it. What cost money on the
-first day:
+times one was asked for; an A100 costs $2.50 and came in 12 and in 5 seconds
+the two times: on 2026-12-26, when the GPU probe ran on it, and on
+2026-12-30, when the formation run was timed there, 12.9 minutes to 1.73
+periods. What cost money on the first day:
 
 - **A run is a Job, never a sandbox.** A sandbox ends when nothing has called
   it for its idle time and nothing detached runs on it, and that day the
@@ -90,7 +91,9 @@ the job that produced the GPU probe's result, and `judge.py` beside it scores a
 result file against the bars of `research.md` §6. `core_pieces.py`, in the
 same folder, says where one right-hand side of the real core spends its time
 on the device it is run on, a CPU included, and times a step with the
-operator written in other ways. Read `research.md` §6 before changing how the
+operator written in other ways. `evidence/formation/timed_window.py` is the
+job that times the formation run on a rented card, which sends no frame
+back, and checks the run's window on that card. Read `research.md` §6 before changing how the
 operator puts its arrays together: what is faster on one card is slower on
 another, and a time for the right-hand side alone does not rank two forms the
 way a step does.

@@ -1,0 +1,21 @@
+NVIDIA A100-SXM4-80GB, 595.112.13, 81920 MiB, JAX 0.12.2, commit a501f36: 101514 steps, 1.75 periods reached, status finished, 77 scalings
+minutes to 1.73 periods: 12.94 (threshold 41: under); 13.87 for the frames in all, 14.29 for the command with its estimate
+  the C++ solver on one core of Intel(R) Xeon(R) Processor @ 2.10GHz: 827 minutes, not a run: 63.9 times
+  the C++ solver on one core of Intel(R) Xeon(R) Processor @ 2.30GHz: 560 minutes, not a run: 43.2 times
+seconds per step in the first interval: 0.00627; beyond the steps in intervals 2 to 6: 0.0 -0.1 -0.1 -0.1 0.0
+the 101514 steps that were kept, at that: 10.61 minutes; more than a second beyond its steps: interval 18 by 25.5 s, interval 19 by 29.7 s, interval 21 by 140.5 s; together 3.26 minutes
+the end, here: 86754 steps before the last interval and 14760 in it, 4 refused, 77 scalings, the fastest electrons at 16.4 times the deck's c0
+the end, L4: 86754 steps before the last interval and 15011 in it, 4 refused, 95 scalings, the fastest electrons at 2.6 times the deck's c0
+the end, T4: 86754 steps before the last interval and 14311 in it, 3 refused, 96 scalings, the fastest electrons at 6.8 times the deck's c0
+the end, cpu: 86754 steps before the last interval and 14573 in it, 3 refused, 96 scalings, the fastest electrons at 4.9 times the deck's c0
+frame 1: 0.8146 of the tolerance in maxwell.Bz, within; 3261 steps, 0 scalings; the L4 against the solver's own frame 0.8146; the 18 differences are those of Gate G3 to 2.8e-06 (L4), 3.8e-06 (T4), 4.0e-07 (cpu), 1.8e-06 (the review's cpu) of themselves
+frame 2: 0.7006 of the tolerance in eulerIon.rho_w, within; 3595 steps, 0 scalings; the L4 against the solver's own frame 0.7006; the 18 differences are those of Gate G3 to 8.9e-07 (L4), 7.7e-07 (T4), 9.6e-06 (cpu) of themselves
+frame 3: 0.6920 of the tolerance in eulerElc.rho_u, within; 3618 steps, 0 scalings; the L4 against the solver's own frame 0.6920; the 18 differences are those of Gate G3 to 7.4e-06 (L4), 5.1e-06 (T4), 3.2e-05 (cpu) of themselves
+frame 4: 0.6371 of the tolerance in eulerIon.rho, within; 3625 steps, 0 scalings; the L4 against the solver's own frame 0.6371; the 18 differences are those of Gate G3 to 1.7e-06 (L4), 2.1e-06 (T4), 2.4e-05 (cpu) of themselves
+frame 5: 0.6802 of the tolerance in eulerIon.rho, within; 3626 steps, 0 scalings; the L4 against the solver's own frame 0.6802; the 18 differences are those of Gate G3 to 6.0e-06 (L4), 6.8e-06 (T4), 2.1e-05 (cpu) of themselves
+frame 6: 0.6407 of the tolerance in eulerIon.rho, within; 3634 steps, 0 scalings; the L4 against the solver's own frame 0.6407; the 18 differences are those of Gate G3 to 3.8e-06 (L4), 4.7e-06 (T4), 1.4e-05 (cpu) of themselves
+the runs of Gate G3 among themselves, over their frames, at most: 7.8e-06 (L4 and T4), 2.6e-05 (L4 and cpu), 2.7e-05 (T4 and cpu)
+over the frames, at most: 7.4e-06 (L4), 6.8e-06 (T4), 3.2e-05 (cpu), 1.8e-06 (the review's cpu)
+frame 1 of the steps against the solver's own, 4 sums over 35967 values a component: apart by at most 4.4e-11 of the size. The root of the mean of their squares, which estimates the root of the sum of the squares of the difference over the nodes, and no node differs by more than that: at most 2.5e-11 of the size, and 1.2e-04 of its tolerance
+  beside the largest node-by-node difference of the same frame on the T4 at Gate G3: 13 to 108 times it over the components, where a root over 35967 values can be 1 to 190 times the largest
+frame 1 of the steps made on cpu Intel(R) Xeon(R) Processor @ 2.80GHz at 6a5771d-dirty, against the solver's own node by node: 3.0e-04 of the tolerance in eulerIon.rho, 9.7e-12 of the size at most. By the sums of that pair, the root is 0.54 to 1.22 of the true one over the components, and the largest node 0.022 to 0.110 of what the sums say; the job's frame less this one, by the sums: 2.9e-10 of the size at most
