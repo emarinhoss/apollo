@@ -14,6 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BATCH, PARAMETERS = 'apollo/sweep/batch.py', 'apollo/config/parameters.py'
+DATASET, SWEPT = 'apollo/sweep/dataset.py', 'apollo/sweep/column.py'
 
 # name, file, old, new, the test modules (or module.Class.test) that should notice
 DEFECTS = [
@@ -45,6 +46,40 @@ DEFECTS = [
     ('T501: a value goes into every block that has its key', PARAMETERS,
      "at = [b for b in blocks if b['name'] == block and key in b]", 'at = [b for b in blocks if key in b]',
      ['test_sweep.Written']),
+    # --- T502: the three of tasks.md ------------------------------------------------------------
+    ('T502: the configuration hash is dropped from a row', DATASET,
+     "provenance=dict(block, configuration_hash=_configuration(plan, member).hash(),\n"
+     "                        date=plan['provenance']['date']),",
+     "provenance={k: v for k, v in dict(block, date=plan['provenance']['date']).items()\n"
+     "                    if k != 'configuration_hash'},", ['test_dataset']),
+    ('T502: a batch is made again from the members that are left', DATASET,
+     "    for number in range(len(plan['batches'])):                  # what is there is held before more is made",
+     "    todo = [(todo[0][0], [m for _, b in todo for m in b])] if todo else []\n"
+     "    for number in range(len(plan['batches'])):                  # what is there is held before more is made",
+     ['test_dataset.Resumed']),
+    ('T502: a member that is not sound is left out', DATASET,
+     'return [row(plan, number, m, seen[k], failed[k], block) for k, m in enumerate(members)]',
+     "return [r for k, m in enumerate(members) if (r := row(plan, number, m, seen[k], failed[k], block))['status']"
+     " == 'sound']", ['test_dataset.Rows']),
+    # --- T502: more -----------------------------------------------------------------------------
+    ('T502: a row has the date of its own making', DATASET,
+     "                        date=plan['provenance']['date']),", '                        ),', ['test_dataset']),
+    ('T502: a sweep goes on at another commit or on another device', DATASET,
+     "if key != 'date' and here[key] != plan['provenance'][key]:", 'if False:', ['test_dataset.Resumed']),
+    ('T502: a batch that is there is not held', DATASET,
+     '            _read_batch(folder, plan, number)\n', '            pass\n', ['test_dataset.Resumed']),
+    ('T502: a row is not held to its mesh', DATASET,
+     "if row['mesh_sha256'] != plan['mesh_sha256']:", 'if False:', ['test_dataset.Rows']),
+    ('T502: a least bound is not looked at', DATASET,
+     '(least is None or v >= least) and ', '', ['test_dataset']),
+    ('T502: an unsound member is called sound to its last frame', DATASET,
+     'last = len(seen) - 1 if unsound_from is None else unsound_from - 1', 'last = len(seen) - 1',
+     ['test_dataset.Rows']),
+    ('T502: a drive past 1,000 G is swept', SWEPT, 'MOST_GAUSS = 1000.0', 'MOST_GAUSS = 1e9',
+     ['test_dataset.Column.test_what_the_column_refuses']),
+    ('T502: the well is read with the wrong sign of the applied field', SWEPT,
+     "depth = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial)",
+     "depth = column.well(p.disc, p.mesh, 0.0)", ['test_dataset.Column.test_the_observer_reads_the_column_it_is_given']),
 ]
 
 
