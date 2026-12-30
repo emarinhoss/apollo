@@ -1,8 +1,17 @@
 # Plan — specification 002: the two-fluid core in normalized units
 
-**Status: proposed on 2026-12-28, not agreed. Nothing under `apollo/` is
-changed before the owner has agreed this plan, and nothing before Gate G4 of
-specification 001.**
+**Status: agreed by the owner on 2026-12-30** ("I agree. Include N07."), with
+N07 extended by the fit of specification 001's T404. Gate G4 of specification
+001 was accepted the same day (`7d6a51c` on `claude/confident-ptolemy-3rpz92`),
+so the tasks are released. As the reviewer's session relayed the owner's word,
+this specification runs beside Milestone 5 of 001, each on its own branch.
+
+**Before N01**: merge `claude/confident-ptolemy-3rpz92` into this branch. The
+actions from Gate G4 add tests around `apollo/config/parameters.py`,
+`apollo/config/problem.py`, `apollo/fit/` and `apollo/verify/column_fit.py`.
+**At the merge of the two branches**, on the merged head:
+`python3 -m apollo.verify.gate_g1 --check` to `gate_g4 --check` (`gates/G4.md`
+of 001, action 10).
 
 `analysis.md` in this folder is what this plan rests on. It is governed by
 `.specify/memory/constitution.md`; the capability tiers are those of
@@ -109,7 +118,7 @@ two-fluid deck the core accepts, `vacuum.pin` included.
 | N04 | Frames and `.vtu` in SI, restart exact | 2 | N03 |
 | N05 | `references.json` beside the decks, and the converter | 3, then 4 for the files | N03 |
 | N06 | A configuration written normalized | 3 | N03 |
-| N07 | The column's whole run, both ways | 2 to run, 1 to read | N04 |
+| N07 | The column's whole run, both ways, and T404's fit with reference values | 2 to run, 1 to read | N04 |
 | N08 | The documents | 4 | all |
 | **gate** | **the owner accepts or sends back** | 1 | |
 

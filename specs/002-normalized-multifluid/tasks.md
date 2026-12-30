@@ -1,8 +1,8 @@
 # Tasks — specification 002
 
-**Status: proposed on 2026-12-28, not released.** No task starts before the
-owner has agreed `plan.md` and before Gate G4 of specification 001 is
-accepted.
+**Status: released on 2026-12-30.** The owner agreed `plan.md` that day and
+Gate G4 of specification 001 was accepted that day. Start with the merge that
+`plan.md` names, then N01; stop after N03, and at the gate.
 
 ## Rules for every task
 
@@ -152,6 +152,23 @@ minutes each). No GPU.
   number is reported. If the wells differ by more than 0.2 G, the rule of
   `RULES.md` for a time step, the task stops for tier 1.
 - **Mutation**: none; this is a measurement.
+
+**And the fit** (added on 2026-12-30 at the owner's word). T404's fitted
+resistivity is stored as 5.029e-5 +- 0.062e-5 ohm m, and its derivative ran
+58,320 steps. The same fit is made with `references` in the column's
+configuration and nothing else changed: `python3 -m apollo.verify.column_fit
+fit OUT`, with the device, `cfl` and options that the stored `fit.json`
+records, read from that file and not from this text. Before it is started the
+task says what it will cost and on what, from `column_fit cost`; a rented GPU
+needs the owner's word first.
+
+- **Acceptance**: `evidence/results/fit-with-references.txt`: the fitted value
+  and its uncertainty both ways, and their difference as a fraction of the
+  stored sigma. There is no bar. A difference above a tenth of the sigma is a
+  finding for both specifications and stops the task for tier 1.
+- **Mutation**: `column_fit fit OUT --gauss 160 --rehearse`-style check that
+  the command is the stored one: with `references` removed, the rehearsal's
+  files equal those of the unchanged core bit for bit.
 
 ### N08 — The documents
 
