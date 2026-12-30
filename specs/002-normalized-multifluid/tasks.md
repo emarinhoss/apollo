@@ -116,6 +116,18 @@ wrote.
   without `references` by at most 1e-11 of the largest value (measured over
   1040 steps: 3.8e-13); `python3 -m apollo.verify.column table` on both runs
   gives the same lines to the digits it prints.
+- **The bar on the frames, made exact on 2026-12-30** by the session that
+  wrote it, on what the implementation measured before anything was committed.
+  "Of the largest value" did not say of what. Measured per frame, against each
+  component's largest value in that frame, the first frame (12.5 ns, the ions'
+  x momentum, 1/2000 of what it is at frame 4) is at 1.4e-11; the same run in
+  SI against itself with its initial state one unit in the last place off is
+  at 8.1e-12 there. So that number is the run's own round-off and not the
+  units'. The bar is two bars: (1) at every frame and for every component, at
+  most 1e-11 of that component's largest value over the whole run; (2) at
+  every frame, the difference measured within the frame is at most 10 times
+  that of the SI run against itself one unit in the last place off, which the
+  test computes. The note gives all three rows of numbers.
 - **Mutation**: leave out the round trip at output times. The restart test
   fails.
 
