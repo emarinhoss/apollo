@@ -171,9 +171,27 @@ class Initial(Model):
     expressions: Texts = Field(min_length=1)
 
 
+Positive = Annotated[Real, Field(gt=0)]
+
+
+class References(Model):
+    """The reference values of U. Shumlak's normalization ("Extensible Normalization for
+    Multi-Species Plasma Models", 2016): a number density [1/m3], a magnetic field [T], a
+    length [m], and the two constants [kg, C] that make the rest of its units with them."""
+    n0: Positive
+    B0: Positive
+    L: Positive
+    proton_mass: Positive = 1.67262192369e-27
+    elementary_charge: Positive = 1.602176634e-19
+
+
 class Configuration(Model):
     """One run. Lists are in the deck's order, and the k-th boundary condition
-    is for boundary tag k."""
+    is for boundary tag k.
+
+    Without `references` everything is in SI. With them the core computes in the units
+    they make, and `units` says what the numbers here are in: SI, also when it is left
+    out, or those units ('normalized', the initial condition's x and y being over L)."""
     version: Annotated[int, Field(strict=True, ge=1, le=1)] = 1
     name: Text
     mesh: Text
@@ -191,10 +209,16 @@ class Configuration(Model):
     sources: List[Source] = []
     limiters: List[Limiter] = []
     integrals: List[Integral] = []
+    # None and not 'SI', so that a configuration without them hashes as it did before they were
+    units: Optional[Literal['SI', 'normalized']] = None
+    references: Optional[References] = None
     initial: Initial
 
     @model_validator(mode='after')
     def _consistent(self):
+        if self.units == 'normalized' and self.references is None:
+            raise ValueError("units is 'normalized', but there are no references: without n0, B0 and L "
+                             'its frames could not be written in SI')
         if self.mesh in ('.', '..') or '/' in self.mesh or '\\' in self.mesh:
             raise ValueError(f'mesh has to be a file name without a folder, not {self.mesh!r}')
         if re.fullmatch(r'(configuration|estimate|run)\.json|frame_\d+\.(npz|vtu)', self.mesh):

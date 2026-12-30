@@ -14,7 +14,9 @@ from pydantic import ValidationError
 
 from apollo.config import deck, schema
 from apollo.io import provenance
+from apollo.verify import column
 
+SPECIFICATION = os.path.join(deck.REPO, 'specs', '001-accelerated-differentiable-core')
 EXAMPLES = os.path.join(deck.REPO, 'examples')
 FORMATION = 'multifluid/rmf_frc/phase3/03-formation/formation.pin'
 
@@ -133,7 +135,7 @@ class Shipped(unittest.TestCase):
         c = formation().configuration
         optional = {n for n, f in schema.Configuration.model_fields.items() if not f.is_required()}
         self.assertEqual(optional, {'version', 'integrator', 'safety', 'positivity', 'sources',
-                                    'limiters', 'integrals'})
+                                    'limiters', 'integrals', 'units', 'references'})
         wall = schema.BOUNDARIES['eulerWallBC'].model(kind='eulerWallBC', name='w')
 
         def block(table, kind):
@@ -153,7 +155,8 @@ class Shipped(unittest.TestCase):
                 self.assertIn(k, values, kind)
             return model(**values)
         filled = c.model_copy(update=dict(
-            integrator='rks2', safety=0.5, positivity='none', boundaries=[wall, *(
+            integrator='rks2', safety=0.5, positivity='none', units='normalized',
+            references=schema.References(n0=2.0, B0=3.0, L=4.0, proton_mass=5.0, elementary_charge=6.0), boundaries=[wall, *(
                 block(schema.BOUNDARIES, k) for k in schema.BOUNDARIES)],
             **{part: [block(table, k) for k in table] for part, table in (
                 ('equations', schema.EQUATIONS), ('sources', schema.SOURCES),
@@ -162,6 +165,7 @@ class Shipped(unittest.TestCase):
         for part in ('equations', 'boundaries', 'sources', 'limiters', 'integrals'):
             for given, written in zip(getattr(filled, part), data[part]):
                 self.assertEqual(set(written), set(type(given).model_fields))
+        self.assertEqual(set(data['references']), set(schema.References.model_fields))
         again = reread(filled)
         self.assertEqual(again, filled)
         self.assertEqual(again.hash(), filled.hash())
@@ -228,6 +232,80 @@ class Numbers(unittest.TestCase):
         for value in (True, '3e6', None, float('inf')):
             with self.subTest(value), self.assertRaises(ValidationError):
                 schema.EQUATIONS['phMaxwellEqn'].model(kind='phMaxwellEqn', name='m', c0=value)
+
+
+class Units(unittest.TestCase):
+    """`references` and `units` (specs/002-normalized-multifluid, N01)."""
+    GIVEN = dict(n0=1e20, B0=50e-4, L=0.03)
+
+    def with_(self, **more):
+        return schema.Configuration.model_validate(dict(formation().configuration.canonical(), **more))
+
+    def test_neither_is_what_there_was(self):
+        c = formation().configuration
+        self.assertEqual((c.units, c.references), (None, None))
+        self.assertTrue({'units', 'references'}.isdisjoint(c.canonical()))
+
+    def test_references_with_numbers_in_si(self):
+        plain = self.with_()
+        for more in ({}, {'units': 'SI'}):
+            with self.subTest(more):
+                c = self.with_(references=self.GIVEN, **more)
+                self.assertEqual(c.units, more.get('units'))
+                self.assertEqual('units' in c.canonical(), bool(more))
+                # the constants change a result, so an output that leaves them out would not say what made it
+                self.assertEqual(c.canonical()['references'], dict(
+                    self.GIVEN, proton_mass=1.67262192369e-27, elementary_charge=1.602176634e-19))
+                self.assertEqual(reread(c), c)
+                self.assertNotEqual(c.hash(), plain.hash())
+        c = self.with_(references=dict(self.GIVEN, proton_mass=1.67e-27, elementary_charge=1.6e-19))
+        self.assertEqual((c.references.proton_mass, c.references.elementary_charge), (1.67e-27, 1.6e-19))
+        self.assertIsNone(self.with_(units='SI').references)
+
+    def test_normalized_with_references(self):
+        c = self.with_(units='normalized', references=self.GIVEN)
+        self.assertEqual((c.units, c.references.B0), ('normalized', 50e-4))
+        self.assertEqual(reread(c), c)
+
+    def test_normalized_without_references_is_refused(self):
+        with self.assertRaisesRegex(ValidationError, "'normalized', but there are no references.*written in SI"):
+            self.with_(units='normalized')
+
+    def test_what_cannot_be_a_reference_value(self):
+        for key in schema.References.model_fields:
+            for v in (0.0, -1.0, float('inf'), float('nan'), True, '1'):
+                with self.subTest(key=key, v=v), self.assertRaises(ValidationError):
+                    schema.References(**dict(self.GIVEN, **{key: v}))
+        for wrong in ({'n0': 1e20, 'B0': 1.0}, dict(self.GIVEN, T0=1.0)):
+            with self.subTest(wrong), self.assertRaises(ValidationError):
+                schema.References(**wrong)
+        with self.assertRaises(ValidationError):
+            self.with_(units='cgs', references=self.GIVEN)
+
+    def test_every_committed_configuration_hashes_as_before(self):
+        """configuration_hashes.json was written before the schema had `references` and `units`."""
+        with open(os.path.join(os.path.dirname(__file__), 'configuration_hashes.json')) as fh:
+            before = json.load(fh)
+        found = {}
+        for top in (EXAMPLES, os.path.join(SPECIFICATION, 'evidence')):
+            for path in glob.glob(os.path.join(top, '**', '*.json'), recursive=True):
+                with open(path) as fh:
+                    data = json.load(fh)
+                if isinstance(data, dict) and {'initial', 'equations'} <= set(data):
+                    found[os.path.relpath(path, deck.REPO)] = schema.Configuration.model_validate(data).hash()
+        self.assertEqual(len(before), 29)
+        self.assertEqual(found, before)
+
+    def test_the_fit_of_the_column_is_of_the_configuration_it_was(self):
+        """T404's configurations are made by a function and kept nowhere but as the hash
+        in what the fit and its prediction wrote."""
+        for name, gauss, end, frames in (('fit', 30.0, 15e-6, 30), ('predict', 160.0, 4.2e-6, 42)):
+            with open(os.path.join(SPECIFICATION, 'gates', 'G4', 'results', 'T404', 'fit-1us', name + '.json')) as fh:
+                stored = json.load(fh)
+            resistivity = column.RESISTIVITY if name == 'fit' else stored['resistivity']
+            c = column.configuration(gauss, resistivity, end=end, frames=frames, order=2, cfl=2.0, rise_time=1e-6)
+            with self.subTest(name):
+                self.assertEqual(c.hash(), stored['provenance']['configuration_hash'])
 
 
 class Refusals(unittest.TestCase):
