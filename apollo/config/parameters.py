@@ -68,6 +68,9 @@ def names(problem):
 
 def of(problem, wanted):
     """(the present values as a vector, make(values) -> (system, u0))."""
+    if problem.units is not None:
+        raise NotAParameter('the configuration has references: its numbers are in SI and those of the parts are not, '
+                            'and nothing here converts between them yet')
     parts, chosen = _parts(problem), []
     for name in wanted:
         block, _, key = name.rpartition('.')

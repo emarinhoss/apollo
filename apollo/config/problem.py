@@ -6,6 +6,10 @@
 What the core has no part for is refused with the list of what it has
 (`Unsupported`). What it does otherwise than the C++ solver while solving the
 same equations is in `Problem.differences`.
+
+With `references` in the configuration everything in the `Problem` but the configuration
+itself is in the units they make: its mesh, its operator, its state and its times.
+`Problem.units` says what they are.
 """
 
 import dataclasses
@@ -14,7 +18,7 @@ from typing import Any, Tuple
 
 import numpy as np
 
-from apollo.config import expressions, schema
+from apollo.config import expressions, schema, units
 from apollo.core import dg, driver, mesh as meshes
 from apollo.core.parts import System
 from apollo.core.physics import advection, euler, phmaxwell, twofluid
@@ -39,6 +43,7 @@ class Problem:
     u0: Any                          # [K, Np, Neq], NumPy
     loop: driver.TimeLoop
     differences: Tuple[str, ...]     # from the C++ solver's treatment of the same deck
+    units: Any = None                # units.Units of all the above, or None: SI
 
     def run(self, u0=None, first=0):
         return driver.run(self.disc, self.system, self.u0 if u0 is None else u0, self.loop, first)
@@ -203,10 +208,14 @@ def names(c, system):
 
 def check(c):
     """Refuse a configuration the core has no parts for, without its mesh."""
+    if c.units == 'normalized':
+        raise Unsupported(c.name, 'units', c.units, ('SI',))
     system(c, range(1, len(c.boundaries) + 1))
     for part in ('limiters', 'integrals'):
         for b in getattr(c, part):
             raise Unsupported(b.name, 'Kind', b.kind, (f'no {part}',))
+    if c.references:
+        units.normalized(c)
 
 
 def _differences(c):
@@ -250,12 +259,17 @@ def build(c, folder, xp_name='jax'):
     if not os.path.isfile(path):
         raise FileNotFoundError(f'the mesh {c.mesh} of this configuration is not in {folder}')
     m = meshes.load(path)
-    s = system(c, set(np.unique(m.tag).tolist()) - {meshes.INTERIOR})
+    x, y = dg.nodes(m, c.order)         # as the initial condition is written, not (x/L)*L: it may jump at a node
+    u0 = expressions.evaluate(c.initial, x, y)                                       # at t = 0, as the C++
+    n, u = c, None
+    if c.references:
+        u, n = units.Units(c.references), units.normalized(c)
+        m, u0 = meshes.load(path, u.L), u0 / u.state
+    s = system(n, set(np.unique(m.tag).tolist()) - {meshes.INTERIOR})
     disc = dg.cubature(m, c.order, s.boundaries, xp_name)
-    u0 = expressions.evaluate(c.initial, np.asarray(disc.x), np.asarray(disc.y))     # at t = 0, as the C++
-    times = tuple(c.start + (c.end - c.start) * i / c.frames for i in range(c.frames)) + (c.end,)
+    times = tuple(n.start + (n.end - n.start) * i / n.frames for i in range(n.frames)) + (n.end,)
     if not all(a < b for a, b in zip(times, times[1:])):
         raise ValueError(f'{c.frames} output times between {c.start!r} and {c.end!r} coincide')
     loop = driver.TimeLoop(times=times, integrator=c.integrator, cfl=c.cfl, safety=c.safety,
                            positivity=c.positivity)
-    return Problem(c, m, disc, s, u0, loop, _differences(c))
+    return Problem(c, m, disc, s, u0, loop, _differences(c), u)

@@ -11,9 +11,10 @@ from unittest import mock
 
 import numpy as np
 
-from apollo.config import deck, problem, schema, units
-from apollo.tests.test_config import formation
-from apollo.verify import column
+from apollo.config import deck, parameters, problem, schema, units
+from apollo.tests.test_config import formation, texts
+from apollo.tools import runs
+from apollo.verify import column, units as comparison
 
 RESULTS = os.path.join(deck.REPO, 'specs', '002-normalized-multifluid', 'evidence', 'results')
 LABELS = {'kind', 'name', 'InpRange', 'OutRange'}
@@ -202,6 +203,98 @@ class Command(unittest.TestCase):
         code, said = self.run_on(c.model_copy(update=dict(references=None)))
         self.assertEqual(code, 2)
         self.assertIn('has no references', said)
+
+
+class RightHandSides(unittest.TestCase):
+    """`problem.build` with references against without, in the units of the first."""
+
+    def held(self, r):
+        self.assertEqual(r.nonzero, 18)
+        self.assertLessEqual(r.off, 1e-12)
+        self.assertLessEqual(r.wave, 1e-14)
+        self.assertLessEqual(r.start, 1e-15)
+
+    def test_the_column_and_every_shipped_two_fluid_deck(self):
+        names = []
+        for name, compared, _ in comparison.cases():
+            names.append(name)
+            with self.subTest(name):
+                self.held(compared)
+        self.assertEqual((len(names), len(set(names))), (27, 27))
+        self.assertEqual(names[0], comparison.COLUMN)
+        self.assertIn('antenna/vacuum.pin', names)
+
+    def test_what_no_deck_and_not_the_column_has(self):
+        """Distant coils, a supply of pairs, cleaning speeds other than 0 and 1, a phase."""
+        with tempfile.TemporaryDirectory() as work:
+            c = comparison.the_column(work)
+            data = column.under_coils(c, 30.0).canonical()
+            data['boundaries'][0].update(phase=0.4, times=[0.0, 4e-6, 15e-6], vacuum=[1e-3, 3e-3, 2e-3],
+                                         axial=[0.016, 0.01, 0.02])
+            data['equations'][2].update(chi=1.5, gamma=2.5)
+            for s in data['sources']:
+                if s['kind'] == 'charges':
+                    s['chi'] = 1.5
+            data['sources'].append(dict(
+                kind='pairSupply', name='supply', density=3e20, time=1e-10, me=column.ME, mi=1e6 * column.MP,
+                electron_temperature=1.6e-16, ion_temperature=3.2e-17, gas_gamma=1.01, InpRange=[5], OutRange=[0, 4, 5, 9]))
+            self.held(comparison.compare(schema.Configuration.model_validate(data), work))
+
+
+class Building(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        work = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(work.cleanup)
+        cls.folder = work.name
+        cls.c = comparison.the_column(cls.folder)
+        cls.si = problem.build(cls.c.model_copy(update=dict(references=None)), cls.folder, 'numpy')
+        cls.p = problem.build(cls.c, cls.folder, 'numpy')
+
+    def test_the_problem_says_its_units_and_keeps_the_configuration(self):
+        u = self.p.units
+        self.assertIsNone(self.si.units)
+        self.assertIs(self.p.configuration, self.c)
+        self.assertEqual(self.p.differences, self.si.differences)
+        self.assertAlmostEqual(np.hypot(self.p.mesh.x, self.p.mesh.y).max(), 1.0, 12)
+        for a, b, unit in ((self.p.loop.times, self.si.loop.times, u.tau), (self.p.disc.x, self.si.disc.x, u.L),
+                           (self.p.mesh.area, self.si.mesh.area, u.L ** 2), (self.p.disc.size, self.si.disc.size, u.L)):
+            np.testing.assert_allclose(np.asarray(a) * unit, b, rtol=1e-13, atol=1e-13 * np.abs(b).max())
+
+    def test_an_initial_condition_that_jumps_at_a_node(self):
+        """Evaluated where the configuration has it: x/L*L is another number at some nodes."""
+        x = np.asarray(self.si.disc.x)
+        L = self.p.units.L
+        moved = x.flat[np.flatnonzero((x / L * L < x) & (x > 0))[0]]
+        d = self.c.canonical()
+        d['initial']['constants']['at'] = float(moved)
+        d['initial']['expressions'][15] = 'Bz*(2*(x >= at) - 1)'
+        c = schema.Configuration.model_validate(d)
+        a = problem.build(c, self.folder, 'numpy')
+        b = problem.build(c.model_copy(update=dict(references=None)), self.folder, 'numpy')
+        self.assertTrue((b.u0[..., 15] > 0).any() and (b.u0[..., 15] < 0).any())
+        np.testing.assert_array_equal(a.u0, b.u0 / a.units.state)
+
+    def test_what_cannot_be_built_is_refused(self):
+        with self.assertRaisesRegex(problem.Unsupported, "<column>: units 'normalized' is not"):
+            problem.build(self.c.model_copy(update=dict(units='normalized')), self.folder, 'numpy')
+        vortex = deck.from_text(texts()['euler/isentropicVortex/isentropicVortex.pin'], 'v.pin').configuration
+        with self.assertRaisesRegex(problem.Unsupported, "references with the equations 'eulerEqn'"):
+            problem.check(referring(vortex, n0=1.0, B0=1.0, L=1.0))
+
+    def test_nothing_that_would_mix_the_units_goes_on(self):
+        """Until the frames of such a run are in SI (N04), and its parameters are converted."""
+        path = os.path.join(self.folder, 'with.json')
+        with open(path, 'w') as fh:
+            json.dump(self.c.canonical(), fh)
+        self.assertEqual(runs.validate(path)['configuration'], self.c.canonical())
+        out = os.path.join(self.folder, 'run')
+        for f in (lambda: runs.run(path, out), lambda: runs.estimate(path)):
+            with self.assertRaisesRegex(runs.Refusal, 'references.*not be in SI'):
+                f()
+        self.assertFalse(os.path.exists(out))
+        with self.assertRaisesRegex(parameters.NotAParameter, 'has references'):
+            parameters.of(self.p, ['friction.resistivity'])
 
 
 if __name__ == '__main__':

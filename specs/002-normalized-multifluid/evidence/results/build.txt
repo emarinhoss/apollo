@@ -1,0 +1,31 @@
+one right-hand side on a random state: largest difference from the SI one over the largest value
+                                                                   with   of   fastest
+                                                             references   18      wave  L/delta_p  V_A/c0    Z_i     A_i
+the column of apollo/verify/column.py, 30 G, P2                 1.1e-15   18   0.0e+00     1.0979  2.18e-03  1.0000  1e+06
+antenna/frc2d.pin                                               3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+antenna/vacuum.pin                                              2.9e-15   18   0.0e+00     2.1958  3.64e-03  no mass or charge stated
+phase3/00-divergence-gate/antenna-cleaning-off.pin              3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/00-divergence-gate/antenna-cleaning-on.pin               3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/00-divergence-gate/antenna-long-cleaning-half.pin        3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/00-divergence-gate/antenna-long-cleaning-off.pin         3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/00-divergence-gate/antenna-long-cleaning-on.pin          3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/01-c-sensitivity/c-3vTe.pin                              3.9e-15   18   0.0e+00     2.1958  1.58e-03  0.9986  0.99843
+phase3/01-c-sensitivity/c-as-shipped.pin                        3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_100G.pin                        3.8e-15   18   2.2e-16     2.1958  7.27e-03  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_10G.pin                         3.8e-15   18   0.0e+00     2.1958  7.27e-04  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_150G.pin                        4.0e-15   18   2.2e-16     2.1958  1.09e-02  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_15G.pin                         3.9e-15   18   2.2e-16     2.1958  1.09e-03  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_20G.pin                         3.8e-15   18   0.0e+00     2.1958  1.45e-03  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_30G.pin                         3.9e-15   18   2.2e-16     2.1958  2.18e-03  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_50G.pin                         3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_5G.pin                          3.8e-15   18   0.0e+00     2.1958  3.64e-04  0.9986  0.99843
+phase3/02-threshold-scan/Bomega_75G.pin                         4.0e-15   18   2.2e-16     2.1958  5.45e-03  0.9986  0.99843
+phase3/03-formation/formation-probe.pin                         3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/03-formation/formation.pin                               3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/04-vacuum-gap/frc2d.pin                                  2.8e-15   18   1.1e-16     2.6349  3.64e-03  0.9986  0.99843
+phase3/05-winding-resolution/fine40.pin                         7.4e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/05-winding-resolution/reference.pin                      3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/05-winding-resolution/resolved40.pin                     1.3e-14   18   0.0e+00     2.1958  3.64e-03  0.9986  0.99843
+phase3/05-winding-resolution/ring40.pin                         4.5e-15   18   1.1e-16     2.1958  3.64e-03  0.9986  0.99843
+phase3/05-winding-resolution/rotated60.pin                      3.8e-15   18   2.2e-16     2.1958  3.64e-03  0.9986  0.99843
+27 cases; the worst: 1.3e-14, fastest wave 2.2e-16, initial state 1.6e-16; the fewest components compared: 18

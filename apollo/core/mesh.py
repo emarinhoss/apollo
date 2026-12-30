@@ -45,10 +45,11 @@ class Mesh(NamedTuple):
     tag: np.ndarray        # [K, 3] physical tag, or INTERIOR, or UNTAGGED
 
 
-def load(path):
-    """Read a mesh file and build its arrays."""
+def load(path, length=None):
+    """Read a mesh file and build its arrays, with its vertices over `length` if one is given."""
     try:
-        return build(read_gmsh22(path))
+        raw = read_gmsh22(path)
+        return build(raw if length is None else raw._replace(vx=raw.vx / length, vy=raw.vy / length))
     except MeshError as e:
         if str(e).startswith(str(path)):
             raise

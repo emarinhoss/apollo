@@ -113,6 +113,13 @@ class Cubature:
         return xp.concatenate(parts, axis=-1)
 
 
+def nodes(mesh, order):
+    """(x, y) of the nodes, [K, Np]."""
+    e = element.reference(order)
+    corner = np.stack([-(e.r + e.s), 1 + e.r, 1 + e.s]) / 2         # [3, Np]
+    return mesh.x @ corner, mesh.y @ corner
+
+
 def cubature(mesh, order, boundary_tags, xp_name='jax'):
     """Set the discretization up on a mesh. `boundary_tags` are the tags the
     system has a condition for; a boundary edge without one is refused."""
@@ -128,8 +135,7 @@ def cubature(mesh, order, boundary_tags, xp_name='jax'):
         raise ValueError(f'no boundary condition for {names}; conditions were given for '
                          f'tags {sorted(boundary_tags)}')
 
-    corner = np.stack([-(e.r + e.s), 1 + e.r, 1 + e.s]) / 2         # [3, Np]
-    x, y = mesh.x @ corner, mesh.y @ corner
+    x, y = nodes(mesh, order)
     J = mesh.area / 2
     xr, xs = (mesh.x[:, 1] - mesh.x[:, 0]) / 2, (mesh.x[:, 2] - mesh.x[:, 0]) / 2
     yr, ys = (mesh.y[:, 1] - mesh.y[:, 0]) / 2, (mesh.y[:, 2] - mesh.y[:, 0]) / 2

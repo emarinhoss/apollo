@@ -155,6 +155,11 @@ def mesh_of(source):
 def _build(c, folder, where, check_only=False):
     try:
         problems.check(c)
+        if c.references and not check_only:
+            # specs/002-normalized-multifluid, N04: until then a frame would hold the core's own numbers
+            # beside a configuration that says SI, and an estimate their step
+            raise Refusal('unsupported', f'{where}: a configuration with references can be checked, but not '
+                          'estimated or run yet: its frames would not be in SI', key='references')
         if not os.path.isfile(os.path.join(folder, c.mesh)):
             raise Refusal('missing_mesh', f'{where}: the mesh {c.mesh} is not in {folder}')
         return problems.build(c, folder, 'numpy' if check_only else 'jax')
