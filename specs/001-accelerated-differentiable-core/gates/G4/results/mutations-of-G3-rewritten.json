@@ -1,0 +1,30 @@
+{
+ "T303: it does not act at the end of a step, only in the stages": {
+  "commit": "26338c0cbad5d126559f44fef437b3e529731496",
+  "file": "apollo/core/driver.py",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=1)"
+  ],
+  "says": "AssertionError: np.float64(-0.5709303815868197) not greater than 0",
+  "seconds": 12
+ },
+ "T303: the stages are not counted": {
+  "commit": "26338c0cbad5d126559f44fef437b3e529731496",
+  "file": "apollo/core/driver.py",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_every_stage_is_counted (apollo.tests.test_limiter.WhatItLeavesAlone.test_every_stage_is_counted)"
+  ],
+  "says": "AssertionError: Tuples differ: (1, 1) != (1, 11)",
+  "seconds": 23
+ }
+}
