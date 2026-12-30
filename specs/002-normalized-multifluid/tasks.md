@@ -155,6 +155,28 @@ beside the decks (`apollo.verify.decks --write`) are regenerated.
   1e-12, and N03's bars; `python3 -m apollo.verify.decks` (the parity with the
   C++ solver, which needs the built solver) reports what it reported before
   the task.
+- **Three corrections, on 2026-12-30**, by the session that wrote the task, on
+  what the implementation found before any file was written:
+  1. **The configurations kept beside the decks are not regenerated.** They
+     stay the SI configurations, byte for byte: `formation.json`'s hash is
+     recorded in six committed files of specification 001, and 001's
+     `evidence/formation/case.py`, `solver_steps.py` and
+     `independence.configuration` read those files and run them without
+     knowing of `references`. `plan.md` promised that 001's evidence stays
+     reproducible, and that outranks this task's sentence. `decks --write`
+     writes `problem.in_si` of the conversion, N01's hash test stays as it is,
+     and a new test pins that a deck's conversion and the file beside it
+     differ in `references` alone. The consequence, to be said in `CLAUDE.md`
+     by N08: running `X.pin` computes in the note's units, running the
+     `X.json` beside it computes in SI; the frames of both are in SI.
+  2. **n0 is the preamble's `n_dens`**, a declared value, for every deck. The
+     check against the largest initial electron density holds to 1e-12 for
+     the 24 decks where the column is uniform, and for
+     `04-vacuum-gap/frc2d.pin`, whose tanh edge leaves the largest density
+     2.06e-9 below `n_dens`, to 1e-8 with that number in the test.
+  3. **`antenna/vacuum.pin` states no mass, charge or density.** Z, A and n0
+     are checked for 25 decks; for this one the test asserts that it states
+     none. It takes its folder's file.
 - **Mutation**: write 1.602176634e-19 into one file. The test of Z fails for
   that folder's decks.
 
