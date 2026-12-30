@@ -80,6 +80,28 @@ N05's files do not exist yet).
   mesh not divided by L.
 - **Stop.** The table goes to the owner before N04 to N06 begin.
 
+### Reviewed on 2026-12-30: N01 to N03, and what they change below
+
+N01, N02 and N03 are done (`notes/N01.md` to `N03.md`) and were checked by the
+session that wrote this plan: the acceptance commands re-run (44 tests, the 27
+cases at 1.3e-14), and two mutations of its own seen to fail (psi's unit: 26
+failures; the edge's pressure unit: 2). N03 found what `plan.md` had wrong:
+`apollo/verify` and `apollo/fit` do need a change, since they take mesh and
+nodes from `problem.build`, which with `references` are over L, and hold them
+against radii in metres and frames in SI. Two rules follow, and they are part
+of N04 and N07:
+
+- **Whoever reads frames builds the problem in SI.** A function
+  `problem.in_si(configuration)`, the configuration without its `references`,
+  is what a reader of frames builds from; N04 adds it and uses it in
+  `column.rows`, `well`, `against` and `gauss`.
+- **Parameters are given and returned in SI.** `parameters.of` on a problem
+  with `references` converts each value by its entry in `units.table`, and
+  N03's refusal there is taken out. This is N07's first step, with a test that
+  a derivative with `references` equals the one without to 1e-9 of its size on
+  a run of 65 steps, and the mutation that the conversion of the resistivity
+  is left out.
+
 ### N04 — Frames and `.vtu` in SI, restart exact
 
 Tier 2. A run with `references` writes every frame and every `.vtu` in SI, and
