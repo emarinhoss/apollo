@@ -47,6 +47,7 @@ class Problem:
     units: Any = None                # units.Units of the mesh, disc, system, u0 and loop, or None: SI
     outside: Any = None              # driver.Outside that makes its frames SI, or None: they are
     mesh_in_si: Any = None           # the mesh as its file has it
+    folder: Any = None               # where that file lies
 
     def run(self, u0=None, first=0):
         """The frames, in SI, from `u0`, which is in the units of the problem."""
@@ -290,4 +291,4 @@ def build(c, folder, xp_name='jax'):
     disc = dg.cubature(m, c.order, s.boundaries, xp_name)
     loop = driver.TimeLoop(times=_times(n), integrator=c.integrator, cfl=c.cfl, safety=c.safety,
                            positivity=c.positivity)
-    return Problem(c, m, disc, s, u0, loop, _differences(c), u, outside, file)
+    return Problem(c, m, disc, s, u0, loop, _differences(c), u, outside, file, folder)

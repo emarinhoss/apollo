@@ -30,7 +30,7 @@ import tempfile
 
 import numpy as np
 
-from apollo.config import parameters, problem as problems
+from apollo.config import parameters, problem as problems, schema
 from apollo.core import backend, driver
 from apollo.fit import least_squares, runs
 from apollo.io import provenance
@@ -64,19 +64,28 @@ def sigma(t, well):
     return np.hypot(2.0, 0.1 * np.gradient(well, t))
 
 
-def problem(gauss, folder, *, figure=None, cfl=1.5, order=2, h=2.5e-3, rise_time=RISE, **more):
-    """The column driven at `gauss`, with its frames at the times of a figure."""
+def problem(gauss, folder, *, figure=None, cfl=1.5, order=2, h=2.5e-3, rise_time=RISE, references=False, **more):
+    """The column driven at `gauss`, with its frames at the times of a figure. With
+    `references` it is computed in units of its density, its radius and its rotating field."""
     _, end, frames = CASES[figure or gauss]
     c = column.configuration(gauss, end=end, frames=frames, order=order, cfl=cfl,
                              rise_time=rise_time, **more)
+    if references:
+        c = c.model_copy(update=dict(references=schema.References(
+            n0=column.DENSITY, B0=gauss * column.GAUSS, L=column.RADIUS)))
     column.write(folder, c, h)
     return problems.build(c, folder)
+
+
+def in_si(p):
+    """The problem that states in SI are read with; `p` itself where it is in SI."""
+    return p if p.units is None else problems.build(problems.in_si(p.configuration), p.folder)
 
 
 def watch(p):
     """(index, u, limited) -> what says at a frame whether the run is sound: the limiter's
     count, what Gauss's law is off by, the electrons' least and greatest density and their
-    greatest speed over the speed of light."""
+    greatest speed over the speed of light. `u` and `p` in SI."""
     c = p.configuration
     friction = next(s for s in c.sources if s.kind == 'constantResistivity')
     eps0 = 1 / (column.MU0 * c.equations[2].c0 ** 2)
@@ -96,12 +105,20 @@ def by_frame(answers):
 
 
 def model(p):
-    """(the resistivity) -> the well at every frame after the first, in gauss."""
-    jnp = backend.get('jax')
-    depth = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial)
+    """(the resistivity, in SI) -> the well at every frame after the first, in gauss."""
+    jnp, q = backend.get('jax'), in_si(p)
+    depth, look = column.well(q.disc, q.mesh, q.configuration.boundaries[0].B_axial), watch(q)
+    if p.units is not None:         # what is run and differentiated is in the units of p, and what is read is not
+        one, well, seen = p.units.state, depth, look
+
+        def depth(u):
+            return well(u * one)
+
+        def look(index, u, limited):
+            return seen(index, np.asarray(u) * one, limited)
     _, make = parameters.of(p, [NAME])
     return runs.Model(p.disc, make, p.loop,
-                      lambda i, u: depth(u)[None] if i else jnp.zeros(0), watch=watch(p))
+                      lambda i, u: depth(u)[None] if i else jnp.zeros(0), watch=look)
 
 
 class Folder:
@@ -132,7 +149,7 @@ def moved(slope, sigma_, change):
     return float((slope * change / sigma_ ** 2).sum() / (slope ** 2 / sigma_ ** 2).sum())
 
 
-def fit(out, gauss, cfl, evaluations=8):
+def fit(out, gauss, cfl, evaluations=8, references=False):
     name = 'fit' if gauss == 30.0 else f'mutation-{gauss:g}'
     if out.has(name):
         return
@@ -140,7 +157,7 @@ def fit(out, gauss, cfl, evaluations=8):
     data = (first + second) / 2
     s = sigma(t, data)
     with tempfile.TemporaryDirectory() as work:
-        p = problem(gauss, work, figure=30.0, cfl=cfl)
+        p = problem(gauss, work, figure=30.0, cfl=cfl, references=references)
         m = model(p)
         try:
             found = least_squares.fit(m, [START], data, s, names=['resistivity'], scale=[column.RESISTIVITY],
@@ -305,9 +322,10 @@ def one_run(out, name, gauss, cfl, resistivity=None, **more):
         eta = found['resistivity']
     with tempfile.TemporaryDirectory() as work:
         p = problem(gauss, work, cfl=cfl, resistivity=eta, **more)
-        depth, well, limited, refusals, steps = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial), \
+        q = in_si(p)
+        depth, well, limited, refusals, steps = column.well(q.disc, q.mesh, q.configuration.boundaries[0].B_axial), \
             [], 0, 0, 0
-        look, seen = watch(p), []
+        look, seen = watch(q), []
         failed = None
         try:
             for f in p.run():
@@ -317,7 +335,7 @@ def one_run(out, name, gauss, cfl, resistivity=None, **more):
         except driver.RunFailure as e:
             failed = str(e)
     out.write(name, p, gauss=gauss, resistivity=eta, changed={k: v for k, v in more.items()}, cfl=cfl, steps=steps,
-              limited=limited, refusals=refusals, failed=failed, t_us=[v * 1e6 for v in p.loop.times[1:]], well_G=well[1:],
+              limited=limited, refusals=refusals, failed=failed, t_us=[v * 1e6 for v in (p.outside or p.loop).times[1:]], well_G=well[1:],
               by_frame=by_frame(seen) if seen else {})
 
 
@@ -431,12 +449,16 @@ def main():
     ap.add_argument('--cfl', type=float, help='without it the one that `cfl` chose')
     ap.add_argument('--device', default='cpu')
     ap.add_argument('--rehearse', action='store_true')
+    ap.add_argument('--references', action='store_true',
+                    help='of `fit`: compute in the units of the column (specs/002-normalized-multifluid, N07)')
     ap.add_argument('--work', help='of `secant` and `bracket`, where their runs are kept')
     ap.add_argument('--only', help='of the variations, those of this name; of the meshes, P3 or finer')
     ap.add_argument('--seconds-per-step', type=float, default=0.0876)
     ap.add_argument('--pass-over-run', type=float, default=runs.PASS, help='a forward pass over a run')
     ap.add_argument('--p3-over-run', type=float, default=2.2, help='the run at P3 over that at P2')
     a = ap.parse_args()
+    if a.references and a.what != 'fit':
+        ap.error('--references is for `fit` alone')
     if a.what == 'cost':
         rows = cost(a.seconds_per_step, a.cfl or 1.5, pass_=a.pass_over_run, p3=a.p3_over_run)
         for what, n, s in rows + [('all of it', sum(r[1] for r in rows), sum(r[2] for r in rows))]:
@@ -456,7 +478,7 @@ def main():
     eta = column.RESISTIVITY if a.rehearse else None
     with jax.default_device(backend.device(a.device)):
         if a.what == 'fit':
-            fit(out, a.gauss, a.cfl)
+            fit(out, a.gauss, a.cfl, references=a.references)
         elif a.what == 'secant':
             secant(out, a.gauss, a.cfl, a.work)
         elif a.what == 'bracket':

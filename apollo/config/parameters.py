@@ -9,12 +9,18 @@ the resistivity. Refused, by name and with the reason: a constant of the initial
 condition, which reaches the state only through the deck's expressions, and NumPy
 evaluates those (`initial.p0`); what sets the steps, which a derivative holds
 (`cfl`); and a key the core does not read as a number.
+
+Values are in SI, those that `of` gives and those that `make` takes, and so what a
+derivative is taken with respect to. For a problem with references `make` divides each
+by its unit. The state, and with it u0, is in the problem's units (`Problem.units`).
 """
 
 import dataclasses
 
 import jax.numpy as jnp
 import numpy as np
+
+from apollo.config import units as units_
 
 # where a part calls a key of its block otherwise
 _CALLED = {'constantResistivity': {'me': 'electron_mass', 'mi': 'ion_mass'}}
@@ -26,8 +32,11 @@ class NotAParameter(ValueError):
 
 
 def _parts(problem):
-    """{block name: (the block, a function that puts another part in its place, the part)}"""
+    """{block name: (the block as the parts were made from it, a function that puts another
+    part in its place, the part)}"""
     c, s = problem.configuration, problem.system
+    if problem.units is not None and c.units != 'normalized':
+        c = units_.normalized(c)
     found = {}
 
     def in_list(field, k):
@@ -60,6 +69,11 @@ def _numbers(block, part):
     return out
 
 
+def _unit(problem, block, key):
+    """What one of this number of the problem's is in SI."""
+    return 1.0 if problem.units is None else units_.table(problem.units)[block.kind][key] or 1.0
+
+
 def names(problem):
     """(those `of` accepts, those of the initial condition)."""
     return ([f'{n}.{k}' for n, (block, _, part) in _parts(problem).items() for k in _numbers(block, part)],
@@ -68,9 +82,8 @@ def names(problem):
 
 def of(problem, wanted):
     """(the present values as a vector, make(values) -> (system, u0))."""
-    if problem.units is not None:
-        raise NotAParameter('the configuration has references: its numbers are in SI and those of the parts are not, '
-                            'and nothing here converts between them yet')
+    given = {b.name: b for part in ('equations', 'boundaries', 'sources')
+             for b in getattr(units_.in_si(problem.configuration), part)}
     parts, chosen = _parts(problem), []
     for name in wanted:
         block, _, key = name.rpartition('.')
@@ -88,14 +101,15 @@ def of(problem, wanted):
                 1.0, (b.gamma if key == 'chi' else b.chi) or 0.0):
             raise NotAParameter(f"'{name}' = {getattr(b, key):g} is where max(chi, gamma, 1), the speed of the "
                                 'cleaning waves, has a corner: there is no derivative there')
-        chosen.append((block, *_numbers(parts[block][0], parts[block][2])[key]))
+        field, _ = _numbers(b, parts[block][2])[key]
+        chosen.append((block, field, getattr(given[block], key), _unit(problem, b, key)))
     if len(set(chosen)) < len(chosen) or not chosen:
         raise NotAParameter('name at least one parameter, and each once')
 
     def make(values):
         system, new = problem.system, {n: p for n, (_, _, p) in parts.items()}
-        for v, (block, field, _) in zip(values, chosen):
-            new[block] = dataclasses.replace(new[block], **{field: v})
+        for v, (block, field, _, unit) in zip(values, chosen):
+            new[block] = dataclasses.replace(new[block], **{field: v if unit == 1.0 else v / unit})
             system = parts[block][1](system, new[block])
         return system, jnp.asarray(problem.u0)
-    return jnp.asarray(np.array([v for _, _, v in chosen], dtype=np.float64)), make
+    return jnp.asarray(np.array([v for _, _, v, _ in chosen], dtype=np.float64)), make

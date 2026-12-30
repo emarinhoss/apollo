@@ -1,6 +1,7 @@
 """The units of a configuration with reference values (specs/002-normalized-multifluid)."""
 
 import contextlib
+import dataclasses
 import io
 import json
 import os
@@ -9,13 +10,14 @@ import tempfile
 import unittest
 from unittest import mock
 
+import jax
 import numpy as np
 
 from apollo.config import deck, parameters, problem, schema, units
-from apollo.core import driver
+from apollo.core import driver, grad
 from apollo.tests.test_config import formation, texts
 from apollo.tools import runs
-from apollo.verify import column, decks, parity, units as comparison
+from apollo.verify import column, column_fit, decks, parity, units as comparison
 
 RESULTS = os.path.join(deck.REPO, 'specs', '002-normalized-multifluid', 'evidence', 'results')
 LABELS = {'kind', 'name', 'InpRange', 'OutRange'}
@@ -484,10 +486,66 @@ class Building(unittest.TestCase):
         with self.assertRaisesRegex(driver.RunFailure, r'the density of fluid 1 is .*units of the references.* time is 3\.82'):
             next(p.run(p.u0 * -1))
 
-    def test_parameters_are_refused(self):
-        """Until they are converted (N07): they would be given and taken in the core's units."""
-        with self.assertRaisesRegex(parameters.NotAParameter, 'has references'):
-            parameters.of(self.p, ['friction.resistivity'])
+
+class Derivatives(unittest.TestCase):
+    """Parameters are given and taken in SI (N07)."""
+    NAMES = ('friction.resistivity', 'edge.B_rmf', 'edge.rise_time', 'maxwell.c0')
+
+    @classmethod
+    def setUpClass(cls):
+        work = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(work.cleanup)
+        cls.folder = work.name
+        cls.c = comparison.the_column(cls.folder).model_copy(update=dict(end=1.25e-8, frames=1))
+
+    def test_values_are_those_of_the_configuration_in_si(self):
+        p = problem.build(self.c, self.folder, 'numpy')
+        values, make = parameters.of(p, self.NAMES)
+        np.testing.assert_array_equal(values, [column.RESISTIVITY, 30 * column.GAUSS, 1e-7, 3e6])
+        self.assertEqual(parameters.names(p), parameters.names(problem.build(problem.in_si(self.c), self.folder, 'numpy')))
+        system, u0 = make(values)
+        np.testing.assert_array_equal(u0, p.u0)
+        for made, had in ((system.sources[-1], p.system.sources[-1]), (system.boundaries[1], p.system.boundaries[1]),
+                          (system.equations[2], p.system.equations[2])):
+            self.assertEqual(dataclasses.asdict(jax.tree.map(float, made)), dataclasses.asdict(jax.tree.map(float, had)))
+        written, _ = parameters.of(problem.build(units.written_normalized(self.c), self.folder, 'numpy'), self.NAMES)
+        np.testing.assert_allclose(written, values, rtol=1e-15)
+
+    def test_a_derivative_is_the_one_without_references(self):
+        """Over 65 steps, along each of four parameters, each component of the state, in SI, to
+        1e-9 of the largest value of its derivative."""
+        ends = []
+        for c in (problem.in_si(self.c), self.c):
+            p = problem.build(c, self.folder)
+            values, make = parameters.of(p, self.NAMES)
+            record = grad.held(driver.run(p.disc, p.system, p.u0, p.loop))
+            self.assertEqual(record.steps, (65,))
+            *_, (_, du, _) = grad.Run(p.disc, make, record).forward(values)
+            ends.append(np.asarray(du) * (p.units.state if p.units else 1.0))
+        want, have = ends
+        for k, name in enumerate(self.NAMES):
+            size = np.abs(want[k]).max(axis=(0, 1))
+            self.assertGreaterEqual((size > 0).sum(), 17, name)          # all but phi, which this column does not have
+            off = np.abs(have[k] - want[k]).max(axis=(0, 1)) / np.where(size > 0, size, 1)
+            self.assertLessEqual(off.max(), 1e-9, name)
+
+    def test_the_model_of_the_fit(self):
+        """The well and its slope along the resistivity, and what is said of the run by frame."""
+        said = []
+        for references in (False, True):
+            with tempfile.TemporaryDirectory() as work, mock.patch.dict(
+                    column_fit.CASES, {30.0: ('fig4', 2e-7, 2)}):
+                p = column_fit.problem(30.0, work, order=1, h=5e-3, cfl=1.0, rise_time=1e-7, references=references)
+                self.assertEqual(p.units is not None, references)
+                m = column_fit.model(p)
+                seen = m([column.RESISTIVITY])
+                said.append((seen.predicted, seen.slope[:, 0], column_fit.by_frame(m.watched[-1][2])))
+        (well, slope, frames), (well_, slope_, frames_) = said
+        self.assertGreater(np.abs(well).max(), 1e-3)
+        np.testing.assert_allclose(well_, well, atol=1e-9)                                  # gauss
+        np.testing.assert_allclose(slope_, slope, atol=1e-9 * np.abs(slope).max())
+        for key, v in frames.items():
+            np.testing.assert_allclose(frames_[key], v, rtol=1e-5, atol=1e-12, err_msg=key)
 
 
 if __name__ == '__main__':
