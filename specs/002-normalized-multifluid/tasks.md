@@ -166,9 +166,10 @@ needs the owner's word first.
   and its uncertainty both ways, and their difference as a fraction of the
   stored sigma. There is no bar. A difference above a tenth of the sigma is a
   finding for both specifications and stops the task for tier 1.
-- **Mutation**: `column_fit fit OUT --gauss 160 --rehearse`-style check that
-  the command is the stored one: with `references` removed, the rehearsal's
-  files equal those of the unchanged core bit for bit.
+- **Check before the long run**: with `--rehearse`, which cuts every run to a
+  thousandth, the fit with `references` removed again writes the files of the
+  unchanged core bit for bit. That shows the command is the stored one and
+  that only `references` differs.
 
 ### N08 — The documents
 
