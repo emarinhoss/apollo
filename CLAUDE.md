@@ -28,6 +28,39 @@ What that changes for anyone working here:
 - **Implementation stops at each milestone gate** for review. Do not start the
   next milestone on your own.
 
+## A two-fluid run can be computed in normalized units
+
+`specs/002-normalized-multifluid/` (`analysis.md`, `plan.md`, `tasks.md`, and a
+note for each task). A configuration of the new core may have a block
+`references`: a density `n0`, a field `B0`, a length `L`, and a proton mass and
+an elementary charge. With it the core computes in the units those make, which
+are the ones of U. Shumlak's note. It changes no result beyond round-off; what
+it gives is a case stated by its dimensionless numbers:
+
+```bash
+R=examples/unstructuredDG/multifluid/rmf_frc/phase3/03-formation
+python3 -m apollo.config.deck $R/formation.pin > /tmp/formation.json
+python3 -m apollo.config.units /tmp/formation.json                    # L/delta_p, V_A/c, omega_p tau, A, Z, the Lundquist number
+python3 -m apollo.verify.units --only 03-formation                    # one right-hand side against the one in SI
+```
+
+- **Frames and `.vtu` are always in SI**, whatever the core computed in, and so
+  are the values that `parameters.of` gives and takes. But `Problem.mesh`,
+  `disc`, `u0` and `loop` are in the core's units when there are `references`.
+  Whoever reads frames builds the problem from `problem.in_si(configuration)`.
+- **The reference values of a deck are in `references.json` in its folder**, one
+  file for every deck there; seven folders under `rmf_frc/` have one. The
+  converter reads it; the `.pin` does not say it.
+- **`X.pin` and the `X.json` beside it are not computed in the same units.** The
+  `.pin` gets its folder's `references`; the `.json` files were left in SI,
+  because specification 001's evidence reads them and records their hashes. The
+  frames of both are in SI. The two have different hashes, so neither resumes a
+  run of the other.
+- **A formation run made from the `.pin` is refused by
+  `apollo.verify.formation compare`**, with "is a run of another problem:
+  references differ" (seen on 2026-12-30). Run `formation.json` for that
+  comparison.
+
 ## GPU runs happen on Colab, driven from a session like this one
 
 This container has no GPU. The redesign's GPU evidence is produced on the
