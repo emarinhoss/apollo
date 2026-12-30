@@ -71,7 +71,7 @@ it holds 37 G, is the test.
 **What came of the first try** (00:13 UTC, 2026-12-30). It fails: sound to 2.25 us, and the limiter
 acts on the ions at the wall from the frame that ends at 2.50. The normal field at the wall is 0.18
 of what is held at 5 us, over its bar of 0.05. The second try is not made: nothing the accepted proposal
-leaves open touches the cause.
+leaves open touches the cause. The owner agreed to that on 2026-12-30, and T405 closed without a fit.
 
 **The cause is the start, not the edge.** A fine ripple around the column grows from the first
 frames, nearly fivefold in a quarter microsecond, from 0.75 us on, when the edge holds under 0.4 G. At the wall
