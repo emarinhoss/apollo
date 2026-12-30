@@ -66,8 +66,8 @@ DEFECTS = [
     ('T401: a derivative is taken at the corner of the wave speed', PARAMETERS,
      "if b.kind == 'phMaxwellEqn' and", 'if False and', ['test_grad.Names']),
     # --- T402 --------------------------------------------------------------------------------
-    ('T402: the samples are of another time', INVERSE, 'def data(sampled_at=END):',
-     'def data(sampled_at=END + 0.05):', ['test_fit.Vortex']),
+    ('T402: the samples are of another time', INVERSE, 'def data(sampled_at=END, at=None):',
+     'def data(sampled_at=END + 0.05, at=None):', ['test_fit.Vortex']),
     # --- T403 --------------------------------------------------------------------------------
     ('T403: the covariance is halved', LEAST, 'C = half @ half.T', 'C = 0.5 * half @ half.T',
      ['test_fit.Uncertainty.test_the_interval_of_one_sigma_covers_the_truth_as_often_as_it_should']),

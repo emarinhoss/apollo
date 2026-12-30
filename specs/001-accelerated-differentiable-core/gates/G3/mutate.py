@@ -6,7 +6,8 @@
 Each is one substitution in a clean clone made for the purpose: this rewrites
 files in it, restores them, and checks that it did. The test modules named with
 a defect run in a fresh interpreter. "seen" is a run in which a test fails; the
-control changes nothing and has to come out unseen. Defects from the open
+control changes nothing and has to come out unseen. Each record names the commit of
+the clone it was made in. Defects from the open
 actions that gates/G2/mutate.py already has are run with that program, by the
 names they have there. Exit status 1 unless everything but the control is seen.
 """
@@ -88,9 +89,10 @@ DEFECTS = [
     ('T303: it does not act in the stages, only at the end of a step', DRIVER,
      'w, n = limiter.limit(disc, system, w)', 'n = 0', ['test_limiter']),
     ('T303: it does not act at the end of a step, only in the stages', DRIVER,
-     'v, n = limiter.limit(disc, system, step(f, v, t, h))', 'v, n = step(f, v, t, h), 0',
+     '        u, n = limiter.limit(disc, system, u) if limited else (u, 0)\n        return u, n + sum(counts)',
+     '        n = 0\n        return u, n + sum(counts)',
      ['test_limiter']),
-    ('T303: the stages are not counted', DRIVER, 'total + n + sum(counts)', 'total + n',
+    ('T303: the stages are not counted', DRIVER, 'return u, n + sum(counts)', 'return u, n',
      ['test_limiter']),
     ('T303: the pressure is not looked at', LIMITER,
      'second = _factor(least, p, sound, xp)', 'second = ones', ['test_limiter']),
@@ -178,6 +180,7 @@ def main():
     git = ('git', '-C', checkout, 'status', '--porcelain')
     if subprocess.run(git, check=True, capture_output=True, text=True).stdout:
         sys.exit(f'{checkout} is not a clean clone; this program rewrites files in it')
+    commit = subprocess.run(('git', '-C', checkout, 'rev-parse', 'HEAD'), check=True, capture_output=True, text=True).stdout.strip()
     results = {}
     if os.path.exists(out):
         with open(out) as fh:
@@ -193,7 +196,7 @@ def main():
         try:
             with open(full, 'w') as fh:
                 fh.write(clean.replace(old, new))
-            results[name] = dict(file=path, tests=modules, **run(checkout, modules))
+            results[name] = dict(commit=commit, file=path, tests=modules, **run(checkout, modules))
         finally:
             with open(full, 'w') as fh:
                 fh.write(clean)
