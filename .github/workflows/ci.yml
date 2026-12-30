@@ -127,6 +127,35 @@ jobs:
       - name: Core tests
         run: python apollo/tests/run.py --expect-tests 302 --expect-skips 32
 
+  # The committed evidence of the gates, made again from the stored results and
+  # compared line by line: a change to how a stored number is scored can pass
+  # every test. Gate G1's is not here: it computes with the solver and took 49
+  # minutes on the machine of G4's review. The history is needed, since the
+  # evidence says that src/ has not changed since a commit.
+  evidence:
+    name: Gate evidence is reproduced
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install the core's dependencies
+        run: python -m pip install --upgrade pip -r requirements-core.txt -r requirements-tools.txt
+
+      - name: Gate G2
+        run: python -m apollo.verify.gate_g2 --check
+
+      - name: Gate G3
+        run: python -m apollo.verify.gate_g3 --check
+
+      - name: Gate G4
+        run: python -m apollo.verify.gate_g4 --check
+
   # The same suite with the frozen solver present, so that the comparison with
   # it runs on every push and not only where someone has a binary. Nothing may
   # skip here. Builds as build-and-smoke does, optimized variant only.
