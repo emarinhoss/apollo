@@ -1,0 +1,208 @@
+"""The units of a configuration with reference values (specs/002-normalized-multifluid)."""
+
+import contextlib
+import io
+import json
+import os
+import re
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+from apollo.config import deck, problem, schema, units
+from apollo.tests.test_config import formation
+from apollo.verify import column
+
+RESULTS = os.path.join(deck.REPO, 'specs', '002-normalized-multifluid', 'evidence', 'results')
+LABELS = {'kind', 'name', 'InpRange', 'OutRange'}
+
+
+def referring(c, **references):
+    return c.model_copy(update=dict(references=schema.References(**references)))
+
+
+def the_column(gauss=30.0, B0=30e-4, **more):
+    return referring(column.configuration(gauss, end=15e-6, frames=60, order=2, cfl=1.5, **more),
+                     n0=column.DENSITY, B0=B0, L=column.RADIUS)
+
+
+def with_everything():
+    """A valid configuration with each kind of block that a two-fluid system can hold."""
+    c = the_column()
+    coils = column.under_coils(c, 30.0).boundaries[0]
+    supply = schema.SOURCES['pairSupply'].model(
+        kind='pairSupply', name='supply', density=1e19, time=1e-7, me=column.ME, mi=1e6 * column.MP,
+        electron_temperature=1.6e-18, ion_temperature=3.2e-19, gas_gamma=1.01, InpRange=[5], OutRange=[0, 4, 5, 9])
+    antenna = next(s for s in formation().configuration.sources if s.kind == 'maxwellRMFAntenna')
+    wall = schema.BOUNDARIES['twoFluidConductingWallBC'].model(kind='twoFluidConductingWallBC', name='wall')
+    return c.model_copy(update=dict(boundaries=[c.boundaries[0], coils, wall], sources=[*c.sources, supply, antenna]))
+
+
+class Table(unittest.TestCase):
+    def test_every_key_of_every_kind_of_a_two_fluid_system_has_an_entry(self):
+        have = units.table(units.Units(the_column().references))
+        models = {}
+        for kinds, runs in ((schema.EQUATIONS, set(units.TWO_FLUIDS)),
+                            (schema.BOUNDARIES, {k for k, (needs, _) in problem.BOUNDARIES.items()
+                                                 if needs == units.TWO_FLUIDS}),
+                            (schema.SOURCES, {k for k, (_, needs, _) in problem.SOURCES.items()
+                                              if set(needs) <= set(units.TWO_FLUIDS)})):
+            models.update({k: kinds[k].model for k in runs})
+        self.assertEqual(set(have), set(models))
+        self.assertGreaterEqual(len(models), 11)
+        for kind, model in models.items():
+            with self.subTest(kind):
+                self.assertEqual(set(have[kind]), set(model.model_fields) - LABELS)
+
+    def test_every_real_number_beside_the_blocks_is_a_time_or_a_ratio(self):
+        real = {k for k, f in schema.Configuration.model_fields.items() if f.annotation is float}
+        self.assertEqual(real, {'start', 'end', 'dt', 'cfl', 'safety'})
+
+    def test_a_kind_and_a_key_without_an_entry_are_refused_by_name(self):
+        c = the_column()
+        wall = schema.BOUNDARIES['twoFluidDielectricBC'].model(
+            kind='twoFluidDielectricBC', name='glass', relative_permittivity=1.0, relative_permeability=1.0)
+        with self.assertRaisesRegex(problem.Unsupported, "<glass>: .*'twoFluidDielectricBC'.*Supported: .*twoFluidDrivenEdgeBC"):
+            units.normalized(c.model_copy(update=dict(boundaries=[wall])))
+        flux = schema.INTEGRALS['MagneticFlux'].model(kind='MagneticFlux', name='through', InpRange=[15], OutRange=[0])
+        with self.assertRaisesRegex(problem.Unsupported, "<through>: .*'MagneticFlux'"):
+            units.normalized(c.model_copy(update=dict(integrals=[flux])))
+        whole = units.table
+
+        def without(u):
+            t = whole(u)
+            del t['maxwellRMFAntenna']['conductor_radius']
+            return t
+        with mock.patch.object(units, 'table', without), self.assertRaisesRegex(
+                problem.Unsupported, "<rmfAntenna>: .*the key 'conductor_radius'.*Supported: .*radius"):
+            units.normalized(with_everything())
+
+    def test_other_equations_are_refused(self):
+        c = the_column()
+        with self.assertRaisesRegex(problem.Unsupported, "<column>: .*'eulerEqn \\+ phMaxwellEqn' is not"):
+            units.normalized(c.model_copy(update=dict(equations=c.equations[1:])))
+
+
+class Normalized(unittest.TestCase):
+    def test_numbers_and_what_is_left_alone(self):
+        c = with_everything()
+        u, n = units.Units(c.references), units.normalized(c)
+        self.assertEqual((n.units, n.references, n.initial), ('normalized', c.references, c.initial))
+        self.assertEqual((n.start, n.end, n.dt), (c.start / u.tau, c.end / u.tau, c.dt / u.tau))
+        for key in ('name', 'mesh', 'order', 'frames', 'cfl', 'safety', 'integrator', 'positivity'):
+            self.assertEqual(getattr(n, key), getattr(c, key))
+        edge, coils = n.boundaries[:2]
+        self.assertAlmostEqual(edge.B_rmf, 1.0, 14)
+        self.assertAlmostEqual(coils.vacuum[1], 1.0, 14)
+        self.assertEqual(coils.times, [t / u.tau for t in c.boundaries[1].times])
+        forces = [s for s in n.sources if s.kind == 'lorentzForces']
+        self.assertEqual([s.InpRange for s in forces], [s.InpRange for s in c.sources if s.kind == 'lorentzForces'])
+        self.assertAlmostEqual(forces[1].mass, 1e6, 8)
+        self.assertAlmostEqual(forces[1].charge / u.k, 1.0, 14)
+        supply = next(s for s in n.sources if s.kind == 'pairSupply')
+        self.assertAlmostEqual(supply.density, 0.1, 14)
+
+    def test_a_floor_is_in_the_unit_of_what_it_is_a_floor_of(self):
+        u = units.Units(the_column().references)
+        t = units.table(u)
+        for kind, prefixes in (('eulerEqn', ('min',)), ('constantResistivity', ('elcMin', 'ionMin'))):
+            for p in prefixes:
+                self.assertEqual((t[kind][p + 'Density'], t[kind][p + 'Pressure']), (u.state[0], u.state[4]))
+
+    def test_twice_and_without_references_are_refused(self):
+        with self.assertRaisesRegex(ValueError, 'column is in normalized units already'):
+            units.normalized(units.normalized(the_column()))
+        with self.assertRaisesRegex(ValueError, 'column has no references'):
+            units.normalized(the_column().model_copy(update=dict(references=None)))
+
+    def test_the_constants_are_those_of_the_configuration(self):
+        """With a deck's own proton mass and charge its ions have A = 1 and Z = 1."""
+        c, given = formation().configuration, dict(n0=1e20, B0=50e-4, L=0.03)
+        own = units.numbers(referring(c, proton_mass=1.67e-27, elementary_charge=1.6e-19, **given))
+        real = units.numbers(referring(c, **given))
+        self.assertAlmostEqual(own['A']['eulerIon'], 1.0, 14)
+        self.assertAlmostEqual(own['Z']['eulerIon'], 1.0, 14)
+        self.assertAlmostEqual(own['Z']['eulerElc'], -1.0, 14)
+        self.assertAlmostEqual(real['A']['eulerIon'], 0.99843, 5)
+        self.assertAlmostEqual(real['Z']['eulerIon'], 0.9986, 4)
+
+
+class TheNumbersOfTheAnalysis(unittest.TestCase):
+    """evidence/results/numbers.txt, made by evidence/units.py, to the digits written there."""
+
+    def setUp(self):
+        with open(os.path.join(RESULTS, 'numbers.txt')) as fh:
+            self.text = fh.read()
+
+    def test_of_the_column_and_of_the_formation_deck(self):
+        deck_ = formation().configuration
+        cases = {'column, B0 the rotating field of 30 G': the_column(),
+                 'column, B0 the axial field of 160 G': the_column(B0=160e-4),
+                 'formation deck, B0 the rotating field of 50 G, L the column of 30 mm':
+                     referring(deck_, n0=1e20, B0=50e-4, L=0.030),
+                 'formation deck, B0 the bias of 60 G': referring(deck_, n0=1e20, B0=60e-4, L=0.030)}
+        found = dict(re.findall(r'^(\w.*): (n0 = .*\n(?:    .*\n){3})', self.text, re.M))
+        self.assertEqual(set(found), set(cases))
+
+        def said(text):
+            return re.findall(r'(\S+(?: tau)?) = ([\d.e+-]+)', text)
+        for name, c in cases.items():
+            written, ours = said(found[name]), said('\n'.join(units.lines(c)).split(': ', 1)[1])
+            self.assertEqual(len(written), 16)      # of each case, all that the file says
+            electrons = ours[ours.index(next(p for p in ours if p[0] == 'A'))]
+            ours.append(('A_e', electrons[1]))
+            for pair in written:
+                with self.subTest(name, pair=pair):
+                    self.assertIn(pair, ours)
+
+    def test_of_the_column_in_these_units(self):
+        c = the_column()
+        n, edge = units.normalized(c), units.normalized(c).boundaries[0]
+        values = {'c0': n.equations[2].c0, 'frequency': edge.frequency, 'B_axial': edge.B_axial, 'rise_time': edge.rise_time,
+                  'pressure': edge.pressure, 'end': n.end,
+                  'resistivity': next(s.resistivity for s in n.sources if s.kind == 'constantResistivity')}
+        line = next(v for v in self.text.split('\n') if v.startswith('column at 30 G in these units'))
+        for key, v in values.items():
+            self.assertIn(f'{key} = {v:.5g}', line)
+        self.assertIn(f'(Lundquist number {units.numbers(c)["lundquist"]:.4g})', line)
+        const = c.initial.constants
+        state = np.array([const['rhoe'], const['energy'], const['rhoi'], const['energy'], const['Bz']])
+        self.assertIn(f'{np.array2string(state / units.Units(c.references).state[[0, 4, 5, 9, 15]], precision=4)}'
+                      .replace('[', '').replace(']', ''),
+                      next(v for v in self.text.split('\n') if 'note units, mass density' in v))
+
+
+class Command(unittest.TestCase):
+    def run_on(self, c):
+        with tempfile.TemporaryDirectory() as work:
+            path = os.path.join(work, 'c.json')
+            with open(path, 'w') as fh:
+                json.dump(c.canonical(), fh)
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    units.main([path])
+                except SystemExit as e:
+                    return e.code, err.getvalue()
+            return 0, out.getvalue()
+
+    def test_prints_the_numbers(self):
+        code, said = self.run_on(the_column())
+        self.assertEqual(code, 0)
+        for want in ('L/delta_p = 1.098', 'V_A/c = 0.002181   omega_p tau = 503.3', 'electrons: A = 0.0005446   Z = -1',
+                     'ions: A = 1e+06   Z = 1', 'Lundquist number = 3.953'):
+            self.assertIn(want, said)
+        self.assertEqual(self.run_on(units.normalized(the_column())), (0, said))
+
+    def test_says_what_a_configuration_does_not(self):
+        c = the_column()
+        self.assertIn('no field acts on it', self.run_on(c.model_copy(update=dict(sources=[])))[1])
+        code, said = self.run_on(c.model_copy(update=dict(references=None)))
+        self.assertEqual(code, 2)
+        self.assertIn('has no references', said)
+
+
+if __name__ == '__main__':
+    unittest.main()
