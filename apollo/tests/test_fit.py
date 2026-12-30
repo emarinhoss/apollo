@@ -1,7 +1,12 @@
 """Least squares on runs: what is recovered, its uncertainty, what is refused (T402, T403)."""
 
+import contextlib
+import dataclasses
 import functools
+import io
+import types
 import unittest
+from unittest import mock
 
 import numpy as np
 from scipy import optimize
@@ -10,7 +15,7 @@ from apollo.core import backend, driver
 from apollo.core.physics import euler
 from apollo.core.parts import System
 from apollo.fit import least_squares, runs, sample
-from apollo.tests import test_limiter
+from apollo.tests import test_driver, test_grad, test_limiter
 from apollo.verify import inverse
 
 jnp = backend.get('jax')
@@ -43,6 +48,21 @@ class Vortex(unittest.TestCase):
         found = inverse.recover(fine, inverse.STARTS[0], self.data)
         self.right(found, 0.03)
         self.assertGreater(np.log2(inverse.error(self.found[0]) / inverse.error(found)), 2.5)
+
+    def test_the_order_between_two_meshes(self):
+        """Errors of 0.4 and 0.1 on triangles of half the side, of which there are four times as many."""
+        def coarse(level, order):
+            return types.SimpleNamespace(level=level, disc=types.SimpleNamespace(x=np.zeros((250 * 4 ** level, 3))),
+                                         record=types.SimpleNamespace(steps=(1,)), runs=1, passes=1)
+
+        def off(m, start, seen):
+            v = inverse.TRUTH + [0.4 / 4 ** m.level, 0, 0]
+            return types.SimpleNamespace(converged=True, limited=0, evaluations=1, values=v, sigma=v)
+        with mock.patch.object(inverse, 'model', coarse), mock.patch.object(inverse, 'recover', off), \
+                contextlib.redirect_stdout(io.StringIO()):
+            rows = inverse.study(2, range(2), inverse.STARTS[:2])
+        self.assertEqual([r['triangles'] for r in rows], [250, 1000])
+        self.assertAlmostEqual(rows[1]['observed_order'], 2, delta=1e-9)
 
     def test_samples_of_another_time_give_another_answer(self):
         """The mutation tasks.md asks for: the fit converges, and not to the truth."""
@@ -165,6 +185,68 @@ class Search(unittest.TestCase):
         self.assertTrue(f.converged, f.reason)
         np.testing.assert_allclose(f.values, [2, 3], rtol=1e-9)
         self.assertEqual((f.limited, f.limited_at_the_end), (7 * f.evaluations, 7))
+
+    def test_a_step_that_makes_it_worse_is_not_taken(self):
+        """From 2 the linear problem of atan(p) = 0 asks for a step to -3.5, and from there for one to 14."""
+        def model(p):
+            return runs.Seen(np.arctan(p), np.array([[1 / (1 + p[0] ** 2)]]), 0)
+        full = 2 - np.arctan(2) * 5
+        self.assertGreater(abs(np.arctan(full)), np.arctan(2))
+        f = least_squares.fit(model, [2.0], [0.0], 1e-6)
+        self.assertTrue(f.converged, f.reason)
+        self.assertLess(abs(f.values[0]), 1e-7)
+        sums = [np.arctan(v[0]) ** 2 for v in f.path]
+        self.assertEqual(sums, sorted(sums, reverse=True))
+        self.assertGreater(f.evaluations, len(f.path))              # some were tried and left
+
+    def test_what_a_model_says_of_its_runs(self):
+        """The limiter's count of the pass a fit went by, and the refusals of the run whose steps it holds."""
+        d, make = test_grad.gas()
+        loop, values = driver.TimeLoop(times=(0.0, 0.02, 0.04)), np.array([4.0, 1.0])
+        acted = sum(f.limited for f in driver.run(d, *make(jnp.asarray(values)), loop))
+        self.assertGreater(acted, 100)
+
+        def energy(i, u):
+            return u[:3, 0, 4] if i else jnp.zeros(0)
+        m = runs.Model(d, make, loop, energy)
+        self.assertEqual(m(values).limited, acted)
+        f = least_squares.fit(m, values, np.ones(6), 1.0, evaluations=1)
+        self.assertEqual((f.limited, f.limited_at_the_end), (acted, acted))
+
+        d = test_grad.square()
+        still = jnp.asarray(np.tile(np.array([1, 0, 0, 0, 1.0]), d.x.shape + (1,)))
+
+        def heated(p):
+            return System(equations=(euler.Euler(5 / 3),), boundaries={1: euler.SlipWall()},
+                          sources=(test_driver.Heating(p[0]),)), still
+        loop, values = driver.TimeLoop(times=(0.0, 0.05)), np.array([30.0])
+        refused = sum(f.refusals for f in driver.run(d, *heated(jnp.asarray(values)), loop))
+        self.assertGreater(refused, 0)
+        m = runs.Model(d, heated, loop, energy)
+        m(values)
+        self.assertEqual((m.runs, m.refusals), (1, refused))
+
+    def test_a_state_has_to_allow_the_step_after_it_too(self):
+        """The second frame's steps are four times the first's. A state between them that allows
+        the first's alone sends the model back to a run of its own."""
+        d = test_grad.square()
+
+        def make(p):
+            return System(equations=(euler.Euler(1.4),), boundaries={1: euler.SlipWall()}), \
+                jnp.asarray(np.tile(np.array([1, 0, 0, 0, 1.0]), d.x.shape + (1,))) * p[0]
+        loop, values = driver.TimeLoop(times=(0.0, 0.02, 0.04)), np.array([1.0])
+        m = runs.Model(d, make, loop, lambda i, u: u[0, :1, 0])
+        m(values)
+        short, real = m.record.dt[0], m._run.forward
+        u = make(values)[1]
+        cold = u.at[..., 4].multiply(1 / 100)                       # sound at a tenth of the speed
+        for between, runs_made in ((cold, 1), (u, 2)):
+            m._run.record = dataclasses.replace(m.record, dt=(short, 4 * short))
+            m.runs = 1
+            passes = iter([lambda v: iter([(s, jnp.zeros((1,) + s.shape), 0) for s in (u, between, cold)]), real])
+            with mock.patch.object(m._run, 'forward', lambda v: next(passes)(v)):
+                m(values)
+            self.assertEqual(m.runs, runs_made)
 
     def test_two_parameters_that_only_act_together(self):
         def product(p):

@@ -255,6 +255,10 @@ class Column(unittest.TestCase):
         u = p.u0.copy()
         u[..., 15] -= 100e-4 * (1 - (p.disc.x ** 2 + p.disc.y ** 2) / column.RADIUS ** 2)
         self.assertAlmostEqual(float(column.well(p.disc, p.mesh, 160e-4)(u)), 100, delta=2)
+        # what differs around the axis is averaged over it: 5 G more at one side, 5 G less at the other
+        tilted = p.u0.copy()
+        tilted[..., 15] += 5e-4 * p.disc.x / (column.RADIUS / 100)
+        self.assertAlmostEqual(float(column.well(p.disc, p.mesh, 160e-4)(tilted)), 0, delta=1e-9)
         # a tenth of the electrons away, and then the field that goes with it
         u[..., 0] *= 0.9
         self.assertAlmostEqual(column.gauss(p.disc, u, eps0), 0.1, delta=1e-6)
@@ -267,9 +271,10 @@ class Column(unittest.TestCase):
         b = problem.system(c, (1,)).boundaries[1]
         self.assertAlmostEqual(b.pressure, 112.15, delta=0.01)
         self.assertEqual(b.density, column.DENSITY * column.ME)
-        wrong = c.model_copy(update=dict(boundaries=[c.boundaries[0].model_copy(update=dict(rise_time=0.0))]))
-        with self.assertRaisesRegex(ValueError, 'rise_time, density and pressure have to be positive'):
-            problem.system(wrong, (1,))
+        for bad in ('rise_time', 'density', 'pressure'):
+            wrong = c.model_copy(update=dict(boundaries=[c.boundaries[0].model_copy(update={bad: 0.0})]))
+            with self.subTest(bad), self.assertRaisesRegex(ValueError, 'rise_time, density and pressure have to be positive'):
+                problem.system(wrong, (1,))
 
 
 class Fitting(unittest.TestCase):
@@ -331,6 +336,37 @@ class Fitting(unittest.TestCase):
                     dict(well_G=np.interp(t - 0.25, t, figure))):
             self.assertFalse(column_fit.predicted(dict(run, **bad))['holds'], bad)
 
+    def test_the_score(self):
+        """Numbers for a pencil: every point has 2 G of sigma and moves 1 G for 1e-7 ohm m."""
+        def scored(meshes=(3.0, 2.0), **change):
+            fit = dict(slope_G_per_ohm_m=[1e7] * 4, sigma_G=[2.0] * 4, well_G=[10.0, 20.0, 30.0, 40.0], data_G=[13.0, 17.0, 33.0, 37.0],
+                       resistivity=5e-5, sigma=3e-7, chi2=12.0, freedom=3, of_the_first_digitization=5.02e-5, of_the_second=4.98e-5)
+            fit.update(change)
+            with tempfile.TemporaryDirectory() as work:
+                out = column_fit.Folder(work)
+                for name, said in (('fit', fit), *((f'refine-{k}', dict(failed=None, limited=0, refusals=0, well_G=[w + d for w in fit['well_G']]))
+                                                   for k, d in enumerate(meshes))):
+                    with open(out.path(name), 'w') as fh:
+                        json.dump(said, fh)
+                return column_fit.score(out)
+        s = scored()
+        # chi2 is four times its freedom: twice the sigma; half of the 4e-7 between the digitizations; the larger shift
+        for part, want in (('of_the_residuals', 6e-7), ('of_the_digitization', 2e-7), ('of_the_mesh', 3e-7)):
+            self.assertAlmostEqual(s['parts'][part] / want, 1, delta=1e-9)
+        self.assertAlmostEqual(s['sigma'] / 7e-7, 1, delta=1e-9)            # 36 + 4 + 9 = 49
+        self.assertAlmostEqual(s['sigmas_from']['5.2e-5'], 2 / 0.7, delta=1e-9)
+        self.assertAlmostEqual(s['residual_rms_G'], 3, delta=1e-9)
+        self.assertAlmostEqual(s['moves']['refine-0']['value'] / -3e-7, 1, delta=1e-9)
+        # 5.160475e-5 is what 1.7 stands for, and it goes as the square: (1.65/1.7)^2, (1.75/1.7)^2
+        np.testing.assert_allclose(s['allowed'], (4.861382e-5, 5.468496e-5), rtol=1e-6)
+        self.assertTrue(s['agrees'])
+        for value in (4.86e-5, 5.47e-5):
+            self.assertFalse(scored(resistivity=value)['agrees'], value)
+        self.assertTrue(s['mesh_converged'])                                # 1 G apart, under half of 3
+        self.assertFalse(scored(meshes=(3.0, 1.0))['mesh_converged'])       # 2 G apart
+        self.assertFalse(scored(meshes=(3.0,))['mesh_converged'])           # nothing to agree with
+        self.assertAlmostEqual(scored(chi2=0.3)['parts']['of_the_residuals'] / 3e-7, 1, delta=1e-9)     # never narrowed
+
     def test_when_the_mutation_is_seen(self):
         fit = dict(gauss=15.0, converged=False, reason='', resistivity=None, path=[7e-5, 2e-5], chi2=1.0, refusals=0,
                    runs=[dict(limited=[0, 0])])
@@ -369,16 +405,23 @@ class Fitting(unittest.TestCase):
             self.assertLess(abs(found['resistivity'] - 1e-5), 2 * found['sigma'])
             self.assertEqual(len(found['runs']), len(found['path']))
             self.assertTrue(column_fit.mutated(found, 5e-5, 1e-6)['seen'])
+            # a last run a sigma and a half away is not the end, one at half a sigma is
+            for away, runs_made in ((1.5, 3), (0.5, 2)):
+                last = 1e-5 + away * found['sigma']
+                column_fit.secant(out, 15.0 + away, 2.0, os.path.join(work, str(away)), start=(1.2e-5, last))
+                self.assertEqual(len(out.read(f'mutation-{15 + away:g}')['path']), runs_made)
             Ran.status = {'status': 'failed'}
             with self.assertRaisesRegex(driver.RunFailure, 'is failed'):
                 column_fit.secant(out, 14.0, 2.0, work)
 
     def test_the_bracketing_search(self):
         """Wells that never come near the data: it ends where a fine scan has the least sum of
-        squares, and one that is stopped too early does not say that it converged."""
+        squares, and one that is stopped too early does not say that it converged. In the third
+        case the first least falls beside a run already made, on either side of which others are:
+        it is the least of a curve through its neighbours, and no run has been made at it."""
         t, first, second = column_fit.digitized('fig4')
         data = (first + second) / 2
-        s, before = column_fit.sigma(t, data), [1.2e-5, 9e-6, 3.7e-5, 8e-5, 2e-5]
+        s, far = column_fit.sigma(t, data), [1.2e-5, 9e-6, 3.7e-5, 8e-5, 2e-5]
 
         def well(eta):
             return 180 * np.exp(-6 * 1.2e-5 / eta / t) / (1 + eta / 2.5e-5)
@@ -389,7 +432,7 @@ class Fitting(unittest.TestCase):
                          greatest_electron_speed_over_c0=0) for v in (0, *w)], mock.Mock(status={'status': 'finished'})
         fine = np.geomspace(1e-5, 4e-5, 4001)
         exact = fine[np.argmin([(((well(e) - data) / s) ** 2).sum() for e in fine])]
-        for most, converged in ((6, True), (2, False)):
+        for before, most, converged in ((far, 6, True), (far, 2, False), ([1.35e-5, 1.752e-5, 2.28e-5], 6, True)):
             with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()), \
                     mock.patch.object(column_fit, 'subprocess'), mock.patch.object(column, 'write', return_value='x'), \
                     mock.patch.object(column, 'rows', rows), \
@@ -400,6 +443,10 @@ class Fitting(unittest.TestCase):
                     json.dump(dict(path=before), fh)
                 column_fit.bracket(out, 15.0, 2.0, work, most=most)
                 found = out.read('mutation-15-bracketed')
+            if converged:                       # a least that a run was made at, and a sigma to say so by
+                self.assertGreater(len(found['path']), 1)
+                self.assertIn(found['path'][-1], [r['resistivity'] for r in found['runs']])
+                self.assertIsNotNone(found['sigma'])
             self.assertEqual(found['converged'], converged)
             self.assertEqual(column_fit.mutated(found, 5e-5, 1e-6)['seen'], converged)
             if converged:
@@ -441,6 +488,7 @@ class Fitting(unittest.TestCase):
                         json.dump(said, fh)
                 return column_fit.choose(out)[0]
         self.assertEqual(chosen(), 2.0)                 # 0.15 G from its half; 3 is 0.76
+        self.assertEqual(chosen(at_2=dict(well_G=[10.0, 20.31])), 1.5)          # 0.3 G from that at 1
         self.assertEqual(chosen(at_2=dict(limited=1)), 1.5)
         self.assertEqual(chosen(at_2=dict(refusals=1)), 1.5)
         self.assertEqual(chosen(at_2=dict(failed='not finite', well_G=[])), 1.5)

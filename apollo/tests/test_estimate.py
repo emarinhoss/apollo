@@ -61,6 +61,12 @@ class Estimate(unittest.TestCase):
         self.assertEqual(e.seconds_per_step, 0.5)               # two steps in a second
         self.assertEqual(e.seconds, 0.5 * e.steps + 1)          # one loop to compile, for every frame
         self.assertEqual(e.first_loop_seconds, 1)
+        # frames of one length and of twice that: other numbers of steps, and still one loop
+        uneven = dataclasses.replace(p, loop=dataclasses.replace(p.loop, times=(0.0, 0.1, 0.3)))
+        with mock.patch.object(estimate.time, 'perf_counter', mock.Mock(side_effect=range(99))):
+            two = estimate.estimate(uneven)
+        self.assertEqual(len({f.steps for f in list(uneven.run())[1:]}), 2)
+        self.assertEqual(two.seconds, 0.5 * two.steps + 1)
         self.assertEqual(actual(p, e).steps, e.steps)
         m = mock.Mock(argument_size_in_bytes=1, output_size_in_bytes=20, temp_size_in_bytes=300)
         self.assertEqual(estimate._memory(mock.Mock(memory_analysis=lambda: m)), 321)

@@ -280,12 +280,34 @@ class Names(unittest.TestCase):
         self.assertIn('eulerElc.gas_gamma', given)
         self.assertIn('initial.p0', initial)
 
+    def test_two_numbers_of_one_block(self):
+        """Both are in the system that is made, and the slope along each is what it is alone."""
+        names = ['Resistivity.me', 'Resistivity.resistivity']
+        values, make = parameters.of(self.problem, names)
+        part = make(values * jnp.asarray([2.0, 3.0]))[0].sources[6]
+        self.assertAlmostEqual(float(part.electron_mass / values[0]), 2)
+        self.assertAlmostEqual(float(part.resistivity / values[1]), 3)
+        q = jnp.asarray(self.problem.u0[:4]).at[..., 3].multiply(2.0).at[..., 3].add(1e-6)
+
+        def slopes(wanted):
+            v, made = parameters.of(self.problem, wanted)
+            return np.asarray(jax.jacfwd(lambda p: made(p)[0].sources[6].source(q, 0.0, 0.0, 0.0, jnp))(v))
+        together = slopes(names)
+        for k, name in enumerate(names):
+            alone = slopes([name])[..., 0]
+            self.assertGreater(np.abs(alone).max(), 0)
+            np.testing.assert_allclose(together[..., k], alone, rtol=1e-14)
+
     def test_a_number_of_a_boundary(self):
         name = 'euler/isentropicVortex'
         p = problem.build(configuration(name + '/isentropicVortex.pin'), os.path.join(ROOT, name))
         values, make = parameters.of(p, ['allSides.beta'])
         for part in make(values * 2)[0].boundaries.values():
             self.assertEqual(float(part.beta), 10)
+        # one condition on edges of three tags
+        p = dataclasses.replace(p, system=problem.system(p.configuration, (1, 2, 7)))
+        values, make = parameters.of(p, ['allSides.beta'])
+        self.assertEqual({t: float(b.beta) for t, b in make(values * 2)[0].boundaries.items()}, {1: 10, 2: 10, 7: 10})
 
     def test_what_is_refused(self):
         for name, why in (('initial.p0', "'initial.p0' reaches the state only through the deck's expressions"),
@@ -295,6 +317,23 @@ class Names(unittest.TestCase):
                           ('Resistvity.resistivity', 'There are: .*Resistivity.resistivity')):
             with self.subTest(name), self.assertRaisesRegex(parameters.NotAParameter, why):
                 parameters.of(self.problem, [name])
+        # a part that was not made with the number its block has: a derivative would be at another value
+        s = self.problem.system
+        other = s.sources[:6] + (dataclasses.replace(s.sources[6], resistivity=2 * s.sources[6].resistivity),) + s.sources[7:]
+        with self.assertRaisesRegex(parameters.NotAParameter, 'not a number the core reads'):
+            parameters.of(dataclasses.replace(self.problem, system=dataclasses.replace(s, sources=other)), ['Resistivity.resistivity'])
+        # the corner of max(chi, gamma, 1) is gamma's as well, and beside it there is none
+        c = self.problem.configuration
+        for gamma, chi, corner in ((1.0, 0.5, True), (2.0, 2.0, True), (2.0, 0.5, False)):
+            block = c.equations[2].model_copy(update=dict(gamma=gamma, chi=chi))
+            there = c.model_copy(update=dict(equations=[*c.equations[:2], block]))
+            there = dataclasses.replace(self.problem, configuration=there, system=problem.system(there, tuple(s.boundaries)))
+            with self.subTest(gamma=gamma, chi=chi):
+                if corner:
+                    with self.assertRaisesRegex(parameters.NotAParameter, "'maxwell.gamma' = .* has a corner"):
+                        parameters.of(there, ['maxwell.gamma'])
+                else:
+                    self.assertEqual(parameters.of(there, ['maxwell.gamma'])[0].tolist(), [gamma])
         with self.assertRaisesRegex(parameters.NotAParameter, 'each once'):
             parameters.of(self.problem, ['maxwell.c0'] * 2)
 
