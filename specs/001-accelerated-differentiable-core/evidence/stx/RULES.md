@@ -67,3 +67,17 @@ long do not have the same normal part.
 15 G, where the opening's had made 30 to 33 at the wall by then. So passing the 5 us is
 less than it was thought to be when the proposal was written, and the 20 us of the next step, where
 it holds 37 G, is the test.
+
+**What came of the first try** (00:13 UTC, 2026-12-30). It fails: sound to 2.25 us, and the limiter
+acts on the ions at the wall from the frame that ends at 2.50. The normal field at the wall is 0.18
+of what is held at 5 us, over its bar of 0.05. The second try is not made: nothing the accepted proposal
+leaves open touches the cause.
+
+**The cause is the start, not the edge.** A fine ripple around the column grows from the first
+frames, nearly fivefold in a quarter microsecond, from 0.75 us on, when the edge holds under 0.4 G. At the wall
+the ions' mean density hardly moves (0.17 of the peak at 1.25 us, 0.16 at 2.50) while their least goes to
+0.005: holes, and not a layer that empties. `ripple.py` solves the linear problem apart from the core and finds the start unstable
+with no drive (`ripple-rates.json`), as did the core with no drive (`ripple-seed-40.json`).
+The opening's runs have the ripple too (`ripple-runs.json`). The thin wall's was 280 V/m when it stopped being sound,
+so there it is the likelier cause; the 0.3 wall's on 10 mm was 5 V/m, so there the edge stays the
+likelier one. Refining made it grow faster, 2.9, 3.4 and 6.0e6/s at most on 14, 10 and 7 mm.

@@ -44,5 +44,20 @@ of STX itself, 1998 to 2001, gave none. The thesis is K. E. Miller's, by its own
 - The inertia of the electrons matters where omega is not small beside their collision rate
   (Phys. Plasmas 13, 2006, H. Ferrari **a**): 0.7 to 4 at the thin edge here (`edge.py`).
 
+## Added on 2026-12-30: the ripple in the first try
+
+Read as a search engine's account of the abstracts, not the papers. The start's electrons drift past
+nearly cold ions at 160 km/s, three times the ions' sound speed; the ripple's frequency, 1.2 to 2.3e7 rad/s, is
+of the size of eB/sqrt(me mi) = 2.3e7. That is the lower-hybrid drift instability by its cause and
+its frequency; no eigenfunction was compared with a published one.
+
+- Two-fluid runs of an FRC have it: the electrons' azimuthal flow at the edge drives it when
+  the ions' gyroradius is resolved, and it is a possible source of anomalous resistivity
+  (Two-fluid physics and field reversed configurations, DPP 2006, GI2.3).
+- An experiment that looked for it did not find it: TRX-2, density ripple under about 1e-4 where
+  theories had 1e-2 (Carlson, Phys. Fluids 30, 1497 (1987)); the electrons' collisions are given
+  as the likeliest reason. Another FRC later had magnetic fluctuations in its range (Okada, 1995).
+- So a run that resolves it and also carries a fitted resistivity may count the same friction twice.
+
 `docs/rmf-frc-model-assessment.md` quotes "aspects of the FRC formation physics ..." as DPP 2016.
 By science.gov that text is of 2017, Sousa and Martin.

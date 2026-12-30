@@ -1,7 +1,7 @@
 """Is the start of the STX runs stable by itself? No drive, nothing fitted.
 
     python3 .../evidence/stx/ripple.py rates [--out FILE]          # the equations, linearised
-    python3 .../evidence/stx/ripple.py seed FOLDER M               # the core, no drive, a ripple of 1e-4 put in
+    python3 .../evidence/stx/ripple.py seed FOLDER M [--order 3]          # the core, no drive, a ripple of 1e-4 put in
     python3 .../evidence/stx/ripple.py runs FOLDER/run ... [--out FILE]   # what runs did
 
 `rates` linearises the two fluids and Maxwell's equations in the r-theta plane about the start
@@ -110,8 +110,8 @@ def rates():
     return out
 
 
-def seed(folder, m):
-    c = setup.with_coils(end=.75e-6, frames=10).canonical()
+def seed(folder, m, order):
+    c = setup.with_coils(end=.75e-6, frames=10, order=order).canonical()
     b, i = c['boundaries'][0], c['initial']
     b.update(vacuum=[0.0] * len(b['times']), axial=[b['axial'][0]] * len(b['times']))
     i['statements'].append(f'ripple = 1 + 1e-4*exp(-((sqrt(r2)-0.18)/0.02)^2)*cos({m}*atan(y/(x+1e-12)))')
@@ -155,10 +155,11 @@ def main():
     ap.add_argument('what', choices=('rates', 'seed', 'runs'))
     ap.add_argument('folders', nargs='*')
     ap.add_argument('--mode', type=int)
+    ap.add_argument('--order', type=int, default=2)
     ap.add_argument('--out')
     q = ap.parse_args()
     if q.what == 'seed':
-        return seed(q.folders[0], int(q.folders[1]))
+        return seed(q.folders[0], int(q.folders[1]), q.order)
     said = rates() if q.what == 'rates' else runs(q.folders, q.mode)
     if q.out:
         with open(q.out, 'w') as fh:
