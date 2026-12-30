@@ -10,7 +10,8 @@ a step 0.3 G off; an axial field that leans across the axis (`Column`); a driven
 `test_grad.Names`: two numbers of one block, three tags of one boundary, a part that holds another number than its block,
 `gamma` at the corner. In `test_fit`: atan from 2, where the full step overshoots; the limiter's count and the refusals of
 a model's runs; frames whose steps differ fourfold; the order between two rows of known errors. In `test_estimate`: frames
-of two numbers of steps. Each was seen by itself; the whole pass of `planted.py` was still running when this was written.
+of two numbers of steps. `planted.py` whole, on `5de5396`, in four clean clones at once (`planted-of-G4.json`): 79 of 80
+seen, each by an assertion, the control not, and not the one that only a card can see, which is T503's.
 
 **2. The bracketing mutation is seen by an assertion.** `test_the_bracketing_search` asks first that a search that converged
 has a run at its last least and a sigma: "1 not greater than 1", and no `TypeError`.
