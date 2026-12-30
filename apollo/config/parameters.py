@@ -16,6 +16,8 @@ import dataclasses
 import jax.numpy as jnp
 import numpy as np
 
+from apollo.config import schema
+
 # where a part calls a key of its block otherwise
 _CALLED = {'constantResistivity': {'me': 'electron_mass', 'mi': 'ion_mass'}}
 _STEPS = ('cfl', 'safety', 'dt', 'integrator', 'order', 'start', 'end', 'frames')
@@ -64,6 +66,24 @@ def names(problem):
     """(those `of` accepts, those of the initial condition)."""
     return ([f'{n}.{k}' for n, (block, _, part) in _parts(problem).items() for k in _numbers(block, part)],
             [f'initial.{k}' for k in problem.configuration.initial.constants])
+
+
+def written(configuration, wanted, values):
+    """The configuration with these values under these names: of the run that `of`'s
+    make(values) stands for. A configuration of its own, so that such a run has a
+    hash and can be made again by the command line."""
+    found = configuration.canonical()
+    blocks = [b for part in ('equations', 'boundaries', 'sources') for b in found[part]]
+    if len(wanted) != len(values):
+        raise NotAParameter(f'{len(wanted)} names and {len(values)} values')
+    for name, value in zip(wanted, values):
+        block, _, key = name.rpartition('.')
+        at = [b for b in blocks if b['name'] == block and key in b]
+        if not at:
+            raise NotAParameter(f"'{name}' is not a number of this configuration")
+        for b in at:
+            b[key] = float(value)
+    return schema.Configuration.model_validate(found)
 
 
 def of(problem, wanted):

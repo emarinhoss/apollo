@@ -219,6 +219,63 @@ def _check(disc, u, loop):
             raise ValueError(f'{name} must be positive and finite, got {v}')
 
 
+# What `run` decides about one frame. A batch of runs (apollo/sweep/batch.py) asks the same
+# functions for each of its members, so that a member follows these rules and no copy of them.
+
+def allowed_step(disc, system, loop, cfl, u, t):
+    """The bound on the step at u and t, u as the right-hand side will see it."""
+    if limiter.acts(system, loop.positivity):
+        u = _positive()(disc, system, u)[0]
+    return float(_bound()(disc, u, t, system, cfl))
+
+
+def finite(u):
+    return bool(backend.get('jax').isfinite(u).all())
+
+
+def planned(loop, t0, t1, target):
+    """(number of steps, their size, that of the last) for one attempt at the frame."""
+    if loop.fixed_dt is None:
+        steps = steps_for(t1 - t0, target)
+        dt = last = (t1 - t0) / steps
+    else:
+        steps, last = _fixed_steps(t0, t1, loop.fixed_dt)
+        dt = last if steps == 1 else loop.fixed_dt
+    return steps, dt, last
+
+
+def judged(loop, sound, allowed, after, dt):
+    """(whether dt kept to the bounds at both ends, whether the attempt is accepted)."""
+    within = sound and dt <= min(allowed, after) * (1 + 1e-12)
+    return within, within or (sound and loop.fixed_dt is not None)
+
+
+def refused_why(sound, after, dt):
+    return (f'dt = {dt:g} exceeds the bound {after:g} reached at its end' if sound
+            else f'the state is not finite or not admissible after steps of {dt:g}')
+
+
+def gives_up(loop, refusals):
+    return loop.fixed_dt is not None or refusals > loop.max_refusals
+
+
+def target_again(loop, sound, after, dt):
+    """The step to aim at after a refusal."""
+    return min(loop.safety * after, dt / 1.1) if sound else dt / 2
+
+
+def failure(disc, system, loop, cfl, u, index, t0, t1, dt, steps, refusals, sound, after):
+    """What a run that gives up at a frame says."""
+    return (f'frame {index}, t = {t0:g} to {t1:g}, refused {refusals} time(s); the last time '
+            f'{refused_why(sound, after, dt)}'
+            + ('' if sound else ': ' + _where(disc, system, loop, u, t0, dt, steps, cfl)))
+
+
+def start_failure(disc, system, t, allowed, u):
+    return (f'the state at the start, t = {t:g}, is not admissible: timestep bound {allowed}; '
+            f'{limiter.inadmissible(disc, system, u) or "nothing is negative"}')
+
+
 def run(disc, system, u0, loop, first=0):
     """Yield the start and then every frame. `u0` is the state at
     `loop.times[first]`; a run that starts later than 0 continues the numbering
@@ -234,52 +291,34 @@ def run(disc, system, u0, loop, first=0):
     jnp = backend.get('jax')
     cfl = timestep.default_cfl(disc.order) if loop.cfl is None else loop.cfl
 
-    def limit(u, t):
-        if limiter.acts(system, loop.positivity):       # as the right-hand side will see it
-            u = _positive()(disc, system, u)[0]
-        return float(_bound()(disc, u, t, system, cfl))
-
-    def finite(u):
-        return bool(jnp.isfinite(u).all())
-
     def frame(**k):
         return Frame(integrator=loop.integrator, cfl=cfl, safety=loop.safety,
                      fixed_dt=loop.fixed_dt, positivity=loop.positivity, **k)
 
     u, times = jnp.asarray(u0), [float(t) for t in loop.times]
-    allowed = limit(u, times[first])
+    allowed = allowed_step(disc, system, loop, cfl, u, times[first])
     if not (finite(u) and allowed > 0):
-        raise RunFailure(f'the state at the start, t = {times[first]:g}, is not admissible: '
-                         f'timestep bound {allowed}; {limiter.inadmissible(disc, system, u) or "nothing is negative"}')
+        raise RunFailure(start_failure(disc, system, times[first], allowed, u))
     yield frame(u=u, t=times[first], index=first, steps=0, dt=0.0, last_dt=0.0, refusals=0,
                 bound=allowed, within_bound=True, limited=0)
 
     for index, (t0, t1) in enumerate(zip(times[first:], times[first + 1:]), first + 1):
         target, refusals = loop.safety * allowed, 0
         while True:
-            if loop.fixed_dt is None:
-                steps = steps_for(t1 - t0, target)
-                dt = last = (t1 - t0) / steps
-            else:
-                steps, last = _fixed_steps(t0, t1, loop.fixed_dt)
-                dt = last if steps == 1 else loop.fixed_dt
+            steps, dt, last = planned(loop, t0, t1, target)
             new, limited = frame_loop(system, loop)(disc, system, u, t0, dt, last, steps), 0
             if isinstance(new, tuple):
                 new, limited = new[0], int(new[1])
-            after = limit(new, t1)
+            after = allowed_step(disc, system, loop, cfl, new, t1)
             sound = finite(new) and after > 0
-            within = sound and dt <= min(allowed, after) * (1 + 1e-12)
-            if within or (sound and loop.fixed_dt is not None):
+            within, accepted = judged(loop, sound, allowed, after, dt)
+            if accepted:
                 break
             refusals += 1
-            why = (f'dt = {dt:g} exceeds the bound {after:g} reached at its end' if sound
-                   else f'the state is not finite or not admissible after steps of {dt:g}')
-            if loop.fixed_dt is not None or refusals > loop.max_refusals:
-                raise RunFailure(f'frame {index}, t = {t0:g} to {t1:g}, refused '
-                                 f'{refusals} time(s); the last time {why}'
-                                 + ('' if sound else ': ' + _where(
-                                     disc, system, loop, u, t0, dt, steps, cfl)))
-            target = min(loop.safety * after, dt / 1.1) if sound else dt / 2
+            if gives_up(loop, refusals):
+                raise RunFailure(failure(disc, system, loop, cfl, u, index, t0, t1, dt, steps,
+                                         refusals, sound, after))
+            target = target_again(loop, sound, after, dt)
         u, allowed = new, after
         yield frame(u=u, t=t1, index=index, steps=steps, dt=dt, last_dt=last,
                     refusals=refusals, bound=allowed, within_bound=within, limited=limited)
