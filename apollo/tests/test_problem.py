@@ -56,15 +56,27 @@ class Shipped(unittest.TestCase):
     def test_the_configurations_beside_the_decks(self):
         """python3 -m apollo.verify.decks --write"""
         kept = {p for f, _, names in os.walk(ROOT) for n in names
-                if (p := os.path.join(f, n)).endswith('.json')}
+                if (p := os.path.join(f, n)).endswith('.json') and n != deck.REFERENCES}
         self.assertEqual(kept, {path for path, _ in decks.configurations().values()})
         self.assertEqual(len(kept), RUNS)
         for pin, (path, text) in decks.configurations().items():
             with self.subTest(pin):
                 self.assertEqual(runs.read_configuration(path).hash(),
-                                 deck.convert(pin).configuration.hash())
+                                 problem.in_si(deck.convert(pin).configuration).hash())
                 with open(path) as fh:
                     self.assertEqual(fh.read(), text)
+
+    def test_a_deck_and_the_configuration_beside_it_differ_in_the_references_alone(self):
+        """The files stay in SI, as specification 001's evidence has read and recorded them."""
+        differ = []
+        for pin, (path, _) in decks.configurations().items():
+            c, kept = deck.convert(pin).configuration, runs.read_configuration(path)
+            with self.subTest(pin):
+                self.assertIsNone(kept.references)
+                self.assertIsNone(kept.units)
+                self.assertEqual(schema.changed(c.canonical(), kept.canonical()), ['references'] if c.references else [])
+            differ += [pin] * (c.references is not None)
+        self.assertEqual(len(differ), 26)
 
     def test_a_built_problem_runs(self):
         c = configuration('maxwell/circularPulse/circularPulse.pin')

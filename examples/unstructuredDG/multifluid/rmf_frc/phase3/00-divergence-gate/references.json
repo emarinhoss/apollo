@@ -1,0 +1,7 @@
+{
+ "n0": 1e20,
+ "B0": 50e-4,
+ "L": 0.030,
+ "proton_mass": 1.67e-27,
+ "elementary_charge": 1.6e-19
+}

@@ -38,7 +38,7 @@ def random_state(rng, u0):
 def compare(pin, work):
     """(largest relative difference of the initial state in any component,
     largest difference of the residual over the size of its terms)."""
-    c = deck.convert(pin).configuration
+    c = problem.in_si(deck.convert(pin).configuration)         # as the solver is
     p = problem.build(c, os.path.dirname(pin), 'numpy')
     tags = set(np.unique(p.mesh.tag).tolist()) - {meshes.INTERIOR}
     system = parity.as_solver(problem.system(c, tags, first_everywhere=True))
@@ -71,7 +71,8 @@ def _line(pin, parent):
 
 
 def beside(pin):
-    """Where the converted configuration of a deck is kept."""
+    """Where the converted configuration of a deck is kept: in SI, without the references of
+    its folder. Specification 001's evidence reads these files and records their hashes."""
     return os.path.splitext(pin)[0] + '.json'
 
 
@@ -84,7 +85,7 @@ def configurations():
             problem.check(c)
         except problem.Unsupported:
             continue
-        found[pin] = beside(pin), json.dumps(c.canonical(), indent=1) + '\n'
+        found[pin] = beside(pin), json.dumps(problem.in_si(c).canonical(), indent=1) + '\n'
     return found
 
 

@@ -2,6 +2,10 @@
 
     python3 -m apollo.config.deck DECK            # its configuration as JSON
 
+A file `references.json` in the deck's folder gives every deck there its reference values,
+{"n0": 1e20, "B0": 50e-4, "L": 0.030, "proton_mass": 1.67e-27, "elementary_charge": 1.6e-19}
+in SI, the last two optional (schema.References).
+
 Preprocessing runs the deck's preamble as Python, as the C++ solver's own tool
 does: convert only decks that you would run.
 """
@@ -23,6 +27,8 @@ from pydantic import ValidationError
 from apollo.config import expressions, schema
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+REFERENCES = 'references.json'
 
 
 class DeckError(ValueError):
@@ -350,12 +356,39 @@ def from_text(text, where):
     return Converted(configuration, tuple(r.notes))
 
 
+def references(folder):
+    """The schema.References of the decks in `folder`, or None where there is no file."""
+    path = os.path.join(folder, REFERENCES)
+    if not os.path.exists(path):
+        return None
+    try:
+        given = json.loads(_read(path))
+    except json.JSONDecodeError as e:
+        raise DeckError(f'{path}: not JSON: {e}') from None
+    known = schema.References.model_fields
+    if not isinstance(given, dict):
+        raise DeckError(f'{path}: expected one object with the keys {", ".join(known)}')
+    for key in given:
+        if key not in known:
+            raise DeckError(f"{path}: unknown key '{key}'{nearest(key, known)}")
+    for key, field in known.items():
+        if field.is_required() and key not in given:
+            raise DeckError(f"{path}: the key '{key}' is missing")
+    try:
+        return schema.References.model_validate(given)
+    except ValidationError as e:
+        raise DeckError('; '.join(f"{path}: key '{d['loc'][0]}': {d['msg']}" for d in e.errors())) from None
+
+
 def convert(path):
-    """The configuration of a .pin or .inp deck."""
+    """The configuration of a .pin or .inp deck, with the reference values of its folder."""
     if path.endswith('.inp'):
-        return from_text(_read(path), path)
-    with tempfile.TemporaryDirectory() as work:
-        return from_text(_read(preprocess(path, work)), path)
+        done = from_text(_read(path), path)
+    else:
+        with tempfile.TemporaryDirectory() as work:
+            done = from_text(_read(preprocess(path, work)), path)
+    r = references(os.path.dirname(path))
+    return done if r is None else done._replace(configuration=done.configuration.model_copy(update=dict(references=r)))
 
 
 def main():

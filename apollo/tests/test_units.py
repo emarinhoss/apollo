@@ -15,7 +15,7 @@ from apollo.config import deck, parameters, problem, schema, units
 from apollo.core import driver
 from apollo.tests.test_config import formation, texts
 from apollo.tools import runs
-from apollo.verify import column, units as comparison
+from apollo.verify import column, decks, parity, units as comparison
 
 RESULTS = os.path.join(deck.REPO, 'specs', '002-normalized-multifluid', 'evidence', 'results')
 LABELS = {'kind', 'name', 'InpRange', 'OutRange'}
@@ -334,6 +334,91 @@ class WrittenNormalized(unittest.TestCase):
                         self.assertAlmostEqual(v / w if w else v, 1.0 if w else 0.0, 14, key)
                     else:
                         self.assertEqual(v, w)
+
+
+class BesideTheDecks(unittest.TestCase):
+    """references.json, and what the converter makes of it (N05)."""
+    GOOD = dict(n0=1e20, B0=50e-4, L=0.03, proton_mass=1.67e-27, elementary_charge=1.6e-19)
+
+    @classmethod
+    def setUpClass(cls):
+        """{name: (deck, its configuration, its preamble's values)} of the shipped decks that run and have references."""
+        cls.decks = {}
+        for pin in decks.shipped():
+            if os.path.exists(os.path.join(os.path.dirname(pin), deck.REFERENCES)) and os.path.exists(decks.beside(pin)):
+                with open(pin) as fh:
+                    text = fh.read()
+                preamble = {}
+                exec(text[:text.index('\n<warpx>')], preamble)           # as the solver's own tool does
+                cls.decks[os.path.relpath(pin, parity.EXAMPLES)] = pin, deck.convert(pin).configuration, preamble
+
+    def test_every_two_fluid_deck_the_core_runs_has_them(self):
+        two = [os.path.relpath(p, parity.EXAMPLES) for p, (path, _) in decks.configurations().items()
+               if tuple(e.kind for e in runs.read_configuration(path).equations) == units.TWO_FLUIDS]
+        self.assertEqual(sorted(self.decks), sorted(two))
+        self.assertEqual(len(two), 26)
+
+    def test_they_are_what_the_preamble_says(self):
+        for name, (_, c, said) in self.decks.items():
+            with self.subTest(name):
+                r = c.references
+                # one field for the scan, whose decks each have their own
+                self.assertEqual(r.B0, 50e-4 if '02-threshold-scan' in name else said['Bomega'])
+                if name.endswith('antenna/vacuum.pin'):
+                    self.assertTrue({'n_dens', 'RAD_PLASMA', 'MP', 'Q'}.isdisjoint(said))
+                else:
+                    self.assertEqual((r.n0, r.L, r.proton_mass, r.elementary_charge),
+                                     (said['n_dens'], said['RAD_PLASMA'], said['MP'], said['Q']))
+
+    def test_ions_of_one_mass_and_one_charge_and_a_density_of_one(self):
+        checked, off = 0, {}
+        for name, (pin, c, _) in self.decks.items():
+            n = units.numbers(c)
+            if name.endswith('antenna/vacuum.pin'):
+                self.assertEqual((n['A'], n['Z'], n['lundquist']), ({}, {}, None))     # it states none
+                continue
+            with self.subTest(name):
+                ion, electron = c.equations[1].name, next(
+                    s.mass for s in c.sources if s.kind == 'lorentzForces' and s.InpRange[0] == 0)
+                self.assertLessEqual(abs(n['A'][ion] - 1), 1e-12)
+                self.assertLessEqual(abs(n['Z'][ion] - 1), 1e-12)
+                u0 = problem.build(problem.in_si(c), os.path.dirname(pin), 'numpy').u0
+                off[name] = abs(u0[..., 0].max() / electron / c.references.n0 - 1)
+                checked += 1
+        self.assertEqual(checked, 25)
+        gap = off.pop('multifluid/rmf_frc/phase3/04-vacuum-gap/frc2d.pin')
+        self.assertLessEqual(max(off.values()), 1e-12)
+        # its tanh edge leaves the density on the axis 2.06e-9 below the one declared
+        self.assertLessEqual(gap, 1e-8)
+        self.assertAlmostEqual(gap * 1e9, 2.06, 2)
+
+    def test_what_a_file_may_not_say(self):
+        with open(os.path.join(parity.EXAMPLES, 'multifluid/rmf_frc/antenna/vacuum.pin')) as fh:
+            text = fh.read()
+        without = {k: v for k, v in self.GOOD.items() if k != 'B0'}
+        with tempfile.TemporaryDirectory() as work:
+            pin, path = os.path.join(work, 'a.pin'), os.path.join(work, 'references.json')
+            with open(pin, 'w') as fh:
+                fh.write(text)
+            plain = deck.convert(pin).configuration
+            self.assertIsNone(plain.references)
+            for given, why in ((dict(self.GOOD, T0=1.0), "unknown key 'T0'"),
+                               (dict(self.GOOD, proton_mas=1.0), "unknown key 'proton_mas'; did you mean 'proton_mass'"),
+                               (without, "the key 'B0' is missing"), (dict(self.GOOD, L=0), "key 'L': .*greater than 0"),
+                               (dict(self.GOOD, n0='1e20'), "key 'n0': .*expected a number"), ([1], 'expected one object')):
+                with open(path, 'w') as fh:
+                    json.dump(given, fh)
+                with self.subTest(why), self.assertRaisesRegex(deck.DeckError, 'references.json: ' + why):
+                    deck.convert(pin)
+            with open(path, 'w') as fh:
+                fh.write('{')
+            with self.assertRaisesRegex(deck.DeckError, 'references.json: not JSON'):
+                deck.convert(pin)
+            with open(path, 'w') as fh:
+                json.dump({k: self.GOOD[k] for k in ('n0', 'B0', 'L')}, fh)
+            c = deck.convert(pin).configuration
+            self.assertEqual(c.references, schema.References(n0=1e20, B0=50e-4, L=0.03))
+            self.assertEqual(problem.in_si(c), plain)
 
 
 class Building(unittest.TestCase):

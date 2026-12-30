@@ -4,10 +4,8 @@
 
 For the column of apollo/verify/column.py and for every shipped two-fluid deck that the
 core accepts: `problem.build` without `references` and with them, one random state in both,
-the right-hand sides and the fastest waves compared in the units of the second. A deck
-does not say its reference values. Here n0 is the largest electron density of its initial
-state, B0 the field its antenna is asked for, L the radius of its mesh, and the constants
-are the real ones, so that Z and A of its ions show how far the deck's own are from them.
+the right-hand sides and the fastest waves compared in the units of the second. The
+reference values of a deck are those of `references.json` in its folder.
 """
 
 import argparse
@@ -23,7 +21,6 @@ from apollo.config import deck, problem, schema, units
 from apollo.verify import column, decks, parity
 
 COLUMN = 'the column of apollo/verify/column.py, 30 G, P2'
-VACUUM_DENSITY = 1e20       # 1/m3, for a deck that states no mass: that of the column the antenna is for
 
 
 class Compared(NamedTuple):
@@ -31,16 +28,6 @@ class Compared(NamedTuple):
     off: float              # largest difference of the right-hand side over its largest value, of any component
     nonzero: int            # components whose right-hand side is not zero everywhere
     wave: float             # relative difference of the fastest wave
-
-
-def with_references(c, folder):
-    """Configuration `c` of a deck whose mesh lies in `folder`, with the values said above."""
-    masses = {s.InpRange[0]: s.mass for s in c.sources if s.kind == 'lorentzForces'}
-    p = problem.build(c, folder, 'numpy')
-    n0 = float(p.u0[..., 0].max()) / masses[0] if masses else VACUUM_DENSITY
-    B0 = next(s.B_rmf for s in c.sources if s.kind == 'maxwellRMFAntenna')
-    L = float(np.hypot(p.mesh.x, p.mesh.y).max())
-    return c.model_copy(update=dict(references=schema.References(n0=n0, B0=B0, L=L)))
 
 
 def random_state(c, u0, seed=1):
@@ -54,7 +41,7 @@ def random_state(c, u0, seed=1):
 
 def compare(c, folder, seed=1, t_fraction=0.37):
     """Configuration `c`, which has `references`, against itself without them."""
-    si = problem.build(c.model_copy(update=dict(references=None)), folder, 'numpy')
+    si = problem.build(problem.in_si(c), folder, 'numpy')
     p = problem.build(c, folder, 'numpy')
     r, t = p.units, c.start + t_fraction * (c.end - c.start)
     u = random_state(c, si.u0, seed)
@@ -94,7 +81,8 @@ def case(source):
         return None
     if tuple(e.kind for e in c.equations) != units.TWO_FLUIDS:
         return None
-    c = with_references(c, folder)
+    if c.references is None:
+        raise ValueError(f'{source}: there is no {deck.REFERENCES} beside this deck')
     return _said(_name(source).replace('multifluid/rmf_frc/', ''), c, compare(c, folder))
 
 

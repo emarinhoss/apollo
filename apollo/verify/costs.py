@@ -27,7 +27,7 @@ DECKS = {'pulse': ('maxwell/circularPulse/circularPulse.pin', 0.1, 2),
 def shortened(name):
     pin, fraction, frames = DECKS[name]
     pin = os.path.join(EXAMPLES, pin)
-    c = deck.convert(pin).configuration
+    c = problem.in_si(deck.convert(pin).configuration)         # what was scored for specification 001
     c = c.model_copy(update=dict(end=c.start + fraction * (c.end - c.start), frames=frames))
     return problem.build(c, os.path.dirname(pin))
 
