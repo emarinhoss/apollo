@@ -257,7 +257,7 @@ def rows(folder):
     """One dict for every frame of a run folder, and the provenance of its last."""
     f = folders.Folder(folder)
     p = problems.build(problems.in_si(f.configuration), folder)
-    c, r = f.configuration, np.hypot(np.asarray(p.disc.x), np.asarray(p.disc.y))
+    c, r = p.configuration, np.hypot(np.asarray(p.disc.x), np.asarray(p.disc.y))
     friction = next(s for s in c.sources if s.kind == 'constantResistivity')
     c0, masses = c.equations[2].c0, (friction.me, friction.mi)
     depth = well(p.disc, p.mesh, c.boundaries[0].B_axial)
@@ -286,7 +286,7 @@ def against(folder, other):
     p = problems.build(problems.in_si(one.configuration), folder)
     if not np.array_equal(p.disc.x, problems.build(problems.in_si(two.configuration), other).disc.x):
         raise ValueError(f'{folder} and {other} are not on the same nodes')
-    depth, out = well(p.disc, p.mesh, one.configuration.boundaries[0].B_axial), []
+    depth, out = well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial), []
     theirs = {round(two.frame(i).t * 1e12): i for i in two.indices}
     changed = schema.changed(one.configuration.canonical(), two.configuration.canonical())
     for i in one.indices[1:]:

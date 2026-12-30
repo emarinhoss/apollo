@@ -198,6 +198,31 @@ class Command(unittest.TestCase):
             self.assertIn(want, said)
         self.assertEqual(self.run_on(units.normalized(the_column())), (0, said))
 
+    def test_writes_the_case_normalized(self):
+        with tempfile.TemporaryDirectory() as work:
+            source, out = (os.path.join(work, f) for f in ('si.json', 'normalized.json'))
+
+            def write(c):
+                with open(source, 'w') as fh:
+                    json.dump(c.canonical(), fh)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                    try:
+                        units.main([source, '--write-normalized', out])
+                    except SystemExit:
+                        return err.getvalue()
+            c = the_column()
+            self.assertIsNone(write(c))
+            with open(out) as fh:
+                got = schema.Configuration.model_validate(json.load(fh))
+            self.assertEqual(got, units.written_normalized(c))
+            self.assertEqual((got.units, got.initial.constants), ('normalized', {}))
+            self.assertIn('File exists', write(c))              # and nothing is written over
+            os.remove(out)
+            self.assertIn('normalized units already', write(got))
+            gap = deck.from_text(texts()['multifluid/rmf_frc/phase3/04-vacuum-gap/frc2d.pin'], 'gap').configuration
+            self.assertIn('the initial condition of frc2d reads x and y', write(referring(gap, n0=1e20, B0=5e-3, L=0.03)))
+            self.assertFalse(os.path.exists(out))
+
     def test_says_what_a_configuration_does_not(self):
         c = the_column()
         self.assertIn('no field acts on it', self.run_on(c.model_copy(update=dict(sources=[])))[1])
@@ -242,6 +267,75 @@ class RightHandSides(unittest.TestCase):
             self.held(comparison.compare(schema.Configuration.model_validate(data), work))
 
 
+class WrittenNormalized(unittest.TestCase):
+    """A configuration whose own numbers are in the units (N06)."""
+
+    @classmethod
+    def setUpClass(cls):
+        work = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(work.cleanup)
+        cls.folder = work.name
+        cls.c = comparison.the_column(cls.folder).model_copy(update=dict(end=2e-9, frames=2))
+        # as it comes back from a file
+        cls.n = schema.Configuration.model_validate_json(json.dumps(units.written_normalized(cls.c).canonical()))
+
+    def test_builds_the_same_problem_bit_for_bit(self):
+        a, b = (problem.build(c, self.folder, 'numpy') for c in (self.n, self.c))
+        np.testing.assert_array_equal(a.u0, b.u0)
+        self.assertEqual(a.loop, b.loop)
+        self.assertEqual(a.units.state.tolist(), b.units.state.tolist())
+        np.testing.assert_array_equal(a.mesh.x, b.mesh.x)
+        u = comparison.random_state(self.c, problem.build(problem.in_si(self.c), self.folder, 'numpy').u0) / b.units.state
+        for t in (0.0, 0.01, 2.0):
+            want = np.asarray(b.disc.rhs(u, t, b.system))
+            self.assertEqual((want != 0).any(axis=(0, 1)).sum(), 18)
+            np.testing.assert_array_equal(np.asarray(a.disc.rhs(u, t, a.system)), want)
+
+    def test_its_run_is_written_and_read_in_si(self):
+        folders = []
+        for name, c in (('normalized', self.n), ('si', self.c)):
+            source = os.path.join(self.folder, name + '.json')
+            with open(source, 'w') as fh:
+                json.dump(c.canonical(), fh)
+            folders.append(os.path.join(self.folder, name))
+            runs.run(source, folders[-1], vtu=False)
+        for i in range(3):
+            a, b = (runs.frames_.read(os.path.join(f, f'frame_{i:04d}.npz')).frame for f in folders)
+            np.testing.assert_array_equal(a.u, b.u)
+            self.assertAlmostEqual(a.t * 1e9, i, 12)
+        self.assertAlmostEqual(a.u[..., 15].max(), 0.016, 5)                    # tesla
+        said, want = (column.rows(f)[0] for f in folders)
+        for r, w in zip(said, want):
+            self.assertEqual(r.keys(), w.keys())
+            for key in w:
+                np.testing.assert_allclose(r[key], w[key], rtol=1e-9, atol=1e-9, err_msg=key)
+
+    def test_an_initial_condition_in_x_over_L(self):
+        """It is read at the nodes over L and nothing is divided; the reader's words for it
+        in SI give the same state in SI."""
+        d = self.n.canonical()
+        d['initial'] = dict(constants=dict(a=0.5, max_x=2.0), statements=['r2 = x*x + y^2', 'edge = exp(-r2/a^2)*max_x'],
+                            expressions=[*self.n.initial.expressions[:15], '5 + edge - x', *self.n.initial.expressions[16:]])
+        n = schema.Configuration.model_validate(d)
+        p = problem.build(n, self.folder, 'numpy')
+        x, y = np.asarray(p.disc.x), np.asarray(p.disc.y)
+        np.testing.assert_allclose(p.u0[..., 15], 5 + 2 * np.exp(-(x * x + y * y) / 0.25) - x, rtol=1e-14)
+        si = problem.build(problem.in_si(n), self.folder, 'numpy')
+        self.assertIsNone(si.units)
+        np.testing.assert_allclose(si.u0, p.u0 * p.units.state, rtol=1e-13)
+
+    def test_in_si_is_the_way_back(self):
+        back, c = units.in_si(self.n), units.in_si(self.c)
+        self.assertEqual((back.units, back.references), (None, None))
+        for part in ('equations', 'boundaries', 'sources'):
+            for a, b in zip(getattr(back, part), getattr(c, part)):
+                for (key, v), (_, w) in zip(a, b):
+                    if isinstance(w, float):
+                        self.assertAlmostEqual(v / w if w else v, 1.0 if w else 0.0, 14, key)
+                    else:
+                        self.assertEqual(v, w)
+
+
 class Building(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -277,8 +371,6 @@ class Building(unittest.TestCase):
         np.testing.assert_array_equal(a.u0, b.u0 / a.units.state)
 
     def test_what_cannot_be_built_is_refused(self):
-        with self.assertRaisesRegex(problem.Unsupported, "<column>: units 'normalized' is not"):
-            problem.build(self.c.model_copy(update=dict(units='normalized')), self.folder, 'numpy')
         vortex = deck.from_text(texts()['euler/isentropicVortex/isentropicVortex.pin'], 'v.pin').configuration
         with self.assertRaisesRegex(problem.Unsupported, "references with the equations 'eulerEqn'"):
             problem.check(referring(vortex, n0=1.0, B0=1.0, L=1.0))
@@ -290,8 +382,6 @@ class Building(unittest.TestCase):
         self.assertIsNone(p.units)
         np.testing.assert_array_equal(p.disc.x, self.si.disc.x)
         np.testing.assert_array_equal(self.p.mesh_in_si.x, self.si.mesh.x)
-        with self.assertRaisesRegex(problem.Unsupported, "units 'normalized'"):
-            problem.in_si(self.c.model_copy(update=dict(units='normalized')))
 
     def test_checked_and_estimated_as_in_si(self):
         said = []

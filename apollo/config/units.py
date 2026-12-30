@@ -1,6 +1,7 @@
 """The units of U. Shumlak's normalization, and a configuration put into them.
 
     python3 -m apollo.config.units FILE      # the dimensionless numbers of a configuration
+    python3 -m apollo.config.units FILE --write-normalized OUT      # the same case, written in these units
 
 "Extensible Normalization for Multi-Species Plasma Models", technical note, 8 July 2016:
 from n0, B0, L, the proton's mass and the elementary charge follow
@@ -18,10 +19,11 @@ by. What it has no entry for is refused by name (`problem.Unsupported`).
 import argparse
 import json
 import math
+import re
 
 import numpy as np
 
-from apollo.config import problem, schema
+from apollo.config import expressions, problem, schema
 
 MU0, LIGHT = 4e-7 * math.pi, 299792458.0
 TWO_FLUIDS = ('eulerEqn', 'eulerEqn', 'phMaxwellEqn')
@@ -78,10 +80,31 @@ def table(u):
         'maxwellRMFAntenna': dict(rmf, radius=u.L, width=u.L, conductor_radius=u.L, epsilon0=eps0, mu0=MU0)}
 
 
-def _over(value, unit):
-    if unit is None:
-        return value
-    return [v / unit for v in value] if isinstance(value, list) else value / unit
+def _each(value, change):
+    return [change(v) for v in value] if isinstance(value, list) else change(value)
+
+
+def _converted(c, change):
+    """The canonical dict of `c`, which has references, with every number that has a unit
+    put through change(number, unit)."""
+    kinds = tuple(b.kind for b in c.equations)
+    if kinds != TWO_FLUIDS:
+        raise problem.Unsupported(c.name, 'references with the equations', ' + '.join(kinds),
+                                  (' + '.join(TWO_FLUIDS),))
+    u, d = Units(c.references), c.canonical()
+    units = table(u)
+    for key in ('start', 'end', 'dt'):
+        d[key] = change(d[key], u.tau)
+    for block in (b for part in _PARTS for b in d[part]):
+        if block['kind'] not in units:
+            raise problem.Unsupported(block['name'], 'references with the Kind', block['kind'], units)
+        of = units[block['kind']]
+        for key in block.keys() - set(_LABELS):
+            if key not in of:
+                raise problem.Unsupported(block['name'], 'references with the key', key, of)
+            if of[key] is not None:
+                block[key] = _each(block[key], lambda v: change(v, of[key]))
+    return d
 
 
 def normalized(c):
@@ -90,28 +113,40 @@ def normalized(c):
 
     Its initial condition is still the one in SI: expressions in x and y cannot be divided
     like numbers. `problem.build` evaluates it and divides the result by `Units.state`, so
-    this is not a configuration to write to a file."""
+    this is not a configuration to write to a file: `written_normalized` makes one."""
     if c.units == 'normalized':
         raise ValueError(f'{c.name} is in normalized units already')
     if c.references is None:
         raise ValueError(f'{c.name} has no references, and without n0, B0 and L there are no units to put it in')
-    kinds = tuple(b.kind for b in c.equations)
-    if kinds != TWO_FLUIDS:
-        raise problem.Unsupported(c.name, 'references with the equations', ' + '.join(kinds),
-                                  (' + '.join(TWO_FLUIDS),))
-    u, d = Units(c.references), c.canonical()
-    units = table(u)
-    for key in ('start', 'end', 'dt'):
-        d[key] /= u.tau
-    for block in (b for part in _PARTS for b in d[part]):
-        if block['kind'] not in units:
-            raise problem.Unsupported(block['name'], 'references with the Kind', block['kind'], units)
-        of = units[block['kind']]
-        for key in block.keys() - set(_LABELS):
-            if key not in of:
-                raise problem.Unsupported(block['name'], 'references with the key', key, of)
-            block[key] = _over(block[key], of[key])
-    return schema.Configuration.model_validate(dict(d, units='normalized'))
+    return schema.Configuration.model_validate(dict(_converted(c, lambda v, unit: v / unit), units='normalized'))
+
+
+def written_normalized(c):
+    """`normalized(c)` with its initial condition in the units too: the same case as a
+    configuration that says 'normalized'. Only for one that starts uniform."""
+    n = normalized(c)
+    read = sorted(expressions.read(c.initial) & {'x', 'y'})
+    if read:
+        raise ValueError(f'the initial condition of {c.name} reads {" and ".join(read)}: only a uniform one, of '
+                         'constants alone, can be written in normalized units')
+    start = expressions.evaluate(c.initial, np.zeros(1), np.zeros(1))[0] / Units(c.references).state
+    return n.model_copy(update=dict(initial=schema.Initial(expressions=[repr(float(v) + 0.0) for v in start])))
+
+
+def in_si(c):
+    """Configuration `c` in SI and without its references, whichever units it is written in.
+    An initial condition written in x/L is put into words that say so."""
+    if c.units != 'normalized':
+        return c.model_copy(update=dict(references=None))
+    u, d = Units(c.references), _converted(c, lambda v, unit: v * unit)
+    del d['units'], d['references']
+
+    def in_metres(text):
+        return re.sub(r'(?<![\w.])([xy])\b', lambda m: f'({m[1]}/{u.L!r})', text)
+    given = [s.partition('=') for s in d['initial']['statements']]
+    d['initial'].update(statements=[f'{name}={in_metres(right)}' for name, _, right in given], expressions=[
+        f'({in_metres(e)})*{float(one)!r}' for e, one in zip(d['initial']['expressions'], u.state)])
+    return schema.Configuration.model_validate(d)
 
 
 def numbers(c):
@@ -145,11 +180,19 @@ def lines(c):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('file', help='a configuration (.json) with references')
+    ap.add_argument('--write-normalized', metavar='OUT', help='a new file for the same case in normalized units')
     a = ap.parse_args(argv)
     with open(a.file, encoding='utf-8') as fh:
         c = schema.Configuration.model_validate(json.load(fh))
     if c.references is None:
         ap.error(f'{a.file} has no references: it is in SI, and says no n0, B0 and L to make numbers with')
+    if a.write_normalized:
+        try:
+            text = json.dumps(written_normalized(c).canonical(), indent=1) + '\n'
+            with open(a.write_normalized, 'x', encoding='utf-8') as fh:
+                fh.write(text)
+        except (ValueError, OSError) as e:          # what cannot be written so, or a file that is there already
+            ap.error(str(e))
     print('\n'.join(lines(c)))
 
 

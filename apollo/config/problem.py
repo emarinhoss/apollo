@@ -214,22 +214,18 @@ def names(c, system):
 
 def check(c):
     """Refuse a configuration the core has no parts for, without its mesh."""
-    if c.units == 'normalized':
-        raise Unsupported(c.name, 'units', c.units, ('SI',))
     system(c, range(1, len(c.boundaries) + 1))
     for part in ('limiters', 'integrals'):
         for b in getattr(c, part):
             raise Unsupported(b.name, 'Kind', b.kind, (f'no {part}',))
-    if c.references:
-        units.normalized(c)
+    if c.references:            # a block without units is refused
+        units.in_si(c) if c.units == 'normalized' else units.normalized(c)
 
 
 def in_si(c):
-    """Configuration `c` without its references: what a reader of frames builds from, since
-    frames are in SI whatever the core computed in."""
-    if c.units == 'normalized':
-        raise Unsupported(c.name, 'units', c.units, ('SI',))
-    return c.model_copy(update=dict(references=None))
+    """Configuration `c` in SI and without its references: what a reader of frames builds
+    from, since frames are in SI whatever the core computed in."""
+    return units.in_si(c)
 
 
 def _times(c):
@@ -280,13 +276,16 @@ def build(c, folder, xp_name='jax'):
     if not os.path.isfile(path):
         raise FileNotFoundError(f'the mesh {c.mesh} of this configuration is not in {folder}')
     file = m = meshes.load(path)
-    x, y = dg.nodes(m, c.order)         # as the initial condition is written, not (x/L)*L: it may jump at a node
-    u0 = expressions.evaluate(c.initial, x, y)                                       # at t = 0, as the C++
-    n, u, outside = c, None, None
-    if c.references:
-        u, n = units.Units(c.references), units.normalized(c)
-        m, u0 = meshes.load(path, u.L), u0 / u.state
-        outside = driver.Outside(u.state, u.tau, _times(c))
+    n, u, outside = c, units.Units(c.references) if c.references else None, None
+    written = c.units == 'normalized'
+    if u:
+        m = meshes.load(path, u.L)
+        n = c if written else units.normalized(c)
+        outside = driver.Outside(u.state, u.tau, tuple(t * u.tau for t in _times(c)) if written else _times(c))
+    # at the nodes as the initial condition is written, not (x/L)*L: it may jump at one; at t = 0, as the C++
+    u0 = expressions.evaluate(c.initial, *dg.nodes(m if written else file, c.order))
+    if u and not written:
+        u0 = u0 / u.state
     s = system(n, set(np.unique(m.tag).tolist()) - {meshes.INTERIOR})
     disc = dg.cubature(m, c.order, s.boundaries, xp_name)
     loop = driver.TimeLoop(times=_times(n), integrator=c.integrator, cfl=c.cfl, safety=c.safety,

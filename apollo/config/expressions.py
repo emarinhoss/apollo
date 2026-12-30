@@ -132,16 +132,20 @@ def functions(initial):
     return {n for e in _texts(initial) for n in re.findall(r'([A-Za-z_]\w*)\s*\(', e)}
 
 
+def read(initial):
+    """The names that `initial` reads."""
+    return {n for e in _texts(initial) for n in re.findall(r'(?<![\w.])([A-Za-z_]\w*)\b(?!\s*\()', e)}
+
+
 def loose_ends(initial):
     """(names that are read and nothing defines, constants that nothing can be
     reading: no expression does, or the name is that of a variable or of what a
     statement assigns)."""
-    read = {n for e in _texts(initial)
-            for n in re.findall(r'(?<![\w.])([A-Za-z_]\w*)\b(?!\s*\()', e)}
+    names = read(initial)
     given = {s.partition('=')[0].strip() for s in initial.statements}
     taken = given | {'x', 'y', 't'}
-    return (sorted(read - taken - set(initial.constants) - set(_CONSTANTS)),
-            sorted(set(initial.constants) - (read - taken)))
+    return (sorted(names - taken - set(initial.constants) - set(_CONSTANTS)),
+            sorted(set(initial.constants) - (names - taken)))
 
 
 def evaluate(initial, x, y, t=0.0):
