@@ -77,7 +77,7 @@ leaves open touches the cause.
 frames, nearly fivefold in a quarter microsecond, from 0.75 us on, when the edge holds under 0.4 G. At the wall
 the ions' mean density hardly moves (0.17 of the peak at 1.25 us, 0.16 at 2.50) while their least goes to
 0.005: holes, and not a layer that empties. `ripple.py` solves the linear problem apart from the core and finds the start unstable
-with no drive (`ripple-rates.json`), as did the core with no drive (`ripple-seed-40.json`).
+with no drive (`ripple-rates.json`), and the core with no drive follows it to 9 % at P3 (`ripple-seed-40-p3.json`, `ripple-follow-40.json`; 00:14 to 01:54 UTC).
 The opening's runs have the ripple too (`ripple-runs.json`). The thin wall's was 280 V/m when it stopped being sound,
 so there it is the likelier cause; the 0.3 wall's on 10 mm was 5 V/m, so there the edge stays the
 likelier one. Refining made it grow faster, 2.9, 3.4 and 6.0e6/s at most on 14, 10 and 7 mm.
