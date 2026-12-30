@@ -110,7 +110,7 @@ def estimate(problem, probe_seconds=1.0):
     name, varies = _fastest(p)
     return Estimate(
         configuration_hash=p.configuration.hash(), device=device, cores=cores, steps=sum(counts),
-        steps_exact=not varies, fastest=name, dt=target, memory_bytes=_memory(compiled),
+        steps_exact=not varies, fastest=name, dt=target * (p.outside.time if p.outside else 1), memory_bytes=_memory(compiled),
         seconds_per_step=per_step,
         seconds=per_step * sum(counts) + compile_seconds,
         first_loop_seconds=compile_seconds)

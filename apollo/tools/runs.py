@@ -155,11 +155,6 @@ def mesh_of(source):
 def _build(c, folder, where, check_only=False):
     try:
         problems.check(c)
-        if c.references and not check_only:
-            # specs/002-normalized-multifluid, N04: until then a frame would hold the core's own numbers
-            # beside a configuration that says SI, and an estimate their step
-            raise Refusal('unsupported', f'{where}: a configuration with references can be checked, but not '
-                          'estimated or run yet: its frames would not be in SI', key='references')
         if not os.path.isfile(os.path.join(folder, c.mesh)):
             raise Refusal('missing_mesh', f'{where}: the mesh {c.mesh} is not in {folder}')
         return problems.build(c, folder, 'numpy' if check_only else 'jax')
@@ -316,7 +311,7 @@ def _go_on(p, frames, folder, vtu, status, start):
         for f in frames:
             block = provenance.gather(c, f.u)
             if vtu:
-                vtu_.write(_frame_path(folder, f.index)[:-4] + '.vtu', p.mesh, f.u, c, block)
+                vtu_.write(_frame_path(folder, f.index)[:-4] + '.vtu', p.mesh_in_si, f.u, c, block)
             frames_.write(_frame_path(folder, f.index), f, c, block)
             steps, refusals, last = steps + f.steps, refusals + f.refusals, f
             now = time.perf_counter()
@@ -400,11 +395,13 @@ class _Run:
             raise Refusal('not_a_run', f'{self.folder} holds no {name}')
         return path
 
-    def problem(self, check_only=True):
+    def problem(self, to_go_on=False):
+        """The problem that its frames are read with, in SI as they are, or, `to_go_on`, the one to run."""
         if _sha256(self.mesh) != self.status['mesh_sha256']:
             raise Refusal('not_a_run', f'the mesh in {self.folder} is not the one the run '
                                        'began with')
-        return _build(self.configuration, self.folder, self.folder, check_only)
+        c = self.configuration
+        return _build(c if to_go_on else problems.in_si(c), self.folder, self.folder, check_only=not to_go_on)
 
     def frame(self, index=None):
         if not self.indices or (index is not None and index not in self.indices):
@@ -436,13 +433,13 @@ def resume(folder, budget_seconds=None, device=None):
 def _resume(r, budget_seconds):
     if not r.indices:
         raise Refusal('cannot_resume', f'{r.folder} has no frame to go on from')
-    p = r.problem(check_only=False)
+    p = r.problem(to_go_on=True)
     _doubles(p)
     _recordable(p)
     first = r.indices[-1]
     try:
         rest = frames_.resume(_frame_path(r.folder, first), p.disc, p.system, p.loop,
-                              p.configuration.canonical())
+                              p.configuration.canonical(), p.outside)
     except (frames_.RestartError, frames_.FrameError, provenance.ProvenanceError) as e:
         raise Refusal('cannot_resume', str(e)) from None
     if budget_seconds is not None:

@@ -41,6 +41,15 @@ class TimeLoop:
 
 
 @dataclasses.dataclass(frozen=True)
+class Outside:
+    """What the frames of a run are in, where that is not what it computes in: one of
+    each component [Neq], one of time, and the output times as they are out there."""
+    state: object
+    time: float
+    times: tuple
+
+
+@dataclasses.dataclass(frozen=True)
 class Frame:
     """The state at time t and how it was reached; frame 0 is the start."""
     u: object
@@ -219,7 +228,7 @@ def _check(disc, u, loop):
             raise ValueError(f'{name} must be positive and finite, got {v}')
 
 
-def run(disc, system, u0, loop, first=0):
+def run(disc, system, u0, loop, first=0, outside=None):
     """Yield the start and then every frame. `u0` is the state at
     `loop.times[first]`; a run that starts later than 0 continues the numbering
     of its frames (see apollo.io.frames.resume).
@@ -227,8 +236,13 @@ def run(disc, system, u0, loop, first=0):
     With `loop.fixed_dt` the steps have that size, the last of a frame being
     shorter where the frame is not a multiple of it, and are taken whatever the
     bound says; `within_bound` records what it said. A state that is not finite
-    then ends the run at once, since there is no other step to try."""
+    then ends the run at once, since there is no other step to try.
+
+    With `outside` the frames, and `u0`, are in its units. The run then goes on from what
+    a frame holds, divided by them again, so that a run resumed from the frame is the same."""
     _check(disc, u0, loop)
+    if outside and len(outside.times) != len(loop.times):
+        raise ValueError(f'{len(outside.times)} output times outside for the {len(loop.times)} of the loop')
     if not 0 <= first < len(loop.times):
         raise ValueError(f'first must be an index into times, got {first}')
     jnp = backend.get('jax')
@@ -242,16 +256,26 @@ def run(disc, system, u0, loop, first=0):
     def finite(u):
         return bool(jnp.isfinite(u).all())
 
-    def frame(**k):
-        return Frame(integrator=loop.integrator, cfl=cfl, safety=loop.safety,
+    def frame(index, u, **k):
+        t = times[index]
+        if outside:
+            t = float(outside.times[index])
+            k.update({n: k[n] * outside.time for n in ('dt', 'last_dt', 'bound')})
+        return Frame(u=u, t=t, index=index, integrator=loop.integrator, cfl=cfl, safety=loop.safety,
                      fixed_dt=loop.fixed_dt, positivity=loop.positivity, **k)
 
-    u, times = jnp.asarray(u0), [float(t) for t in loop.times]
+    def failure(why):
+        return RunFailure(why if not outside else f'{why} (all this in the units of the references, in which one '
+                                                  f'of time is {outside.time:g} s)')
+
+    held, times = jnp.asarray(u0), [float(t) for t in loop.times]
+    unit = jnp.asarray(outside.state) if outside else None
+    u = held / unit if outside else held
     allowed = limit(u, times[first])
     if not (finite(u) and allowed > 0):
-        raise RunFailure(f'the state at the start, t = {times[first]:g}, is not admissible: '
-                         f'timestep bound {allowed}; {limiter.inadmissible(disc, system, u) or "nothing is negative"}')
-    yield frame(u=u, t=times[first], index=first, steps=0, dt=0.0, last_dt=0.0, refusals=0,
+        raise failure(f'the state at the start, t = {times[first]:g}, is not admissible: '
+                      f'timestep bound {allowed}; {limiter.inadmissible(disc, system, u) or "nothing is negative"}')
+    yield frame(first, held, steps=0, dt=0.0, last_dt=0.0, refusals=0,
                 bound=allowed, within_bound=True, limited=0)
 
     for index, (t0, t1) in enumerate(zip(times[first:], times[first + 1:]), first + 1):
@@ -266,6 +290,10 @@ def run(disc, system, u0, loop, first=0):
             new, limited = frame_loop(system, loop)(disc, system, u, t0, dt, last, steps), 0
             if isinstance(new, tuple):
                 new, limited = new[0], int(new[1])
+            held = new
+            if outside:
+                held = new * unit
+                new = held / unit
             after = limit(new, t1)
             sound = finite(new) and after > 0
             within = sound and dt <= min(allowed, after) * (1 + 1e-12)
@@ -275,11 +303,11 @@ def run(disc, system, u0, loop, first=0):
             why = (f'dt = {dt:g} exceeds the bound {after:g} reached at its end' if sound
                    else f'the state is not finite or not admissible after steps of {dt:g}')
             if loop.fixed_dt is not None or refusals > loop.max_refusals:
-                raise RunFailure(f'frame {index}, t = {t0:g} to {t1:g}, refused '
-                                 f'{refusals} time(s); the last time {why}'
-                                 + ('' if sound else ': ' + _where(
-                                     disc, system, loop, u, t0, dt, steps, cfl)))
+                raise failure(f'frame {index}, t = {t0:g} to {t1:g}, refused '
+                              f'{refusals} time(s); the last time {why}'
+                              + ('' if sound else ': ' + _where(
+                                  disc, system, loop, u, t0, dt, steps, cfl)))
             target = min(loop.safety * after, dt / 1.1) if sound else dt / 2
         u, allowed = new, after
-        yield frame(u=u, t=t1, index=index, steps=steps, dt=dt, last_dt=last,
+        yield frame(index, held, steps=steps, dt=dt, last_dt=last,
                     refusals=refusals, bound=allowed, within_bound=within, limited=limited)

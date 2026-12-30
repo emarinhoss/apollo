@@ -233,7 +233,8 @@ def off_the_closed_form(p, u, t, margin):
 
 
 def well(disc, mesh, axial, bz=15, radius=RADIUS / 100):
-    """u -> how far the axial field on the axis is below the applied one, in gauss."""
+    """u -> how far the axial field on the axis is below the applied one, in gauss. `u` and
+    `axial` in SI, and `disc` and `mesh` with them (problem.in_si)."""
     a = 2 * np.pi * np.arange(6) / 6 + 0.1
     k, w = sample.at_points(mesh, disc.order, radius * np.cos(a), radius * np.sin(a))
     return lambda u: (axial - (w * u[k][..., bz]).sum(axis=1).mean()) / GAUSS
@@ -241,7 +242,7 @@ def well(disc, mesh, axial, bz=15, radius=RADIUS / 100):
 
 def gauss(disc, u, eps0, charge=E, masses=(ME, 1e6 * MP), field=10):
     """The largest |div E - rho/eps0| at a cubature point over what the electrons alone
-    would make, n e/eps0. div E is that of the polynomials inside the elements."""
+    would make, n e/eps0. div E is that of the polynomials inside the elements. All in SI, `disc` too."""
     u = np.asarray(u)
     dr, ds, V, J = (np.asarray(a) for a in (disc.Dr, disc.Ds, disc.V, disc.J))
     rx, ry, sx, sy = (np.asarray(a) / J for a in disc.metric)
@@ -255,7 +256,7 @@ def gauss(disc, u, eps0, charge=E, masses=(ME, 1e6 * MP), field=10):
 def rows(folder):
     """One dict for every frame of a run folder, and the provenance of its last."""
     f = folders.Folder(folder)
-    p = problems.build(f.configuration, folder)
+    p = problems.build(problems.in_si(f.configuration), folder)
     c, r = f.configuration, np.hypot(np.asarray(p.disc.x), np.asarray(p.disc.y))
     friction = next(s for s in c.sources if s.kind == 'constantResistivity')
     c0, masses = c.equations[2].c0, (friction.me, friction.mi)
@@ -282,8 +283,8 @@ def against(folder, other):
     """One dict for every time that two runs of the column share: the two wells, and the
     rms difference of the transverse field over its rms in the first."""
     one, two = folders.Folder(folder), folders.Folder(other)
-    p = problems.build(one.configuration, folder)
-    if not np.array_equal(p.disc.x, problems.build(two.configuration, other).disc.x):
+    p = problems.build(problems.in_si(one.configuration), folder)
+    if not np.array_equal(p.disc.x, problems.build(problems.in_si(two.configuration), other).disc.x):
         raise ValueError(f'{folder} and {other} are not on the same nodes')
     depth, out = well(p.disc, p.mesh, one.configuration.boundaries[0].B_axial), []
     theirs = {round(two.frame(i).t * 1e12): i for i in two.indices}
@@ -322,7 +323,7 @@ def main():
             print(json.dumps(r))
     elif a.what == 'signal':
         f = folders.Folder(a.folder)
-        p = problems.build(f.configuration, a.folder)
+        p = problems.build(problems.in_si(f.configuration), a.folder)
         side = float(p.mesh.length.max())
         said = [dict(t_us=(q := f.frame(i)).t * 1e6, limited=q.limited, **off_the_closed_form(p, q.u, q.t, 1.5 * side))
                 for i in f.indices[1:]]

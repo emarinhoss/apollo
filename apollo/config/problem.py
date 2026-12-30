@@ -7,9 +7,10 @@ What the core has no part for is refused with the list of what it has
 (`Unsupported`). What it does otherwise than the C++ solver while solving the
 same equations is in `Problem.differences`.
 
-With `references` in the configuration everything in the `Problem` but the configuration
-itself is in the units they make: its mesh, its operator, its state and its times.
-`Problem.units` says what they are.
+With `references` in the configuration the `Problem` is in the units they make: its mesh,
+its operator, its state and the times of its loop. `Problem.units` says what they are. The
+frames that `run` yields are in SI all the same, and who reads frames builds the problem
+they belong to with `in_si`.
 """
 
 import dataclasses
@@ -43,10 +44,15 @@ class Problem:
     u0: Any                          # [K, Np, Neq], NumPy
     loop: driver.TimeLoop
     differences: Tuple[str, ...]     # from the C++ solver's treatment of the same deck
-    units: Any = None                # units.Units of all the above, or None: SI
+    units: Any = None                # units.Units of the mesh, disc, system, u0 and loop, or None: SI
+    outside: Any = None              # driver.Outside that makes its frames SI, or None: they are
+    mesh_in_si: Any = None           # the mesh as its file has it
 
     def run(self, u0=None, first=0):
-        return driver.run(self.disc, self.system, self.u0 if u0 is None else u0, self.loop, first)
+        """The frames, in SI, from `u0`, which is in the units of the problem."""
+        u0 = self.u0 if u0 is None else u0
+        return driver.run(self.disc, self.system, u0 * self.outside.state if self.outside else u0, self.loop, first,
+                          self.outside)
 
 
 FLUXES = (None, 'LF')
@@ -218,6 +224,21 @@ def check(c):
         units.normalized(c)
 
 
+def in_si(c):
+    """Configuration `c` without its references: what a reader of frames builds from, since
+    frames are in SI whatever the core computed in."""
+    if c.units == 'normalized':
+        raise Unsupported(c.name, 'units', c.units, ('SI',))
+    return c.model_copy(update=dict(references=None))
+
+
+def _times(c):
+    times = tuple(c.start + (c.end - c.start) * i / c.frames for i in range(c.frames)) + (c.end,)
+    if not all(a < b for a, b in zip(times, times[1:])):
+        raise ValueError(f'{c.frames} output times between {c.start!r} and {c.end!r} coincide')
+    return times
+
+
 def _differences(c):
     said = []
     floors = [f'{b.name}.{k}' for b in c.equations + c.sources for k in
@@ -258,18 +279,16 @@ def build(c, folder, xp_name='jax'):
     path = os.path.join(folder, c.mesh)
     if not os.path.isfile(path):
         raise FileNotFoundError(f'the mesh {c.mesh} of this configuration is not in {folder}')
-    m = meshes.load(path)
+    file = m = meshes.load(path)
     x, y = dg.nodes(m, c.order)         # as the initial condition is written, not (x/L)*L: it may jump at a node
     u0 = expressions.evaluate(c.initial, x, y)                                       # at t = 0, as the C++
-    n, u = c, None
+    n, u, outside = c, None, None
     if c.references:
         u, n = units.Units(c.references), units.normalized(c)
         m, u0 = meshes.load(path, u.L), u0 / u.state
+        outside = driver.Outside(u.state, u.tau, _times(c))
     s = system(n, set(np.unique(m.tag).tolist()) - {meshes.INTERIOR})
     disc = dg.cubature(m, c.order, s.boundaries, xp_name)
-    times = tuple(n.start + (n.end - n.start) * i / n.frames for i in range(n.frames)) + (n.end,)
-    if not all(a < b for a, b in zip(times, times[1:])):
-        raise ValueError(f'{c.frames} output times between {c.start!r} and {c.end!r} coincide')
-    loop = driver.TimeLoop(times=times, integrator=c.integrator, cfl=c.cfl, safety=c.safety,
+    loop = driver.TimeLoop(times=_times(n), integrator=c.integrator, cfl=c.cfl, safety=c.safety,
                            positivity=c.positivity)
-    return Problem(c, m, disc, s, u0, loop, _differences(c), u)
+    return Problem(c, m, disc, s, u0, loop, _differences(c), u, outside, file)

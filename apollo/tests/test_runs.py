@@ -7,6 +7,7 @@ import io
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -16,8 +17,10 @@ import numpy as np
 
 from apollo.config import estimate, problem
 from apollo.core import driver
+from apollo.tests.test_io import load
 from apollo.tests.test_problem import ROOT, configuration
 from apollo.tools import cli, runs
+from apollo.verify import column, units as comparison
 
 PULSE = os.path.join(ROOT, 'maxwell', 'circularPulse')
 
@@ -553,6 +556,110 @@ class Refusals(Case):
     def test_zz_every_code_was_seen(self):
         self.assertEqual(set(runs.CODES) - self.seen,
                          {'outside_root', 'over_limit'})      # test_server.py
+
+
+class WithReferences(unittest.TestCase):
+    """The column at 30 G with reference values (specs/002-normalized-multifluid, N04): 4 frames
+    of 65 steps, as a run, as a run stopped after frame 2 and resumed, and without them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.work = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.work)
+        c = comparison.the_column(cls.work).model_copy(update=dict(end=5e-8, frames=4))
+        cls.c, cls.folder = c, {}
+        for name, made in (('with', c), ('without', problem.in_si(c))):
+            source = os.path.join(cls.work, name + '.json')
+            with open(source, 'w') as fh:
+                json.dump(made.canonical(), fh)
+            cls.folder[name] = os.path.join(cls.work, name)
+            runs.run(source, cls.folder[name], meshes=cls.work)
+        cls.folder['resumed'] = shutil.copytree(cls.folder['with'], os.path.join(cls.work, 'resumed'))
+        for i in (3, 4):
+            for end in ('npz', 'vtu'):
+                os.remove(os.path.join(cls.folder['resumed'], f'frame_{i:04d}.{end}'))
+        runs.resume(cls.folder['resumed'])
+
+    def frames(self, name):
+        return [runs.frames_.read(os.path.join(self.folder[name], f'frame_{i:04d}.npz')) for i in range(5)]
+
+    def test_a_resumed_run_is_the_same_bit_for_bit(self):
+        for a, b in zip(self.frames('with'), self.frames('resumed')):
+            np.testing.assert_array_equal(a.frame.u, b.frame.u)
+            for f in dataclasses.fields(driver.Frame):
+                if f.name != 'u':
+                    self.assertEqual(getattr(a.frame, f.name), getattr(b.frame, f.name), f.name)
+
+    def test_the_frames_are_in_si_and_hold_the_configuration_given(self):
+        for i, (a, b) in enumerate(zip(self.frames('with'), self.frames('without'))):
+            self.assertEqual(a.configuration, self.c.canonical())
+            self.assertEqual((a.frame.t, a.frame.steps), (b.frame.t, 65 if i else 0))
+            self.assertEqual(b.frame.steps, a.frame.steps)
+            for key in ('dt', 'last_dt', 'bound'):
+                self.assertAlmostEqual(getattr(a.frame, key) * 1e10, getattr(b.frame, key) * 1e10, 11)
+
+    @staticmethod
+    def apart(run, other):
+        """([frame, component] the largest difference, the largest value of `other`)."""
+        return (np.array([np.abs(a - b).max(axis=(0, 1)) for a, b in zip(run, other)]),
+                np.array([np.abs(b).max(axis=(0, 1)) for b in other]))
+
+    def test_the_frames_are_those_of_the_run_in_si(self):
+        """Each component to 1e-11 of its largest value in the run. And at every frame, over the
+        largest value there, to ten times what the last bit of the initial state makes of the run
+        in SI: at the first frame the drive has hardly begun, and the momenta are what cancels."""
+        run, si = ([f.frame.u for f in self.frames(n)] for n in ('with', 'without'))
+        off, size = self.apart(run, si)
+        most = size.max(axis=0)
+        self.assertGreaterEqual((most > 0).sum(), 17)           # all but phi, which this column does not have
+        self.assertTrue((off <= 1e-11 * most).all(), off / np.where(most > 0, most, 1))
+
+        p = problem.build(problem.in_si(self.c), self.work)
+        signs = np.random.default_rng(0).choice([-1, 1], p.u0.shape)
+        moved = np.where(p.u0 == 0, 0, np.nextafter(p.u0, signs * np.inf))
+        control, _ = self.apart([np.asarray(f.u) for f in p.run(moved)], si)
+        ours, theirs = ((d / np.where(size > 0, size, 1)).max(axis=1) for d in (off, control))
+        print('\nwith references, over the run:', *(f'{v:.1e}' for v in (off / np.where(most > 0, most, 1)).max(axis=1)),
+              '\n                   by frame:', *(f'{v:.1e}' for v in ours),
+              '\none ulp in SI,     by frame:', *(f'{v:.1e}' for v in theirs), file=sys.stderr)
+        self.assertTrue((theirs > 0).all())
+        self.assertTrue((ours <= 10 * theirs).all(), (ours, theirs))
+
+    def test_the_vtu_is_in_si_on_the_mesh_of_the_file(self):
+        reader = load('vtu')
+        a, b = (reader.read(os.path.join(self.folder[n], 'frame_0004.vtu')) for n in ('with', 'without'))
+        u = self.frames('with')[4].frame.u
+        np.testing.assert_array_equal(a['Position'], b['Position'])
+        for i in (0, 4, 15, 17):
+            np.testing.assert_array_equal(a[f'solutiondg.{i}'], u[:, 0, i])
+
+    def table(self, *args):
+        out = io.StringIO()
+        with mock.patch('sys.argv', ['column', *args]), contextlib.redirect_stdout(out):
+            column.main()
+        return out.getvalue().splitlines()
+
+    def test_the_readers_of_the_column_say_the_same(self):
+        said, want = (self.table('table', self.folder[n]) for n in ('with', 'without'))
+        self.assertEqual(len(want), 5)
+        self.assertEqual(said, want)
+        apart = [json.loads(r) for r in self.table('against', self.folder['with'], '--other', self.folder['without'])]
+        self.assertEqual(len(apart), 4)
+        for r in apart:
+            self.assertEqual(r['differ_in'], ['references'])
+            self.assertLess(abs(r['well_G'] - r['other_well_G']), 1e-9)
+            self.assertLess(r['transverse_field_rms'], 1e-11)
+
+    def test_the_operations_that_read_a_run(self):
+        a, b = (runs.diagnose(self.folder[n])['frames'][-1] for n in ('with', 'without'))
+        for fluid in a['fluids']:
+            for key, v in a['fluids'][fluid].items():
+                self.assertAlmostEqual(v / b['fluids'][fluid][key], 1.0, 10)
+        for name, v in a['components'].items():
+            self.assertLess(np.hypot(*v['peak_at']), column.RADIUS * 1.001)
+        said = runs.compare(self.folder['with'], self.folder['without'])
+        self.assertEqual(said['changed_in_the_configuration'], ['references'])
+        self.assertLess(max(v['max_relative'] or 0 for v in said['components'].values()), 1e-11)
 
 
 if __name__ == '__main__':

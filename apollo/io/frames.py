@@ -77,10 +77,10 @@ def read(path):
     return Stored(driver.Frame(u=u, **scalars), configuration, block)
 
 
-def resume(path, disc, system, loop, configuration):
+def resume(path, disc, system, loop, configuration, outside=None):
     """Continue driver.run from the frame stored at `path`: an iterator over the
     frames after it, numbered on. Refused unless configuration, state and loop
-    are those of the run that wrote it."""
+    are those of the run that wrote it, and `outside` (driver.Outside) with them."""
     stored = read(path)
     f = stored.frame
 
@@ -92,7 +92,7 @@ def resume(path, disc, system, loop, configuration):
     shape = disc.x.shape + (system.neq,)
     if f.u.shape != shape:
         refuse(f'its state has shape {f.u.shape}, this discretization and system need {shape}')
-    times = [float(t) for t in loop.times]
+    times = [float(t) for t in (outside.times if outside else loop.times)]
     if f.t not in times:
         refuse(f'its time {f.t!r} is not one of the output times')
     if times.index(f.t) != f.index:
@@ -107,4 +107,4 @@ def resume(path, disc, system, loop, configuration):
         if getattr(f, name) != wanted:
             refuse(f'it was run with {name} = {getattr(f, name)!r}, not {wanted!r}')
     # the first that run yields is the stored frame itself
-    return itertools.islice(driver.run(disc, system, f.u, loop, first=f.index), 1, None)
+    return itertools.islice(driver.run(disc, system, f.u, loop, first=f.index, outside=outside), 1, None)

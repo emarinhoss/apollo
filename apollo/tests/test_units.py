@@ -12,6 +12,7 @@ from unittest import mock
 import numpy as np
 
 from apollo.config import deck, parameters, problem, schema, units
+from apollo.core import driver
 from apollo.tests.test_config import formation, texts
 from apollo.tools import runs
 from apollo.verify import column, units as comparison
@@ -282,17 +283,34 @@ class Building(unittest.TestCase):
         with self.assertRaisesRegex(problem.Unsupported, "references with the equations 'eulerEqn'"):
             problem.check(referring(vortex, n0=1.0, B0=1.0, L=1.0))
 
-    def test_nothing_that_would_mix_the_units_goes_on(self):
-        """Until the frames of such a run are in SI (N04), and its parameters are converted."""
-        path = os.path.join(self.folder, 'with.json')
-        with open(path, 'w') as fh:
-            json.dump(self.c.canonical(), fh)
-        self.assertEqual(runs.validate(path)['configuration'], self.c.canonical())
-        out = os.path.join(self.folder, 'run')
-        for f in (lambda: runs.run(path, out), lambda: runs.estimate(path)):
-            with self.assertRaisesRegex(runs.Refusal, 'references.*not be in SI'):
-                f()
-        self.assertFalse(os.path.exists(out))
+    def test_a_reader_of_frames_builds_in_si(self):
+        c = problem.in_si(self.c)
+        self.assertIsNone(c.references)
+        p = problem.build(c, self.folder, 'numpy')
+        self.assertIsNone(p.units)
+        np.testing.assert_array_equal(p.disc.x, self.si.disc.x)
+        np.testing.assert_array_equal(self.p.mesh_in_si.x, self.si.mesh.x)
+        with self.assertRaisesRegex(problem.Unsupported, "units 'normalized'"):
+            problem.in_si(self.c.model_copy(update=dict(units='normalized')))
+
+    def test_checked_and_estimated_as_in_si(self):
+        said = []
+        for name, c in (('with', self.c), ('without', problem.in_si(self.c))):
+            path = os.path.join(self.folder, name + '.json')
+            with open(path, 'w') as fh:
+                json.dump(c.canonical(), fh)
+            self.assertEqual(runs.validate(path)['configuration'], c.canonical())
+            said.append(runs.estimate(path))
+        self.assertEqual(said[0]['steps'], said[1]['steps'])
+        self.assertAlmostEqual(said[0]['dt'] / said[1]['dt'], 1.0, 13)
+
+    def test_a_failure_says_what_its_numbers_are_in(self):
+        p = problem.build(self.c, self.folder)
+        with self.assertRaisesRegex(driver.RunFailure, r'the density of fluid 1 is .*units of the references.* time is 3\.82'):
+            next(p.run(p.u0 * -1))
+
+    def test_parameters_are_refused(self):
+        """Until they are converted (N07): they would be given and taken in the core's units."""
         with self.assertRaisesRegex(parameters.NotAParameter, 'has references'):
             parameters.of(self.p, ['friction.resistivity'])
 
