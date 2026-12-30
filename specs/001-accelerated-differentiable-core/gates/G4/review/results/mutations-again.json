@@ -1,0 +1,405 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.StepsHeld"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "seconds": 129
+ },
+ "G3-2: the table of the edge run does not name the commit": {
+  "file": "specs/001-accelerated-differentiable-core/evidence/edge/edge.py",
+  "tests": [
+   "test_formation.EdgeRecord"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_it_names_the_commit_the_device_and_the_versions (apollo.tests.test_formation.EdgeRecord.test_it_names_the_commit_the_device_and_the_versions)"
+  ],
+  "says": "KeyError: 'commit'",
+  "seconds": 13
+ },
+ "G3-3: the notebook asks for a case that is not there": {
+  "file": "specs/001-accelerated-differentiable-core/evidence/formation/case.ipynb",
+  "tests": [
+   "test_notebook"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_on_the_cpu_a_finished_run_and_its_zip_are_left (apollo.tests.test_notebook.Notebook.test_on_the_cpu_a_finished_run_and_its_zip_are_left)"
+  ],
+  "says": "AssertionError: Lists differ: [None[15 chars]one, \"FileNotFoundError: [Errno 2] No such fil[38 chars]on'\"] != [None[15 chars]one, None]",
+  "seconds": 3
+ },
+ "G3-4: the bound is twice the smallest measure": {
+  "file": "apollo/verify/independence.py",
+  "tests": [
+   "test_independence.Bound"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_it_is (apollo.tests.test_independence.Bound.test_what_it_is)"
+  ],
+  "says": "AssertionError: 2e-14 != 3e-13",
+  "seconds": 1
+ },
+ "T401: the compiled loop is keyed on the number of steps": {
+  "file": "apollo/core/driver.py",
+  "tests": [
+   "test_driver.Loop"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_loop_is_compiled_once_whatever_the_number_of_steps (apollo.tests.test_driver.Loop.test_the_loop_is_compiled_once_whatever_the_number_of_steps)"
+  ],
+  "says": "AssertionError: 2 != 1 : WARNING:jax._src.dispatch:Finished tracing advance for jit in 0.388384819 sec",
+  "seconds": 335
+ },
+ "T401: the last step of a frame has the size of the others": {
+  "file": "apollo/core/driver.py",
+  "tests": [
+   "test_driver.Loop"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_source_that_depends_on_time_is_asked_at_the_right_one (apollo.tests.test_driver.Loop.test_a_source_that_depends_on_time_is_asked_at_the_right_one) (how={'fixed_dt': 0.008}, t=0.05)"
+  ],
+  "says": "AssertionError: np.float64(0.017772710015525522) not less than 1e-08",
+  "seconds": 36
+ },
+ "T401: each run of a difference chooses its own steps": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.StepsHeld"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is (apollo.tests.test_grad.StepsHeld.test_a_refused_attempt_is_no_part_of_it_and_a_last_step_is)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 56
+ },
+ "T401: one stage is detached from the tape": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.ThreeWays"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_field_is_a_parameter_of_reverse_mode (apollo.tests.test_grad.ThreeWays.test_a_field_is_a_parameter_of_reverse_mode)"
+  ],
+  "says": "AssertionError: np.float64(1.0018433496015833) != 1 within 1e-12 delta (np.float64(0.0018433496015832773) difference)",
+  "seconds": 42
+ },
+ "T401: the tape of a step is kept": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.Cost"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_a_chunk_keeps (apollo.tests.test_grad.Cost.test_what_a_chunk_keeps)"
+  ],
+  "says": "AssertionError: 14.011933333333332 not less than 1.5",
+  "seconds": 95
+ },
+ "T401: the tape of every stage is kept": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.Cost"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_a_chunk_keeps (apollo.tests.test_grad.Cost.test_what_a_chunk_keeps)"
+  ],
+  "says": "AssertionError: 24298648.0 not less than 13863581.0",
+  "seconds": 321
+ },
+ "T401: only the program is named, not what is beside it": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.Cost"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_on_the_device_beside_the_program_is_named (apollo.tests.test_grad.Cost.test_what_is_on_the_device_beside_the_program_is_named)"
+  ],
+  "says": "AssertionError: 306040 not less than or equal to 180000",
+  "seconds": 239
+ },
+ "T401: the loss of every frame is asked of the last": {
+  "file": "apollo/core/grad.py",
+  "tests": [
+   "test_grad.ThreeWays"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_field_is_a_parameter_of_reverse_mode (apollo.tests.test_grad.ThreeWays.test_a_field_is_a_parameter_of_reverse_mode)"
+  ],
+  "says": "AssertionError: np.float64(1.2483528126996173) != 1 within 1e-12 delta (np.float64(0.2483528126996173) difference)",
+  "seconds": 69
+ },
+ "T401: a constant of the initial condition is accepted": {
+  "file": "apollo/config/parameters.py",
+  "tests": [
+   "test_grad.Names"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_refused (apollo.tests.test_grad.Names.test_what_is_refused) [initial.p0]"
+  ],
+  "says": "AssertionError: \"'initial.p0' reaches the state only through the deck's expressions\" does not match \"'initial.p0' is not a number the core reads from this configuration. There are: eulerElc.gas_gamma, eulerIon.gas_gamma, maxwell.c0, maxwell.chi, maxwell.gamma, lorentzElc.mass, lorentzElc.charge, lor",
+  "seconds": 11
+ },
+ "T401: a derivative is taken at the corner of the wave speed": {
+  "file": "apollo/config/parameters.py",
+  "tests": [
+   "test_grad.Names"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_refused (apollo.tests.test_grad.Names.test_what_is_refused) [maxwell.chi]"
+  ],
+  "says": "AssertionError: NotAParameter not raised",
+  "seconds": 10
+ },
+ "T403: the covariance is halved": {
+  "file": "apollo/fit/least_squares.py",
+  "tests": [
+   "test_fit.Uncertainty.test_the_interval_of_one_sigma_covers_the_truth_as_often_as_it_should"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_interval_of_one_sigma_covers_the_truth_as_often_as_it_should (apollo.tests.test_fit.Uncertainty.test_the_interval_of_one_sigma_covers_the_truth_as_often_as_it_should)"
+  ],
+  "says": "AssertionError: 9 not less than or equal to 7",
+  "seconds": 425
+ },
+ "T403: every parameter is called identified": {
+  "file": "apollo/fit/least_squares.py",
+  "tests": [
+   "test_fit.Search",
+   "test_fit.Uncertainty"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_two_parameters_that_only_act_together (apollo.tests.test_fit.Search.test_two_parameters_that_only_act_together)"
+  ],
+  "says": "AssertionError: Tuples differ: (True, True, True) != (False, False, True)",
+  "seconds": 2
+ },
+ "T403: a fit that was stopped is called converged": {
+  "file": "apollo/fit/least_squares.py",
+  "tests": [
+   "test_fit.Search"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_it_says_when_it_did_not_converge (apollo.tests.test_fit.Search.test_it_says_when_it_did_not_converge)"
+  ],
+  "says": "AssertionError: True is not false",
+  "seconds": 2
+ },
+ "T403: steps that a state does not allow are kept": {
+  "file": "apollo/fit/runs.py",
+  "tests": [
+   "test_fit.Uncertainty"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_steps_are_held_until_a_state_does_not_allow_them (apollo.tests.test_fit.Uncertainty.test_the_steps_are_held_until_a_state_does_not_allow_them)"
+  ],
+  "says": "AssertionError: Tuples differ: (1, 3) != (2, 4)",
+  "seconds": 453
+ },
+ "T404: the whole applied field is written into the ghost state, as the C++ solver does": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.EmptyColumn.test_the_cleaning_potential_is_not_fed"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_cleaning_potential_is_not_fed (apollo.tests.test_edge.EmptyColumn.test_the_cleaning_potential_is_not_fed)"
+  ],
+  "says": "AssertionError: 0.16820056585038035 not less than 0.01",
+  "seconds": 27
+ },
+ "T404: the applied electric field turns the other way": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.Applied",
+   "test_edge.EmptyColumn"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_field_is_the_curl_of_one_potential (apollo.tests.test_edge.Applied.test_the_field_is_the_curl_of_one_potential)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 3
+ },
+ "T404: the electrons cannot cross the edge": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.Applied"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.Applied.test_what_it_imposes_and_what_it_leaves)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 2
+ },
+ "T404: the slope of the curve is not in the sigma of a point": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_data_and_their_sigma (apollo.tests.test_edge.Fitting.test_the_data_and_their_sigma)"
+  ],
+  "says": "AssertionError: np.float64(2.0) != np.float64(5.385164807134504) within 0.4 delta (np.float64(3.3851648071345037) difference)",
+  "seconds": 3
+ },
+ "T404: a step is chosen whose run was limited": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_step_is_chosen_by_the_rule (apollo.tests.test_edge.Fitting.test_the_step_is_chosen_by_the_rule)"
+  ],
+  "says": "AssertionError: 2.0 != 1.5",
+  "seconds": 3
+ },
+ "T404: a prediction holds whatever its late difference": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_the_prediction_is_held_to (apollo.tests.test_edge.Fitting.test_what_the_prediction_is_held_to)"
+  ],
+  "says": "AssertionError: True is not false : {'well_G': array([  0.375,   0.365,   0.71 ,   1.155,   1.145,   1.94 ,   2.635,",
+  "seconds": 63
+ },
+ "T404: a mutation counts though a run behind it was limited": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_when_the_mutation_is_seen (apollo.tests.test_edge.Fitting.test_when_the_mutation_is_seen)"
+  ],
+  "says": "AssertionError: True is not false : {'runs': [{'limited': [0, 3]}]}",
+  "seconds": 76
+ },
+ "T404: the search by whole runs counts without converging": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_bracketing_search (apollo.tests.test_edge.Fitting.test_the_bracketing_search)"
+  ],
+  "says": "AssertionError: True != False",
+  "seconds": 3
+ },
+ "T404: the bracketing search says it converged at its first least": {
+  "file": "apollo/verify/column_fit.py",
+  "tests": [
+   "test_edge.Fitting"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_the_bracketing_search (apollo.tests.test_edge.Fitting.test_the_bracketing_search)"
+  ],
+  "says": "TypeError: '<' not supported between instances of 'float' and 'NoneType'",
+  "seconds": 3
+ },
+ "T405: the normal field is held and not the tangential one": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.CoilEdge.test_the_field_falls_off_as_the_closed_form_says"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_field_falls_off_as_the_closed_form_says (apollo.tests.test_edge.CoilEdge.test_the_field_falls_off_as_the_closed_form_says)"
+  ],
+  "says": "AssertionError: 153.6616947067061 not less than 0.02",
+  "seconds": 230
+ },
+ "T405: the field is held at the angle of the side and not of the circle": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.CoilEdge.test_from_rest_the_field_comes_in_as_another_method_has_it"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_from_rest_the_field_comes_in_as_another_method_has_it (apollo.tests.test_edge.CoilEdge.test_from_rest_the_field_comes_in_as_another_method_has_it)"
+  ],
+  "says": "AssertionError: np.float64(0.34320756209774084) not less than 0.09",
+  "seconds": 192
+ },
+ "T405: what is held is the field of the coils and not twice that": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_it_imposes_and_what_it_leaves (apollo.tests.test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 2
+ },
+ "T405: the supply puts in ions alone": {
+  "file": "apollo/core/physics/twofluid.py",
+  "tests": [
+   "test_edge.Supply"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_alone_in_a_box_both_fluids_gain_the_same_number (apollo.tests.test_edge.Supply.test_alone_in_a_box_both_fluids_gain_the_same_number)"
+  ],
+  "says": "AssertionError: ",
+  "seconds": 32
+ }
+}

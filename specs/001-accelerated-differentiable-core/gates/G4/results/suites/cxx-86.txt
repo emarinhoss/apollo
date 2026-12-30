@@ -1,0 +1,7 @@
+$ make -C test/cxx
+31 checks, 0 failures
+14 checks, 0 failures
+11 checks, 0 failures
+9 checks, 0 failures
+21 checks, 0 failures
+exit 0

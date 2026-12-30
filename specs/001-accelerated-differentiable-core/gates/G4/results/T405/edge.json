@@ -1,0 +1,86 @@
+{
+ "coils": [
+  {
+   "resistivity": 6e-05,
+   "tangential_G": 49.199067343776264,
+   "normal_G": 1.1237596636301792,
+   "tangential_if_the_normal_is_held_G": 1094.519338433189
+  },
+  {
+   "resistivity": 0.000112,
+   "tangential_G": 48.90909443418942,
+   "normal_G": 1.5262988512450104,
+   "tangential_if_the_normal_is_held_G": 801.1061266653973
+  },
+  {
+   "resistivity": 0.00013,
+   "tangential_G": 48.825753222862595,
+   "normal_G": 1.6415781850565139,
+   "tangential_if_the_normal_is_held_G": 743.5794662010219
+  }
+ ],
+ "thin_plasma": [
+  {
+   "density": 1.353087913356157e+17,
+   "where": "0.05 of the start",
+   "electron_skin_mm": 14.446617184517127,
+   "speed_m_s": 12704499.696046866,
+   "over_1e7": 1.2704499696046867,
+   "over_2e7": 0.6352249848023434,
+   "omega_over_collisions": 4.4365640310686,
+   "plasma_over_field_pressure": 0.12640500000000002
+  },
+  {
+   "density": 8.118527480136941e+17,
+   "where": "0.3 of the start",
+   "electron_skin_mm": 5.897806768564982,
+   "speed_m_s": 5186590.2821098,
+   "over_1e7": 0.51865902821098,
+   "over_2e7": 0.25932951410549,
+   "omega_over_collisions": 0.7394273385114333,
+   "plasma_over_field_pressure": 0.75843
+  },
+  {
+   "density": 4.8e+17,
+   "where": "0.12 of the later peak",
+   "electron_skin_mm": 7.670232939770822,
+   "speed_m_s": 6745279.5908763595,
+   "over_1e7": 0.674527959087636,
+   "over_2e7": 0.337263979543818,
+   "omega_over_collisions": 1.2506377431811648,
+   "plasma_over_field_pressure": 0.4484143225365536
+  }
+ ],
+ "cost": {
+  "one period": {
+   "fit_h": 1.0394527842954997,
+   "dollars": 0.8315622274363998,
+   "with_mesh_h": 1.9547326175986401,
+   "with_mesh_dollars": 1.5637860940789121
+  },
+  "the thin wall, sound to": {
+   "fit_h": 0.2728563558775686,
+   "dollars": 0.2182850847020549,
+   "with_mesh_h": 0.5131173121196431,
+   "with_mesh_dollars": 0.41049384969571445
+  },
+  "the 0.3 wall, sound to": {
+   "fit_h": 0.6366648303809934,
+   "dollars": 0.5093318643047947,
+   "with_mesh_h": 1.197273728279167,
+   "with_mesh_dollars": 0.9578189826233336
+  },
+  "the field's rise in the shot, 100 to 140 us": {
+   "fit_h": 14.552338980136994,
+   "dollars": 11.641871184109597,
+   "with_mesh_h": 27.36625664638096,
+   "with_mesh_dollars": 21.89300531710477
+  },
+  "the build-up, 100 to 300 us": {
+   "fit_h": 72.76169490068497,
+   "dollars": 58.20935592054798,
+   "with_mesh_h": 136.83128323190482,
+   "with_mesh_dollars": 109.46502658552386
+  }
+ }
+}

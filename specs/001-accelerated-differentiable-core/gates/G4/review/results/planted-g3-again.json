@@ -1,0 +1,130 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/core/limiter.py",
+  "old": "FRACTION = 1e-3",
+  "new": "FRACTION = 1e-3",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 14 tests in 88.653s",
+  "seconds": 93
+ },
+ "limiter: it acts only once a value is not positive": {
+  "file": "apollo/core/limiter.py",
+  "old": "low = sound & (least < FRACTION * mean)",
+  "new": "low = sound & (least <= 0)",
+  "tests": [
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_positive_and_under_a_thousandth_of_the_mean_is_scaled (apollo.tests.test_limiter.WhatItDoes.test_what_is_positive_and_under_a_thousandth_of_the_mean_is_scaled)"
+  ],
+  "says": "AssertionError: np.int64(0) != 2",
+  "ran": "Ran 12 tests in 71.328s",
+  "seconds": 74
+ },
+ "driver: after a state that is not finite the frame is tried again with the same step": {
+  "file": "apollo/core/driver.py",
+  "old": "if sound else dt / 2",
+  "new": "if sound else dt",
+  "tests": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_frame_that_is_not_sound_is_done_again_with_half_the_step (apollo.tests.test_driver.Loop.test_a_frame_that_is_not_sound_is_done_again_with_half_the_step)"
+  ],
+  "says": "apollo.core.driver.RunFailure: frame 1, t = 0 to 0.00868363, refused 6 time(s); the last time the state is not finite or not admissible after steps of 0.00868363: stage 2 of step 1 of 1, t = 0.00144727145: the pressure of fluid 1 is -0.111 in element 99, at the node (-1, -0.6); 248 element(s) are be",
+  "ran": "Ran 1 test in 33.099s",
+  "seconds": 36
+ },
+ "driver: where a limited run went wrong is looked for without the limiter": {
+  "file": "apollo/core/driver.py",
+  "old": "acts = limiter.acts(system, loop.positivity)",
+  "new": "acts = False",
+  "tests": [
+   "test_driver",
+   "test_limiter"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_limited_run_is_refused_where_the_limited_loop_goes_wrong (apollo.tests.test_limiter.NearVacuum.test_a_limited_run_is_refused_where_the_limited_loop_goes_wrong)"
+  ],
+  "says": "AssertionError: 0.0222222222 != 0.1 within 0.025 delta (0.0777777778 difference)",
+  "ran": "Ran 22 tests in 856.269s",
+  "seconds": 861
+ },
+ "formation: a run from another initial state is the same problem": {
+  "file": "apollo/verify/formation.py",
+  "old": "'dt', 'end', 'frames', 'name'):",
+  "new": "'dt', 'end', 'frames', 'name', 'initial'):",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_run_of_another_deck_is_refused (apollo.tests.test_formation.Comparison.test_a_run_of_another_deck_is_refused) [another problem: initial]"
+  ],
+  "says": "AssertionError: Incomparable not raised",
+  "ran": "Ran 3 tests in 8.027s",
+  "seconds": 10
+ },
+ "formation: a right-hand side may differ by a thousandth of its terms": {
+  "file": "apollo/verify/formation.py",
+  "old": "for n in ('numpy', 'jax')) > 1e-13)",
+  "new": "for n in ('numpy', 'jax')) > 1e-3)",
+  "tests": [
+   "test_formation"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_right_hand_side_is_held_to_1e_13_of_its_terms (apollo.tests.test_formation.Comparison.test_a_right_hand_side_is_held_to_1e_13_of_its_terms) (numpy=2e-13, jax=1e-15)"
+  ],
+  "says": "AssertionError: 0 != 1",
+  "ran": "Ran 2 tests in 7.997s",
+  "seconds": 11
+ },
+ "independence: each position of a batch is compared with itself": {
+  "file": "apollo/verify/independence.py",
+  "old": "places = [difference(p.system, a, same[0]) for a in same]",
+  "new": "places = [difference(p.system, a, a) for a in same]",
+  "tests": [
+   "test_independence.Batch"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_term_that_depends_on_the_batch_is_seen (apollo.tests.test_independence.Batch.test_a_term_that_depends_on_the_batch_is_seen) [by_position]"
+  ],
+  "says": "AssertionError: True != False",
+  "ran": "Ran 2 tests in 454.868s",
+  "seconds": 459
+ },
+ "independence: one compiled loop beside itself starts from the same values": {
+  "file": "apollo/verify/independence.py",
+  "old": "for v in (u, u * (1 + 2e-16 * signs)):",
+  "new": "for v in (u, u * (1 + 0 * signs)):",
+  "tests": [
+   "test_independence.Rounding"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_one_compiled_loop_beside_itself_starts_from_other_values (apollo.tests.test_independence.Rounding.test_one_compiled_loop_beside_itself_starts_from_other_values)"
+  ],
+  "says": "AssertionError: 0.0 not greater than 1e-17",
+  "ran": "Ran 2 tests in 27.041s",
+  "seconds": 31
+ }
+}

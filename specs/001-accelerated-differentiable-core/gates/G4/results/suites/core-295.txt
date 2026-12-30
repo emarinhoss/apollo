@@ -1,0 +1,6 @@
+$ JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 PETSC_DIR=/usr/lib/petsc python3 apollo/tests/run.py --expect-tests 295 --expect-skips 0   # APOLLO_BIN set
+Ran 295 tests in 2776.969s
+
+OK
+run.py: 295 ran, 0 skipped, as expected
+exit 0

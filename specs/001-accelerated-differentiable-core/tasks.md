@@ -15,6 +15,32 @@ what that review measured: first "From the review at Gate G3", then T401 to
 T405 as refined, with the stops T404 and T405 name; stop at Gate G4. Whether
 SC-005 is tried again is the owner's to say, and open.
 
+**Milestone 4 stopped at Gate G4 on 2026-12-30 and was reviewed that day**
+(`gates/G4.md`): passed, with the fit to published measurements not made.
+T401 to T404 are done, T404 as it was amended on 2026-12-28. **T405 was
+closed without a fit on the owner's word of 2026-12-30**, given in the
+session that ran the milestone; its acceptance is not met, and SC-007 is met
+in the step that was added to it and not in its first sentence. What the
+reason for closing it covers is in `gates/G4.md` §3.7.
+
+**Gate G4 was accepted by the project owner on 2026-12-30** as reviewed
+there, with its actions, and the owner decided the same day what the review
+had left open:
+
+- the session that ran Milestone 4 closes what "From the review at Gate G4"
+  lists, at tier 2, and stops there;
+- Milestone 5, refined below from what that review measured, is released for
+  implementation at tier 3 once those are closed: T501 to T503 as refined,
+  stopping at Gate G5;
+- T405 stays closed, and is not tried again with ions at rest
+  (`gates/G4.md` §5);
+- specification 002 (`specs/002-normalized-multifluid/`, on a branch of its
+  own) runs beside Milestone 5 once the owner has agreed its plan, and meets
+  this one as action 10 of the gate says;
+- SC-005 is tried once more as the core stands: the formation window timed
+  on a rented A100, and the number reported whatever it is
+  (`gates/G3.md` §5).
+
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
 acceptance test and mutation, and are refined at the gate before each — their
@@ -893,9 +919,211 @@ the fit is no longer than that run stays sound with the limiter's count at
 such a run stays sound past the 1.73 periods at which the formation deck
 fails.
 
+**T404, amended on 2026-12-28.** *Added after T404 stopped unaccepted, its
+160 G case having failed twice (`notes/T404.md`), on the reviewer's
+recommendation. The owner accepted the three rulings the same day.* The row
+for T404 in the table stands except in three places.
+
+1. *What the fitted value is held to.* The report states its parameter to two
+   figures, 1.7. `evidence/calibration/results/penetration.json` has the
+   5.1605e-5 Ω·m that 1.7 implies, of which 5.2e-5 is the rounding, and the
+   parameter goes as the root of the resistivity, so 1.65 to 1.75 allows
+   5.1605e-5 × (1.65/1.7)² to 5.1605e-5 × (1.75/1.7)²: 4.86e-5 to 5.47e-5.
+   The row's "agrees with the 5.2e-5 Ω·m the report implies within its stated
+   uncertainty, digitization included" is read as: the fitted value lies in
+   that interval. Beside it the note gives the distance from 5.2e-5 and from
+   5.1605e-5 in the fit's own sigmas, and says that this reading was settled
+   after the first fit. That fit gave 5.07e-5 ± 0.08e-5, which is 1.6 of its
+   sigmas from 5.2e-5 (`gates/G4/results/T404/score.json`) and, by the same
+   arithmetic, 1.1 from 5.1605e-5. The second clause, tracing the difference
+   to a term, is unchanged, and where it is not met the note goes on saying
+   so.
+2. *How the field starts.* It rises over 1 µs in both cases, where the rules
+   of the fit had 0.1 µs, and the fit is made again with it before the 160 G
+   history is predicted. There are two reasons, and neither is taken from
+   Fig. 5. The model does not make the sudden start at 160 G: the run as
+   ruled and the run with the speed of light raised both break up
+   (`gates/G4/results/T404/hundred-and-sixty-as-ruled.json`,
+   `hundred-and-sixty-light-raised.json`); on a mesh twice as fine it does
+   worse; and with the 1 µs rise the same column reaches 4.2 µs with the
+   limiter at 0. The last two are the reviewer's runs on a CPU, which are
+   not in the repository: T404 makes them again before a note cites them.
+   And Fig. 4 is followed more closely with it. `evidence/column/RULES.md`
+   recorded before the fit that the report's model follows the figure to
+   3.3 G rms when the field takes 1 µs to rise, and the core's own run with
+   it, `fit/vary-rise_time-1e-06.json`, is nearer the figure than the fitted
+   run of `fit/fit.json`: 3.8 G rms against 13.9, and a chi-squared of 51.5
+   against 372.8 for the 30 points. That is the reviewer's arithmetic on the
+   two files, with the fit's own data and sigmas; no command in the
+   repository prints it yet, and T404's scoring does when the fit is made
+   again. The rise is still not fitted. The reviewer's run of the 160 G case
+   came before this ruling, so the prediction is no longer blind, and the
+   note says so.
+3. *The mutation.* Fit Fig. 4 with the column driven at 15 G, in place of
+   160 G, which cannot be relied on to reach 15 µs. It counts as seen when
+   the runs behind it are sound, the limiter at 0 and no step refused, and
+   the comparison fails: the value the fit gives, or the last it tried if it
+   does not converge, is outside the interval of 1 and more than five of the
+   real fit's sigmas from the real fit. A fit that has no value because a
+   run broke up does not count.
+
+   *Corrected at Gate G4, 2026-12-30.* "Or the last it tried if it does not
+   converge" was the reviewer's clause and it was wrong: a search that has
+   not converged has no value, and the first search at 15 G, which stopped
+   unconverged at 6.4e-5 Ω·m, would have counted by it. It is withdrawn. The
+   mutation was counted by a search that converged, by bracketing: 2.036e-5
+   ± 0.037e-5 Ω·m (`evidence/column/RULES.md`, `gates/G4.md` §3.6). The code
+   and its test still have the clause for a fit by gradients; taking it out
+   is an action of that review, below.
+
+What the gate holds the prediction to, stated by the reviewer after that run
+of its own and before T404's: the run finishes with the limiter at 0 and no
+step refused; the well reaches half its greatest depth within 0.2 µs of the
+figure's; its mean over 2.5 to 4.2 µs is within 5 % of the figure's; and over
+2.1 to 4.2 µs it is nowhere more than 32 G from the figure. Beside these the
+note gives, by frame, the range of the electrons' density and what Gauss's
+law is off by: in the reviewer's run the density went from 0.43 to 2.10 of
+the column's and Gauss's law was off by 0.98 n e at 4 µs, with the well still
+on the figure. The job that does all this is priced and put to the owner
+before it starts, as the first was.
+
+### From the review at Gate G4, to close before T501
+
+`gates/G4.md` passed the milestone, with the fit to published measurements
+not made, and asks seven things of whoever has the code next, each with the
+measurement behind it. None changes what a run computes and none changes a
+stored result; one makes the evidence file again with a heading corrected.
+None needs a GPU. The session that wrote the code is the one best placed to
+do them, at tier 2. If Milestone 5's session does them instead, at tier 3,
+the acceptance of each is the same, and `gates/G4/review/planted.py` is
+what says the first is done. *Decided by the owner on 2026-12-30:* the
+session that ran Milestone 4 does them.
+
+- **A test for each defect the review planted and no test saw**
+  (`gates/G4.md` §3.8), by the names they have in `gates/G4/review/planted.py`.
+  In what decides a fit of the column, `apollo/verify/column_fit.py` and
+  `column.py`:
+  - `score` is called by a test, on a folder whose numbers can be checked by
+    hand, and that one test sees six of them: *the interval that 1.7 allows
+    is twice as wide*; *the mesh gives the smaller of its two shifts to the
+    uncertainty*; *the mesh is called converged whatever the two runs say*;
+    *the uncertainty leaves out the digitization*; *the interval is not
+    widened where chi2 is above its freedom*; and *the fitted value agrees
+    wherever it is*, with a value that does not agree;
+  - *the bracketing search ends before a run is made at its least*: a search
+    that has made no run at its least has not converged;
+  - *the search by whole runs ends at twice a sigma*: the width it ends at;
+  - *a step is chosen 0.5 G from the well at half of it*: a step whose well
+    is more than 0.2 G off is not chosen;
+  - *the well is read at one point beside the axis*: on a state that is not
+    the same all round the axis, the well is the mean of the points.
+
+  In `apollo/config/parameters.py`:
+  - *of two numbers of one block the second undoes the first*: two numbers
+    of one block asked for together are both in the system that is made, and
+    a derivative along each is what it is alone
+    (`gates/G4/review/gradient.py block` is that check, as a program);
+  - *a number of a boundary is put at its first tag alone*: a number of a
+    boundary that several tags share reaches every one of them;
+  - *a key is taken though the part has another value for it*: a key whose
+    number the built part does not hold as written is not a parameter;
+  - *the corner is looked for at chi alone*: `gamma` at the corner of
+    max(chi, gamma, 1) is refused as `chi` is.
+
+  In `apollo/fit/`:
+  - *a step is taken though the sum of squares does not fall*: on a model
+    where the full step overshoots, it is not taken;
+  - *the count of the limiter in a forward pass is not passed on*: a fit
+    through a run that the limiter acts in reports the count
+    (`gates/G4/review/inverse_again.py` has such a start: 100 on the way, 0
+    at the end);
+  - *the refusals of the run whose steps are held are not counted*: a model
+    whose held run was refused a step says so;
+  - *a state is asked about the step before it alone*: held steps that a
+    frame's state does not allow for the frame after it are not kept.
+
+  And one each in three other files:
+  - *the order is counted by the number of triangles, not by their side*
+    (`apollo/verify/inverse.py`): the order between two rows of known errors
+    is what it is by hand;
+  - *a driven edge with nothing outside it is taken*
+    (`apollo/config/problem.py`): a driven edge whose outside density is not
+    positive is refused, as one whose pressure is not;
+  - *a compilation is counted for every number of steps*
+    (`apollo/config/estimate.py`): the estimate of a run whose frames differ
+    in their number of steps counts one compilation, which is what T401
+    made true of the run.
+
+  *The states held beside the program are two, not six*
+  (`apollo/core/grad.py`) changes no answer and only what a card holds: it
+  is T503's, where the peak of a whole frame is read against what was named.
+  Acceptance: in a clean clone,
+  `python3 specs/001-accelerated-differentiable-core/gates/G4/review/planted.py CLONE OUT.json`
+  reports every defect seen but that one, and its control unseen, each new
+  test being in a module or a class that the program names with its
+  defect. Mutation: each defect is its own.
+- **The mutation of the bracketing search is seen by an assertion.** "T404:
+  the bracketing search says it converged at its first least" is counted as
+  seen because the mutated program hands back a value the test's arithmetic
+  cannot take, and the run ends in a `TypeError` (`gates/G4.md` §3.9). A test
+  says what such a search hands back, and fails by an assertion. Mutation:
+  that one.
+- **The reviewer's withdrawn clause leaves the code** ("T404, the mutation",
+  above, as corrected at Gate G4). `column_fit.mutated` counts a value only
+  if the search behind it converged, whatever kind of search it was; the
+  first assertion of `test_edge.Fitting.test_when_the_mutation_is_seen`,
+  which holds that a fit by gradients that did not converge is seen, is
+  turned round; `evidence/column/RULES.md` marks the clause withdrawn where
+  it stands, with its date. No stored result changes: none was counted by
+  it. Mutation: the clause put back.
+- **A heading of the evidence says what its cell computes.** "The mesh moves
+  it by under a sigma" heads a cell that says the two refinements agree to
+  within half the larger shift (`gates/G4.md` §3.6). The heading says that,
+  and the table has the larger shift over the sigma beside it: 0.89 as the
+  uncertainty was ruled. `G4-evidence.md` is written by
+  `python3 -m apollo.verify.gate_g4` and is made again by it, not edited;
+  `--check` then passes on the new file.
+- **A stored mutation applies to the tree it is in.** Later commits moved
+  the lines that seven stored defects replace, and each program stops when
+  it reaches one (`gates/G4.md` §3.8, §4;
+  `python3 specs/001-accelerated-differentiable-core/gates/G4/review/stored.py OUT.json`
+  counts them). The three in the milestones' own programs, two in
+  `gates/G3/mutate.py` and one in `gates/G4/mutate.py`, are written for the
+  lines as they are, as `gates/G4/review/planted.py` has them; the reviews'
+  own lists are records of the commits they name and stay. A test holds,
+  for every defect of the milestones' programs, these two and those that
+  follow, that its text occurs exactly once; and `mutations.json` names the
+  commit each of its records was made at. Mutation: one defect's text
+  changed by a character.
+- **The evidence checks run in CI.** `python3 -m apollo.verify.gate_g4
+  --check`, `gate_g3 --check` and `gate_g2 --check` took under a minute, a
+  minute and nine seconds on the review's machine, and nothing runs them: a
+  change to how a stored number is scored passes every test
+  (`gates/G4.md` §3.8, where the check saw five planted defects that no test
+  did). `gate_g1 --check` computes with the solver, took 49 minutes on the
+  review's machine with two jobs beside other work, and may not fit a CI
+  job; whoever adds the step says how long each took there.
+- **`notes/T405.md` gains a dated paragraph**, before the report of
+  Milestone 6 is written: that every case of its linear program has moving
+  deuterium; what the review measured with ions at rest
+  (`gates/G4.md` §3.7, `gates/G4/review/results/held-ions-*.json`); and that
+  the program which calls a run sound does not have the bar the rules add
+  for the edge. Nothing else of T405 is touched unless the owner asks for
+  the attempt of `gates/G4.md` §5; if so, `setup.sound_to` gets that bar,
+  and a test, first.
+
+The review's other actions are written where they are done: Milestone 5's
+tasks in "Milestone 5, refined at G4" below; what the tools of Milestone 6
+return for a fit, and what the merge with specification 002 checks, in
+`gates/G4.md` §5 and §6. T405 again with ions at rest, or not, and SC-005
+again, or not, are the owner's. *Decided on 2026-12-30:* T405 is not tried
+again, and SC-005 is tried once on an A100 (the top of this file).
+
 ## Milestone 5 — sweeps and a dataset (prototype)
 
-Runs at tier 3. Exit: Gate G5. Refined at G4.
+Runs at tier 3. Exit: Gate G5. Refined at G4: the table below is the plan as
+it stood, and "Milestone 5, refined at G4" after it has the tasks as they are
+to be done. Where the two differ, that one holds.
 
 | Task | Tier | Deliverable | Acceptance | Mutation |
 | --- | --- | --- | --- | --- |
@@ -954,6 +1182,80 @@ its position in the batch is.
 peak, which was 1.05 to 12 times what the estimate names for the same loop
 (`notes/T301.md`).
 
+### Milestone 5, refined at G4
+
+The three deliverables stand. What Gate G4 adds is what is swept, what a
+member is in a batch, what a row says, and the order of the work: first
+"From the review at Gate G4" above, then T501 to T503; stop at Gate G5.
+
+| Task | Tier | Deliverable | Acceptance | Mutation |
+| --- | --- | --- | --- | --- |
+| T501 | 3 | `apollo/sweep/`: the driver's own frame, mapped over members that differ in the values `config/parameters.py` names and in nothing else. Each member keeps its own step, its own number of steps, its own count of the limiter and its own refusals | On two batches, T402's vortex with members whose numbers of steps alone differ, and T404's column with its driven edge, its sources and the limiter: every frame of every member equals that member run alone through `driver.run`, to the bound of T302 as restated at Gate G3; the steps, the limiter's count, the refusals and `within_bound` of each member are those of the member alone, exactly; a member that is refused alone is refused in the batch at the same frame and the others are as they are alone | Four, each seen by that test: one parameter shared across the batch; every member given the smallest step of the batch; the limiter's count of a member is the batch's; a member that is refused stops the batch, or is passed with it |
+| T502 | 3 | A dataset: one row for each member, with its provenance and with what the run says of itself; resumable by batch | An interrupted sweep resumes to a dataset identical to an uninterrupted one, byte for byte; a row with an incomplete provenance block is refused, the mesh's SHA-256 and the batch it ran in among them; a member that was refused, or is not sound by the rule the sweep names, is a row that says so and says from which frame | Three: the configuration hash dropped from a row; a batch made again from the members that are left and not as planned; a member that is not sound left out of the dataset |
+| T503 | 3 | Throughput in members per GPU-hour, of a member of a stated number of steps, on named hardware (owner-run, or a rented job the owner has approved) | A results file naming the hardware and the versions: members an hour run one after another beside members an hour run together, at each batch size tried; what the card held at its peak beside what was named, for each; and the dataset of that run, made by T502 | — |
+
+**What is swept is T404's column.** It is the one model here that is held to
+a published answer, and a sweep of it over the amplitude of the drive and
+the resistivity is the report's own question: at which amplitude the field
+gets in. It is small, 629 triangles at P2, 0.0034 s a step on an L4
+(`gates/G4/results/T404/step-cost-L4.json`), so a member to 4.2 µs, the
+length of the report's Fig. 5 and 16,338 steps, is about a minute of that
+card: sixty-four of them one after another are an hour, $0.80 at the price
+read on 2026-12-25. Those are estimates from the stored step cost and not
+measurements of a sweep. The formation deck is not the member: one run of
+it fills a card (the GPU probe, above), and it has no published answer.
+
+**Batches are by cost, not by compilation.** T401 made the loop compile once
+for any number of steps, so members whose numbers of steps differ can share
+one compiled program; together they cost what the longest costs. Every
+member of a sweep of the column has the same step, because the bound on a
+step is from the fastest wave alone and that is the reduced speed of light:
+on the fitted column the plasma frequency times the step is 1.45, with the
+field of the deepest well of the 160 G run the two together are 2.16, and
+the integrator is stable to 4.92 (`gates/G4/review/results/step-and-sources.json`).
+A sweep that raised the density more than elevenfold at that step, or the
+field past 1,000 G, would leave that range, and nothing would refuse it but
+the run breaking up: a sweep over density or mass says what these products
+are for its members before it runs. Whether grouping by the number of steps
+pays is measured in T503 before anything is built for it.
+
+**A member's result must not depend on what it ran beside.** A member in a
+batch is not identical to the member alone, and its position in the batch
+does not matter (`gates/G3.md` §3.5); whether the size of the batch matters
+was not measured. So the unit a sweep is resumed by is the batch as it was
+planned: the rows of a batch are written together when the batch ends, a
+resumed sweep runs the batches that are not written, as planned, and a row
+names its batch. A sweep that made its batches from whatever was left would
+give rows that differ in their last digits from the uninterrupted one, and
+T502's "identical" would fail for a reason that is not a defect of either.
+
+**A row says what the run says of itself.** Beside the provenance of a frame
+and the mesh's SHA-256 (Gate G2), a row has the values that were swept, the
+steps it took, the limiter's count, the refusals, the last frame to which it
+was sound and the ranges it was judged by: the electrons' density, their
+speed over the reduced speed of light, and what Gauss's law is off by, as
+`fit.json` has them for each run behind T404's fit. Milestone 4 is the
+reason: the column at 160 G is not calm by 4 µs, the columns with ions of 1
+and of 100 protons broke up, and every STX run stopped being sound within
+microseconds. Where the model stops being sound is a part of what a sweep
+finds, and a dataset that leaves those members out says something else.
+
+**T503, the job.** Its first measurement is the one the GPU probe left it:
+the core's own operator, the sweep's own member, on the card the sweep will
+use. Three things are added by Milestone 4's jobs. *The time:* the two long
+jobs took 3.9 and 3.8 hours where 2.6 and 3.1 had been named, and were cut
+(`notes/T404.md`); a job is given one and a half times its estimate and
+writes each batch's rows as the batch ends, so that a job that is cut has
+lost one batch. *The way back:* what has come back whole through a rented
+job's log is about 22 kB (`.claude/skills/hf-runtime/`), which is a table
+of throughputs and a small dataset and no more. Where the dataset of the
+showing is made and how it is kept is said to the owner before it is made;
+storage on the Hub needs the owner's word. *The memory:* the record of a
+whole frame, 871 MB named and 908 MB at the peak, was made before the
+figure counted what is on the card beside the compiled program, and was
+not made again (`gates/G4.md` §3.3); the job records named beside peak for
+a whole frame of the sweep's member, forward and reverse.
+
 ## Milestone 6 — an agent study, and the showing
 
 Exit: Gate G6. Refined at G5.
@@ -991,3 +1293,26 @@ milestone was not asked to remove (`gates/G2.md` §5). Before T601:
 T601's own mutation, an over-budget request that is refused and from which the
 agent recovers unaided, stands, and now has a second case: a run that is
 stopped at its budget.
+
+### Carried into Milestone 6 from Gate G4
+
+Three things, each from a measurement of `gates/G4.md`:
+
+- **A fit returned through a tool comes with its residual.** A fit that goes
+  downhill says "converged" at any least of its sum of squares. One of the
+  review's starts for T402's vortex, two lengths to the right, ended at a
+  second least: a residual 18 times the right answer's, a strength of the
+  other sign, and "converged" (§3.4). If T601's study fits anything, the
+  tool that returns the fit returns the rms of its residuals and the
+  limiter's count at its end beside the values, and the study says how a
+  second least was ruled out: by more than one start, as T402 does, or by
+  the size of the residual.
+- **The report says what the calibration is against.** T404 recovered the
+  resistivity behind a published computation. The fit to a measurement,
+  T405, was closed without a fit (§3.7, §5). T602 and T604 say so in those
+  words, and give T404's value with both of its readings and with the 1.5
+  to 2.5 % that is not traced to a term (§3.6).
+- **Where the model stops is a result.** The column at 160 G whose electrons
+  are not calm by 4 µs, and the STX start that moving deuterium breaks up
+  and ions at rest do not, are in the report, each with the measurement
+  that shows it (§3.6, §3.7).

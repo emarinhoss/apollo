@@ -1,0 +1,117 @@
+{
+ "resistivity": 5.028973330211147e-05,
+ "sigma": 6.219717407130404e-07,
+ "parts": {
+  "of_the_residuals": 1.7734676565126214e-07,
+  "of_the_digitization": 2.2270559211096932e-07,
+  "of_the_mesh": 5.529911303096537e-07
+ },
+ "allowed": [
+  4.861381683709858e-05,
+  5.4684963843384554e-05
+ ],
+ "agrees": true,
+ "mesh_converged": true,
+ "sigmas_from": {
+  "5.2e-5": 2.7497498454316345,
+  "5.1605e-5": 2.114672760503044
+ },
+ "mutation-15": {
+  "gauss": 15.0,
+  "converged": false,
+  "reason": "stopped after 8 runs",
+  "last": 6.410673158735547e-05,
+  "sound": true,
+  "chi2": 111383.4944611534,
+  "sigmas_from_the_fit": 22.214832894825626,
+  "seen": false
+ },
+ "mutation-15-bracketed": {
+  "gauss": 15.0,
+  "converged": true,
+  "reason": "the least moved by less than a sigma",
+  "last": 2.0360303414841427e-05,
+  "sound": true,
+  "chi2": 62204.56859669655,
+  "sigmas_from_the_fit": 48.1202407250181,
+  "seen": true
+ },
+ "predict": {
+  "limited": 0,
+  "refusals": 0,
+  "chi2": 123.10483990265689,
+  "points": 42,
+  "rms_G": 17.146303219799876,
+  "most_G": 47.59700850655924,
+  "most_at_us": 1.2,
+  "half_height_us": [
+   1.4174355711654152,
+   1.3450856477631798
+  ],
+  "greatest_G": [
+   352.73892071610146,
+   334.42
+  ],
+  "late_rms_G": 4.328645734495276,
+  "late_most_G": 8.159260036588819,
+  "plateau_G": [
+   312.44219470305467,
+   315.4958333333334
+  ],
+  "holds": true
+ },
+ "predict-P3": {
+  "limited": 0,
+  "refusals": 0,
+  "chi2": 114.17348406547907,
+  "points": 42,
+  "rms_G": 24.537322649742542,
+  "most_G": 92.75589035340334,
+  "most_at_us": 1.5,
+  "half_height_us": [
+   1.4621499203052948,
+   1.3450856477631798
+  ],
+  "greatest_G": [
+   353.83288736321947,
+   334.42
+  ],
+  "late_rms_G": 3.6255378986773596,
+  "late_most_G": 5.492722268366833,
+  "plateau_G": [
+   313.33889696110674,
+   315.4958333333334
+  ],
+  "holds": true
+ },
+ "residual_rms_G": 3.681267326967021,
+ "moves": {
+  "refine-P3": {
+   "value": 5.529911303096537e-07,
+   "rms_G": 1.4154713579862335,
+   "most_G": 2.4682995917322614,
+   "chi2": 50.952485976275256,
+   "rms_from_the_figure_G": 3.8164003265269297,
+   "limited": 0,
+   "refusals": 0
+  },
+  "refine-finer": {
+   "value": 5.366060094100251e-07,
+   "rms_G": 1.415047978105905,
+   "most_G": 2.5122728674036523,
+   "chi2": 46.27377708230159,
+   "rms_from_the_figure_G": 3.6257745115843125,
+   "limited": 0,
+   "refusals": 0
+  },
+  "vary-rise_time-1.5e-06": {
+   "value": -2.7447165857509734e-07,
+   "rms_G": 6.684891454058193,
+   "most_G": 16.783890936356094,
+   "chi2": 41.671248107966214,
+   "rms_from_the_figure_G": 5.0103624814071175,
+   "limited": 0,
+   "refusals": 0
+  }
+ }
+}

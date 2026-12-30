@@ -1,0 +1,247 @@
+{
+ "first_round_one_thing_changed": {
+  "value": 5.074658407657695e-05,
+  "rise_us": 0.1,
+  "runs": {
+   "refine": {
+    "changed": {
+     "order": 3
+    },
+    "limited": 0,
+    "shift": 5.516690098892882e-07,
+    "over_the_value": 0.010871057036209882
+   },
+   "vary-c0-6e+06": {
+    "changed": {
+     "c0": 6000000.0
+    },
+    "limited": 0,
+    "shift": -9.230070291465856e-07,
+    "over_the_value": -0.01818855487403372
+   },
+   "vary-electron_mass-4.555e-31": {
+    "changed": {
+     "electron_mass": 4.55469185075e-31
+    },
+    "limited": 0,
+    "shift": 4.1509892249620785e-07,
+    "over_the_value": 0.008179839688713247
+   },
+   "vary-ion_mass-1.673e-25": {
+    "changed": {
+     "ion_mass": 1.6726219236900001e-25
+    },
+    "limited": 7423380,
+    "shift": -1.4969790149605286e-05,
+    "over_the_value": -0.2949910899818551
+   },
+   "vary-ion_mass-1.673e-27": {
+    "changed": {
+     "ion_mass": 1.67262192369e-27
+    },
+    "limited": 188065,
+    "shift": -1.2055865805032814e-05,
+    "over_the_value": -0.23756999657041797
+   },
+   "vary-rise_time-1e-06": {
+    "changed": {
+     "rise_time": 1e-06
+    },
+    "limited": 0,
+    "shift": -3.861606008838756e-07,
+    "over_the_value": -0.0076095880720002075
+   },
+   "vary-temperature-14": {
+    "changed": {
+     "temperature": 14.0
+    },
+    "limited": 0,
+    "shift": -1.686855165318367e-08,
+    "over_the_value": -0.0003324076282204317
+   }
+  }
+ },
+ "the_rise_is_not_fitted": {
+  "fitted_with_a_rise_of_us": 1.0,
+  "the_other_run_has_us": 1.5,
+  "its_limited": 0,
+  "its_well_differs_by_at_most_G": 16.783890936356094,
+  "shift_of_the_fitted_value": -2.7447165857509734e-07,
+  "in_sigmas_as_ruled": -0.4412928122111109,
+  "over_the_value": -0.005457807002598945
+ },
+ "the_stored_data_are_the_mean_of_the_two_digitizations_G": 0.0,
+ "the_stored_sigma_is_the_rule_G": 0.0,
+ "points": 30,
+ "chi2": 42.09075220346953,
+ "chi2_stored": 42.09075220346953,
+ "freedom": 29,
+ "a_further_linear_step_in_statistical_sigmas": 0.0001303615630397576,
+ "resistivity": 5.028973330211147e-05,
+ "statistical": 1.4720715787564854e-07,
+ "statistical_stored": 1.4720715787564854e-07,
+ "parts": {
+  "of_the_residuals": 1.7734676565126214e-07,
+  "of_the_digitization": 2.2270559211096858e-07,
+  "of_the_mesh": 5.529911303096537e-07
+ },
+ "shift_of_each_mesh": {
+  "refine-P3": 5.529911303096537e-07,
+  "refine-finer": 5.366060094100251e-07
+ },
+ "the_two_meshes_apart": 1.6385120899628594e-08,
+ "half_the_larger": 2.7649556515482685e-07,
+ "sigma_as_ruled": 6.219717407130401e-07,
+ "the_larger_shift_over_sigma_as_ruled": 0.8890936582998036,
+ "the_larger_shift_over_sigma_without_the_mesh": 1.942417478925772,
+ "derivative_off_the_difference": {
+  "largest_over_largest_slope": 0.0007892807262389264,
+  "largest_of_a_point_over_its_own_slope": 0.008377423473025392,
+  "relative_step_of_the_difference": 0.001,
+  "sides": 1
+ },
+ "readings": {
+  "as ruled: the mesh a part of the uncertainty": {
+   "value": 5.028973330211147e-05,
+   "sigma": 6.219717407130401e-07,
+   "sigmas_from": {
+    "5.2e-5": 2.7497498454316363,
+    "what 1.7 stands for": 2.1142700949911477
+   },
+   "inside_what_is_allowed": true,
+   "off_what_1_7_stands_for": -0.025482465523015918
+  },
+  "the mean shift of the two meshes applied": {
+   "value": 5.0834531871971306e-05,
+   "sigma": 2.8469221282722293e-07,
+   "sigmas_from": {
+    "5.2e-5": 4.093782954070482,
+    "what 1.7 stands for": 2.7054399339217974
+   },
+   "inside_what_is_allowed": true,
+   "off_what_1_7_stands_for": -0.014925325442416204
+  }
+ },
+ "what_1_7_stands_for": 5.160474955343064e-05,
+ "allowed": [
+  4.861381683709858e-05,
+  5.4684963843384554e-05
+ ],
+ "runs_behind_the_fit": [
+  {
+   "what": "the run whose steps are held",
+   "resistivity": 7e-05,
+   "scalings": 0,
+   "density": [
+    0.895003,
+    1.07611
+   ],
+   "gauss_over_ne": 0.111676,
+   "speed_over_c0": 0.0687399
+  },
+  {
+   "what": "a run with the held steps",
+   "resistivity": 7e-05,
+   "scalings": 0,
+   "density": [
+    0.895003,
+    1.07611
+   ],
+   "gauss_over_ne": 0.111676,
+   "speed_over_c0": 0.0687399
+  },
+  {
+   "what": "a run with one step more in every frame",
+   "resistivity": 7e-05,
+   "scalings": 0,
+   "density": [
+    0.895003,
+    1.07611
+   ],
+   "gauss_over_ne": 0.111676,
+   "speed_over_c0": 0.0687399
+  },
+  {
+   "what": "a forward pass",
+   "resistivity": 7e-05,
+   "scalings": 0,
+   "density": [
+    0.895003,
+    1.07611
+   ],
+   "gauss_over_ne": 0.111676,
+   "speed_over_c0": 0.0687399
+  },
+  {
+   "what": "a forward pass",
+   "resistivity": 4.449689428500312e-05,
+   "scalings": 0,
+   "density": [
+    0.927944,
+    1.0694
+   ],
+   "gauss_over_ne": 0.0819537,
+   "speed_over_c0": 0.0932181
+  },
+  {
+   "what": "a forward pass",
+   "resistivity": 5.0050738486483835e-05,
+   "scalings": 0,
+   "density": [
+    0.919904,
+    1.07038
+   ],
+   "gauss_over_ne": 0.0894893,
+   "speed_over_c0": 0.0864977
+  },
+  {
+   "what": "a forward pass",
+   "resistivity": 5.028720505110548e-05,
+   "scalings": 0,
+   "density": [
+    0.919565,
+    1.0706
+   ],
+   "gauss_over_ne": 0.0898053,
+   "speed_over_c0": 0.0862328
+  },
+  {
+   "what": "a forward pass",
+   "resistivity": 5.028973330211147e-05,
+   "scalings": 0,
+   "density": [
+    0.919561,
+    1.07061
+   ],
+   "gauss_over_ne": 0.0898088,
+   "speed_over_c0": 0.08623
+  },
+  {
+   "what": "the run nearby",
+   "resistivity": 5.034002303541357e-05,
+   "scalings": 0,
+   "density": [
+    0.919488,
+    1.07065
+   ],
+   "gauss_over_ne": 0.0898779,
+   "speed_over_c0": 0.0861739
+  }
+ ],
+ "steps": 58320,
+ "refusals": 0,
+ "provenance_of_the_fit": {
+  "commit": "6ea643c699efe201f5770e82c1c4339ebcfe50f1",
+  "configuration_hash": "31a991bbf4cdc595278cb3fd7e9195b1dd2f8b98ad37b61988b7877a3adb0755",
+  "device": "gpu NVIDIA L4",
+  "driver": "620.73.04",
+  "precision": "float64",
+  "versions": {
+   "python": "3.12.16",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-28T05:34:44+00:00"
+ }
+}

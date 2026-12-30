@@ -131,8 +131,9 @@ class Refusals(unittest.TestCase):
                 fields = table[kind].model.model_fields
                 keys = [k for k in fields if k not in ('kind', 'name', 'InpRange', 'OutRange',
                                                        'Numerical_Flux', 'entropyFix')]
+                tables = [k for k in keys if fields[k].annotation == schema.Reals]
                 block = table[kind].model(
-                    kind=kind, name='b', **{k: 1.5 + n for n, k in enumerate(keys)},
+                    kind=kind, name='b', **{k: [1.5 + n, 20.5 + n] if k in tables else 1.5 + n for n, k in enumerate(keys)},
                     **{k: [0] for k in ('InpRange', 'OutRange') if k in fields})
                 if table is schema.SOURCES:
                     made = make[2](block, *(0,) * len(make[1]))
@@ -140,7 +141,8 @@ class Refusals(unittest.TestCase):
                     made = make(block) if callable(make) else make[1](block)
                 for k in keys:
                     if hasattr(made, names.get(k, k)):
-                        self.assertEqual(getattr(made, names.get(k, k)), getattr(block, k), (kind, k))
+                        value = getattr(made, names.get(k, k))
+                        self.assertEqual(value.tolist() if k in tables else value, getattr(block, k), (kind, k))
                     else:
                         seen.add(k)
         # floors (a stated difference), uz in the plane, and boltz, which cancels

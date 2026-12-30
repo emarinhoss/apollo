@@ -1,0 +1,36 @@
+{
+ "what": "block",
+ "provenance": {
+  "commit": "e0430d9bee4978471103f3fea8223f50cd912cb6-dirty",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-30T13:15:47+00:00"
+ },
+ "parameters": [
+  "Resistivity.resistivity",
+  "Resistivity.me"
+ ],
+ "asked_for": [
+  2.0,
+  3.0
+ ],
+ "the_system_made_has": {
+  "resistivity": 2.0,
+  "electron_mass": 3.0
+ },
+ "both_carried": true,
+ "steps": [
+  6
+ ],
+ "each_of_two_against_itself_alone": [
+  5.36907033527517e-15,
+  1.286629298910067e-15
+ ]
+}

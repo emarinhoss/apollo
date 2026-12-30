@@ -1,0 +1,59 @@
+{
+ "what": "frames",
+ "provenance": {
+  "commit": "e0430d9bee4978471103f3fea8223f50cd912cb6-dirty",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-30T15:59:43+00:00"
+ },
+ "case": "column",
+ "parameters": [
+  "friction.resistivity",
+  "edge.B_rmf"
+ ],
+ "values": [
+  5.2e-05,
+  0.003
+ ],
+ "steps": [
+  200,
+  200,
+  200
+ ],
+ "the_number_is_of": "maxwell.Bz",
+ "order": 2,
+ "chunk": 32,
+ "triangles": 629,
+ "limited": 0,
+ "seconds_of_the_run": 296.0011956691742,
+ "number": 9.99907739263158,
+ "forward": [
+  0.12979373995921148,
+  -0.052616265564900636
+ ],
+ "seconds_of_the_forward_pass": 1575.3413367271423,
+ "reverse": [
+  0.12979373995921273,
+  -0.05261626556490084
+ ],
+ "seconds_of_the_reverse_pass": 1582.015828371048,
+ "number_of_the_reverse_pass_over_the_other_less_1": 0.0,
+ "reverse_against_forward": [
+  9.547918011776346e-15,
+  3.774758283725532e-15
+ ],
+ "relative_step_of_the_differences": 1e-05,
+ "differences_against_forward": [
+  3.849109248954541e-05,
+  8.186596471837504e-07
+ ],
+ "seconds_of_the_differences": 737.2854616641998,
+ "seconds": 4190.729864597321
+}

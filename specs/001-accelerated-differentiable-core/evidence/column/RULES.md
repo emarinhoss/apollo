@@ -66,3 +66,87 @@ has no speed of light. Whether that counts as the prediction is the owner's to s
 
 *What came of it: that run broke up too, sooner (`hundred-and-sixty-light-raised.json`).
 The reading above was wrong, and `notes/T404.md` says what the frames show instead.*
+
+## Re-ruled on 2026-12-28, before any further run
+
+The reviewer's rulings after the first fit (`notes/T404.md`), accepted by the owner. Where
+they differ from what stands above, these hold. The files of the first round stay in
+`gates/G4/results/T404/fit/`; the second goes to `gates/G4/results/T404/fit-1us/`.
+
+**How the fitted value is read.** *Settled after the first fit.* The report prints its
+penetration parameter as 1.7, two figures, and the resistivity goes as its square:
+5.1605e-5 ohm m (`evidence/calibration/results/penetration.json`) stands for anything from
+4.86e-5 to 5.47e-5. The fitted value agrees if it is in that interval. Its distances from
+5.2e-5 and from 5.1605e-5 in its own sigmas are given beside it.
+
+**The rise is 1 us, at both amplitudes.** Two reasons, neither from Fig. 5. The model
+cannot make the sudden start at 160 G: the flux is held at the edge while the plasma keeps
+it out, the field there is the applied one times the radius over the layer's depth, and
+the current that takes asks the electrons for more than the speed of light. And Fig. 4
+asks for it: at the first fitted value a rise of 1 us leaves chi2 51.5 of 30 points where
+0.1 us leaves 372.8. The rise is still not fitted: 1 us is the one other value that was
+named above. 1.5 us is a variation, at the fitted value, reported like the others.
+
+**The time step** is chosen again by the same rule with this rise.
+
+**The mesh's part of the uncertainty** comes from two runs at the fitted value, P3 on the
+2.5 mm triangles and P2 on triangles of 1.25 mm. Each difference from the fitted run goes
+through the Jacobian as before; the larger of the two is the part. If the two differ from
+each other by less than half of the larger the mesh is called converged, and otherwise not.
+The value itself is not corrected for them.
+
+**The prediction** is made at P2 and at P3, with everything as in the fit. The reviewer,
+before the runs of it here, holds it to: the run finishes with the limiter at 0 and no step
+refused; half height within 0.2 us of the figure's; the mean of 2.5 to 4.2 us within 5 % of
+the figure's; the largest difference over 2.1 to 4.2 us under 32 G. The range of the
+electrons' density and what Gauss's law is off by are given by frame beside it.
+
+**The mutation is made at 15 G**, in place of 160 G, since a column at 160 G cannot be
+relied on to reach 15 us. It is seen when the runs behind it are sound (the limiter at 0,
+nothing refused) and the comparison fails: the value it gives, or the last it tried if it
+does not converge, is outside 4.86e-5 to 5.47e-5 and more than five of the real fit's
+sigmas from the real fit. A fit without a value because a run broke up does not count.
+
+**What had been seen before this.** The first round. And the reviewer's run at 160 G with
+the 1 us rise to 4.2 us, at 5.0747e-5 ohm m, a cfl of 1, P2: limiter 0, nothing refused, electrons at
+0.32 c0 at most; 16.1 G rms from Fig. 5 over the 42 points and 45.8 G at most, at 1.2 us;
+half height at 1.41 us against 1.35; greatest well 352 G against 334; over 2.1 to 4.2 us
+4.5 G rms and 8.3 G at most; the mean of 2.5 to 4.2 us 312.4 G against 315.5; density 0.88
+to 1.18 at 2.1 us, 0.73 to 1.52 at 3.1 us, 0.43 to 2.10 at 4.0 us, where Gauss's law is off
+by 0.98 n e. So the prediction is no longer blind.
+
+**The mutation's search is made on a CPU, by runs alone.** (*Added on 2026-12-28 after the
+second round, before the runs it governs.*) On the L4 the fit at 15 G was cut at 110
+minutes with no value written. The same sum of squares, on the same column at the same
+order, mesh and cfl, is now made small by secant steps: runs at 1.2e-5 and 0.9e-5 ohm m,
+near where a coarse column (P1, 5 mm: chi2 7,270 at 1.2e-5, 36,669 at 2.5e-5) was heading,
+and from then on each step's slope is the difference of the last two runs. It has
+converged when a step is less than the sigma of the value, chi2 per degree of freedom not
+counted. Since it starts away from the real fit it counts only if it converges; the other
+conditions stand.
+
+**What that search gave** (*added on 2026-12-28, after its eight runs*). It did not converge,
+so by the paragraph above it does not count and the mutation is not seen. Its runs are sound
+and are in `fifteen-tried.json`, written by `tried.py`: chi2 falls to 62,226 at 1.99e-5 ohm m
+and rises on both sides, from 1.2e-5 to 3.72e-5. The secant steps fail because no resistivity
+brings 15 G near the figure: a slope taken between two runs is then no guide to the lowest
+sum of squares. The coarse column's chi2 quoted above were a poor guide too: 7,270 at 1.2e-5
+where this mesh gives 75,312. Why they differ so much was not looked into.
+
+**The search at 15 G is made again by bracketing.** (*Added on 2026-12-28, approved by the
+owner, after the eight runs above and before any further one: it is written knowing that the
+least lies near 2e-5 ohm m.*) `column_fit bracket`, on the same column, order, mesh and cfl,
+from the same sum of squares. The eight runs are its start. A parabola of chi2 in the
+logarithm of the resistivity through the lowest run and the two beside it says where the
+least is; two runs are made a factor 1.1 to either side of it. From then on a parabola is
+fitted to all runs within a factor 1.25 of the lowest, and a run is made at its least, again
+and again. It has converged when the least has moved by less than a sigma from where the last
+run was made, with runs on both sides of the lowest within that factor; sigma is the
+value's, from the slope between the outermost of those runs, chi2 per degree of freedom not
+counted. At most six runs are added. It counts only if it converges, and then on the conditions
+already ruled: every run behind it, the eight included, sound; the value outside 4.86e-5 to
+5.47e-5 and more than five of the real fit's sigmas from it. If it does not converge the
+mutation is not seen, and no third search is made without the reviewer.
+
+**What the bracketing gave** (*added on 2026-12-29*). Converged after three runs, at 1.872e-5,
+2.265e-5 and 2.036e-5: 2.036e-5 +- 0.037e-5 ohm m, chi2 62,205. The mutation is seen.

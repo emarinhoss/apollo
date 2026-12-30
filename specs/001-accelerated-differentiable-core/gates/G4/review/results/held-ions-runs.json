@@ -1,0 +1,1370 @@
+{
+ "coils-held/run": {
+  "provenance": {
+   "commit": "b6f965e7d87d5d6393e0c4015b0478d57860f381",
+   "configuration_hash": "67a0f0e5228044b599037b1d47831e751afe058d91170aa889763e29cc0e3e24",
+   "date": "2026-12-30T05:56:22+00:00",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3",
+    "python": "3.13.18"
+   }
+  },
+  "status": "running",
+  "ion_mass_kg": 1.67262192369e-18,
+  "ion_mass_in_protons": 999999999.9999999,
+  "order": 2,
+  "triangles": 2516,
+  "frames": 38,
+  "sound_to_us": 9.5,
+  "fails_by": [],
+  "scalings": 0,
+  "refusals": 0,
+  "normal_field_at_the_wall_first_above_0_05_at_us": 1.7500000000000002,
+  "rows": [
+   {
+    "t_us": 0.0,
+    "steps": 0,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008137792735710138,
+    "density": [
+     0.16564917614998656,
+     1.0
+    ],
+    "ions_density": [
+     0.16564917614998656,
+     1.0
+    ],
+    "gauss_over_ne": 5.5236873558835936e-06,
+    "crossing": null,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.48172089480496,
+    "ring_rms_V_per_m": 2.584958393075369e-15,
+    "waves_40_V_m": 2.4137219277215584e-18
+   },
+   {
+    "t_us": 0.25000000000000006,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008083076807829668,
+    "density": [
+     0.16564409626009266,
+     1.0000051004193795
+    ],
+    "ions_density": [
+     0.16564917614665048,
+     0.9999999999999997
+    ],
+    "gauss_over_ne": 0.00021798771272920592,
+    "crossing": 0.04207057795679661,
+    "transverse_field_at_the_wall_G": 0.010520240283358922,
+    "B_z_on_the_axis_G": 33.48754724866584,
+    "ring_rms_V_per_m": 0.5940747611870748,
+    "waves_40_V_m": 0.0001453921593018868
+   },
+   {
+    "t_us": 0.5000000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008020912503390444,
+    "density": [
+     0.16559434333627604,
+     1.000010502478723
+    ],
+    "ions_density": [
+     0.16564917613176783,
+     1.0000000000016926
+    ],
+    "gauss_over_ne": 0.0002978256645697033,
+    "crossing": 0.04304438162395301,
+    "transverse_field_at_the_wall_G": 0.08055887065408944,
+    "B_z_on_the_axis_G": 33.50127711846644,
+    "ring_rms_V_per_m": 0.6067376056653182,
+    "waves_40_V_m": 0.00017545459813136406
+   },
+   {
+    "t_us": 0.7500000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.007963837910266235,
+    "density": [
+     0.16555247619506033,
+     1.0000138729127503
+    ],
+    "ions_density": [
+     0.16564917609935112,
+     1.00000000000538
+    ],
+    "gauss_over_ne": 0.0003724113287195728,
+    "crossing": 0.04455657908881543,
+    "transverse_field_at_the_wall_G": 0.2591922929585722,
+    "B_z_on_the_axis_G": 33.52226303215335,
+    "ring_rms_V_per_m": 0.6426038269691636,
+    "waves_40_V_m": 0.0002049221591359138
+   },
+   {
+    "t_us": 1.0000000000000002,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.00791884963269737,
+    "density": [
+     0.16551650179647504,
+     1.0000158322985864
+    ],
+    "ions_density": [
+     0.16564917604363755,
+     1.0000000000121123
+    ],
+    "gauss_over_ne": 0.0004372293402927179,
+    "crossing": 0.04612715510179849,
+    "transverse_field_at_the_wall_G": 0.5832472266447697,
+    "B_z_on_the_axis_G": 33.550353822329,
+    "ring_rms_V_per_m": 0.6814695982026256,
+    "waves_40_V_m": 0.0002439176690327518
+   },
+   {
+    "t_us": 1.25,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.007874223501194991,
+    "density": [
+     0.16548435188190802,
+     1.0000168512382597
+    ],
+    "ions_density": [
+     0.1656491759578272,
+     1.0000000000226807
+    ],
+    "gauss_over_ne": 0.0004926138499500484,
+    "crossing": 0.0476819607191524,
+    "transverse_field_at_the_wall_G": 1.0764171721706604,
+    "B_z_on_the_axis_G": 33.585399320206776,
+    "ring_rms_V_per_m": 0.7200105914004089,
+    "waves_40_V_m": 0.00028176772561027937
+   },
+   {
+    "t_us": 1.5000000000000002,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.009494794755184641,
+    "density": [
+     0.16543644602161325,
+     1.0000172628683557
+    ],
+    "ions_density": [
+     0.16564917583117722,
+     1.0000000000380032
+    ],
+    "gauss_over_ne": 0.0005289096624233163,
+    "crossing": 0.04908861046181012,
+    "transverse_field_at_the_wall_G": 1.7492054434522437,
+    "B_z_on_the_axis_G": 33.627221995874905,
+    "ring_rms_V_per_m": 0.7603192146010649,
+    "waves_40_V_m": 0.0003107655313864866
+   },
+   {
+    "t_us": 1.7500000000000002,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.013309698357071955,
+    "density": [
+     0.16534410610631364,
+     1.0000173014204004
+    ],
+    "ions_density": [
+     0.1656491756552339,
+     1.0000000000593579
+    ],
+    "gauss_over_ne": 0.000488749855015007,
+    "crossing": 0.050084734614999606,
+    "transverse_field_at_the_wall_G": 2.5993971787093515,
+    "B_z_on_the_axis_G": 33.67562517924174,
+    "ring_rms_V_per_m": 0.8056331407645101,
+    "waves_40_V_m": 0.00036068990405979017
+   },
+   {
+    "t_us": 2.0000000000000004,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.017937630581619464,
+    "density": [
+     0.1651572999835785,
+     1.0000171254184504
+    ],
+    "ions_density": [
+     0.16564917538948923,
+     1.000000000088098
+    ],
+    "gauss_over_ne": 0.000594051474019653,
+    "crossing": 0.05124668597636739,
+    "transverse_field_at_the_wall_G": 3.612952913131245,
+    "B_z_on_the_axis_G": 33.7303995801833,
+    "ring_rms_V_per_m": 0.8608983360406264,
+    "waves_40_V_m": 0.0004972031371441286
+   },
+   {
+    "t_us": 2.25,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.02343359105940402,
+    "density": [
+     0.16483773358153492,
+     1.000016839413861
+    ],
+    "ions_density": [
+     0.16564917495572723,
+     1.0000000001249663
+    ],
+    "gauss_over_ne": 0.0010052873400782148,
+    "crossing": 0.05195695331473484,
+    "transverse_field_at_the_wall_G": 4.7576813010836245,
+    "B_z_on_the_axis_G": 33.79132740830265,
+    "ring_rms_V_per_m": 0.9608224772921167,
+    "waves_40_V_m": 0.0005523740864649301
+   },
+   {
+    "t_us": 2.5,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.02927032614339835,
+    "density": [
+     0.16433604509895605,
+     1.0000165078940635
+    ],
+    "ions_density": [
+     0.16564917419344424,
+     1.0000000001709484
+    ],
+    "gauss_over_ne": 0.0016860479593246826,
+    "crossing": 0.052592976257511664,
+    "transverse_field_at_the_wall_G": 6.001534182084977,
+    "B_z_on_the_axis_G": 33.858185322922274,
+    "ring_rms_V_per_m": 1.1503153454654975,
+    "waves_40_V_m": 0.0005692891483321021
+   },
+   {
+    "t_us": 2.75,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.03510891225884547,
+    "density": [
+     0.16354171830960512,
+     1.000016166611673
+    ],
+    "ions_density": [
+     0.16564917289403822,
+     1.0000000002268012
+    ],
+    "gauss_over_ne": 0.0026816754765872164,
+    "crossing": 0.053036213485864306,
+    "transverse_field_at_the_wall_G": 7.303558916931441,
+    "B_z_on_the_axis_G": 33.93074664090464,
+    "ring_rms_V_per_m": 1.4212907219187656,
+    "waves_40_V_m": 0.000822989627140124
+   },
+   {
+    "t_us": 3.0000000000000004,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.040737476070422905,
+    "density": [
+     0.16249577447474015,
+     1.0000158375186234
+    ],
+    "ions_density": [
+     0.16564917089214964,
+     1.0000000002929392
+    ],
+    "gauss_over_ne": 0.004029179900467805,
+    "crossing": 0.053559840951938435,
+    "transverse_field_at_the_wall_G": 8.613576746554235,
+    "B_z_on_the_axis_G": 34.00878335430201,
+    "ring_rms_V_per_m": 1.694096415590533,
+    "waves_40_V_m": 0.0006165979563535299
+   },
+   {
+    "t_us": 3.2500000000000004,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.044913751605306196,
+    "density": [
+     0.1612279598295548,
+     1.0000159003615663
+    ],
+    "ions_density": [
+     0.1656491677531677,
+     1.0000000003704672
+    ],
+    "gauss_over_ne": 0.005544794631927046,
+    "crossing": 0.05427572309565215,
+    "transverse_field_at_the_wall_G": 9.887680559312342,
+    "B_z_on_the_axis_G": 34.09206781022359,
+    "ring_rms_V_per_m": 2.0149585491553514,
+    "waves_40_V_m": 0.001403790423522188
+   },
+   {
+    "t_us": 3.5000000000000004,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.047677335125638785,
+    "density": [
+     0.1598218979786809,
+     1.000016809559733
+    ],
+    "ions_density": [
+     0.1656491628411276,
+     1.000000000459756
+    ],
+    "gauss_over_ne": 0.007182109077927076,
+    "crossing": 0.054988973587400215,
+    "transverse_field_at_the_wall_G": 11.079686875848504,
+    "B_z_on_the_axis_G": 34.18037409606446,
+    "ring_rms_V_per_m": 2.254787684690935,
+    "waves_40_V_m": 0.0034845291277986975
+   },
+   {
+    "t_us": 3.7500000000000004,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.048056008874287306,
+    "density": [
+     0.15847922912328422,
+     1.000017702829362
+    ],
+    "ions_density": [
+     0.16564915587326542,
+     1.0000000005618828
+    ],
+    "gauss_over_ne": 0.008748124612371736,
+    "crossing": 0.05624895503613884,
+    "transverse_field_at_the_wall_G": 12.143493217523137,
+    "B_z_on_the_axis_G": 34.27347896430843,
+    "ring_rms_V_per_m": 2.5674309560706314,
+    "waves_40_V_m": 0.004706117288178806
+   },
+   {
+    "t_us": 4.000000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04643171446330585,
+    "density": [
+     0.15725152630616174,
+     1.0000185743437695
+    ],
+    "ions_density": [
+     0.16564914613839551,
+     1.0000000006775052
+    ],
+    "gauss_over_ne": 0.010170356864407239,
+    "crossing": 0.05680572566699111,
+    "transverse_field_at_the_wall_G": 13.05039635133479,
+    "B_z_on_the_axis_G": 34.37116271956612,
+    "ring_rms_V_per_m": 3.3438119480221693,
+    "waves_40_V_m": 0.005133513039148142
+   },
+   {
+    "t_us": 4.25,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.044874980735502494,
+    "density": [
+     0.1563331633080736,
+     1.0000194316065747
+    ],
+    "ions_density": [
+     0.16564913372646647,
+     1.00000000080708
+    ],
+    "gauss_over_ne": 0.011072440414868021,
+    "crossing": 0.05740411938513466,
+    "transverse_field_at_the_wall_G": 13.831089413869346,
+    "B_z_on_the_axis_G": 34.47321017385464,
+    "ring_rms_V_per_m": 3.841012274991235,
+    "waves_40_V_m": 0.006226543105685725
+   },
+   {
+    "t_us": 4.5,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04676859937238666,
+    "density": [
+     0.15629339713677493,
+     1.00002029481854
+    ],
+    "ions_density": [
+     0.16564911803342267,
+     1.0000000009515824
+    ],
+    "gauss_over_ne": 0.010801514551542903,
+    "crossing": 0.057705937715311045,
+    "transverse_field_at_the_wall_G": 14.448565333738483,
+    "B_z_on_the_axis_G": 34.57941060962297,
+    "ring_rms_V_per_m": 5.544061382651231,
+    "waves_40_V_m": 0.00637074680632427
+   },
+   {
+    "t_us": 4.75,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.046270331859091886,
+    "density": [
+     0.15669186251623254,
+     1.0000211797409801
+    ],
+    "ions_density": [
+     0.1656490998185649,
+     1.0000000011111991
+    ],
+    "gauss_over_ne": 0.009924954178956053,
+    "crossing": 0.05998060594382568,
+    "transverse_field_at_the_wall_G": 14.922696418525534,
+    "B_z_on_the_axis_G": 34.689558686678794,
+    "ring_rms_V_per_m": 6.9080838458132225,
+    "waves_40_V_m": 0.01726436081704423
+   },
+   {
+    "t_us": 5.0,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04559350789793267,
+    "density": [
+     0.1567256152933026,
+     1.000022084196286
+    ],
+    "ions_density": [
+     0.16564907910310728,
+     1.0000000012867913
+    ],
+    "gauss_over_ne": 0.009560727711144183,
+    "crossing": 0.06213858461906454,
+    "transverse_field_at_the_wall_G": 15.29927890466393,
+    "B_z_on_the_axis_G": 34.803454538607504,
+    "ring_rms_V_per_m": 7.487461496699251,
+    "waves_40_V_m": 0.008586989371086907
+   },
+   {
+    "t_us": 5.250000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04563933915818195,
+    "density": [
+     0.156603671528335,
+     1.0000230023766519
+    ],
+    "ions_density": [
+     0.16564905530145446,
+     1.000000001478807
+    ],
+    "gauss_over_ne": 0.009439971294243189,
+    "crossing": 0.06545318050774646,
+    "transverse_field_at_the_wall_G": 15.662248138291249,
+    "B_z_on_the_axis_G": 34.9209045912997,
+    "ring_rms_V_per_m": 7.841869681082825,
+    "waves_40_V_m": 0.028050961309705667
+   },
+   {
+    "t_us": 5.5,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04515113165981948,
+    "density": [
+     0.15644578042164473,
+     1.00002454385304
+    ],
+    "ions_density": [
+     0.16564902869801942,
+     1.0000000016878519
+    ],
+    "gauss_over_ne": 0.009614213288792712,
+    "crossing": 0.07005983195124432,
+    "transverse_field_at_the_wall_G": 16.03403043099346,
+    "B_z_on_the_axis_G": 35.041721173065305,
+    "ring_rms_V_per_m": 9.665878365325087,
+    "waves_40_V_m": 0.03344810896542054
+   },
+   {
+    "t_us": 5.75,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.044734759626607105,
+    "density": [
+     0.1564601756685884,
+     1.0000259222804082
+    ],
+    "ions_density": [
+     0.16564899979177317,
+     1.0000000019142834
+    ],
+    "gauss_over_ne": 0.009403050155524508,
+    "crossing": 0.07646697771159894,
+    "transverse_field_at_the_wall_G": 16.388729746557708,
+    "B_z_on_the_axis_G": 35.16572196494937,
+    "ring_rms_V_per_m": 8.064543933471226,
+    "waves_40_V_m": 0.04454789172108205
+   },
+   {
+    "t_us": 6.000000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.044300352330063776,
+    "density": [
+     0.15637419174500863,
+     1.000027149089156
+    ],
+    "ions_density": [
+     0.16564896811358737,
+     1.0000000021589095
+    ],
+    "gauss_over_ne": 0.009287864423790133,
+    "crossing": 0.08028469639092081,
+    "transverse_field_at_the_wall_G": 16.756001689088762,
+    "B_z_on_the_axis_G": 35.292731480442136,
+    "ring_rms_V_per_m": 10.643657432912727,
+    "waves_40_V_m": 0.028682598504287005
+   },
+   {
+    "t_us": 6.25,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04526828738447604,
+    "density": [
+     0.15609221568091136,
+     1.0000284688915657
+    ],
+    "ions_density": [
+     0.16564893417580445,
+     1.0000000024219489
+    ],
+    "gauss_over_ne": 0.009684270370145071,
+    "crossing": 0.08436883248047577,
+    "transverse_field_at_the_wall_G": 17.10627110777035,
+    "B_z_on_the_axis_G": 35.42258049829423,
+    "ring_rms_V_per_m": 9.93056795520115,
+    "waves_40_V_m": 0.050149230079838125
+   },
+   {
+    "t_us": 6.500000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.046241593568048224,
+    "density": [
+     0.1557849589912866,
+     1.0000299105158552
+    ],
+    "ions_density": [
+     0.1656488976428357,
+     1.000000002703855
+    ],
+    "gauss_over_ne": 0.009894257420871468,
+    "crossing": 0.09240254038158581,
+    "transverse_field_at_the_wall_G": 17.461272395408336,
+    "B_z_on_the_axis_G": 35.55510561956328,
+    "ring_rms_V_per_m": 12.710898993032947,
+    "waves_40_V_m": 0.02733091887339034
+   },
+   {
+    "t_us": 6.75,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04648292307297801,
+    "density": [
+     0.15563963808534903,
+     1.0000314087999858
+    ],
+    "ions_density": [
+     0.1656488581389488,
+     1.0000000030052272
+    ],
+    "gauss_over_ne": 0.010262785672398095,
+    "crossing": 0.09709109957348379,
+    "transverse_field_at_the_wall_G": 17.811418382607304,
+    "B_z_on_the_axis_G": 35.6901489996526,
+    "ring_rms_V_per_m": 13.797790220350189,
+    "waves_40_V_m": 0.0689317364026073
+   },
+   {
+    "t_us": 7.000000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04748514887866626,
+    "density": [
+     0.1555476528979488,
+     1.0000329226679208
+    ],
+    "ions_density": [
+     0.1656488156657929,
+     1.000000003326232
+    ],
+    "gauss_over_ne": 0.010202925908762856,
+    "crossing": 0.10011847774378718,
+    "transverse_field_at_the_wall_G": 18.163151417229276,
+    "B_z_on_the_axis_G": 35.82755825217067,
+    "ring_rms_V_per_m": 15.294812482998255,
+    "waves_40_V_m": 0.026831323988518542
+   },
+   {
+    "t_us": 7.25,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04786496247104271,
+    "density": [
+     0.1552385878096626,
+     1.0000344234637575
+    ],
+    "ions_density": [
+     0.16564877062036965,
+     1.0000000036674592
+    ],
+    "gauss_over_ne": 0.01082756571020788,
+    "crossing": 0.10594565490272034,
+    "transverse_field_at_the_wall_G": 18.52256888717419,
+    "B_z_on_the_axis_G": 35.967187310668876,
+    "ring_rms_V_per_m": 16.177013052873534,
+    "waves_40_V_m": 0.06708926895101092
+   },
+   {
+    "t_us": 7.500000000000001,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.048096158848235024,
+    "density": [
+     0.15514314706441518,
+     1.000035909454233
+    ],
+    "ions_density": [
+     0.16564872338099573,
+     1.0000000040293215
+    ],
+    "gauss_over_ne": 0.01083862295274471,
+    "crossing": 0.11316615271229116,
+    "transverse_field_at_the_wall_G": 18.873295486571415,
+    "B_z_on_the_axis_G": 36.10889593815029,
+    "ring_rms_V_per_m": 16.85598746336353,
+    "waves_40_V_m": 0.06584411890399855
+   },
+   {
+    "t_us": 7.75,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04784409263805602,
+    "density": [
+     0.15478123056819731,
+     1.000037364084223
+    ],
+    "ions_density": [
+     0.1656486738660981,
+     1.0000000044120927
+    ],
+    "gauss_over_ne": 0.01124444820073444,
+    "crossing": 0.11901989111048118,
+    "transverse_field_at_the_wall_G": 19.22814449211876,
+    "B_z_on_the_axis_G": 36.252548994368716,
+    "ring_rms_V_per_m": 18.234066984364574,
+    "waves_40_V_m": 0.0708464258799087
+   },
+   {
+    "t_us": 8.000000000000002,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04719046925327772,
+    "density": [
+     0.1549319990454891,
+     1.0000387356459097
+    ],
+    "ions_density": [
+     0.16564862148873236,
+     1.0000000048160753
+    ],
+    "gauss_over_ne": 0.011011289368170108,
+    "crossing": 0.12959153505630605,
+    "transverse_field_at_the_wall_G": 19.57969347779637,
+    "B_z_on_the_axis_G": 36.39801732011711,
+    "ring_rms_V_per_m": 17.803682210370425,
+    "waves_40_V_m": 0.06490321439300506
+   },
+   {
+    "t_us": 8.25,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.046659287984646844,
+    "density": [
+     0.1546944722105805,
+     1.0000400183292688
+    ],
+    "ions_density": [
+     0.16564856586732735,
+     1.0000000052416391
+    ],
+    "gauss_over_ne": 0.011146755659304753,
+    "crossing": 0.12840908925267364,
+    "transverse_field_at_the_wall_G": 19.969339401036454,
+    "B_z_on_the_axis_G": 36.54517544957432,
+    "ring_rms_V_per_m": 19.28955373744574,
+    "waves_40_V_m": 0.0983288682141499
+   },
+   {
+    "t_us": 8.5,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04613754642367734,
+    "density": [
+     0.15487847755531983,
+     1.0000412561715326
+    ],
+    "ions_density": [
+     0.16564850718583862,
+     1.000000005689009
+    ],
+    "gauss_over_ne": 0.0110700603263905,
+    "crossing": 0.12731541962492104,
+    "transverse_field_at_the_wall_G": 20.361610796781303,
+    "B_z_on_the_axis_G": 36.69390301418363,
+    "ring_rms_V_per_m": 18.24474977626337,
+    "waves_40_V_m": 0.028037212093729662
+   },
+   {
+    "t_us": 8.750000000000002,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04634683984721705,
+    "density": [
+     0.1546965549542949,
+     1.0000424607940008
+    ],
+    "ions_density": [
+     0.16564844590044112,
+     1.0000000061586558
+    ],
+    "gauss_over_ne": 0.011101434028539279,
+    "crossing": 0.12645757876045463,
+    "transverse_field_at_the_wall_G": 20.75374373502861,
+    "B_z_on_the_axis_G": 36.84408479664858,
+    "ring_rms_V_per_m": 20.321747557491275,
+    "waves_40_V_m": 0.05665504365214367
+   },
+   {
+    "t_us": 9.0,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.045989556396915,
+    "density": [
+     0.15456570472211117,
+     1.0000436726568975
+    ],
+    "ions_density": [
+     0.1656483823462681,
+     1.0000000066508181
+    ],
+    "gauss_over_ne": 0.011338642850355938,
+    "crossing": 0.12516439162201576,
+    "transverse_field_at_the_wall_G": 21.14353120244886,
+    "B_z_on_the_axis_G": 36.9956100117058,
+    "ring_rms_V_per_m": 20.155058738070444,
+    "waves_40_V_m": 0.09885321348102143
+   },
+   {
+    "t_us": 9.250000000000002,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.0463400730314854,
+    "density": [
+     0.1544902571685547,
+     1.0000449934718518
+    ],
+    "ions_density": [
+     0.16564831614038222,
+     1.0000000071655883
+    ],
+    "gauss_over_ne": 0.01151087755734723,
+    "crossing": 0.12477240398636778,
+    "transverse_field_at_the_wall_G": 21.535428766949998,
+    "B_z_on_the_axis_G": 37.148372377776326,
+    "ring_rms_V_per_m": 22.169904194457775,
+    "waves_40_V_m": 0.029146464969332944
+   },
+   {
+    "t_us": 9.5,
+    "steps": 2160,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.04537943076732505,
+    "density": [
+     0.15426248158634343,
+     1.0000463816581457
+    ],
+    "ions_density": [
+     0.16564824685994348,
+     1.0000000077035
+    ],
+    "gauss_over_ne": 0.011702503059256499,
+    "crossing": 0.12768634115335137,
+    "transverse_field_at_the_wall_G": 21.926630829124097,
+    "B_z_on_the_axis_G": 37.302269740989175,
+    "ring_rms_V_per_m": 21.016068825329196,
+    "waves_40_V_m": 0.07520825966986223
+   }
+  ]
+ },
+ "seed40-free/run": {
+  "provenance": {
+   "commit": "3ef7b2fdcb43309d6bafb0b7820e17cded218488",
+   "configuration_hash": "3189c01723ae49b02f8e967e37d931c25863c963c0bb300dee2e3b332ba392ce",
+   "date": "2026-12-30T00:37:39+00:00",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3",
+    "python": "3.13.18"
+   }
+  },
+  "status": "finished",
+  "ion_mass_kg": 3.34524384738e-27,
+  "ion_mass_in_protons": 2.0,
+  "order": 2,
+  "triangles": 2516,
+  "frames": 10,
+  "sound_to_us": 0.75,
+  "fails_by": [],
+  "scalings": 0,
+  "refusals": 0,
+  "normal_field_at_the_wall_first_above_0_05_at_us": null,
+  "rows": [
+   {
+    "t_us": 0.0,
+    "steps": 0,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008137792735710138,
+    "density": [
+     0.1656452514611833,
+     1.0
+    ],
+    "ions_density": [
+     0.1656452514611833,
+     1.0
+    ],
+    "gauss_over_ne": 5.523687355861506e-06,
+    "crossing": null,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.48172089480496,
+    "ring_rms_V_per_m": 2.584958393075369e-15,
+    "waves_40_V_m": 2.4137219277215584e-18
+   },
+   {
+    "t_us": 0.075,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008134254075647334,
+    "density": [
+     0.16554257085889462,
+     1.0000046434866858
+    ],
+    "ions_density": [
+     0.1654717510633916,
+     1.0000073672615049
+    ],
+    "gauss_over_ne": 0.00015203560225871668,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.48266968631487,
+    "ring_rms_V_per_m": 0.8338158381338979,
+    "waves_40_V_m": 0.008877126645081439
+   },
+   {
+    "t_us": 0.15,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008122518045773632,
+    "density": [
+     0.16516974884105534,
+     1.0000276528397678
+    ],
+    "ions_density": [
+     0.16485708929086207,
+     1.0000496120516764
+    ],
+    "gauss_over_ne": 0.0003847780122035635,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.484822195553356,
+    "ring_rms_V_per_m": 0.9261176687364181,
+    "waves_40_V_m": 0.01164964103946179
+   },
+   {
+    "t_us": 0.225,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.00812903867305261,
+    "density": [
+     0.16465656257729575,
+     1.0000750331282113
+    ],
+    "ions_density": [
+     0.1641142510690838,
+     1.0001020972510335
+    ],
+    "gauss_over_ne": 0.0006316283984879734,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.488654715054835,
+    "ring_rms_V_per_m": 0.7466066446865325,
+    "waves_40_V_m": 0.008023199720303074
+   },
+   {
+    "t_us": 0.3,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008146188569611043,
+    "density": [
+     0.16413542475762283,
+     1.0001550600733353
+    ],
+    "ions_density": [
+     0.16348365282627583,
+     1.0001833994697957
+    ],
+    "gauss_over_ne": 0.0008288831888051642,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.494480093845084,
+    "ring_rms_V_per_m": 0.7011141977269942,
+    "waves_40_V_m": 0.005044473990676634
+   },
+   {
+    "t_us": 0.375,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008165276593118168,
+    "density": [
+     0.16364643941024776,
+     1.000286300426096
+    ],
+    "ions_density": [
+     0.1629384482045732,
+     1.0003166270253683
+    ],
+    "gauss_over_ne": 0.0009145496553101552,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.50269073444799,
+    "ring_rms_V_per_m": 1.4000183803035997,
+    "waves_40_V_m": 0.015907785669060856
+   },
+   {
+    "t_us": 0.45,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008166969145172828,
+    "density": [
+     0.16324251480720273,
+     1.0004831345710055
+    ],
+    "ions_density": [
+     0.16251994539923206,
+     1.0005044657805242
+    ],
+    "gauss_over_ne": 0.0009064027511691735,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.513686896280774,
+    "ring_rms_V_per_m": 2.010500800595252,
+    "waves_40_V_m": 0.02024820942563513
+   },
+   {
+    "t_us": 0.525,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008138931751125615,
+    "density": [
+     0.16297499442700822,
+     1.0007576050302478
+    ],
+    "ions_density": [
+     0.16225837213659156,
+     1.000764481424629
+    ],
+    "gauss_over_ne": 0.001122976874670335,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.52782332921133,
+    "ring_rms_V_per_m": 2.48418624012992,
+    "waves_40_V_m": 0.02456861994371159
+   },
+   {
+    "t_us": 0.6,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008099364468137676,
+    "density": [
+     0.16280551091201373,
+     1.0011157496536758
+    ],
+    "ions_density": [
+     0.1620756745349988,
+     1.0011160772348469
+    ],
+    "gauss_over_ne": 0.001261325657814546,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.545377268982634,
+    "ring_rms_V_per_m": 3.815228755748839,
+    "waves_40_V_m": 0.03997014610761825
+   },
+   {
+    "t_us": 0.675,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008110615953376107,
+    "density": [
+     0.16274379066080835,
+     1.001567613801664
+    ],
+    "ions_density": [
+     0.16200209446766467,
+     1.0015678193238746
+    ],
+    "gauss_over_ne": 0.0013452514906051318,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.56655010365512,
+    "ring_rms_V_per_m": 6.001817219797948,
+    "waves_40_V_m": 0.059097774399546874
+   },
+   {
+    "t_us": 0.75,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008153929029115946,
+    "density": [
+     0.16277071531087495,
+     1.002116942490524
+    ],
+    "ions_density": [
+     0.16197050304935995,
+     1.0021156118531374
+    ],
+    "gauss_over_ne": 0.0014085520183382103,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.591474621917065,
+    "ring_rms_V_per_m": 8.815769305926866,
+    "waves_40_V_m": 0.08348820281632613
+   }
+  ]
+ },
+ "seed40-held/run": {
+  "provenance": {
+   "commit": "3ef7b2fdcb43309d6bafb0b7820e17cded218488",
+   "configuration_hash": "f30e4ddcf5bfc4868f7783a0aece3dcab9d267610562445bd9cfaa519acb7c7a",
+   "date": "2026-12-30T00:37:36+00:00",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3",
+    "python": "3.13.18"
+   }
+  },
+  "status": "finished",
+  "ion_mass_kg": 1.67262192369e-18,
+  "ion_mass_in_protons": 999999999.9999999,
+  "order": 2,
+  "triangles": 2516,
+  "frames": 10,
+  "sound_to_us": 0.75,
+  "fails_by": [],
+  "scalings": 0,
+  "refusals": 0,
+  "normal_field_at_the_wall_first_above_0_05_at_us": null,
+  "rows": [
+   {
+    "t_us": 0.0,
+    "steps": 0,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008137792735710138,
+    "density": [
+     0.1656452514611833,
+     1.0
+    ],
+    "ions_density": [
+     0.1656452514611833,
+     1.0
+    ],
+    "gauss_over_ne": 5.523687355861506e-06,
+    "crossing": null,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.48172089480496,
+    "ring_rms_V_per_m": 2.584958393075369e-15,
+    "waves_40_V_m": 2.4137219277215584e-18
+   },
+   {
+    "t_us": 0.075,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008134165144051297,
+    "density": [
+     0.16562437111541142,
+     1.0000020994311547
+    ],
+    "ions_density": [
+     0.16564525146072362,
+     0.9999999999999997
+    ],
+    "gauss_over_ne": 8.967448301859979e-05,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.482585545471814,
+    "ring_rms_V_per_m": 1.3498742839376523,
+    "waves_40_V_m": 0.016045550305695634
+   },
+   {
+    "t_us": 0.15,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008112737602176637,
+    "density": [
+     0.16557112134189667,
+     1.000002579880335
+    ],
+    "ions_density": [
+     0.16564525145820508,
+     0.9999999999999997
+    ],
+    "gauss_over_ne": 0.00013989614780196224,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.48418454580264,
+    "ring_rms_V_per_m": 0.6376935478323771,
+    "waves_40_V_m": 0.005304957557762111
+   },
+   {
+    "t_us": 0.225,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008093328480306831,
+    "density": [
+     0.16551840814130997,
+     1.0000043986485099
+    ],
+    "ions_density": [
+     0.16564525145196304,
+     0.9999999999999997
+    ],
+    "gauss_over_ne": 0.0002007478740874456,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.486586263241776,
+    "ring_rms_V_per_m": 0.9814401131410749,
+    "waves_40_V_m": 0.011340774638317484
+   },
+   {
+    "t_us": 0.3,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.00807558007850515,
+    "density": [
+     0.1654631947774743,
+     1.0000063716145278
+    ],
+    "ions_density": [
+     0.16564525144045575,
+     0.9999999999999997
+    ],
+    "gauss_over_ne": 0.00025771958999174155,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.48969912383051,
+    "ring_rms_V_per_m": 0.6473404091679081,
+    "waves_40_V_m": 0.0031430410137651596
+   },
+   {
+    "t_us": 0.375,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008060151884850668,
+    "density": [
+     0.16541013991848488,
+     1.0000080979081911
+    ],
+    "ions_density": [
+     0.16564525142220152,
+     1.0000000000005502
+    ],
+    "gauss_over_ne": 0.0003133861820553915,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.49349066671755,
+    "ring_rms_V_per_m": 0.8886476267094873,
+    "waves_40_V_m": 0.008174681388113308
+   },
+   {
+    "t_us": 0.45,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008042371514055636,
+    "density": [
+     0.16535727883630963,
+     1.00000960639636
+    ],
+    "ions_density": [
+     0.16564525139577688,
+     1.0000000000011977
+    ],
+    "gauss_over_ne": 0.0003666786129895427,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.497944169089976,
+    "ring_rms_V_per_m": 0.6717228928574395,
+    "waves_40_V_m": 0.003267238431704279
+   },
+   {
+    "t_us": 0.525,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.00802764649585912,
+    "density": [
+     0.16530813092548466,
+     1.000010919719774
+    ],
+    "ions_density": [
+     0.1656452513585827,
+     1.00000000000194
+    ],
+    "gauss_over_ne": 0.00041819372415652833,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.503052209087045,
+    "ring_rms_V_per_m": 0.8280597151546387,
+    "waves_40_V_m": 0.0063471322181706145
+   },
+   {
+    "t_us": 0.6,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008014937231905502,
+    "density": [
+     0.16525958804643018,
+     1.0000120567503397
+    ],
+    "ions_density": [
+     0.16564525130956662,
+     1.0000000000027411
+    ],
+    "gauss_over_ne": 0.0004674768155817334,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.50881044649843,
+    "ring_rms_V_per_m": 0.73548755492551,
+    "waves_40_V_m": 0.0038434888114898627
+   },
+   {
+    "t_us": 0.675,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.008007136298915116,
+    "density": [
+     0.16521411419365772,
+     1.000013035484938
+    ],
+    "ions_density": [
+     0.16564525124736657,
+     1.0000000000040605
+    ],
+    "gauss_over_ne": 0.0005149295372033185,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.51521519279791,
+    "ring_rms_V_per_m": 0.823695065447793,
+    "waves_40_V_m": 0.0054484210685697
+   },
+   {
+    "t_us": 0.75,
+    "steps": 648,
+    "refusals": 0,
+    "limited": 0,
+    "greatest_electron_speed_over_c0": 0.007999620869087284,
+    "density": [
+     0.16516916264488174,
+     1.0000138728649393
+    ],
+    "ions_density": [
+     0.16564525117057355,
+     1.00000000000538
+    ],
+    "gauss_over_ne": 0.0005607161576232262,
+    "crossing": NaN,
+    "transverse_field_at_the_wall_G": 0.0,
+    "B_z_on_the_axis_G": 33.52226303846683,
+    "ring_rms_V_per_m": 0.8115851854531316,
+    "waves_40_V_m": 0.004153696030021075
+   }
+  ]
+ }
+}

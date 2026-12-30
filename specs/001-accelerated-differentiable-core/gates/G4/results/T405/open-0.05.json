@@ -1,0 +1,296 @@
+{
+ "provenance": {
+  "commit": "9e0ebc27d215845a22fce7f4863932138ffa3597",
+  "configuration_hash": "62e7def55837e0fedade1d36f556e470d1c1132c656f7ca61cfe7b97244d663a",
+  "date": "2026-12-29T01:53:01+00:00",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3",
+   "python": "3.13.18"
+  }
+ },
+ "status": "running",
+ "order": 2,
+ "cfl": 1.5,
+ "triangles": 2516,
+ "sound_to_us": 0.75,
+ "fails_by": [
+  "limiter"
+ ],
+ "frames": [
+  {
+   "frame": 0,
+   "t_us": 0.0,
+   "steps": 0,
+   "refusals": 0,
+   "limited": 0,
+   "B_z_on_the_axis_G": 17.776436214223878,
+   "greatest_electron_speed_over_c0": 0.032773774033954255,
+   "fastest_at_mm": 196.9325074329858,
+   "density": [
+    0.049999999999999926,
+    1.0
+   ],
+   "thinnest_at_mm": 204.00000000000003,
+   "ions_density": [
+    0.04999999999999992,
+    1.0
+   ],
+   "ions_thinnest_at_mm": 204.00000000000003,
+   "electrons_over_ions": 1.0,
+   "transverse_field_at_the_wall_G": 0.0,
+   "transverse_field_on_the_axis_G": 0.0,
+   "cleaning_over_E": 0.0,
+   "gauss_over_ne": 3.972185952346657e-05,
+   "peaks_at_mm": {
+    "rho_e": 0.0,
+    "mx_e": 119.89473961186299,
+    "my_e": 119.89473961186299,
+    "mz_e": 0.0,
+    "e_e": 0.0,
+    "rho_i": 0.0,
+    "mx_i": 0.0,
+    "my_i": 0.0,
+    "mz_i": 0.0,
+    "e_i": 0.0,
+    "Ex": 197.0,
+    "Ey": 196.99571479301605,
+    "Ez": 0.0,
+    "Bx": 0.0,
+    "By": 0.0,
+    "Bz": 204.0,
+    "phi": 0.0,
+    "psi": 0.0
+   }
+  },
+  {
+   "frame": 1,
+   "t_us": 0.25,
+   "steps": 1080,
+   "refusals": 0,
+   "limited": 0,
+   "B_z_on_the_axis_G": 17.790581940173553,
+   "greatest_electron_speed_over_c0": 0.034234706741804954,
+   "fastest_at_mm": 196.94369219294592,
+   "density": [
+    0.04988873575299834,
+    1.0001083550973375
+   ],
+   "thinnest_at_mm": 204.00000000000003,
+   "ions_density": [
+    0.04679334374926719,
+    1.0001727900709172
+   ],
+   "ions_thinnest_at_mm": 204.0,
+   "electrons_over_ions": 1.000035050826945,
+   "transverse_field_at_the_wall_G": 0.05897354869433937,
+   "transverse_field_on_the_axis_G": 2.0922575186364863e-05,
+   "cleaning_over_E": 0.0013592471214008118,
+   "gauss_over_ne": 0.0038576894934999936,
+   "peaks_at_mm": {
+    "rho_e": 4.999999999999999,
+    "mx_e": 119.99999999999999,
+    "my_e": 119.99999999999999,
+    "mz_e": 204.0,
+    "e_e": 4.999999999999999,
+    "rho_i": 10.0,
+    "mx_i": 139.99999999999997,
+    "my_i": 139.99999999999997,
+    "mz_i": 204.0,
+    "e_i": 10.0,
+    "Ex": 203.93855901402566,
+    "Ey": 203.93855901402566,
+    "Ez": 204.0,
+    "Bx": 203.93855901402563,
+    "By": 203.93855901402563,
+    "Bz": 204.0,
+    "phi": 0.0,
+    "psi": 204.0
+   }
+  },
+  {
+   "frame": 2,
+   "t_us": 0.5,
+   "steps": 1080,
+   "refusals": 0,
+   "limited": 0,
+   "B_z_on_the_axis_G": 17.8290769527606,
+   "greatest_electron_speed_over_c0": 0.0355760414842142,
+   "fastest_at_mm": 203.93855901402566,
+   "density": [
+    0.04985433663886836,
+    1.000736259112959
+   ],
+   "thinnest_at_mm": 204.0,
+   "ions_density": [
+    0.04328089514132405,
+    1.0007577211631002
+   ],
+   "ions_thinnest_at_mm": 204.0,
+   "electrons_over_ions": 1.0001226181108471,
+   "transverse_field_at_the_wall_G": 0.42484165755791703,
+   "transverse_field_on_the_axis_G": 0.00030845609090144363,
+   "cleaning_over_E": 0.007510613596864492,
+   "gauss_over_ne": 0.006662712535570326,
+   "peaks_at_mm": {
+    "rho_e": 0.0,
+    "mx_e": 119.99999999999999,
+    "my_e": 119.99999999999999,
+    "mz_e": 204.0,
+    "e_e": 0.0,
+    "rho_i": 10.0,
+    "mx_i": 124.90841944894336,
+    "my_i": 124.93121072626953,
+    "mz_i": 204.0,
+    "e_i": 10.0,
+    "Ex": 203.93855901402566,
+    "Ey": 203.93855901402566,
+    "Ez": 204.0,
+    "Bx": 203.93855901402563,
+    "By": 203.93855901402566,
+    "Bz": 203.99999999999997,
+    "phi": 0.0,
+    "psi": 204.0
+   }
+  },
+  {
+   "frame": 3,
+   "t_us": 0.75,
+   "steps": 1080,
+   "refusals": 0,
+   "limited": 0,
+   "B_z_on_the_axis_G": 17.897562896501434,
+   "greatest_electron_speed_over_c0": 0.05426678107665444,
+   "fastest_at_mm": 203.93855901402563,
+   "density": [
+    0.04963511885768604,
+    1.0023002876380696
+   ],
+   "thinnest_at_mm": 204.0,
+   "ions_density": [
+    0.038731407936148814,
+    1.0022956083279724
+   ],
+   "ions_thinnest_at_mm": 204.0,
+   "electrons_over_ions": 1.0002537504091715,
+   "transverse_field_at_the_wall_G": 1.2855011339680589,
+   "transverse_field_on_the_axis_G": 0.0014118179467332138,
+   "cleaning_over_E": 0.006100366461082587,
+   "gauss_over_ne": 0.013011408819745404,
+   "peaks_at_mm": {
+    "rho_e": 0.0,
+    "mx_e": 129.99999999999997,
+    "my_e": 119.99999999999999,
+    "mz_e": 204.00000000000003,
+    "e_e": 0.0,
+    "rho_i": 5.0,
+    "mx_i": 170.0,
+    "my_i": 180.00000000000003,
+    "mz_i": 204.0,
+    "e_i": 5.0,
+    "Ex": 203.93855901402563,
+    "Ey": 203.93855901402566,
+    "Ez": 204.00000000000003,
+    "Bx": 203.93855901402566,
+    "By": 203.93855901402566,
+    "Bz": 204.0,
+    "phi": 0.0,
+    "psi": 204.0
+   }
+  },
+  {
+   "frame": 4,
+   "t_us": 1.0,
+   "steps": 1080,
+   "refusals": 0,
+   "limited": 8849,
+   "B_z_on_the_axis_G": 17.99374229392918,
+   "greatest_electron_speed_over_c0": 0.2331025270196313,
+   "fastest_at_mm": 204.0,
+   "density": [
+    0.04518321497320563,
+    1.0048772532648846
+   ],
+   "thinnest_at_mm": 204.0,
+   "ions_density": [
+    0.0008982221077082929,
+    1.0048618966442253
+   ],
+   "ions_thinnest_at_mm": 204.0,
+   "electrons_over_ions": 1.0009088015058356,
+   "transverse_field_at_the_wall_G": 2.9936348073334043,
+   "transverse_field_on_the_axis_G": 0.004237414174194863,
+   "cleaning_over_E": 0.0025211555856806166,
+   "gauss_over_ne": 0.1380993031816352,
+   "peaks_at_mm": {
+    "rho_e": 0.0,
+    "mx_e": 160.0,
+    "my_e": 154.99020049638943,
+    "mz_e": 204.0,
+    "e_e": 0.0,
+    "rho_i": 0.0,
+    "mx_i": 160.0,
+    "my_i": 170.0,
+    "mz_i": 204.0,
+    "e_i": 0.0,
+    "Ex": 204.0,
+    "Ey": 204.0,
+    "Ez": 170.0,
+    "Bx": 203.93855901402563,
+    "By": 203.93855901402563,
+    "Bz": 204.0,
+    "phi": 0.0,
+    "psi": 203.99999999999997
+   }
+  },
+  {
+   "frame": 5,
+   "t_us": 1.25,
+   "steps": 1080,
+   "refusals": 0,
+   "limited": 529371,
+   "B_z_on_the_axis_G": 18.119141543072452,
+   "greatest_electron_speed_over_c0": 0.5560095766196644,
+   "fastest_at_mm": 204.0,
+   "density": [
+    0.03885020251559352,
+    1.0081250875876333
+   ],
+   "thinnest_at_mm": 204.0,
+   "ions_density": [
+    0.00022612720368527363,
+    1.0081501564332749
+   ],
+   "ions_thinnest_at_mm": 204.0,
+   "electrons_over_ions": 1.0020601792185149,
+   "transverse_field_at_the_wall_G": 5.665033547182387,
+   "transverse_field_on_the_axis_G": 0.012333218276042677,
+   "cleaning_over_E": 0.005101839238988853,
+   "gauss_over_ne": 0.3018465209747857,
+   "peaks_at_mm": {
+    "rho_e": 0.0,
+    "mx_e": 129.99999999999997,
+    "my_e": 119.99999999999999,
+    "mz_e": 204.0,
+    "e_e": 0.0,
+    "rho_i": 0.0,
+    "mx_i": 119.99999999999999,
+    "my_i": 129.99999999999997,
+    "mz_i": 204.0,
+    "e_i": 0.0,
+    "Ex": 204.0,
+    "Ey": 203.93855901402566,
+    "Ez": 189.93379295508132,
+    "Bx": 203.93855901402566,
+    "By": 203.93855901402566,
+    "Bz": 204.0,
+    "phi": 0.0,
+    "psi": 203.99999999999997
+   }
+  }
+ ]
+}

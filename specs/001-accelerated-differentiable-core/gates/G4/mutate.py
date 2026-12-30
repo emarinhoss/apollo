@@ -27,6 +27,12 @@ DETACHED = '''stage=lambda f, seen=[]: lambda w, s: (
             seen.append(1), jax.tree.map(jax.lax.stop_gradient, f(w, s)) if len(seen) % 10 == 3
             else jax.checkpoint(f)(w, s))[1])'''
 
+COIL_JUMP = 'jump = 2 * (along - (by * nx - bx * ny))\n'
+NORMAL_HELD = '''jump, a = 0 * along, 2 * pi * self.frequency * t + self.phase
+        off = 2 * (2 * xp.interp(t, self.times, self.vacuum) * (xp.cos(a) * nx + xp.sin(a) * ny) - (bx * nx + by * ny))
+        bx, by = bx + off * nx, by + off * ny
+'''
+
 # name, file, old, new, the test modules (or module.Class.test) that should notice
 DEFECTS = [
     ('control: nothing is changed', GRAD, 'CHUNK = 32', 'CHUNK = 32', ['test_grad.StepsHeld']),
@@ -84,7 +90,28 @@ DEFECTS = [
     ('T404: the slope of the curve is not in the sigma of a point', 'apollo/verify/column_fit.py',
      'np.hypot(2.0, 0.1 * np.gradient(well, t))', '0 * t + 2.0', ['test_edge.Fitting']),
     ('T404: a step is chosen whose run was limited', 'apollo/verify/column_fit.py',
-     "if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])", 'if d <= 0.2', ['test_edge.Fitting'])]
+     "if d <= 0.2 and not (at[c]['limited'] or at[c]['refusals'])", 'if d <= 0.2', ['test_edge.Fitting']),
+    ('T404: a prediction holds whatever its late difference', 'apollo/verify/column_fit.py',
+     "and said['late_most_G'] < 32)", ')', ['test_edge.Fitting']),
+    ('T404: a mutation counts though a run behind it was limited', 'apollo/verify/column_fit.py',
+     "sound = m['refusals'] == 0 and not any(sum(r['limited']) for r in m['runs'])", "sound = m['refusals'] == 0",
+     ['test_edge.Fitting']),
+    ('T404: the search by whole runs counts without converging', 'apollo/verify/column_fit.py',
+     'sound and counts and off > 5', 'sound and off > 5', ['test_edge.Fitting']),
+    ('T404: the bracketing search says it converged at its first least', 'apollo/verify/column_fit.py',
+     'converged = bool(len(path) > 1 and sides and abs(at - path[-1]) < width)', 'converged = True',
+     ['test_edge.Fitting']),
+    # --- T405, the edge of evidence/stx/PROPOSAL.md --------------------------------------------
+    ('T405: the normal field is held and not the tangential one', TWOFLUID, COIL_JUMP, NORMAL_HELD,
+     ['test_edge.CoilEdge.test_the_field_falls_off_as_the_closed_form_says']),
+    ('T405: the field is held at the angle of the side and not of the circle', TWOFLUID,
+     'r = root(x * x + y * y, xp)\n        cos', 'x, y, r = nx, ny, 1.0\n        cos',
+     ['test_edge.CoilEdge.test_from_rest_the_field_comes_in_as_another_method_has_it']),
+    ('T405: what is held is the field of the coils and not twice that', TWOFLUID,
+     'return 2 * xp.interp(t, self.times, self.vacuum)', 'return xp.interp(t, self.times, self.vacuum)',
+     ['test_edge.CoilEdge.test_what_it_imposes_and_what_it_leaves']),
+    ('T405: the supply puts in ions alone', TWOFLUID, '{self.electrons: rate * self.electron_mass, self.electrons + 4',
+     '{self.electrons + 4', ['test_edge.Supply'])]
 
 
 if __name__ == '__main__':

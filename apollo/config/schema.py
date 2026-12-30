@@ -41,6 +41,7 @@ Int = Annotated[int, BeforeValidator(_finite_whole)]
 Text = Annotated[str, Field(strict=True, min_length=1)]
 Texts = List[Text]
 Ints = List[Int]
+Reals = List[Real]
 
 
 class Model(BaseModel):
@@ -114,6 +115,9 @@ BOUNDARIES = {
                                      optional='c0', unread='numberOfHarmonics coilRadius'),
     # of this core alone: no deck of the C++ solver has it (physics/twofluid.py, DrivenEdge)
     'twoFluidDrivenEdgeBC': _kind('twoFluidDrivenEdgeBC', _RMF + ' B_axial density pressure gas_gamma'),
+    # and this one (CoilEdge): `vacuum` and `axial`, in tesla, at `times`
+    'twoFluidCoilEdgeBC': _kind('twoFluidCoilEdgeBC', 'frequency phase', times=(Reals, ...), vacuum=(Reals, ...),
+                                axial=(Reals, ...)),
     'threeFluidConstantBC': _kind('threeFluidConstantBC', 'gas_gamma ' + ' '.join(
         f'{s}_{q}' for s in ('electron', 'ion', 'neutral')
         for q in ('pressure', 'numDens', 'mass')))}
@@ -133,6 +137,8 @@ SOURCES = {
     'maxwellRMFSrc': _kind('maxwellRMFSrc', _RMF + ' radius', ranges='OutRange'),
     'pulseTrain': _kind('pulseTrain', 'Period PulseLength Xcenter Ycenter', ranges='OutRange'),
     'tranverseMagneticSrc': _kind('tranverseMagneticSrc', ranges='OutRange'),
+    # of this core alone (physics/twofluid.py, PairSupply); the temperatures are in joules
+    'pairSupply': _kind('pairSupply', 'density time me mi electron_temperature ion_temperature gas_gamma', ranges=_IO),
     'CRmodel': _kind('CRmodel', 'charge ion_mass neutral_mass electron_mass gas_gamma',
                      ranges=_IO, CR_location=(Text, ...),
                      optional='temp_min temp_max dens_min dens_max multxdt temp_rad wave_min '

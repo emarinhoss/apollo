@@ -16,10 +16,10 @@ from unittest import mock
 
 import numpy as np
 
-from apollo.config import problem
+from apollo.config import problem, schema
 from apollo.core import backend, dg, driver, mesh
 from apollo.core.parts import System
-from apollo.core.physics import phmaxwell, twofluid
+from apollo.core.physics import euler, phmaxwell, twofluid
 from apollo.fit import least_squares, runs
 from apollo.verify import column, column_fit, hall_column
 from apollo.verify.oracle import REPO
@@ -139,6 +139,111 @@ class SmallSignal(unittest.TestCase):
         self.assertGreater(column.off_the_closed_form(p, bare, end.t, 4e-3)['transverse field'], 0.5)
 
 
+class CoilEdge(unittest.TestCase):
+    """The wall of a column whose coils are far outside (T405, evidence/stx/PROPOSAL.md)."""
+
+    def test_what_it_imposes_and_what_it_leaves(self):
+        rng = np.random.default_rng(2)
+        q = rng.standard_normal((5, 18))
+        q[:, [0, 5]] = np.abs(q[:, [0, 5]]) + 1
+        b = twofluid.CoilEdge(0.05, 0.3, np.array([0.0, 4.0, 10.0]), np.array([0.0, 1.0, 4.0]), np.array([2.0, 3.0, 9.0]))
+        nx, ny, t = 0.6, 0.8, 6.0
+        ghost = b.ghost(q, nx, ny, 0.7, 0.7, t, np)
+        mean = (q + ghost) / 2
+        a = 2 * np.pi * 0.05 * t + 0.3
+        coils = 2.0 * np.array([np.cos(a), np.sin(a)])          # 2 at t = 6, on the second line
+        turning = (coils[1] - coils[0]) / np.sqrt(2)            # the coils' B_theta at (0.7, 0.7)
+        # on a side that stands square to the radius it is twice that, whatever is inside
+        square = (q + b.ghost(q, np.sqrt(0.5), np.sqrt(0.5), 0.7, 0.7, t, np)) / 2
+        np.testing.assert_allclose((square[:, 14] - square[:, 13]) / np.sqrt(2), 2 * turning)
+        # and on any other side a field that has it already, and any B_r, is left alone
+        right = q.copy()
+        radial = rng.standard_normal(5)
+        right[:, 13], right[:, 14] = (radial - 2 * turning) / np.sqrt(2), (radial + 2 * turning) / np.sqrt(2)
+        np.testing.assert_allclose(b.ghost(right, nx, ny, 0.7, 0.7, t, np)[:, 13:15], right[:, 13:15])
+        np.testing.assert_allclose(mean[:, 15], 5.0)
+        np.testing.assert_allclose(mean[:, 16:], 0, atol=1e-15)
+        for s in (0, 5):                                        # neither fluid crosses, and nothing else is done to it
+            np.testing.assert_allclose(mean[:, s + 1] * nx + mean[:, s + 2] * ny, 0, atol=1e-15)
+            np.testing.assert_allclose(ghost[:, [s, s + 3, s + 4]], q[:, [s, s + 3, s + 4]])
+        np.testing.assert_allclose(ghost[:, 10:13], q[:, 10:13])
+        np.testing.assert_allclose(ghost[:, 13] * nx + ghost[:, 14] * ny, q[:, 13] * nx + q[:, 14] * ny)
+
+    def test_the_field_falls_off_as_the_closed_form_says(self):
+        """The conductor of SmallSignal, started on the closed form of this edge."""
+        period = 2 * np.pi / column.OMEGA
+        c = column.under_coils(column.configuration(0.03, start=period, end=period + 2e-8, frames=1, order=3, cfl=1.5), 0.03)
+        with tempfile.TemporaryDirectory() as work:
+            column.write(work, c, 2.5e-3)
+            p = problem.build(c, work)
+        end = list(p.run(column.small_signal(p)(period)))[-1]
+        off = column.off_the_closed_form(p, end.u, end.t, 4e-3)
+        self.assertLess(off['transverse field'], FILLS)
+        self.assertLess(off['axial momentum of the electrons'], FILLS)
+        self.assertEqual(end.limited, 0)
+
+    def test_from_rest_the_field_comes_in_as_another_method_has_it(self):
+        """No field at the start, so that all there is came through this edge, while its table
+        rises and after. What a sudden or a slow start leaves behind dies away over 4.5 us,
+        which is why this is not held to the steady rotation. The 20 ns of the test above do
+        not show what an edge does in the end: with the field held at the angle of each side of
+        the polygon, and not of the circle, they pass and this is 0.3 off."""
+        c = column.under_coils(column.configuration(0.03, end=0.6e-6, frames=1, order=2, cfl=1.5), 0.03)
+        b = c.boundaries[0].model_copy(update=dict(times=[0.0, 0.4e-6, 0.6e-6], vacuum=[0.0, 3e-6, 3e-6], axial=[160e-4] * 3))
+        c = c.model_copy(update=dict(boundaries=[b]))
+        with tempfile.TemporaryDirectory() as work:
+            column.write(work, c, 5e-3)
+            p = problem.build(c, work)
+        last = list(p.run())[-1]
+        x, y, u = np.asarray(p.disc.x), np.asarray(p.disc.y), np.asarray(last.u)
+        inside = np.hypot(x, y) < column.RADIUS - 4e-3
+        want = np.stack(column.rising(p, last.t)(x, y), axis=-1)[inside]
+        off = np.sqrt(((u[..., 13:15][inside] - want) ** 2).sum() / (want ** 2).sum())
+        self.assertLess(off, 0.09)          # measured: 0.064; at P3 0.025, with a table that rises for 0.8 us
+
+    def test_what_is_refused(self):
+        c = column.under_coils(column.configuration(30.0, end=1e-9, frames=1), 30.0)
+        self.assertEqual(problem.system(c, (1,)).boundaries[1].vacuum.tolist(), [30e-4] * 2)
+        for bad in (dict(times=[0.0, 0.0]), dict(times=[0.0]), dict(vacuum=[1.0]), dict(axial=[1.0, 1.0, 1.0])):
+            wrong = c.model_copy(update=dict(boundaries=[c.boundaries[0].model_copy(update=bad)]))
+            with self.assertRaisesRegex(ValueError, 'times has to rise'):
+                problem.system(wrong, (1,))
+
+
+class Supply(unittest.TestCase):
+    """The pairs put in where the ions run thin."""
+    GIVEN = dict(density=3.0, time=0.5, electron_mass=0.1, ion_mass=2.0, electron_temperature=0.7, ion_temperature=0.2,
+                 gas_gamma=1.5)
+
+    def test_alone_in_a_box_both_fluids_gain_the_same_number(self):
+        """n = 3 - 2 exp(-t/0.5) from n = 1, at the temperatures it comes with; what is dense is left alone."""
+        d, supply = disc(), twofluid.PairSupply(**self.GIVEN)
+        fluid = euler.Euler(1.5)
+        system = System(equations=(fluid, fluid, phmaxwell.PHMaxwell(1.0, 0.0, 1.0)), boundaries={1: twofluid.ConductingWall()},
+                        sources=(supply,))
+        for n0, want in ((1.0, 3 - 2 * np.exp(-0.4 / 0.5)), (4.0, 4.0)):
+            u = np.zeros(d.x.shape + (18,))
+            for s, m, T in ((0, 0.1, 0.7), (5, 2.0, 0.2)):
+                u[..., s], u[..., s + 4] = n0 * m, n0 * T / 0.5
+            last = np.asarray(list(driver.run(d, system, u, driver.TimeLoop(times=(0.0, 0.4))))[-1].u)
+            electrons, ions = last[..., 0] / 0.1, last[..., 5] / 2.0
+            np.testing.assert_allclose(electrons, ions, rtol=1e-12)
+            np.testing.assert_allclose(ions, want, rtol=1e-6)
+            np.testing.assert_allclose(last[..., 4] * 0.5 / electrons, 0.7, rtol=1e-12)
+            np.testing.assert_allclose(last[..., 9] * 0.5 / ions, 0.2, rtol=1e-12)
+            np.testing.assert_allclose(last[..., [1, 2, 3, 6, 7, 8, *range(10, 18)]], 0, atol=1e-12)
+
+    def test_the_configuration_makes_it(self):
+        c = column.configuration(30.0, end=1e-9, frames=1)
+        given = {**{k: v for k, v in self.GIVEN.items() if 'mass' not in k}, 'me': 0.1, 'mi': 2.0}
+        block = schema.SOURCES['pairSupply'].model(kind='pairSupply', name='s', InpRange=[5], OutRange=[0, 4, 5, 9], **given)
+        self.assertEqual(problem.system(c.model_copy(update=dict(sources=[block])), (1,)).sources,
+                         (twofluid.PairSupply(**self.GIVEN),))
+        for bad in given:
+            with self.assertRaisesRegex(ValueError, 'every number has to be positive'):
+                problem.system(c.model_copy(update=dict(sources=[block.model_copy(update={bad: 0.0})])), (1,))
+
+
 class Column(unittest.TestCase):
     def test_gauss_and_the_well_on_states_made_up_here(self):
         c = column.configuration(30.0, end=1e-9, frames=1, order=1)
@@ -208,11 +313,98 @@ class Fitting(unittest.TestCase):
                          ['a run with the held steps'] * 2)
         for _, _, answers in m.watched:
             said = column_fit.by_frame(answers)
-            self.assertEqual(set(said), {'limited', 'least_density', 'greatest_density', 'gauss_over_ne'})
+            self.assertEqual(set(said), {'limited', 'least_density', 'greatest_density', 'gauss_over_ne',
+                                         'greatest_speed_over_c0'})
             self.assertEqual({len(v) for v in said.values()}, {3})
             self.assertAlmostEqual(said['least_density'][0], 1, delta=1e-12)
             self.assertLess(max(said['gauss_over_ne']), 0.1)
             self.assertEqual(said['limited'], [0, 0, 0])
+
+    def test_what_the_prediction_is_held_to(self):
+        t, first, second = column_fit.digitized('fig5')
+        figure = (first + second) / 2
+        run = dict(well_G=figure, limited=0, refusals=0, failed=None)
+        self.assertTrue(column_fit.predicted(run)['holds'])
+        ripple = 40 * (np.abs(t - 3.0) < 0.05)                  # one frame, late: the plateau's mean hardly moves
+        for bad in (dict(limited=1), dict(refusals=1), dict(failed='broke up'), dict(well_G=figure[:20]),
+                    dict(well_G=1.06 * figure), dict(well_G=figure + ripple),
+                    dict(well_G=np.interp(t - 0.25, t, figure))):
+            self.assertFalse(column_fit.predicted(dict(run, **bad))['holds'], bad)
+
+    def test_when_the_mutation_is_seen(self):
+        fit = dict(gauss=15.0, converged=False, reason='', resistivity=None, path=[7e-5, 2e-5], chi2=1.0, refusals=0,
+                   runs=[dict(limited=[0, 0])])
+        self.assertTrue(column_fit.mutated(fit, 5.1e-5, 1e-6)['seen'])
+        for bad in (dict(refusals=1), dict(runs=[dict(limited=[0, 3])]), dict(failed='broke up'), dict(path=[5.4e-5])):
+            self.assertFalse(column_fit.mutated(dict(fit, **bad), 5.1e-5, 1e-6)['seen'], bad)
+        # the search by whole runs starts away from the fit, so it counts only if it converges
+        by_runs = dict(fit, how='secant steps on whole runs', resistivity=2e-5)
+        self.assertFalse(column_fit.mutated(by_runs, 5.1e-5, 1e-6)['seen'])
+        self.assertTrue(column_fit.mutated(dict(by_runs, converged=True), 5.1e-5, 1e-6)['seen'])
+        self.assertFalse(column_fit.mutated(fit, 5.1e-5, 1e-5)['seen'])         # within five sigmas
+        # inside what the report's figures allow, however many sigmas away
+        self.assertFalse(column_fit.mutated(dict(fit, path=[5.4e-5]), 4.9e-5, 1e-7)['seen'])
+
+    def test_the_search_by_whole_runs(self):
+        """Runs whose well goes as the root of the resistivity: it ends at the data's own value,
+        and a run that did not finish ends the search instead of being used."""
+        t, first, second = column_fit.digitized('fig4')
+        class Ran:
+            status = {'status': 'finished'}
+
+        def rows(ran):
+            eta = float(os.path.basename(os.path.dirname(ran)))
+            well = (first + second) / 2 * (eta / 1e-5) ** 0.5
+            return [dict(well_G=w, limited=0, refusals=0, density=[1, 1], gauss_over_ne=0,
+                         greatest_electron_speed_over_c0=0) for w in (0, *well)], Ran
+        with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(column_fit, 'subprocess'), mock.patch.object(column, 'write', return_value='x'), \
+                mock.patch.object(column, 'rows', rows), \
+                mock.patch.object(column_fit, 'problem', lambda *a, **k: mock.Mock(configuration=mock.Mock(
+                    canonical=lambda: {'x': 1}))):
+            out = column_fit.Folder(work)
+            column_fit.secant(out, 15.0, 2.0, work, start=(2e-5, 1.6e-5))
+            found = out.read('mutation-15')
+            self.assertTrue(found['converged'])
+            self.assertLess(abs(found['resistivity'] - 1e-5), 2 * found['sigma'])
+            self.assertEqual(len(found['runs']), len(found['path']))
+            self.assertTrue(column_fit.mutated(found, 5e-5, 1e-6)['seen'])
+            Ran.status = {'status': 'failed'}
+            with self.assertRaisesRegex(driver.RunFailure, 'is failed'):
+                column_fit.secant(out, 14.0, 2.0, work)
+
+    def test_the_bracketing_search(self):
+        """Wells that never come near the data: it ends where a fine scan has the least sum of
+        squares, and one that is stopped too early does not say that it converged."""
+        t, first, second = column_fit.digitized('fig4')
+        data = (first + second) / 2
+        s, before = column_fit.sigma(t, data), [1.2e-5, 9e-6, 3.7e-5, 8e-5, 2e-5]
+
+        def well(eta):
+            return 180 * np.exp(-6 * 1.2e-5 / eta / t) / (1 + eta / 2.5e-5)
+
+        def rows(ran):
+            w = well(float(os.path.basename(os.path.dirname(ran))))
+            return [dict(well_G=v, limited=0, refusals=0, density=[1, 1], gauss_over_ne=0,
+                         greatest_electron_speed_over_c0=0) for v in (0, *w)], mock.Mock(status={'status': 'finished'})
+        fine = np.geomspace(1e-5, 4e-5, 4001)
+        exact = fine[np.argmin([(((well(e) - data) / s) ** 2).sum() for e in fine])]
+        for most, converged in ((6, True), (2, False)):
+            with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()), \
+                    mock.patch.object(column_fit, 'subprocess'), mock.patch.object(column, 'write', return_value='x'), \
+                    mock.patch.object(column, 'rows', rows), \
+                    mock.patch.object(column_fit, 'problem', lambda *a, **k: mock.Mock(configuration=mock.Mock(
+                        canonical=lambda: {'x': 1}))):
+                out = column_fit.Folder(work)
+                with open(out.path('mutation-15'), 'w') as fh:
+                    json.dump(dict(path=before), fh)
+                column_fit.bracket(out, 15.0, 2.0, work, most=most)
+                found = out.read('mutation-15-bracketed')
+            self.assertEqual(found['converged'], converged)
+            self.assertEqual(column_fit.mutated(found, 5e-5, 1e-6)['seen'], converged)
+            if converged:
+                self.assertLess(abs(found['resistivity'] - exact), found['sigma'])
+                self.assertEqual([r['resistivity'] for r in found['runs'] if r['chi2'] < found['chi2']], [])
 
     def test_what_is_there_is_not_run_again(self):
         with tempfile.TemporaryDirectory() as work, contextlib.redirect_stdout(io.StringIO()):

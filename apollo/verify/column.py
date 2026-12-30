@@ -46,11 +46,21 @@ def _field(F, dF, bc, x, y, t):
         1j * w * f * turn, b_r * cos - b_theta * sin, b_r * sin + b_theta * cos))
 
 
-def _bessel(kappa, radius):
-    """(F, F') for F = radius I1(kappa r) / I1(kappa radius): the applied field at the edge."""
-    scale = radius / special.iv(1, kappa * radius)
+def _bessel(kappa, radius, coils=False):
+    """(F, F') for F = radius I1(kappa r) / I1(kappa radius): the applied field at the edge.
+    With `coils`, as twofluid.CoilEdge holds it: F'(radius) = 2, twice theirs along the edge."""
+    scale = 2 / (kappa * special.ivp(1, kappa * radius)) if coils else radius / special.iv(1, kappa * radius)
     return (lambda r: scale * special.iv(1, kappa * r),
             lambda r: scale * kappa * special.ivp(1, kappa * r))
+
+
+def under_coils(c, gauss):
+    """Configuration `c` with the edge of distant coils, their field `gauss` from the start."""
+    b = c.boundaries[0]
+    held = schema.BOUNDARIES['twoFluidCoilEdgeBC'].model(
+        kind='twoFluidCoilEdgeBC', name=b.name, frequency=b.frequency, phase=b.phase, times=[c.start, c.end],
+        vacuum=[gauss * GAUSS] * 2, axial=[b.B_axial] * 2)
+    return c.model_copy(update=dict(boundaries=[held]))
 
 
 def vacuum(bc, c0, radius):
@@ -147,20 +157,66 @@ def small_signal(p):
     me, mi, c0 = friction.me, friction.mi, c.equations[2].c0
     w = 2 * np.pi * bc.frequency
     inertia = me * mi / (me + mi) / (DENSITY * E ** 2)
-    F, dF = _bessel(kappa(w, friction.resistivity, inertia, c0, MU0), RADIUS)
+    coils = bc.kind == 'twoFluidCoilEdgeBC'
+    amplitude = bc.vacuum[0] if coils else bc.B_rmf
+    F, dF = _bessel(kappa(w, friction.resistivity, inertia, c0, MU0), RADIUS, coils)
     x, y = np.asarray(p.disc.x), np.asarray(p.disc.y)
     sigma = 1 / (friction.resistivity - 1j * w * inertia)
-    edge = twofluid.DrivenEdge(bc.frequency, bc.B_rmf, bc.phase, bc.rise_time, bc.B_axial)
+    turning = twofluid.DrivenEdge(bc.frequency, amplitude, bc.phase, 1.0, 0.0)
 
     def state(t):
         u = np.array(p.u0)
-        u[..., 12], u[..., 13], u[..., 14] = _field(F, dF, edge, x, y, t)
+        u[..., 12], u[..., 13], u[..., 14] = _field(F, dF, turning, x, y, t)
         r, theta = np.maximum(np.hypot(x, y), 1e-12), np.arctan2(y, x)
-        j = bc.B_rmf * np.imag(sigma * 1j * w * F(r) * np.exp(1j * (theta - w * t - bc.phase)))
+        j = amplitude * np.imag(sigma * 1j * w * F(r) * np.exp(1j * (theta - w * t - bc.phase)))
         carried = j / E * me * mi / (me + mi)                  # the two momenta are opposite
         u[..., 3], u[..., 8] = -carried, carried
         return u
     return state
+
+
+def rising(p, t, cells=400, steps=4000):
+    """(x, y) -> (B_x, B_y) at time t in the column of `small_signal`, at rest and without a
+    transverse field at the start, whose CoilEdge follows its table. Not the core's method: the
+    flux function A = Im[a(r) exp(i theta)] on a line of finite volumes, by the trapezoidal rule,
+
+        (1 - inertia/mu0 D) da/dt = eta/mu0 D a,   D = (1/r) d/dr r d/dr - 1/r^2,
+
+    with a'(R) = 2 B(t) exp(-i omega t). There is no displacement current in it."""
+    c = p.configuration
+    bc, friction = c.boundaries[0], next(s for s in c.sources if s.kind == 'constantResistivity')
+    inertia = friction.me * friction.mi / (friction.me + friction.mi) / (DENSITY * E ** 2)
+    h = RADIUS / cells
+    r, faces = (np.arange(cells) + 0.5) * h, np.arange(cells + 1) * h
+    D = np.zeros((cells, cells), dtype=complex)
+    k = np.arange(cells)
+    D[k[:-1], k[1:]] = faces[1:-1] / (r[:-1] * h * h)
+    D[k[1:], k[:-1]] = faces[1:-1] / (r[1:] * h * h)
+    D[k, k] = -D.sum(axis=1) - 1 / r ** 2
+    edge = np.zeros(cells)
+    edge[-1] = RADIUS / (r[-1] * h)                              # what a'(R) adds to D a
+    w = 2 * np.pi * bc.frequency
+
+    def slope(s):
+        return 2 * np.interp(s, bc.times, bc.vacuum) * np.exp(-1j * (w * s + bc.phase))
+    dt = (t - c.start) / steps
+    left = np.eye(cells) - inertia / MU0 * D
+    forward = np.linalg.solve(left - dt / 2 * friction.resistivity / MU0 * D, np.column_stack(
+        [left + dt / 2 * friction.resistivity / MU0 * D, edge]))
+    a = np.zeros(cells, dtype=complex)
+    for n in range(steps):
+        s0, s1 = slope(c.start + n * dt), slope(c.start + (n + 1) * dt)
+        push = inertia / MU0 * (s1 - s0) + dt / 2 * friction.resistivity / MU0 * (s0 + s1)
+        a = forward[:, :-1] @ a + forward[:, -1] * push
+    da = np.gradient(a, h)
+
+    def field(x, y):
+        q, theta = np.maximum(np.hypot(x, y), 1e-12), np.arctan2(y, x)
+        turn = np.exp(1j * theta)
+        b_r = np.imag(1j * np.interp(q, r, a / r) * turn)
+        b_theta = -np.imag(np.interp(q, r, da) * turn)
+        return b_r * np.cos(theta) - b_theta * np.sin(theta), b_r * np.sin(theta) + b_theta * np.cos(theta)
+    return field
 
 
 def off_the_closed_form(p, u, t, margin):
