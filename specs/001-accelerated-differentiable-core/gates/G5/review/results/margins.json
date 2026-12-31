@@ -1,0 +1,596 @@
+{
+ "what": "T501's test: a batched member against the member alone, and its bound",
+ "rows": [
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.4
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.834220187802804e-16,
+    2.834220187802804e-16,
+    2.834220187802804e-16
+   ],
+   "bound": 2.834220187802804e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.4
+   ],
+   "frame": 1,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8623724066423697e-15,
+    2.7228164771210424e-15,
+    2.9724636530516918e-15
+   ],
+   "bound": 2.972463653051692e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.4
+   ],
+   "frame": 2,
+   "from_alone": 0.0,
+   "rounding": [
+    3.943845967371967e-15,
+    3.286538306143306e-15,
+    3.0674357524004185e-15
+   ],
+   "bound": 3.943845967371967e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.9
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.834220187802804e-16,
+    2.834220187802804e-16,
+    2.834220187802804e-16
+   ],
+   "bound": 2.834220187802804e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.9
+   ],
+   "frame": 1,
+   "from_alone": 0.0,
+   "rounding": [
+    3.088985190202109e-15,
+    2.978664290552034e-15,
+    2.4805205580888537e-15
+   ],
+   "bound": 3.088985190202109e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.9
+   ],
+   "frame": 2,
+   "from_alone": 0.0,
+   "rounding": [
+    4.4107117524359314e-15,
+    3.638837195759643e-15,
+    3.5285694019487454e-15
+   ],
+   "bound": 4.410711752435931e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.2
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.834220187802804e-16,
+    2.834220187802804e-16,
+    2.834220187802804e-16
+   ],
+   "bound": 2.834220187802804e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.2
+   ],
+   "frame": 1,
+   "from_alone": 0.0,
+   "rounding": [
+    2.474208432516012e-15,
+    2.52951395950072e-15,
+    2.419535091696341e-15
+   ],
+   "bound": 2.52951395950072e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex, three gammas",
+   "member": [
+    1.2
+   ],
+   "frame": 2,
+   "from_alone": 0.0,
+   "rounding": [
+    2.9251847479816353e-15,
+    3.1689501436467718e-15,
+    3.29083284147934e-15
+   ],
+   "bound": 3.29083284147934e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    5e-05,
+    1e-08
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8376666291953e-16,
+    2.8376666291953e-16,
+    2.8376666291953e-16
+   ],
+   "bound": 2.8376666291953004e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    5e-05,
+    1e-08
+   ],
+   "frame": 1,
+   "from_alone": 2.1598851464688777e-15,
+   "rounding": [
+    4.3197702929377554e-15,
+    4.148513056585783e-15,
+    4.148513056585783e-15
+   ],
+   "bound": 4.3197702929377554e-14,
+   "of_the_bound": 0.05,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    5e-05,
+    1e-08
+   ],
+   "frame": 2,
+   "from_alone": 1.5374610146305758e-14,
+   "rounding": [
+    1.0797357260006396e-14,
+    1.7523749199015165e-14,
+    1.850274403192005e-14
+   ],
+   "bound": 1.850274403192005e-13,
+   "of_the_bound": 0.08309367583414771,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.07,
+    5e-05,
+    1e-08
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8376666291953e-16,
+    2.8376666291953e-16,
+    2.8376666291953e-16
+   ],
+   "bound": 2.8376666291953004e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.07,
+    5e-05,
+    1e-08
+   ],
+   "frame": 1,
+   "from_alone": 7.25467010208456e-15,
+   "rounding": [
+    1.0952072964961838e-14,
+    1.0952072964961838e-14,
+    1.0952072964961838e-14
+   ],
+   "bound": 1.0952072964961838e-13,
+   "of_the_bound": 0.06624015494869229,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 0.9999999999999996
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.07,
+    5e-05,
+    1e-08
+   ],
+   "frame": 2,
+   "from_alone": 9.905547322815689e-10,
+   "rounding": [
+    4.2996094531691864e-10,
+    1.642026021424633e-10,
+    8.357679328854532e-10
+   ],
+   "bound": 8.357679328854531e-09,
+   "of_the_bound": 0.11852030848584019,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0000000000025364
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    0.05,
+    1e-08
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8376666291953e-16,
+    2.8376666291953e-16,
+    2.8376666291953e-16
+   ],
+   "bound": 2.8376666291953004e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    0.05,
+    1e-08
+   ],
+   "frame": 1,
+   "from_alone": 4.9657500992445e-15,
+   "rounding": [
+    1.0620193447304613e-14,
+    1.0620193447304613e-14,
+    1.1634043089658541e-14
+   ],
+   "bound": 1.163404308965854e-13,
+   "of_the_bound": 0.0426829268292683,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    0.05,
+    1e-08
+   ],
+   "frame": 2,
+   "from_alone": 1.0524687855662067e-14,
+   "rounding": [
+    1.4602765988803463e-14,
+    1.4602765988803463e-14,
+    1.6316133243498465e-14
+   ],
+   "bound": 1.6316133243498464e-13,
+   "of_the_bound": 0.06450479227273943,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails",
+   "member": [
+    0.003,
+    0.5,
+    1e-08
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8376666291953e-16,
+    2.8376666291953e-16,
+    2.8376666291953e-16
+   ],
+   "bound": 2.8376666291953004e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, and one that fails in the second frame",
+   "member": [
+    0.003,
+    5e-05,
+    1e-08
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8376666291953e-16,
+    2.8376666291953e-16,
+    2.8376666291953e-16
+   ],
+   "bound": 2.8376666291953004e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, and one that fails in the second frame",
+   "member": [
+    0.003,
+    5e-05,
+    1e-08
+   ],
+   "frame": 1,
+   "from_alone": 2.1598851464688777e-15,
+   "rounding": [
+    4.3197702929377554e-15,
+    4.148513056585783e-15,
+    4.148513056585783e-15
+   ],
+   "bound": 4.3197702929377554e-14,
+   "of_the_bound": 0.05,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, and one that fails in the second frame",
+   "member": [
+    0.003,
+    5e-05,
+    1e-08
+   ],
+   "frame": 2,
+   "from_alone": 1.5374610146305758e-14,
+   "rounding": [
+    1.0797357260006396e-14,
+    1.7523749199015165e-14,
+    1.850274403192005e-14
+   ],
+   "bound": 1.850274403192005e-13,
+   "of_the_bound": 0.08309367583414771,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, and one that fails in the second frame",
+   "member": [
+    1.2,
+    5e-05,
+    4e-08
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.8376666291953e-16,
+    2.8376666291953e-16,
+    2.8376666291953e-16
+   ],
+   "bound": 2.8376666291953004e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the column: calm, and one that fails in the second frame",
+   "member": [
+    1.2,
+    5e-05,
+    4e-08
+   ],
+   "frame": 1,
+   "from_alone": 4.2407501547046206e-15,
+   "rounding": [
+    9.126728205432511e-15,
+    9.126728205432511e-15,
+    9.126728205432511e-15
+   ],
+   "bound": 9.126728205432511e-14,
+   "of_the_bound": 0.046465174148391915,
+   "the_same_bits": false,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0000000000000029
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.4
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.834220187802804e-16,
+    2.834220187802804e-16,
+    2.834220187802804e-16
+   ],
+   "bound": 2.834220187802804e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.4
+   ],
+   "frame": 1,
+   "from_alone": 0.0,
+   "rounding": [
+    2.4220072903124345e-15,
+    2.2018248093749404e-15,
+    2.351523329801749e-15
+   ],
+   "bound": 2.4220072903124343e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.4
+   ],
+   "frame": 2,
+   "from_alone": 0.0,
+   "rounding": [
+    3.0674356467891677e-15,
+    3.286538192988394e-15,
+    3.0662540431296804e-15
+   ],
+   "bound": 3.2865381929883936e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.9
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.834220187802804e-16,
+    2.834220187802804e-16,
+    2.834220187802804e-16
+   ],
+   "bound": 2.834220187802804e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.9
+   ],
+   "frame": 1,
+   "from_alone": 0.0,
+   "rounding": [
+    2.427059447428638e-15,
+    2.20641767948058e-15,
+    2.20641767948058e-15
+   ],
+   "bound": 2.427059447428638e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.9
+   ],
+   "frame": 2,
+   "from_alone": 0.0,
+   "rounding": [
+    2.977230350288296e-15,
+    2.6464269780340407e-15,
+    2.8669625595368774e-15
+   ],
+   "bound": 2.977230350288296e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.2
+   ],
+   "frame": 0,
+   "from_alone": 0.0,
+   "rounding": [
+    2.834220187802804e-16,
+    2.834220187802804e-16,
+    2.834220187802804e-16
+   ],
+   "bound": 2.834220187802804e-15,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.2
+   ],
+   "frame": 1,
+   "from_alone": 0.0,
+   "rounding": [
+    2.3095562079981415e-15,
+    2.419535075045672e-15,
+    2.419535075045672e-15
+   ],
+   "bound": 2.419535075045672e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  },
+  {
+   "batch": "the vortex at a fixed step",
+   "member": [
+    1.2
+   ],
+   "frame": 2,
+   "from_alone": 0.0,
+   "rounding": [
+    3.7100821445092206e-15,
+    3.382721955287819e-15,
+    3.0553617660664174e-15
+   ],
+   "bound": 3.710082144509221e-14,
+   "of_the_bound": 0.0,
+   "the_same_bits": true,
+   "bound_of_the_frame_in_the_batch_over_alone": 1.0
+  }
+ ]
+}

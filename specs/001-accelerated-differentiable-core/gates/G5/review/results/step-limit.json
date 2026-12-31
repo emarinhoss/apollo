@@ -1,0 +1,93 @@
+{
+ "integrator": "ssprk104",
+ "stable_on_the_imaginary_axis_to": 4.92145,
+ "plans": {
+  "the sweep as its command plans it: P2, 2.5 mm, cfl 1.5": {
+   "triangles": 629,
+   "step_s": 1.9286403085824492e-10,
+   "steps_to_4_2_us": 21777,
+   "plasma_frequency_times_step": 1.0887879906062965,
+   "drive_at_the_limit_G": 1414.8925446518601,
+   "drives": {
+    "160 G": {
+     "both_times_step": 1.2165636306346501,
+     "of_the_limit": 0.2471961780846397,
+     "taken_by_the_sweep": true
+    },
+    "400 G": {
+     "both_times_step": 1.7396861517466018,
+     "of_the_limit": 0.3534905671593944,
+     "taken_by_the_sweep": true
+    },
+    "700 G": {
+     "both_times_step": 2.612215665175898,
+     "of_the_limit": 0.5307817137583228,
+     "taken_by_the_sweep": true
+    },
+    "1000 G": {
+     "both_times_step": 3.562585178147116,
+     "of_the_limit": 0.7238893371155078,
+     "taken_by_the_sweep": true
+    }
+   }
+  },
+  "the mesh and cfl of T404's fit: P2, 2.5 mm, cfl 2": {
+   "triangles": 629,
+   "step_s": 2.570694087403599e-10,
+   "steps_to_4_2_us": 16338,
+   "plasma_frequency_times_step": 1.4512508306667473,
+   "drive_at_the_limit_G": 1040.0810156255973,
+   "drives": {
+    "160 G": {
+     "both_times_step": 1.6215636053574962,
+     "of_the_limit": 0.32948899315394775,
+     "taken_by_the_sweep": true
+    },
+    "400 G": {
+     "both_times_step": 2.3188361688447636,
+     "of_the_limit": 0.47116930352736763,
+     "taken_by_the_sweep": true
+    },
+    "700 G": {
+     "both_times_step": 3.4818350190069487,
+     "of_the_limit": 0.7074815387755536,
+     "taken_by_the_sweep": true
+    },
+    "1000 G": {
+     "both_times_step": 4.748587184753933,
+     "of_the_limit": 0.9648756331475343,
+     "taken_by_the_sweep": true
+    }
+   }
+  },
+  "the mesh of the tests: P2, 6 mm, cfl 1.5": {
+   "triangles": 102,
+   "step_s": 4.6296296296296294e-10,
+   "steps_to_4_2_us": 9072,
+   "plasma_frequency_times_step": 2.613595245969281,
+   "drive_at_the_limit_G": 512.1291799957874,
+   "drives": {
+    "160 G": {
+     "both_times_step": 2.9203159374262317,
+     "of_the_limit": 0.5933852700781744,
+     "taken_by_the_sweep": true
+    },
+    "400 G": {
+     "both_times_step": 4.176052174447283,
+     "of_the_limit": 0.8485410142228983,
+     "taken_by_the_sweep": true
+    },
+    "700 G": {
+     "both_times_step": 6.270526955526403,
+     "of_the_limit": 1.2741218452948628,
+     "taken_by_the_sweep": true
+    },
+    "1000 G": {
+     "both_times_step": 8.551853772542962,
+     "of_the_limit": 1.7376695430295872,
+     "taken_by_the_sweep": true
+    }
+   }
+  }
+ }
+}

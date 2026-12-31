@@ -1,0 +1,586 @@
+{
+ "what": "a member in batches of six sizes, measured without apollo/sweep/sizes.py",
+ "cases": [
+  {
+   "case": "vortex",
+   "member": [
+    1.4
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_the_same_bits_as": [],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    }
+   ],
+   "the_same_bits_at_every_size": true,
+   "largest_from_alone": 0.0,
+   "the_stored_file_agrees_at_every_size": true
+  },
+  {
+   "case": "column",
+   "member": [
+    0.003,
+    5e-05
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_the_same_bits_as": [],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    }
+   ],
+   "the_same_bits_at_every_size": true,
+   "largest_from_alone": 7.532319083774797e-15,
+   "the_stored_file_agrees_at_every_size": true
+  },
+  {
+   "case": "column-limited",
+   "member": [
+    0.07,
+    5e-05
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_the_same_bits_as": [],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "the_bits_of_the_batch_of_one": true,
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "the_stored_file_says_the_same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "the_stored_file_has_these_very_numbers": true,
+     "the_stored_file_agrees": true
+    }
+   ],
+   "the_same_bits_at_every_size": true,
+   "largest_from_alone": 1.0071932294733732e-09,
+   "the_stored_file_agrees_at_every_size": true
+  }
+ ]
+}

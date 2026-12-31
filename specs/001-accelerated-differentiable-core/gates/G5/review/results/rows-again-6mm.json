@@ -1,0 +1,1315 @@
+{
+ "what": "T503's sweep made by several routes",
+ "shape": {
+  "end": 4.2e-06,
+  "frames": 21,
+  "h": 0.006
+ },
+ "provenance_of_the_plan_made_here": {
+  "commit": "579d2513d895e02d7707950a95a6988be31b7218-dirty",
+  "configuration_hash": "e1727821ef5a31444645b559146de3706b3af57b81686606fd4c0b7e4e4601e4",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-31T16:35:58+00:00"
+ },
+ "mesh_sha256": "61ff9a5a1205cce41920021f856c3a0a1b7f729f74fd92c2e4ee35753c317246",
+ "provenance_of_each_route": {
+  "batches of 4": {
+   "commit": "579d2513d895e02d7707950a95a6988be31b7218-dirty",
+   "configuration_hash": "e1727821ef5a31444645b559146de3706b3af57b81686606fd4c0b7e4e4601e4",
+   "date": "2026-12-31T16:35:58+00:00",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3",
+    "python": "3.13.18"
+   }
+  },
+  "alone": {
+   "commit": "68333a3f9c0f287a8c1ae3c146777c9db5184d00-dirty",
+   "configuration_hash": "e1727821ef5a31444645b559146de3706b3af57b81686606fd4c0b7e4e4601e4",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "python": "3.13.18",
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3"
+   },
+   "date": "2026-12-31T16:35:58+00:00"
+  }
+ },
+ "the_dataset_beside": null,
+ "members_each_route_has": {
+  "batches of 4": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "alone": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "seconds_beside_other_work": {
+  "batches of 4": [],
+  "alone": [
+   121.819661085,
+   109.85740845100008,
+   140.364904045,
+   118.99878073299988,
+   126.00231626699951,
+   124.5537185789999,
+   168.59438438599955,
+   151.17792530299994
+  ]
+ },
+ "members": [
+  {
+   "member": 0,
+   "gauss": 30.0,
+   "resistivity": 3e-05,
+   "status": {
+    "batches of 4": "sound",
+    "alone": "sound"
+   },
+   "sound_to": {
+    "batches of 4": 21,
+    "alone": 21
+   },
+   "unsound_from": {
+    "batches of 4": null,
+    "alone": null
+   },
+   "broke": {
+    "batches of 4": [],
+    "alone": []
+   },
+   "steps": {
+    "batches of 4": 9072,
+    "alone": 9072
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 129.8456803712617,
+    "alone": 129.84568037126186
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 1.942890293094024e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 1,
+   "gauss": 30.0,
+   "resistivity": 5.03e-05,
+   "status": {
+    "batches of 4": "sound",
+    "alone": "sound"
+   },
+   "sound_to": {
+    "batches of 4": 21,
+    "alone": 21
+   },
+   "unsound_from": {
+    "batches of 4": null,
+    "alone": null
+   },
+   "broke": {
+    "batches of 4": [],
+    "alone": []
+   },
+   "steps": {
+    "batches of 4": 9072,
+    "alone": 9072
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 136.4421023808406,
+    "alone": 136.44210238084042
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 5.719869022868806e-13
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 2,
+   "gauss": 60.0,
+   "resistivity": 3e-05,
+   "status": {
+    "batches of 4": "sound",
+    "alone": "sound"
+   },
+   "sound_to": {
+    "batches of 4": 21,
+    "alone": 21
+   },
+   "unsound_from": {
+    "batches of 4": null,
+    "alone": null
+   },
+   "broke": {
+    "batches of 4": [],
+    "alone": []
+   },
+   "steps": {
+    "batches of 4": 9072,
+    "alone": 9072
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 298.3497685488218,
+    "alone": 298.349768548823
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 1.7621459846850485e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 3,
+   "gauss": 60.0,
+   "resistivity": 5.03e-05,
+   "status": {
+    "batches of 4": "sound",
+    "alone": "sound"
+   },
+   "sound_to": {
+    "batches of 4": 21,
+    "alone": 21
+   },
+   "unsound_from": {
+    "batches of 4": null,
+    "alone": null
+   },
+   "broke": {
+    "batches of 4": [],
+    "alone": []
+   },
+   "steps": {
+    "batches of 4": 9072,
+    "alone": 9072
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 291.2439906669725,
+    "alone": 291.2439906669738
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 1.9895196601282805e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 4,
+   "gauss": 120.0,
+   "resistivity": 3e-05,
+   "status": {
+    "batches of 4": "sound",
+    "alone": "sound"
+   },
+   "sound_to": {
+    "batches of 4": 21,
+    "alone": 21
+   },
+   "unsound_from": {
+    "batches of 4": null,
+    "alone": null
+   },
+   "broke": {
+    "batches of 4": [],
+    "alone": []
+   },
+   "steps": {
+    "batches of 4": 9072,
+    "alone": 9072
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 310.3567403180509,
+    "alone": 310.3567403180523
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 2.6147972675971687e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 5,
+   "gauss": 120.0,
+   "resistivity": 5.03e-05,
+   "status": {
+    "batches of 4": "sound",
+    "alone": "sound"
+   },
+   "sound_to": {
+    "batches of 4": 21,
+    "alone": 21
+   },
+   "unsound_from": {
+    "batches of 4": null,
+    "alone": null
+   },
+   "broke": {
+    "batches of 4": [],
+    "alone": []
+   },
+   "steps": {
+    "batches of 4": 9072,
+    "alone": 9072
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 307.6944101615,
+    "alone": 307.6944101615004
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 1.5347723092418164e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 6,
+   "gauss": 160.0,
+   "resistivity": 3e-05,
+   "status": {
+    "batches of 4": "unsound",
+    "alone": "unsound"
+   },
+   "sound_to": {
+    "batches of 4": 2,
+    "alone": 2
+   },
+   "unsound_from": {
+    "batches of 4": 3,
+    "alone": 3
+   },
+   "broke": {
+    "batches of 4": [
+     "refusals"
+    ],
+    "alone": [
+     "refusals"
+    ]
+   },
+   "steps": {
+    "batches of 4": 10368,
+    "alone": 10368
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 3,
+    "alone": 3
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 311.90583854423113,
+    "alone": 311.9058385442294
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 3.126388037344441e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  },
+  {
+   "member": 7,
+   "gauss": 160.0,
+   "resistivity": 5.03e-05,
+   "status": {
+    "batches of 4": "unsound",
+    "alone": "unsound"
+   },
+   "sound_to": {
+    "batches of 4": 2,
+    "alone": 2
+   },
+   "unsound_from": {
+    "batches of 4": 3,
+    "alone": 3
+   },
+   "broke": {
+    "batches of 4": [
+     "refusals"
+    ],
+    "alone": [
+     "refusals"
+    ]
+   },
+   "steps": {
+    "batches of 4": 10368,
+    "alone": 10368
+   },
+   "limited": {
+    "batches of 4": 0,
+    "alone": 0
+   },
+   "refusals": {
+    "batches of 4": 3,
+    "alone": 3
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "batches of 4": 311.96224383989244,
+    "alone": 311.96224383989033
+   },
+   "largest_difference_of_the_well_from_batches_of_4_G": {
+    "alone": 3.296918293926865e-12
+   },
+   "limited_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "batches of 4": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "alone": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "alone": false
+   }
+  }
+ ]
+}

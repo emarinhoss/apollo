@@ -1,0 +1,456 @@
+{
+ "what": "steps evaluated by a batch against the steps its members try alone",
+ "rows": [
+  {
+   "batch": "the vortex, three gammas (4, 5 and 6 steps a frame)",
+   "size": 3,
+   "calls_of_the_mapped_loop": 2,
+   "frames": 2,
+   "steps_evaluated_by_the_batch": 36,
+   "steps_kept_by_the_batch": 30,
+   "steps_tried_by_the_members_alone": 30,
+   "alone": [
+    {
+     "member": [
+      1.4
+     ],
+     "steps_kept": 10,
+     "steps_tried": 10,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      1.9
+     ],
+     "steps_kept": 12,
+     "steps_tried": 12,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      1.2
+     ],
+     "steps_kept": 8,
+     "steps_tried": 8,
+     "refusals": 0,
+     "gave_up": false
+    }
+   ],
+   "evaluated_over_tried_alone": 1.2
+  },
+  {
+   "batch": "the column: four calm members",
+   "size": 4,
+   "calls_of_the_mapped_loop": 2,
+   "frames": 2,
+   "steps_evaluated_by_the_batch": 88,
+   "steps_kept_by_the_batch": 88,
+   "steps_tried_by_the_members_alone": 88,
+   "alone": [
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    }
+   ],
+   "evaluated_over_tried_alone": 1.0
+  },
+  {
+   "batch": "the column: three calm and one that is refused",
+   "size": 4,
+   "calls_of_the_mapped_loop": 8,
+   "frames": 2,
+   "steps_evaluated_by_the_batch": 1320,
+   "steps_kept_by_the_batch": 242,
+   "steps_tried_by_the_members_alone": 396,
+   "alone": [
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      0.05,
+      1e-08
+     ],
+     "steps_kept": 176,
+     "steps_tried": 330,
+     "refusals": 6,
+     "gave_up": false
+    }
+   ],
+   "evaluated_over_tried_alone": 3.3333333333333335
+  },
+  {
+   "batch": "the column: three calm and one that gives up",
+   "size": 4,
+   "calls_of_the_mapped_loop": 7,
+   "frames": 2,
+   "steps_evaluated_by_the_batch": 2816,
+   "steps_kept_by_the_batch": 66,
+   "steps_tried_by_the_members_alone": 759,
+   "alone": [
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      0.5,
+      1e-08
+     ],
+     "steps_kept": 0,
+     "steps_tried": 693,
+     "refusals": 0,
+     "gave_up": true
+    }
+   ],
+   "evaluated_over_tried_alone": 3.710144927536232
+  },
+  {
+   "batch": "the column: calm, limited, refused, fails (the test's)",
+   "size": 4,
+   "calls_of_the_mapped_loop": 10,
+   "frames": 2,
+   "steps_evaluated_by_the_batch": 3660,
+   "steps_kept_by_the_batch": 377,
+   "steps_tried_by_the_members_alone": 1427,
+   "alone": [
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.07,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 179,
+     "steps_tried": 382,
+     "refusals": 6,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      0.05,
+      1e-08
+     ],
+     "steps_kept": 176,
+     "steps_tried": 330,
+     "refusals": 6,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      0.5,
+      1e-08
+     ],
+     "steps_kept": 0,
+     "steps_tried": 693,
+     "refusals": 0,
+     "gave_up": true
+    }
+   ],
+   "evaluated_over_tried_alone": 2.564821303433777
+  },
+  {
+   "batch": "the column: fifteen calm and one that is refused",
+   "size": 16,
+   "calls_of_the_mapped_loop": 8,
+   "frames": 2,
+   "steps_evaluated_by_the_batch": 5280,
+   "steps_kept_by_the_batch": 506,
+   "steps_tried_by_the_members_alone": 660,
+   "alone": [
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      5e-05,
+      1e-08
+     ],
+     "steps_kept": 22,
+     "steps_tried": 22,
+     "refusals": 0,
+     "gave_up": false
+    },
+    {
+     "member": [
+      0.003,
+      0.05,
+      1e-08
+     ],
+     "steps_kept": 176,
+     "steps_tried": 330,
+     "refusals": 6,
+     "gave_up": false
+    }
+   ],
+   "evaluated_over_tried_alone": 8.0
+  }
+ ]
+}

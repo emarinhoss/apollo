@@ -1,0 +1,84 @@
+{
+ "the_files_are_those_of": "68333a3f9c0f287a8c1ae3c146777c9db5184d00",
+ "the_lists_are_those_of": "this checkout",
+ "programs": {
+  "G1/mutate.py": {
+   "defects": 25,
+   "controls": 0,
+   "can_no_longer_be_made": [
+    {
+     "defect": "dg: sources evaluated at the nodes of the wrong axis (x and y exchanged)",
+     "file": "apollo/core/dg.py",
+     "its_text_occurs": 0
+    },
+    {
+     "defect": "driver: every step one step late in time",
+     "file": "apollo/core/driver.py",
+     "its_text_occurs": 0
+    },
+    {
+     "defect": "driver: the safety factor is not applied after a refusal",
+     "file": "apollo/core/driver.py",
+     "its_text_occurs": 0
+    }
+   ]
+  },
+  "G2/mutate.py": {
+   "defects": 88,
+   "controls": 1,
+   "can_no_longer_be_made": [
+    {
+     "defect": "problem: the safety factor of the configuration is not passed on",
+     "file": "apollo/config/problem.py",
+     "its_text_occurs": 0
+    },
+    {
+     "defect": "estimate: the compilation is left out of the time",
+     "file": "apollo/config/estimate.py",
+     "its_text_occurs": 0
+    },
+    {
+     "defect": "estimate: the time is that of the first frame only",
+     "file": "apollo/config/estimate.py",
+     "its_text_occurs": 0
+    }
+   ]
+  },
+  "G3/mutate.py": {
+   "defects": 62,
+   "controls": 1,
+   "can_no_longer_be_made": []
+  },
+  "G3/review/planted.py": {
+   "defects": 33,
+   "controls": 1,
+   "can_no_longer_be_made": [
+    {
+     "defect": "driver: the last step of a limited frame is taken at the time after it",
+     "file": "apollo/core/driver.py",
+     "its_text_occurs": 0
+    },
+    {
+     "defect": "driver: every step of a limited frame is taken at the time the frame begins",
+     "file": "apollo/core/driver.py",
+     "its_text_occurs": 0
+    },
+    {
+     "defect": "estimate: the loop it times is the one without the limiter",
+     "file": "apollo/config/estimate.py",
+     "its_text_occurs": 0
+    }
+   ]
+  },
+  "G4/mutate.py": {
+   "defects": 31,
+   "controls": 1,
+   "can_no_longer_be_made": []
+  },
+  "G4/review/planted.py": {
+   "defects": 80,
+   "controls": 1,
+   "can_no_longer_be_made": []
+  }
+ }
+}
