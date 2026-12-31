@@ -72,6 +72,9 @@ dimensionless numbers, the reduced speed of light as one declared number, and
 frames whose 1 means something. Whether that is worth replacing the fluid
 parts for is the decision in section 10.
 
+**Measured since.** Dated lines like these were appended by the tasks; the text
+above them is as it was written on 2026-12-28. They are in sections 4, 7 and 8.
+
 ## 3. The note, checked against its pages
 
 The equations this work started from were a transcription. All 18 pages were
@@ -195,6 +198,12 @@ solver. The core's parity with the C++ solver, operator against operator, is
 `apollo/verify/parity.py` and was not run here; it is unaffected, since nothing
 in `apollo/` changed.
 
+*2026-12-30, N03*: with `problem.build` doing the conversion, 27 cases instead of
+26, `vacuum.pin` among them at 2.9e-15; the worst is 1.3e-14 as above
+(`evidence/results/build.txt`).
+*2026-12-30, N05*: with the reference values that `references.json` declares, the
+worst is 1.5e-14 (`evidence/results/references.txt`).
+
 ## 5. Number density as the state
 
 The note's state is (n_a, n_a v_a, eps_a); the core's is (rho_a, rho_a v_a,
@@ -295,6 +304,20 @@ Each run took 59 s on this container's CPU: the units change no cost.
   column times that scale (read on 2026-12-28, not run). So a fit gains
   nothing from the note's units either.
 
+*2026-12-30, N04*: the core with `references`, its frames in SI and the run going
+on from each, is at most 1.2e-13 from the run in SI over 260 steps, each component
+over its largest value in the run. Within the first frame, at 12.5 ns, it is
+1.4e-11 of the largest value there; the run in SI from one unit in the last place
+off is 9.0e-12 from itself at that frame (`notes/N04.md`).
+*2026-12-31, N07*: the whole 15 us was run both ways, in the case that RULES.md
+re-ruled on 2026-12-28 (a rise of 1 us, `cfl` 2, so 58,320 steps and not 77,760).
+The same steps, the limiter never acting, the wells at most 1.3e-11 G apart, the
+state 3.0e-12 apart at the end (`evidence/results/whole-run.txt`). So the
+difference grows slowly and stays round-off. The case of 77,760 steps was not run.
+*2026-12-30, N07*: gradients were compared: the derivative of the state along the
+resistivity, `B_rmf`, the rise time and c0, over 65 steps, is the same with and
+without `references` to 4.3e-11 of its size (`notes/N07.md`).
+
 ## 8. What Apollo has that the note does not, and what a deck does not say
 
 Each of these was either measured in section 4 or is a decision for the plan.
@@ -336,6 +359,11 @@ Each of these was either measured in section 4 or is a decision for the plan.
   drive is 0.1 to 3 and everything else is the same number in every deck.
 - **Frames** hold their configuration. A frame of a normalized run reads back
   in SI only if that configuration holds the reference values.
+
+*2026-12-30, N03 and N05*: with the mass density as the state `vacuum.pin` needs no
+mass and is compared like the others. With the declared L of 30 mm L/delta_p is
+1.3167 in every deck, where the mesh's radius gave 2.196 (2.635 for the gap's), and
+with each deck's own constants Z and A of its ions are 1 to 1e-12.
 
 ## 9. What the done criterion needs
 
