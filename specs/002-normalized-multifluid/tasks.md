@@ -317,3 +317,9 @@ three conflicts, and two defects that appear only once the branches meet;
 both are recorded by specification 001's review in
 `gates/G4/review/merge-002/README.md` on that branch, and neither is settled
 here.
+
+**The branch stays separate, 2026-12-31.** The owner's word: "Let's keep this
+branch separate and open for now." No merge of record with
+`claude/confident-ptolemy-3rpz92` is made and none is asked for; the three
+conflicts and the two defects above stay as they are until the owner says
+otherwise.
