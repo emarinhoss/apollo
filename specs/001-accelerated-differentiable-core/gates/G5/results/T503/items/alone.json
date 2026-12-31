@@ -1,0 +1,37 @@
+{
+ "item": "alone",
+ "frames": 2,
+ "frame_seconds_of_the_column": 1e-07,
+ "triangles": 629,
+ "provenance": {
+  "commit": "579d2513d895e02d7707950a95a6988be31b7218",
+  "configuration_hash": "50bad0dced6539e9bedaebfe2035720060f2c863bb28ae7ab083ef92d5704c81",
+  "device": "gpu Tesla T4",
+  "driver": "580.82.07",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-31T16:06:36+00:00"
+ },
+ "members": 4,
+ "steps": [
+  1038,
+  1038,
+  1038,
+  1038
+ ],
+ "first_pass_seconds": 52.78070622699988,
+ "seconds": [
+  12.79095970000003,
+  12.847958431000052,
+  12.758351529000038,
+  12.861899002999962
+ ],
+ "members_per_hour": 280.925352002328,
+ "named": null,
+ "peak": 122132992
+}
