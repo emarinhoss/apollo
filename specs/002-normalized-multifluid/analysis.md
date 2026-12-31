@@ -317,6 +317,10 @@ difference grows slowly and stays round-off. The case of 77,760 steps was not ru
 *2026-12-30, N07*: gradients were compared: the derivative of the state along the
 resistivity, `B_rmf`, the rise time and c0, over 65 steps, is the same with and
 without `references` to 4.3e-11 of its size (`notes/N07.md`).
+*2026-12-31, N07*: the fit of 001's T404 was made again with `references`, on the
+same kind of card: 5.0290e-5 ohm m, 1.5e-17 from the stored value, 2.4e-11 of its
+sigma, after the same five evaluations (`evidence/results/fit-with-references.txt`).
+A fit gains nothing from the note's units, as said above, and loses nothing.
 
 ## 8. What Apollo has that the note does not, and what a deck does not say
 

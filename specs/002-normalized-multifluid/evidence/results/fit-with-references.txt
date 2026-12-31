@@ -1,0 +1,26 @@
+The fitted resistivity of the column at 30 G, in SI and with `references`: specs/002-normalized-multifluid, N07
+stored           gpu NVIDIA L4, commit 6ea643c, jax 0.12.2, 2026-12-28T05:34:44+00:00, configuration 31a991bbf4cd
+with references  gpu NVIDIA L4, commit 3ae97d0, jax 0.12.2, 2026-12-31T00:30:22+00:00, configuration 885328df10a9
+
+                                                         stored          with references
+resistivity                               5.028973330211147e-05   5.0289733302096284e-05
+sigma                                    1.4720715787564854e-07   1.4720715787560116e-07
+chi2                                          42.09075220346953        42.09075220350711
+freedom                                                      29                       29
+evaluations                                                   5                        5
+steps                                                     58320                    58320
+refusals                                                      0                        0
+limited                                                       0                        0
+slope_off_the_difference                  0.0007892807262389264    0.0007892807186500752
+limited, in every run behind it                               0                        0
+
+the values tried, ohm m: [7e-05, 4.449689428500312e-05, 5.0050738486483835e-05, 5.028720505110548e-05, 5.028973330211147e-05]
+        with references: [7e-05, 4.449689428497894e-05, 5.005073848646654e-05, 5.028720505109028e-05, 5.0289733302096284e-05]
+
+the wells are at most 1.8e-11 G apart, the slopes 6.4e-13 of the largest
+
+stored:          5.0290e-5 +- 0.062e-5 ohm m, all parts of the uncertainty
+with references: 5.0290e-5 ohm m; its part from the residuals alone is 0.0147e-5, as the stored one's is 0.0147e-5.
+                 The parts of the mesh and of the digitization were not made again.
+difference:      -1.5e-17 ohm m, 3.0e-13 of the value, 2.4e-11 of the stored sigma
+                 (above 0.1 of it would be a finding for both specifications)
