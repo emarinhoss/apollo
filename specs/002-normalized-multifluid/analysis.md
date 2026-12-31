@@ -416,3 +416,84 @@ Questions the plan needs answered, whichever way:
 - The note's constants or each deck's own.
 - Whether a normalized run's frames are written normalized or in SI.
 - What becomes of `vacuum.pin`.
+
+## 11. The verdict, after the implementation
+
+Added on 2026-12-31, after the gate of this specification was accepted. The
+numbers are those of `tasks.md`'s "Reviewed" sections and of
+`evidence/results/`; nothing here was measured anew. `implementation.md`
+beside this file says what was built.
+
+**It is correct and it changes no result.** Over the column and the 26
+two-fluid decks the core accepts, one right-hand side with `references` is
+within 1.5e-14 of the one in SI. The column's whole run of 58,320 steps ends
+with its wells 1.3e-11 G apart. T404's fit gives the stored resistivity to 13
+digits, 2.4e-11 of its sigma away.
+
+**What is gained** is none of it numerical:
+
+- A case is stated by its dimensionless numbers, and one command prints them
+  (`python3 -m apollo.config.units FILE`). For the formation deck: L/delta_p
+  1.317, V_A/c0 3.638e-3, omega_p tau 361.9, a Lundquist number of 82.3.
+- The reduced speed of light is one declared number. epsilon0 in these units
+  is (V_A/c0)^2, 1e4 times what the true speed of light gives in every case
+  here.
+- A scan has one set of units: the nine decks of `02-threshold-scan` differ in
+  the drive alone, 0.1 to 3 of the 50 G deck's.
+- The note's reduced models are written in these units. None is built.
+
+**What is not gained.**
+
+- Accuracy, or speed: the steps are the same size and a run costs the same.
+- The purpose first named, section 6: the limiter's and the positivity test's
+  thresholds were ratios already.
+- A state of order one, section 3: with B0 the rotating field the column's
+  pressure is 15.7, its energy 1566 and its speed of light 458.
+
+**What got worse.**
+
+- Two systems of units are in the code. With `references` a problem's mesh,
+  operator and state are normalized and its frames and parameters are in SI.
+  Whoever reads frames has to build the problem with `problem.in_si`. The plan
+  had this wrong once (`tasks.md`, the review of N01 to N03), and a test was
+  missing once (the review of N07).
+- A deck and the configuration kept beside it are not computed in the same
+  units: `X.pin` gets its folder's `references`, `X.json` stays in SI because
+  specification 001 records its hash. Neither resumes a run of the other, and
+  a formation run made from the `.pin` is refused by
+  `apollo.verify.formation compare`.
+- Two defects appear where this meets Milestone 5 of specification 001, and
+  are not settled: a sweep of a configuration with `references` has rows in
+  the references' units under the names of SI, and `parameters.written` puts
+  a value in SI into a configuration written normalized
+  (`gates/G4/review/merge-002/README.md` on
+  `claude/confident-ptolemy-3rpz92`).
+
+**Whether it should be the standard.** Not now. As the default it would put
+every reader of frames, the sweep and the hashes that specification 001
+records on the path with two systems of units, for no measured gain. It is an
+option, off unless a configuration has `references`. The time to ask again is
+when something needs these units: a model of the note's ladder, or single
+precision.
+
+**It does not remove the stiffness that the speed of light brings.** A change
+of units cannot: stiffness is a ratio of speeds and of frequencies, and a
+ratio has no units.
+
+- The step is the same. The column took steps of 1.923077e-10 s in SI and
+  with `references` (section 7), and its fastest wave is 458 V_A in both.
+- What bounds the step is what it was: the light wave across a cell, and the
+  plasma and cyclotron frequencies in the sources. The reduced `c0` is still
+  what makes a run affordable, with what it does to a run
+  (docs/known-issues.md, sections 19, 22 and 23).
+- What the units do is make the stiffness plain to read: it is the (V_A/c)^2
+  before dE/dt in (23), and omega_p tau, 503 for the column at 30 G.
+
+Removing it takes other equations or another way of stepping, and neither was
+in scope or measured:
+
+- The note's limits. omega_p tau to infinity takes the light wave and the
+  plasma oscillation out (the charge-neutral model, its section 2.1); with
+  massless electrons as well that is Hall MHD (2.3), whose whistler wave has a
+  stiffness of its own, a step that goes as the square of the cell.
+- The stiff terms stepped implicitly in the model as it is.

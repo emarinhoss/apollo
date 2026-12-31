@@ -30,8 +30,9 @@ What that changes for anyone working here:
 
 ## A two-fluid run can be computed in normalized units
 
-`specs/002-normalized-multifluid/` (`analysis.md`, `plan.md`, `tasks.md`, and a
-note for each task). A configuration of the new core may have a block
+`specs/002-normalized-multifluid/` (`implementation.md` for what was built and
+its three rules, `analysis.md` for why and its verdict in section 11,
+`plan.md`, `tasks.md`, and a note for each task). A configuration of the new core may have a block
 `references`: a density `n0`, a field `B0`, a length `L`, and a proton mass and
 an elementary charge. With it the core computes in the units those make, which
 are the ones of U. Shumlak's note. It changes no result beyond round-off; what
