@@ -25,6 +25,8 @@ sweep() {
   job=$!
   while kill -0 $job 2>/dev/null; do sleep 5; new; done
   wait $job; status=$?; say "end sweep status $status"; new
+  # the batches' own times (gates/G5.md, action 1); the first job's batch is not in it
+  [ ! -f "$OUT/sweep/log.jsonl" ] || send log.jsonl "$OUT/sweep/log.jsonl"
 }
 mkdir -p "$OUT/items" "$OUT/sweep"
 cp "$HELD/plan.json" "$HELD/batch_0000.jsonl" "$OUT/sweep/"
