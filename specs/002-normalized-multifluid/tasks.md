@@ -303,6 +303,7 @@ all eight jobs passed, "Core against the frozen solver" among them.
 
 ### Gate
 
-The owner reads the notes N01 to N07 and `whole-run.txt`, and accepts or sends
-back. Whether number density as the state, or a model from the note's ladder,
-follows is decided then and not before.
+**Accepted by the owner on 2026-12-31** ("I accept the gate"), on the record
+above, with what it lists as not run still to be run before this branch is
+merged anywhere. Number density as the state and the models of the note's
+ladder were not decided, and nothing of them is released.

@@ -1,6 +1,7 @@
 # Plan — specification 002: the two-fluid core in normalized units
 
-**Status: agreed by the owner on 2026-12-30** ("I agree. Include N07."), with
+**Status: implemented; its gate was accepted by the owner on 2026-12-31**
+(`tasks.md`, "Gate"). Agreed by the owner on 2026-12-30 ("I agree. Include N07."), with
 N07 extended by the fit of specification 001's T404. Gate G4 of specification
 001 was accepted the same day (`7d6a51c` on `claude/confident-ptolemy-3rpz92`),
 so the tasks are released. As the reviewer's session relayed the owner's word,
