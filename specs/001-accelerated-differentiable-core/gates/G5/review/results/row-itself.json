@@ -1,0 +1,99 @@
+{
+ "the_rows": [
+  {
+   "member": 0,
+   "status": "sound",
+   "sound_to": 2,
+   "unsound_from": null,
+   "broke": [],
+   "steps": 10,
+   "least_density": [
+    0.3616732878954698,
+    0.3498573912053596,
+    0.3532925911182478
+   ]
+  },
+  {
+   "member": 1,
+   "status": "sound",
+   "sound_to": 2,
+   "unsound_from": null,
+   "broke": [],
+   "steps": 12,
+   "least_density": [
+    0.3616732878954698,
+    0.3596895198899373,
+    0.38332504484450747
+   ]
+  },
+  {
+   "member": 2,
+   "status": "failed",
+   "sound_to": null,
+   "unsound_from": null,
+   "broke": [],
+   "steps": 0,
+   "least_density": null
+  },
+  {
+   "member": 3,
+   "status": "unsound",
+   "sound_to": 1,
+   "unsound_from": 2,
+   "broke": [
+    "least_density"
+   ],
+   "steps": 8,
+   "least_density": [
+    0.3616732878954698,
+    0.3453412800565644,
+    0.33844125792914465
+   ]
+  },
+  {
+   "member": 4,
+   "status": "sound",
+   "sound_to": 2,
+   "unsound_from": null,
+   "broke": [],
+   "steps": 10,
+   "least_density": [
+    0.3616732878954698,
+    0.3519685631017798,
+    0.35997778662009017
+   ]
+  }
+ ],
+ "altered": {
+  "the unsound member is called sound": "taken",
+  "the unsound member is called sound, and nothing in the row says otherwise": "taken",
+  "the unsound member is said to be unsound from frame 1": "taken",
+  "the member that failed is called sound, its failure taken out": "taken",
+  "a sound member is called failed": "taken",
+  "a number of a frame is changed (the least density at the end, to 0.9)": "taken",
+  "the total of the steps is changed": "taken",
+  "the ranges are changed": "taken",
+  "a frame is taken out of every list": "taken",
+  "the frames are taken out": "taken"
+ },
+ "an observer that gives nan at the last frame": {
+  "the_sweep": "ValueError: Out of range float values are not JSON compliant: nan",
+  "started_again": "ValueError: Out of range float values are not JSON compliant: nan",
+  "files": [
+   "grid2.msh",
+   "plan.json"
+  ]
+ },
+ "an observer that gives inf at the last frame": {
+  "the_sweep": "ValueError: Out of range float values are not JSON compliant: inf",
+  "started_again": "ValueError: Out of range float values are not JSON compliant: inf",
+  "files": [
+   "grid2.msh",
+   "plan.json"
+  ]
+ },
+ "a rule that bounds a number the observer does not give": {
+  "when_planned": "taken",
+  "when_run": "SweepError: the rule bounds 'greatest_density', and a frame has only ['least_density', 'limited', 'refusals', 'steps', 't']"
+ }
+}

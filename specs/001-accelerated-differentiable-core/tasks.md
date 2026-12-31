@@ -41,7 +41,9 @@ had left open:
   to settle beside that action: three conflicts, one of them in
   `driver.run`, and two things about sweeps and `references` that no test
   of either branch can see (`gates/G4.md` §5,
-  `gates/G4/review/merge-002/`);
+  `gates/G4/review/merge-002/`). *Later that day:* the owner accepted it at
+  its own gate, in its session, and decided to keep its branch separate and
+  open for now. It is not merged, and action 10 stays open with no date;
 - SC-005 is tried once more as the core stands: the formation window timed
   on a rented A100, and the number reported whatever it is
   (`gates/G3.md` §5).
@@ -55,6 +57,13 @@ that gives none back, and what that leaves undone.
 checked by the review that day (`gates/G4.md` §6). **Milestone 5 is released
 for implementation** at tier 3: T501 to T503 as "Milestone 5, refined at G4"
 has them, stopping at Gate G5.
+
+**Milestone 5 was reviewed on 2026-12-31 with its last task still open**
+(`gates/G5.md`), on the owner's request: **not passed.** T501 and T502 are
+delivered and hold. T503 is a third done: its job on a T4 was cut at its
+limit with three of seven items and one of the sweep's two batches. What the
+review asks is under "From the review at Gate G5" below; the gate is
+reviewed again when T503 is in, and Milestone 6 is not released.
 
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
@@ -1346,9 +1355,121 @@ figure counted what is on the card beside the compiled program, and was
 not made again (`gates/G4.md` §3.3); the job records named beside peak for
 a whole frame of the sweep's member, forward and reverse.
 
+### From the review at Gate G5, to close before the gate is reviewed again
+
+`gates/G5.md` reviewed the milestone on 2026-12-31 with T503 still open and
+did not pass it. T501 and T502 hold, each checked by a route the milestone
+did not take. What follows is for the session that has the code, at tier 3,
+each with the measurement behind it. None changes a frame that a member of a
+batch computes. Only the first needs a card.
+
+- **T503, as its task has it** (`gates/G5.md` §3.11, §5): every item at each
+  batch size tried, the whole frame forward and in reverse with what was
+  named beside the peak, the sweep's dataset whole, `notes/T503.md`,
+  `gates/G5-evidence.md` from `python3 -m apollo.sweep.gate_g5`, and its
+  `--check` in CI's evidence job. Three things with it:
+  - `log.jsonl` comes back with the batches, and the evidence has the
+    sweep's own members an hour beside the items'. The items time calm
+    members; a batch with a member that is refused costs 2.6 to 8 times its
+    steps (§3.5), and only the sweep's own times would show it;
+  - every rate has the steps of its member beside it. An item's member is
+    1,038 steps and a member of the sweep 21,777;
+  - the note says what the job that was stopped after 23 minutes and the
+    one that was cut at 45 had been estimated at. By the three items' own
+    rates the job as scripted is about an hour and a half on a T4, and one
+    and a half times that is the limit this file asks for. The job says,
+    from its first items, how long each later part will take, and makes
+    first what cannot be estimated.
+- **The record of the mutations is made again at the gate's commit** (§3.13):
+  the control and all 25, each naming its commit. The one that is there is
+  of `388d0e4`, has 21 of the 26, and records one of T502's as not seen.
+  `notes/T502.md` says nine more than the task's three; there are eight.
+  "T501: a member that is refused is passed with the batch" and "T501: a
+  start that is not admissible is run" are each seen by an assertion about
+  the member, where today each is seen by `ValueError: cannot convert float
+  NaN to integer`, which is `math.ceil` in the driver's planning of the next
+  steps and nothing the test asks.
+- **A test for each defect the review planted and no test saw** (§3.12), by
+  the names they have in `gates/G5/review/planted.py`. Acceptance: that
+  program, in a clean clone, reports every defect seen and its control
+  unseen.
+  In `apollo/sweep/dataset.py`:
+  - *a member is called unsound from the last frame that breaks the rule*:
+    a member that breaks the rule in two frames is unsound from the first
+    of them. This is the acceptance's "says from which frame";
+  - *the start is judged by the rule*: a member whose start is outside the
+    rule and whose frames are inside it is sound;
+  - *the refusals of a member that gave up are left out of its total* and
+    *the limiter's total is the largest count of a frame*: the totals of a
+    row are the sums of its lists, with the refusals of its failure;
+  - *a row with other versions than the plan's is taken* and *a sweep goes
+    on with another driver, precision or version*: each pinned key, set to
+    a value that is complete and is not the plan's, is refused in a row and
+    at a start. The test's altered versions are refused today for not being
+    complete, which is another check;
+  - *a plan whose batches leave a member out is taken*: refused when read;
+  - *a batch's rows are written in place and not put there whole*: a write
+    that stops half way leaves no batch file.
+
+  In `apollo/sweep/column.py`: `RULE` is held, number by number, to the
+  rule of `evidence/stx/RULES.md` that `notes/T502.md` says it is. In
+  `apollo/sweep/sizes.py`: on a measurement in which one size differs, the
+  program says so of that size and of no other, and its difference from the
+  member alone is from the member alone. In `apollo/sweep/throughput.py`:
+  what `show` gives for stored items is the named amount with the states
+  beside the program, and the steps of one member for members run alone. In
+  `apollo/sweep/batch.py`: `Frame.bound` of a member in a batch is its bound
+  alone, to rounding; the message of a member that gives up is its message
+  alone, whole; and a batch whose members start from different states.
+- **A row is held to itself** (§3.7), when it is written and when it is
+  read: its status, `sound_to`, `unsound_from` and `broke` worked out again
+  from its frames and the rule it carries, its totals and its ranges from
+  its lists, its lists of one length. Ten alterations of a finished row that
+  leave its plan and provenance alone are all taken today. Acceptance:
+  `gates/G5/review/row_itself.py` reports ten of ten refused. Mutation: the
+  check taken out.
+- **A number that is not finite is a row, not the end of the sweep** (§3.7).
+  An observer that gives `nan` or `inf` makes its member not sound from
+  that frame, and the sweep goes on; today the batch is computed, nothing
+  is written, and every start after it stops the same way. And a rule is
+  held to what the observer gives when the sweep is planned, or at the
+  latest before a batch is computed. Each with a test.
+- **The cap on the drive is worked out from the plan** (§3.8). A plan says,
+  for each member, the plasma frequency times the step, that with the
+  electrons' cyclotron frequency in its drive, and what the integrator
+  holds; a member past it is refused when the sweep is planned.
+  `column.MOST_GAUSS`, 1,000 G, is that limit for one mesh and one cfl: with
+  `--h 6e-3` the limit is 512 G. `notes/T501.md` says that its member at
+  700 G is past it on the test's mesh. With a test at two meshes.
+- **What a refused member costs is said** where `batch.py` says what a
+  batch costs, and in `notes/T501.md` (§3.5). Nothing is built for it
+  before T503 has timed a sweep with such a member.
+- **The provenance of a batch's rows is the one read when the sweep was
+  started** (§3.10), which is when its code was loaded. A file written into
+  the tree while a batch runs costs that batch today, after it has been
+  computed. A sweep started in a tree that is not the plan's is refused, as
+  now. Acceptance: `gates/G5/review/tree_changes.py`, in a clean clone:
+  case 2 ends in the bytes of case 1, and cases 3 and 5 are refused as they
+  are.
+
+Before Milestone 6's report, and not before the gate:
+
+- a temporary file left by a write that was killed does not stay for good
+  and does not stop the write that follows it. This is
+  `apollo/io/frames.py`, T111's, which every frame, every `.vtu` and every
+  record of a run goes through: with a test, and with T111's own tests as
+  they are (§3.6);
+- a name that two blocks share is refused by `parameters.of` and by
+  `parameters.written`, with a test (§3.9);
+- `gate_g3`, `gate_g4` and `gate_g5` say that history is missing when the
+  clone is too shallow to hold the commit they compare `src/` with;
+- what the jobs of 2026-12-31 showed about a route to a card goes into the
+  skill of that route, by the session that saw it.
+
 ## Milestone 6 — an agent study, and the showing
 
-Exit: Gate G6. Refined at G5.
+Exit: Gate G6. Refined at G5, when that gate is passed; what its first
+review already carries is under "Carried into Milestone 6 from Gate G5".
 
 | Task | Tier | Deliverable | Acceptance | Mutation |
 | --- | --- | --- | --- | --- |
@@ -1416,3 +1537,34 @@ Three things, each from a measurement of `gates/G4.md`:
   times its steps and not a run, and that on the CPU the new core is the
   slower of the two; and say how the run was held to the solver's frames,
   and for which of the six that was by sums at one remove.
+
+### Carried into Milestone 6 from Gate G5
+
+From the review of 2026-12-31 (`gates/G5.md`), which did not pass the gate.
+Milestone 6 is not released by it; these are what it already knows.
+
+- **A sweep and a fit are not tools yet.** FR-015 names them among the
+  typed tools. The server of T205 has validate, estimate, run, resume,
+  diagnose and compare; a sweep is `python3 -m apollo.sweep.column`, and a
+  fit is a program. A study "through the tools of T205 alone" that sweeps
+  or fits has them as tools first: plan, run and show, with the refusals
+  the sweep already gives as codes a client can read, and what "Carried
+  into Milestone 6 from Gate G4" asks of a fit.
+- **A study does not write in the repository while a sweep runs** (§3.10).
+  A file git does not know makes the tree another commit, and the batch
+  that ends next is refused. This is G2's "configurations only where a
+  client can write", with a cost now measured; the server's root for a
+  study is outside the repository.
+- **What a report quotes from a dataset.** A member's counts past
+  `sound_to` are one draw: in 28 runs of seven drives the first frame that
+  is not sound never moved, and the counts after it did at four of the
+  seven (§3.4). A rate in members an hour has its member's steps, its mesh
+  and its card beside it. And T602 and T604 say what the first card said: on
+  a T4 four members together go through 256 an hour where one after
+  another they go through 281 to 291 (§3.11).
+- **What the study asks is the owner's to say.** The review's proposal: the
+  drive at which the field gets into T404's column, as the resistivity
+  changes, found by bisection through the sweep tool. It is the question
+  of the report the column is held to, each member has a published answer
+  to be near, and it fits a CPU or some minutes of a rented card.
+
