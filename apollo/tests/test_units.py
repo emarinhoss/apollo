@@ -489,7 +489,8 @@ class Building(unittest.TestCase):
 
 class Derivatives(unittest.TestCase):
     """Parameters are given and taken in SI (N07)."""
-    NAMES = ('friction.resistivity', 'edge.B_rmf', 'edge.rise_time', 'maxwell.c0')
+    # the last two have no unit, and nothing may be done to them
+    NAMES = ('friction.resistivity', 'edge.B_rmf', 'edge.rise_time', 'maxwell.c0', 'edge.phase', 'electrons.gas_gamma')
 
     @classmethod
     def setUpClass(cls):
@@ -501,18 +502,21 @@ class Derivatives(unittest.TestCase):
     def test_values_are_those_of_the_configuration_in_si(self):
         p = problem.build(self.c, self.folder, 'numpy')
         values, make = parameters.of(p, self.NAMES)
-        np.testing.assert_array_equal(values, [column.RESISTIVITY, 30 * column.GAUSS, 1e-7, 3e6])
+        np.testing.assert_array_equal(values, [column.RESISTIVITY, 30 * column.GAUSS, 1e-7, 3e6, 0.0, 1.01])
         self.assertEqual(parameters.names(p), parameters.names(problem.build(problem.in_si(self.c), self.folder, 'numpy')))
         system, u0 = make(values)
         np.testing.assert_array_equal(u0, p.u0)
         for made, had in ((system.sources[-1], p.system.sources[-1]), (system.boundaries[1], p.system.boundaries[1]),
-                          (system.equations[2], p.system.equations[2])):
+                          (system.equations[2], p.system.equations[2]), (system.equations[0], p.system.equations[0])):
             self.assertEqual(dataclasses.asdict(jax.tree.map(float, made)), dataclasses.asdict(jax.tree.map(float, had)))
+        # a phase of 0 would be 0 after a division too
+        system, _ = make(values.at[4].set(0.4).at[5].set(1.4))
+        self.assertEqual((float(system.boundaries[1].phase), float(system.equations[0].gas_gamma)), (0.4, 1.4))
         written, _ = parameters.of(problem.build(units.written_normalized(self.c), self.folder, 'numpy'), self.NAMES)
         np.testing.assert_allclose(written, values, rtol=1e-15)
 
     def test_a_derivative_is_the_one_without_references(self):
-        """Over 65 steps, along each of four parameters, each component of the state, in SI, to
+        """Over 65 steps, along each of six parameters, each component of the state, in SI, to
         1e-9 of the largest value of its derivative."""
         ends = []
         for c in (problem.in_si(self.c), self.c):
