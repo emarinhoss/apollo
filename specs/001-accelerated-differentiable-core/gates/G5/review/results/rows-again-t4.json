@@ -57,7 +57,9 @@
  "members_each_route_has": {
   "alone": [
    0,
-   2
+   1,
+   2,
+   3
   ],
   "the dataset beside": [
    0,
@@ -67,10 +69,7 @@
   ]
  },
  "seconds_beside_other_work": {
-  "alone": [
-   3033.799518473,
-   2680.3267319549996
-  ]
+  "alone": []
  },
  "members": [
   {
@@ -226,6 +225,158 @@
    }
   },
   {
+   "member": 1,
+   "gauss": 30.0,
+   "resistivity": 5.03e-05,
+   "status": {
+    "alone": "sound",
+    "the dataset beside": "sound"
+   },
+   "sound_to": {
+    "alone": 21,
+    "the dataset beside": 21
+   },
+   "unsound_from": {
+    "alone": null,
+    "the dataset beside": null
+   },
+   "broke": {
+    "alone": [],
+    "the dataset beside": []
+   },
+   "steps": {
+    "alone": 21777,
+    "the dataset beside": 21777
+   },
+   "limited": {
+    "alone": 0,
+    "the dataset beside": 0
+   },
+   "refusals": {
+    "alone": 0,
+    "the dataset beside": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "alone": 140.25259292478393,
+    "the dataset beside": 140.25259292476207
+   },
+   "largest_difference_of_the_well_from_alone_G": {
+    "the dataset beside": 2.1856294551980682e-11
+   },
+   "limited_by_frame": {
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "the dataset beside": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "the dataset beside": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "the dataset beside": false
+   }
+  },
+  {
    "member": 2,
    "gauss": 60.0,
    "resistivity": 3e-05,
@@ -272,6 +423,158 @@
    },
    "largest_difference_of_the_well_from_alone_G": {
     "the dataset beside": 7.031530913081951e-11
+   },
+   "limited_by_frame": {
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "the dataset beside": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "refusals_by_frame": {
+    "alone": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "the dataset beside": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "the_same_row_but_for_what_is_the_routes_own": {
+    "the dataset beside": false
+   }
+  },
+  {
+   "member": 3,
+   "gauss": 60.0,
+   "resistivity": 5.03e-05,
+   "status": {
+    "alone": "sound",
+    "the dataset beside": "sound"
+   },
+   "sound_to": {
+    "alone": 21,
+    "the dataset beside": 21
+   },
+   "unsound_from": {
+    "alone": null,
+    "the dataset beside": null
+   },
+   "broke": {
+    "alone": [],
+    "the dataset beside": []
+   },
+   "steps": {
+    "alone": 21777,
+    "the dataset beside": 21777
+   },
+   "limited": {
+    "alone": 0,
+    "the dataset beside": 0
+   },
+   "refusals": {
+    "alone": 0,
+    "the dataset beside": 0
+   },
+   "the_same_by_every_route": {
+    "status": true,
+    "sound_to": true,
+    "unsound_from": true,
+    "broke": true,
+    "steps": true,
+    "limited": true,
+    "refusals": true
+   },
+   "well_at_the_end_G": {
+    "alone": 295.23373153809337,
+    "the dataset beside": 295.23373153813105
+   },
+   "largest_difference_of_the_well_from_alone_G": {
+    "the dataset beside": 4.234834705130197e-11
    },
    "limited_by_frame": {
     "alone": [
