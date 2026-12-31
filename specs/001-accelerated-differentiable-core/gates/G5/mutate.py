@@ -15,6 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BATCH, PARAMETERS = 'apollo/sweep/batch.py', 'apollo/config/parameters.py'
 DATASET, SWEPT = 'apollo/sweep/dataset.py', 'apollo/sweep/column.py'
+THROUGHPUT, GRAD = 'apollo/sweep/throughput.py', 'apollo/core/grad.py'
 
 # name, file, old, new, the test modules (or module.Class.test) that should notice
 DEFECTS = [
@@ -80,6 +81,18 @@ DEFECTS = [
     ('T502: the well is read with the wrong sign of the applied field', SWEPT,
      "depth = column.well(p.disc, p.mesh, p.configuration.boundaries[0].B_axial)",
      "depth = column.well(p.disc, p.mesh, 0.0)", ['test_dataset.Column.test_the_observer_reads_the_column_it_is_given']),
+    # --- T503, which names no mutation ------------------------------------------------------------
+    ('T503: the states held beside the reverse program are two, not six', GRAD,
+     'HELD = 6', 'HELD = 2', ['test_throughput.Measured']),
+    ('T503: the first member alone is timed with its compilation', THROUGHPUT,
+     'run = times[1:]', 'run = times[:-1]', ['test_throughput.Measured']),
+    ('T503: a batch is rated by its first pass', THROUGHPUT,
+     "members_per_hour=3600 * len(values) / taken[1], named", "members_per_hour=3600 * len(values) / taken[0], named",
+     ['test_throughput.Measured']),
+    ('T503: an item that is there is measured again', THROUGHPUT,
+     'if os.path.exists(path):\n            continue', 'if False:\n            continue', ['test_throughput.Kept']),
+    ('T503: an item that fails is not said', THROUGHPUT,
+     'failed.append(item)', 'pass', ['test_throughput.Kept']),
 ]
 
 

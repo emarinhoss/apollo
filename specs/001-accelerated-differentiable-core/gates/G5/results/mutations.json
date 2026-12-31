@@ -1,0 +1,292 @@
+{
+ "control: nothing is changed": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "seconds": 211
+ },
+ "T501: one parameter is shared across the batch": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame) (member=(1.2, 5e-05, 4e-08))"
+  ],
+  "says": "AssertionError: Lists differ: [5e-09, 1, 11, 4.5454545454545455e-10, 4.54545454545[58 chars]', 0] != [5e-09, 1, 64, 7.8125e-11, 7.8125e-11, 2, True, 'ssp[34 chars]', 0]",
+  "seconds": 51
+ },
+ "T501: every member is given the smallest step of the batch": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame) (member=(0.003, 5e-05, 1e-08))"
+  ],
+  "says": "AssertionError: Lists differ: [1e-08, 2, 19, 2.6315789473684214e-10, 2.631578947368[57 chars]', 0] != [1e-08, 2, 11, 4.5454545454545455e-10, 4.545454545454[57 chars]', 0]",
+  "seconds": 41
+ },
+ "T501: the limiter's count of a member is the batch's": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame) (member=(0.003, 5e-05, 1e-08))"
+  ],
+  "says": "AssertionError: Lists differ: [5e-0[49 chars]455e-10, 0, True, 'ssprk104', 1.5, 0.9, None, 'zhang-shu', 125] != [5e-0[49 chars]455e-10, 0, True, 'ssprk104', 1.5, 0.9, None, 'zhang-shu', 0]",
+  "seconds": 39
+ },
+ "T501: a member that is refused stops the batch": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame)"
+  ],
+  "says": "apollo.core.driver.RunFailure: stopped",
+  "seconds": 21
+ },
+ "T501: a member that is refused is passed with the batch": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame)"
+  ],
+  "says": "ValueError: cannot convert float NaN to integer",
+  "seconds": 13
+ },
+ "T501: a member that failed is run again at the next frame": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_column_with_the_limiter_refusals_and_a_member_that_fails (apollo.tests.test_sweep.Held.test_the_column_with_the_limiter_refusals_and_a_member_that_fails) (member=(0.003, 0.5, 1e-08))"
+  ],
+  "says": "AssertionError: Lists differ: [Failure(index=2, t=1e-08, refusals=6, rea[290 chars] 0')] != [None]",
+  "seconds": 235
+ },
+ "T501: every member aims at the step of the first": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame) (member=(1.2, 5e-05, 4e-08))"
+  ],
+  "says": "AssertionError: 'fram[64 chars]ate is not finite or not admissible after steps of 1.13636e-10' != 'fram[64 chars]ate is not finite or not admissible after steps of 6.57895e-11'",
+  "seconds": 62
+ },
+ "T501: a start that is not admissible is run": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/batch.py",
+  "tests": [
+   "test_sweep.Refused"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_member_whose_start_is_not_admissible (apollo.tests.test_sweep.Refused.test_a_member_whose_start_is_not_admissible)"
+  ],
+  "says": "ValueError: cannot convert float NaN to integer",
+  "seconds": 2
+ },
+ "T501: a value goes into every block that has its key": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/config/parameters.py",
+  "tests": [
+   "test_sweep.Written"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_refused (apollo.tests.test_sweep.Written.test_what_is_refused) (names=('nobody.B_rmf',))"
+  ],
+  "says": "AssertionError: NotAParameter not raised",
+  "seconds": 1
+ },
+ "T502: the configuration hash is dropped from a row": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_sweep_killed_in_a_batch_resumes_to_the_same_bytes (apollo.tests.test_dataset.Column.test_a_sweep_killed_in_a_batch_resumes_to_the_same_bytes)"
+  ],
+  "says": "subprocess.CalledProcessError: Command '['/usr/local/bin/python3', '-m', 'apollo.sweep.column', 'run', '/tmp/tmp6uecagm9/straight']' returned non-zero exit status 2.",
+  "seconds": 14
+ },
+ "T502: a batch is made again from the members that are left": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset.Resumed"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_batch_that_is_written_is_not_run_again_but_is_held (apollo.tests.test_dataset.Resumed.test_a_batch_that_is_written_is_not_run_again_but_is_held)"
+  ],
+  "says": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpt9hqgi6p/sweep/batch_0001.jsonl'",
+  "seconds": 5
+ },
+ "T502: a member that is not sound is left out": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset.Rows"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_row_in_the_dataset_is_held_when_it_is_read (apollo.tests.test_dataset.Rows.test_a_row_in_the_dataset_is_held_when_it_is_read)"
+  ],
+  "says": "",
+  "seconds": 6
+ },
+ "T502: a row has the date of its own making": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_sweep_killed_in_a_batch_resumes_to_the_same_bytes (apollo.tests.test_dataset.Column.test_a_sweep_killed_in_a_batch_resumes_to_the_same_bytes)"
+  ],
+  "says": "subprocess.CalledProcessError: Command '['/usr/local/bin/python3', '-m', 'apollo.sweep.column', 'run', '/tmp/tmp8prw1xxh/straight']' returned non-zero exit status 2.",
+  "seconds": 17
+ },
+ "T502: a sweep goes on at another commit or on another device": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset.Resumed"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_not_resumed (apollo.tests.test_dataset.Resumed.test_what_is_not_resumed) [commit]"
+  ],
+  "says": "AssertionError: \"planned with commit\" does not match \"member 0: its commit is not the plan's\"",
+  "seconds": 32
+ },
+ "T502: a batch that is there is not held": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset.Resumed"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "seconds": 28
+ },
+ "T502: a row is not held to its mesh": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset.Rows"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_row_that_is_not_complete_is_refused (apollo.tests.test_dataset.Rows.test_a_row_that_is_not_complete_is_refused) [27]"
+  ],
+  "says": "AssertionError: RowRefused not raised",
+  "seconds": 10
+ },
+ "T502: a least bound is not looked at": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_rule_bounds_what_a_frame_has (apollo.tests.test_dataset.Resumed.test_a_rule_bounds_what_a_frame_has)"
+  ],
+  "says": "AssertionError: Lists differ: [] != ['a']",
+  "seconds": 70
+ },
+ "T502: an unsound member is called sound to its last frame": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/dataset.py",
+  "tests": [
+   "test_dataset.Rows"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_every_member_has_a_row_that_says_what_became_of_it (apollo.tests.test_dataset.Rows.test_every_member_has_a_row_that_says_what_became_of_it)"
+  ],
+  "says": "AssertionError: Tuples differ: (2, 2, ['least_density']) != (2, 1, ['least_density'])",
+  "seconds": 8
+ },
+ "T502: a drive past 1,000 G is swept": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/column.py",
+  "tests": [
+   "test_dataset.Column.test_what_the_column_refuses"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_the_column_refuses (apollo.tests.test_dataset.Column.test_what_the_column_refuses) (gauss=[1100], resistivity=[5e-05])"
+  ],
+  "says": "AssertionError: SweepError not raised",
+  "seconds": 1
+ },
+ "T502: the well is read with the wrong sign of the applied field": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "file": "apollo/sweep/column.py",
+  "tests": [
+   "test_dataset.Column.test_the_observer_reads_the_column_it_is_given"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_observer_reads_the_column_it_is_given (apollo.tests.test_dataset.Column.test_the_observer_reads_the_column_it_is_given)"
+  ],
+  "says": "AssertionError: -157.99999999999997 != 2.0 within 9 places (159.99999999999997 difference)",
+  "seconds": 1
+ }
+}

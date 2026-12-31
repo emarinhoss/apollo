@@ -1,0 +1,754 @@
+{
+ "provenance": {
+  "commit": "388d0e42f1801f79eddbb6e9613439ed75f0eafd",
+  "configuration_hash": "eae3701a88c8e0ac82f9eda7bcb02194f1fe0dbc922eab8cc1a0ac8d389a2569",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2026-12-30T23:42:03+00:00"
+ },
+ "jax": "0.12.2",
+ "rows": [
+  {
+   "case": "vortex",
+   "member": {
+    "euler.gas_gamma": 1.4
+   },
+   "on": "cpu",
+   "steps_alone": [
+    0,
+    5,
+    5
+   ],
+   "limited_alone": [
+    0,
+    0,
+    0
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [],
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1
+     ],
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2
+     ],
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      5,
+      5
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "from_alone": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "case": "column",
+   "member": {
+    "edge.B_rmf": 0.003,
+    "friction.resistivity": 5e-05
+   },
+   "on": "cpu",
+   "steps_alone": [
+    0,
+    11,
+    11
+   ],
+   "limited_alone": [
+    0,
+    0,
+    0
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [],
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1
+     ],
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2
+     ],
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      11,
+      11
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "from_alone": [
+      0.0,
+      2.7951454836656064e-15,
+      7.532319083774797e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "case": "column-limited",
+   "member": {
+    "edge.B_rmf": 0.07,
+    "friction.resistivity": 5e-05
+   },
+   "on": "cpu",
+   "steps_alone": [
+    0,
+    83,
+    96
+   ],
+   "limited_alone": [
+    0,
+    0,
+    457
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "same_bits_as": [],
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "same_bits_as": [
+      1
+     ],
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "same_bits_as": [
+      1,
+      2
+     ],
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      83,
+      96
+     ],
+     "limited": [
+      0,
+      0,
+      457
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "from_alone": [
+      0.0,
+      7.900835050448367e-15,
+      1.0071932294733732e-09
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "case": "column-fine",
+   "member": {
+    "edge.B_rmf": 0.003,
+    "friction.resistivity": 5e-05
+   },
+   "on": "cpu",
+   "steps_alone": [
+    0,
+    31,
+    31
+   ],
+   "limited_alone": [
+    0,
+    0,
+    0
+   ],
+   "sizes": [
+    {
+     "size": 1,
+     "steps": [
+      0,
+      31,
+      31
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [],
+     "from_alone": [
+      0.0,
+      5.16269990746874e-15,
+      5.959302476238917e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 2,
+     "steps": [
+      0,
+      31,
+      31
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1
+     ],
+     "from_alone": [
+      0.0,
+      5.16269990746874e-15,
+      5.959302476238917e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 3,
+     "steps": [
+      0,
+      31,
+      31
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2
+     ],
+     "from_alone": [
+      0.0,
+      5.16269990746874e-15,
+      5.959302476238917e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 4,
+     "steps": [
+      0,
+      31,
+      31
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3
+     ],
+     "from_alone": [
+      0.0,
+      5.16269990746874e-15,
+      5.959302476238917e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 8,
+     "steps": [
+      0,
+      31,
+      31
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "from_alone": [
+      0.0,
+      5.16269990746874e-15,
+      5.959302476238917e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "size": 16,
+     "steps": [
+      0,
+      31,
+      31
+     ],
+     "limited": [
+      0,
+      0,
+      0
+     ],
+     "same_bits_as": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "from_alone": [
+      0.0,
+      5.16269990746874e-15,
+      5.959302476238917e-15
+     ],
+     "from_a_batch_of_one": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ]
+}

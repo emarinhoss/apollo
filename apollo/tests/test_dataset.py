@@ -177,8 +177,12 @@ class Resumed(unittest.TestCase):
             lines = fh.read().splitlines()
         with open(os.path.join(work, 'batch_0001.jsonl'), 'w') as fh:
             fh.write(lines[0] + '\n')                               # a member is missing
+        os.remove(os.path.join(work, 'batch_0000.jsonl'))
+        said.clear()
         with self.assertRaises(dataset.RowRefused):
-            dataset.run(work, observe, 'test')
+            dataset.run(work, observe, 'test', lambda n, of, s: said.append(n))
+        self.assertEqual(said, [], 'what is there is held before anything more is computed')
+        self.assertFalse(os.path.exists(os.path.join(work, 'batch_0000.jsonl')))
 
     def test_what_is_not_resumed(self):
         work = copy_of_the_plan()
