@@ -1,0 +1,325 @@
+{
+ "batch: a frame says the least bound of the batch, not its member's": {
+  "file": "apollo/sweep/batch.py",
+  "old": "refusals=refusals[k], bound=after, within_bound=within,",
+  "new": "refusals=refusals[k], bound=min(after, *allowed), within_bound=within,",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 988.938s",
+  "seconds": 991,
+  "first_pass": [
+   "test_sweep.Held"
+  ]
+ },
+ "batch: a member that gives up is told where by the first member's run": {
+  "file": "apollo/sweep/batch.py",
+  "old": "disc, systems[k], loop, cfl, u[k], index, t0, t1, dt[k], steps[k], refusals[k], sound, after))",
+  "new": "disc, systems[0], loop, cfl, u[0], index, t0, t1, dt[k], steps[k], refusals[k], sound, after))",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 882.539s",
+  "seconds": 885,
+  "first_pass": [
+   "test_sweep.Held"
+  ]
+ },
+ "batch: every member starts from the first member's state": {
+  "file": "apollo/sweep/batch.py",
+  "old": "u = jnp.stack(starts)",
+  "new": "u = jnp.stack([starts[0]] * len(starts))",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 709.028s",
+  "seconds": 711,
+  "first_pass": [
+   "test_sweep.Held"
+  ]
+ },
+ "dataset: a member is called unsound from the last frame that breaks the rule, not the first": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "            unsound_from, broke = index, bad\n            break\n",
+  "new": "            unsound_from, broke = index, bad\n",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 988.852s",
+  "seconds": 992,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "dataset: the start is judged by the rule": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "bad = _broken(plan['rule'], frame) if index else []",
+  "new": "bad = _broken(plan['rule'], frame)",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 878.212s",
+  "seconds": 881,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "dataset: the refusals of a member that gave up are left out of its total": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "refusals=sum(f['refusals'] for f in seen) + (failed.refusals if failed else 0),",
+  "new": "refusals=sum(f['refusals'] for f in seen),",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 710.422s",
+  "seconds": 713,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "dataset: the limiter's total is the largest count of a frame": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "limited=sum(f['limited'] for f in seen),",
+  "new": "limited=max((f['limited'] for f in seen), default=0),",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 686.287s",
+  "seconds": 689,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "dataset: a row with other versions than the plan's is taken, and a sweep goes on with them": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "PINNED = ('commit', 'device', 'driver', 'precision', 'versions', 'date')",
+  "new": "PINNED = ('commit', 'device', 'driver', 'precision', 'date')",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 675.837s",
+  "seconds": 678,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "dataset: a sweep goes on with another driver, precision or version": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "if key != 'date' and here[key] != plan['provenance'][key]:",
+  "new": "if key in ('commit', 'device') and here[key] != plan['provenance'][key]:",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 686.776s",
+  "seconds": 689,
+  "first_pass": [
+   "test_dataset.Resumed"
+  ]
+ },
+ "dataset: a plan whose batches leave a member out is taken": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "    if every != list(range(len(plan['members']))):",
+  "new": "    if False:",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 632.095s",
+  "seconds": 634,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "dataset: a batch's rows are written in place and not put there whole": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "    _write(_batch_file(folder, number), ''.join(map(_line, rows)))",
+  "new": "    with open(_batch_file(folder, number), 'w') as fh:\n        fh.write(''.join(map(_line, rows)))",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 607.419s",
+  "seconds": 610,
+  "first_pass": [
+   "test_dataset"
+  ]
+ },
+ "column: the rule lets the electrons reach half the speed of light": {
+  "file": "apollo/sweep/column.py",
+  "old": "'greatest_speed_over_c0': [None, 0.3]",
+  "new": "'greatest_speed_over_c0': [None, 0.5]",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 677.926s",
+  "seconds": 680,
+  "first_pass": [
+   "test_dataset.Column"
+  ]
+ },
+ "column: the rule allows a frame that the limiter acted in": {
+  "file": "apollo/sweep/column.py",
+  "old": "RULE = {'limited': [None, 0],",
+  "new": "RULE = {'limited': [None, None],",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 626.883s",
+  "seconds": 629,
+  "first_pass": [
+   "test_dataset.Column"
+  ]
+ },
+ "sizes: a batch is said to have the bits of every one before it, compared or not": {
+  "file": "apollo/sweep/sizes.py",
+  "old": "same_bits_as=[m for m, v in seen.items() if all(np.array_equal(a, b) for a, b in zip(u, v))],",
+  "new": "same_bits_as=list(seen),",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 608.070s",
+  "seconds": 610,
+  "first_pass": [
+   "test_sweep.Sizes"
+  ]
+ },
+ "sizes: a batch is compared with itself in place of the member alone": {
+  "file": "apollo/sweep/sizes.py",
+  "old": "from_alone=[independence.difference(q.system, a, f.u)[1] for a, f in zip(u, single)],",
+  "new": "from_alone=[independence.difference(q.system, a, a)[1] for a, f in zip(u, single)],",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 647.346s",
+  "seconds": 650,
+  "first_pass": [
+   "test_sweep.Sizes"
+  ]
+ },
+ "throughput: what is named for memory is shown without the states beside the program": {
+  "file": "apollo/sweep/throughput.py",
+  "old": "named = None if r['named'] is None else (r['named']['program'] + r['named']['beside']) / 1e6",
+  "new": "named = None if r['named'] is None else r['named']['program'] / 1e6",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 644.317s",
+  "seconds": 647,
+  "first_pass": [
+   "test_throughput"
+  ]
+ },
+ "throughput: the steps shown for members run alone are their sum": {
+  "file": "apollo/sweep/throughput.py",
+  "old": "steps = r['steps'] if isinstance(r['steps'], int) else max(r['steps'])",
+  "new": "steps = r['steps'] if isinstance(r['steps'], int) else sum(r['steps'])",
+  "tests": [
+   "test_sweep",
+   "test_dataset",
+   "test_throughput"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 28 tests in 586.544s",
+  "seconds": 589,
+  "first_pass": [
+   "test_throughput"
+  ]
+ }
+}

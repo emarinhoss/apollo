@@ -3,6 +3,7 @@
     git clone . CLONE
     python3 specs/001-accelerated-differentiable-core/gates/G5/review/planted.py CLONE OUT.json [part of a name ...]
     python3 specs/001-accelerated-differentiable-core/gates/G5/review/planted.py CLONE OUT.json --rest [part of a name ...]
+    python3 specs/001-accelerated-differentiable-core/gates/G5/review/planted.py CLONE OUT.json --modules=a,b part of a name ...
     python3 specs/001-accelerated-differentiable-core/gates/G5/review/planted.py CLONE OUT.json --evidence part of a name ...
 
 None of these is among the mutations of the milestone (gates/G5/mutate.py). The
@@ -20,7 +21,10 @@ a clean clone, the test modules named with it in a fresh interpreter (`unittest
 restored. "seen" is a run in which a test fails; the control changes nothing and
 has to come out unseen. The exit status is 0 whatever is seen: what is not seen
 is the finding. --rest plants what the first pass did not see once more and runs
-every other module of the suite that imports the changed file. --evidence plants
+every other module of the suite that imports the changed file. --modules=a,b runs
+those modules against the defects named: the review's second pass was the 17 the
+first did not see against test_sweep, test_dataset and test_throughput whole
+(results/planted-modules.json). --evidence plants
 the defects named and asks `python3 -m apollo.sweep.gate_g5 --check` in place of
 the tests: whether the committed evidence would still be reproduced.
 """
