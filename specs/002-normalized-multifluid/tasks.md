@@ -256,6 +256,51 @@ each number N03, N04 and N07 measured that differs from what it says.
 - **Acceptance**: every command quoted in the new text runs as written.
 - **Mutation**: none.
 
+### Reviewed on 2026-12-31: N07 and N08, and where the gate stands
+
+Done (`notes/N07.md`, `notes/N08.md`) and checked by the session that wrote
+this plan.
+
+**What was measured.**
+
+- The column at 30 G to 15 us, the case as re-ruled on 2026-12-28, without
+  and with `references`: 58,320 steps in both, nothing refused, the limiter
+  at 0, the wells at most 1.3e-11 G apart where 0.2 G would have stopped the
+  task (`evidence/results/whole-run.txt`; 71 minutes each on two CPU cores).
+- T404's fit with `references`: 5.0289733302096e-5 ohm m against the stored
+  5.0289733302111e-5, a difference of 2.4e-11 of the stored sigma, where a
+  tenth of it would have been a finding
+  (`evidence/results/fit-with-references.txt`). One Hugging Face Job on an
+  NVIDIA L4, on the owner's word of 2026-12-30, started from the reviewing
+  session: 57.1 minutes, about $0.76 at the list price, where the owner had
+  been told $1.20 at most. Only the fit was repeated; the parts of the stored
+  sigma that come from the mesh and from the digitization were not.
+- A derivative with `references` against one without, 65 steps: 6.2e-12 for
+  the resistivity, bar 1e-9.
+
+**What the review found.** A mutation of the reviewer's, a parameter without a
+unit divided by 2 on its way into a problem with `references`, passed all 32
+tests of `test_units`. The code was right and the test was missing; `93da994`
+adds the edge's phase and the electrons' gas_gamma to the parameters tested,
+and the same mutation then failed for the reviewer (`gas_gamma` 0.505 for
+1.01). The reviewer also re-ran `test_units`, `test_grad` and `test_fit` (59
+tests, passing) and found nothing changed under `src/`, the physics parts, the
+limiter, specification 001, any `.pin` or any configuration kept beside a deck.
+
+**CI.** At `64a4e9d`: both Core jobs and "Core against the frozen solver"
+passed, 341 tests and none skipped. At `99b212d`, which adds the test above:
+all eight jobs passed, "Core against the frozen solver" among them.
+
+**Not run, and to be run before this branch is merged anywhere.**
+
+- `python3 -m apollo.verify.gate_g1 --check` to `gate_g4 --check` on the head
+  merged with `claude/confident-ptolemy-3rpz92`, as `plan.md` says. That
+  branch has moved since the merge of 2026-12-30.
+- `python3 -m apollo.verify.decks`, the 29 decks against the C++ solver, was
+  last run at N05. N07 changed `parameters.py` and `column_fit.py`, which it
+  does not read; CI's job against the frozen solver covers the tests, not
+  this command.
+
 ### Gate
 
 The owner reads the notes N01 to N07 and `whole-run.txt`, and accepts or sends
