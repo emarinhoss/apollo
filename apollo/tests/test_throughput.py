@@ -6,21 +6,32 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
+import jax
 import numpy as np
 
-from apollo.core import grad
+from apollo.config import parameters
+from apollo.core import driver, grad
 from apollo.io import provenance
 from apollo.sweep import throughput
+from apollo.tests import test_sweep
 
 H = 6e-3                        # 102 triangles: 6 nodes, 18 components, 8 bytes
 STATE = 102 * 6 * 18 * 8
 
 
 class Measured(unittest.TestCase):
+    # what each pass takes by the clock the program is given: the first, with its compilation, 100 s
+    PASSES = {'alone': (100, 1, 2, 3, 4), 'batch-3': (100, 2), 'forward': (100, 7), 'reverse': (100, 9)}
+
     @classmethod
     def setUpClass(cls):
-        cls.said = {i: throughput.measure(i, 1, H) for i in ('alone', 'batch-3', 'forward', 'reverse')}
+        cls.said = {}
+        for item, passes in cls.PASSES.items():
+            read = iter(np.cumsum([x for p in passes for x in (0, p)]).tolist())
+            with mock.patch.object(throughput, 'clock', lambda: next(read)):
+                cls.said[item] = throughput.measure(item, 1, H)
 
     def test_what_every_item_says(self):
         for item, r in self.said.items():
@@ -29,17 +40,18 @@ class Measured(unittest.TestCase):
                                  (item, 1, 102, 1e-7))
                 provenance.require_complete(r['provenance'])
                 self.assertIsNone(r['peak'])                  # a CPU keeps no count
-                self.assertGreater(r['first_pass_seconds'], 0)
+                self.assertEqual(r['first_pass_seconds'], 100)
 
     def test_the_rates(self):
         alone, batched = self.said['alone'], self.said['batch-3']
         self.assertEqual(alone['members'], throughput.ALONE)
-        self.assertEqual(len(alone['seconds']), throughput.ALONE)
-        self.assertAlmostEqual(alone['members_per_hour'], 3600 * 4 / sum(alone['seconds']))
+        self.assertEqual(alone['seconds'], [1, 2, 3, 4])
+        self.assertEqual(alone['members_per_hour'], 3600 * 4 / 10)
         self.assertEqual(alone['steps'], [alone['steps'][0]] * 4)     # the speed of light bounds the step
         self.assertGreater(alone['steps'][0], 100)
         self.assertEqual((batched['members'], batched['steps'], batched['failed']), (3, [alone['steps'][0]] * 3, []))
-        self.assertAlmostEqual(batched['members_per_hour'], 3600 * 3 / batched['seconds'])
+        self.assertEqual((batched['seconds'], batched['members_per_hour']), (2, 3600 * 3 / 2))
+        self.assertEqual((self.said['forward']['seconds'], self.said['reverse']['seconds']), (7, 9))
 
     def test_what_is_named_for_memory(self):
         batched, forward, reverse = (self.said[k]['named'] for k in ('batch-3', 'forward', 'reverse'))
@@ -52,6 +64,17 @@ class Measured(unittest.TestCase):
         self.assertGreater(reverse['program'], 3 * STATE)
         for k in ('forward', 'reverse'):
             self.assertEqual(self.said[k]['steps'], self.said['alone']['steps'][0])
+
+    def test_six_states_are_named_beside_the_reverse_program(self):
+        """An L4 had up to 5.1 beside it (notes/T401.md): what is there, and six."""
+        p = test_sweep.vortex_case()[2]
+        values, make = parameters.of(p, ['euler.gas_gamma'])
+        record = grad.held(list(driver.run(p.disc, *make(values), p.loop))[:2])
+        run = grad.Run(p.disc, make, record)
+        there = {id(v) for v in jax.tree.leaves((p.disc, values)) if isinstance(v, jax.Array)}
+        others = sum(v.nbytes for v in jax.live_arrays() if id(v) not in there)
+        said = run.memory(values)
+        self.assertEqual(said.beside - others, 6 * np.asarray(p.u0).nbytes)
 
     def test_the_members(self):
         m = throughput.members(18)

@@ -41,6 +41,7 @@ from apollo.verify.oracle import REPO
 MEMBERS = [(g, r) for g in (30, 60, 90, 120) for r in (3e-5, 5.03e-5, 7e-5, 1e-4)]
 FRAME = 1e-7                        # s: a whole frame of the sweep's member
 ALONE = 4
+clock = time.perf_counter
 
 
 def members(n):
@@ -68,9 +69,9 @@ def alone(p, work, values):
     times, steps = [], []
     for v in np.concatenate([values[:1], values]):              # the first member twice: once to compile
         q = problem.build(parameters.written(c, names, v), work)
-        began = time.perf_counter()
+        began = clock()
         made = list(q.run())
-        times.append(time.perf_counter() - began)
+        times.append(clock() - began)
         steps.append(sum(f.steps for f in made))
     run = times[1:]
     return dict(members=len(values), steps=steps[1:], first_pass_seconds=times[0], seconds=run,
@@ -83,9 +84,9 @@ def together(p, values):
     _, make = parameters.of(p, list(swept.NAMES))
     taken = []
     for _ in range(2):
-        began = time.perf_counter()
+        began = clock()
         out = list(batch.run(p.disc, make, values, p.loop))
-        taken.append(time.perf_counter() - began)
+        taken.append(clock() - began)
     failed = [k for k, f in enumerate(out[-1]) if not isinstance(f, driver.Frame)]
     steps = [sum(f[k].steps for f in out[1:] if isinstance(f[k], driver.Frame)) for k in range(len(values))]
     system = make(jnp.asarray(values[0]))[0]
@@ -111,13 +112,13 @@ def derivative(p, work, values, reverse):
     depth = column.well(q.disc, q.mesh, q.configuration.boundaries[0].B_axial)
     taken = []
     for _ in range(2):
-        began = time.perf_counter()
+        began = clock()
         if reverse:
             run.reverse(v, lambda i, u: depth(u) if i else 0.0 * u.sum())
         else:
             for u, du, _ in run.forward(v):
                 jax.block_until_ready(du)
-        taken.append(time.perf_counter() - began)
+        taken.append(clock() - began)
     u = make(v)[1]
     if reverse:
         m = run.memory(v)
