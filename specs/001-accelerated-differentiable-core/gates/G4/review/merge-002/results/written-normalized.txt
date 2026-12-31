@@ -1,0 +1,8 @@
+written in SI, with references:
+   the configuration holds 5.03e-05; parameters.of gives 5.03e-05
+   parameters.written with that value holds 5.03e-05; the same hash as before: True
+   the resistivity the core computes with: before 0.24468124527946014, after 0.24468124527946014
+written in normalized units:
+   the configuration holds 0.24468124527946014; parameters.of gives 5.03e-05
+   parameters.written with that value holds 5.03e-05; the same hash as before: False
+   the resistivity the core computes with: before 0.24468124527946014, after 5.03e-05

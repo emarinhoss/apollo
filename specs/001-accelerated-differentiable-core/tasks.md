@@ -36,7 +36,12 @@ had left open:
   (`gates/G4.md` §5);
 - specification 002 (`specs/002-normalized-multifluid/`, on a branch of its
   own) runs beside Milestone 5 once the owner has agreed its plan, and meets
-  this one as action 10 of the gate says;
+  this one as action 10 of the gate says. *2026-12-31:* it is at its gate
+  on that branch, and a trial merge by the review showed what the merge has
+  to settle beside that action: three conflicts, one of them in
+  `driver.run`, and two things about sweeps and `references` that no test
+  of either branch can see (`gates/G4.md` §5,
+  `gates/G4/review/merge-002/`);
 - SC-005 is tried once more as the core stands: the formation window timed
   on a rented A100, and the number reported whatever it is
   (`gates/G3.md` §5).
