@@ -1,0 +1,31 @@
+The four gate checks of specification 001 and the comparison of the decks with the C++ solver,
+run by the session of specification 002 on 2026-12-31, on the owner's word, after its gate.
+On the four cores of a CPU, the C++ solver built here (PETSC_DIR=/usr/lib/petsc scons build-opt)
+and named by APOLLO_BIN, OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1.
+
+Two trees:
+  own     claude/normalized-multifluid at f95d66c
+  merged  579d251 of claude/confident-ptolemy-3rpz92 merged with f95d66c in a clone of its own,
+          the three conflicts resolved by that branch's
+          specs/001-accelerated-differentiable-core/gates/G4/review/merge-002/resolve.py . 376
+          A trial: not a merge of record, pushed nowhere.
+
+command                                              own                                    merged
+python3 -m apollo.verify.gate_g1 --jobs 2 --check    the evidence is reproduced (9 min)     the evidence is reproduced (10 min)
+python3 -m apollo.verify.gate_g2 --check             the committed evidence is reproduced   the committed evidence is reproduced
+python3 -m apollo.verify.gate_g3 --check             the committed evidence is reproduced   the committed evidence is reproduced
+python3 -m apollo.verify.gate_g4 --check             the committed evidence is reproduced   the committed evidence is reproduced
+python3 -m apollo.verify.decks --jobs 2              on both: 29 decks run, 21 are refused; worst initial state 2.8e-16,
+                                                     worst residual over its terms 4.8e-15
+
+The deck line is that of specification 001's gates/G2.md 3.5 and of N05's note.
+
+gate_g3 and gate_g4 need the repository's whole history. In the session's checkout, which had
+the last 50 commits, gate_g3 said "NOT AFTER" for a stored commit and gate_g4 stopped at
+"git diff --stat 5675766 -- src" with status 128. After git fetch --unshallow both gave the
+lines above. That first failure was the checkout's and not the code's.
+
+Not run here: the whole test suite on the merged tree (the review of specification 001 ran it:
+376 tests, none skipped), and T404's fit on the merged tree.
+What the merge of record still has to settle is in that review's merge-002/README.md: a sweep of
+a configuration with references, and parameters.written on a configuration written normalized.

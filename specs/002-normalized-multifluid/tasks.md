@@ -307,3 +307,13 @@ all eight jobs passed, "Core against the frozen solver" among them.
 above, with what it lists as not run still to be run before this branch is
 merged anywhere. Number density as the state and the models of the note's
 ladder were not decided, and nothing of them is released.
+
+**After the gate, 2026-12-31.** The checks listed above as not run were run on
+the owner's word, on this branch's head and on a trial merge with
+`claude/confident-ptolemy-3rpz92` at `579d251`: `gate_g1` to `gate_g4 --check`
+reproduce the evidence on both, and `apollo.verify.decks` prints the same line
+on both (`evidence/results/gate-checks-2026-12-31.txt`). The merge itself has
+three conflicts, and two defects that appear only once the branches meet;
+both are recorded by specification 001's review in
+`gates/G4/review/merge-002/README.md` on that branch, and neither is settled
+here.
