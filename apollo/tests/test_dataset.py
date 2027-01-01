@@ -216,15 +216,6 @@ class Itself(unittest.TestCase):
                 provenance.require_complete(r['provenance'])
                 with self.assertRaisesRegex(dataset.RowRefused, f'its {key} is not'):
                     dataset.require_row(r, plan, 0)
-                if key == 'date':
-                    continue
-                folder = copy_of_the_plan()
-                changed = copy.deepcopy(plan)
-                changed['provenance'][key] = value
-                with open(os.path.join(folder, dataset.PLAN), 'w') as fh:
-                    json.dump(changed, fh)
-                with self.assertRaisesRegex(dataset.SweepError, f'planned with {key}'):
-                    dataset.run(folder, observe, 'test')
 
     def test_a_plan_whose_batches_leave_a_member_out(self):
         folder = copy_of_the_plan()
@@ -350,6 +341,19 @@ class Resumed(unittest.TestCase):
         with self.assertRaisesRegex(dataset.SweepError, 'not the mesh'):
             dataset.run(work, observe, 'test')
         self.assertEqual([n for n in os.listdir(work) if n.startswith('batch')], [])
+
+    def test_no_sweep_goes_on_with_any_pinned_key_that_is_not_the_plans(self):
+        plan = dataset.read_plan(planned())
+        for key, value in (('commit', '0' * 40), ('device', 'gpu x'), ('driver', '1.2.3'), ('precision', 'float32'),
+                           ('versions', dict(plan['provenance']['versions'], numpy='0.0.1'))):
+            with self.subTest(key):
+                folder = copy_of_the_plan()
+                changed = copy.deepcopy(plan)
+                changed['provenance'][key] = value
+                with open(os.path.join(folder, dataset.PLAN), 'w') as fh:
+                    json.dump(changed, fh)
+                with self.assertRaisesRegex(dataset.SweepError, f'planned with {key}'):
+                    dataset.run(folder, observe, 'test')
 
     def test_what_is_not_planned(self):
         c, folder, _ = test_sweep.vortex_case()
