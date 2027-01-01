@@ -65,6 +65,14 @@ limit with three of seven items and one of the sweep's two batches. What the
 review asks is under "From the review at Gate G5" below; the gate is
 reviewed again when T503 is in, and Milestone 6 is not released.
 
+**A second job on the T4 left nothing, and the owner ruled on it on
+2027-01-01.** The job spent its limit in one frame of one member of the
+sweep's second batch, a member that had been outside the sweep's rule since
+its second frame (`gates/G5.md` §3.15). The ruling: **a member of a sweep
+is advanced while it is inside the plan's rule.** It is an item of "From
+the review at Gate G5" below, under that name, and no card is rented for
+the sweep before it is built and the second batch has run on a CPU.
+
 Milestone 1 is specified to the level at which it can be implemented from these
 files alone. Milestones 2 to 6 are specified to the level of deliverable,
 acceptance test and mutation, and are refined at the gate before each — their
@@ -1361,7 +1369,9 @@ a whole frame of the sweep's member, forward and reverse.
 did not pass it. T501 and T502 hold, each checked by a route the milestone
 did not take. What follows is for the session that has the code, at tier 3,
 each with the measurement behind it. None changes a frame that a member of a
-batch computes. Only the first needs a card.
+batch computes. Only the first needs a card. The item of 2027-01-01, on a
+member that has left the rule, changes no frame either: it ends a member's
+frames sooner.
 
 - **T503, as its task has it** (`gates/G5.md` §3.11, §5): every item at each
   batch size tried, the whole frame forward and in reverse with what was
@@ -1378,8 +1388,21 @@ batch computes. Only the first needs a card.
     one that was cut at 45 had been estimated at. By the three items' own
     rates the job as scripted is about an hour and a half on a T4, and one
     and a half times that is the limit this file asks for. The job says,
-    from its first items, how long each later part will take, and makes
-    first what cannot be estimated.
+    from its first items, how long each later part will take.
+    *Corrected on 2027-01-01.* This item went on: "and makes first what
+    cannot be estimated". The second job did, and spent its limit in one
+    frame of the sweep with the parts that were sure still to come
+    (`gates/G5.md` §3.15, §5). **Every part of a job has a limit of its
+    own,** so that none can take another's time, and the parts that are
+    sure come first;
+  - *added on 2027-01-01:* what is still missing is made in one job, at the
+    gate's commit, so that every rate and the sweep's dataset are of one
+    commit: the items at every batch size, the two whole frames, and the
+    sweep whole, since a sweep is not taken up at another commit. The first
+    job's batch and items stay where they are as that job's record. That
+    job comes after the item below on a member that has left the rule and
+    after the sweep's second batch has run on a CPU, and the note says what
+    the second job had been estimated at and what it left.
 - **The record of the mutations is made again at the gate's commit** (§3.13):
   the control and all 25, each naming its commit. The one that is there is
   of `388d0e4`, has 21 of the 26, and records one of T502's as not seen.
@@ -1443,7 +1466,57 @@ batch computes. Only the first needs a card.
   700 G is past it on the test's mesh. With a test at two meshes.
 - **What a refused member costs is said** where `batch.py` says what a
   batch costs, and in `notes/T501.md` (§3.5). Nothing is built for it
-  before T503 has timed a sweep with such a member.
+  before T503 has timed a sweep with such a member. *Added on 2027-01-01:*
+  T503 has met one. What is built is the next item, and what a batch costs
+  is said as that item leaves it.
+- **A member of a sweep is advanced while it is inside the plan's rule**
+  (§3.15, §5; the owner's ruling of 2027-01-01). As the code is, a member
+  that stays finite is advanced to the last frame whatever the dataset will
+  say of it, and a batch waits for it: of the second batch's four members
+  three leave the rule in frames 2, 2 and 3, and one of those is first
+  refused in frame 13 and does not end its frame 17 in 25 minutes of a CPU,
+  where a calm frame takes under two. What is built:
+  - a member's first frame outside the rule is its last. The frame stays in
+    its row, which says from which frame it is not sound and what broke, as
+    now. From then on the member has no steps, as a member that gave up has
+    none, and the batch keeps its size;
+  - a refusal that the rule does not allow ends the member in that frame,
+    without another try, and its row says so as the row of a member that
+    gave up says so now. With the rule of `evidence/stx/RULES.md` that is
+    the first refusal. A rule with no bound on refusals leaves the loop's
+    own allowance as it is;
+  - a frame whose numbers from the observer are not finite is outside the
+    rule, with the item above on such a number;
+  - what stops a member and what its row says of it are one verdict, made
+    once. The start is not judged, as now;
+  - a member that stays inside the rule has the bits it has today, frame
+    for frame, and so have the others of its batch. A batch that is given
+    no rule, which is T501's and the throughput items', is as it is, and
+    T501's tests are not touched;
+  - `batch.py` and `notes/T501.md` say what a batch then costs: the steps
+    its members plan while they are inside the rule, each frame once;
+  - a row with a frame after its first frame outside the rule is refused,
+    where a row is held to itself.
+
+  Tests, each with a mutation that it sees. A batch in which one member
+  leaves the rule and would then take more steps: the steps the loop runs
+  after that frame are the others', counted, and the others' frames, and
+  that member's as far as its last, are bit for bit those of the same batch
+  given no rule. A member refused once under a rule that allows none: the
+  loop is not run again for that frame. A stopped member's row is the same
+  row from a batch of one. The row with a frame too many. The mutations:
+  the stop taken out; the refused member tried again; the check of the row
+  taken out. Tests of T502 that hold a row's frames or its totals past its
+  first frame outside the rule change to what the ruling gives; each is
+  named in `notes/T502.md` with the ruling as its reason, and no tolerance
+  changes.
+
+  Acceptance, on a CPU and before a card is rented: the second batch of
+  T503's plan ends, by the sweep's own route, and `log.jsonl` says when.
+  Member 5 is sound to frame 21 with 21,777 steps. Members 4, 6 and 7 are
+  not sound from frames 2, 2 and 3, which are their last, with 2,074, 2,074
+  and 3,111 steps. `gates/G5/review/results/past-the-rule-member-*.txt` has
+  the four alone, frame by frame, to hold the rows against.
 - **The provenance of a batch's rows is the one read when the sweep was
   started** (§3.10), which is when its code was loaded. A file written into
   the tree while a batch runs costs that batch today, after it has been
@@ -1567,4 +1640,15 @@ Milestone 6 is not released by it; these are what it already knows.
   changes, found by bisection through the sweep tool. It is the question
   of the report the column is held to, each member has a published answer
   to be near, and it fits a CPU or some minutes of a rented card.
+  *Added on 2027-01-01* (`gates/G5.md` §3.15): on the sweep's mesh of
+  2.5 mm the well ends at 120 and 140 G with a drive of 30 G and near
+  300 G with 60 G and more, so that drive lies between 30 and 60 G. The
+  sound range ends between 60 and 120 G at 3e-5 Ω·m and between 120 and
+  160 G at 5.03e-5 Ω·m, and on the 6 mm mesh the member at 120 G and
+  3e-5 Ω·m is sound too (§3.14): the study says at which mesh it was made.
+- **What a sweep costs can be said before it is run,** once the ruling of
+  2027-01-01 is built: a batch costs what its members plan while they are
+  inside the rule, each frame once. The sweep tool's estimate says it, and
+  the study's budget is held against it. A run that is wanted past the
+  rule is a run of one member, through the run tool.
 
