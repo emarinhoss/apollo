@@ -37,6 +37,7 @@ import json
 import math
 import os
 import shutil
+import types
 
 import numpy as np
 
@@ -185,7 +186,7 @@ def _most_refusals(rule):
 
 def _summary(plan, seen, failed):
     """What a row says of its member beside its frames: `seen` is the frames it
-    made, `failed` its failure as a row keeps it, or None."""
+    made, `failed` its Failure (only `refusals` is read) or None."""
     unsound_from, broke = None, []
     for index, frame in enumerate(seen):
         bad = _broken(plan['rule'], frame) if index else []       # the start is the initial condition
@@ -200,7 +201,7 @@ def _summary(plan, seen, failed):
     return dict(
         status=status, sound_to=last if last >= 0 else None, unsound_from=unsound_from, broke=broke,
         steps=sum(f['steps'] for f in seen), limited=sum(f['limited'] for f in seen),
-        refusals=sum(f['refusals'] for f in seen) + (failed['refusals'] if failed else 0),
+        refusals=sum(f['refusals'] for f in seen) + (failed.refusals if failed else 0),
         ranges=ranges, frames=by_frame)
 
 
@@ -208,14 +209,14 @@ def row(plan, number, member, seen, failed, block):
     """The row of a member: `seen` is what `look` said of each frame it made, with
     the frame's t, steps, limited and refusals; `failed` its Failure or None."""
     seen = [{k: v if v is None or math.isfinite(v) else None for k, v in f.items()} for f in seen]
-    failed = None if failed is None else dict(frame=failed.index, t=failed.t, refusals=failed.refusals,
-                                              reason=failed.reason)
+    kept = None if failed is None else dict(frame=failed.index, t=failed.t, refusals=failed.refusals,
+                                            reason=failed.reason)
     return dict(
         member=member, batch=dict(number=number, members=plan['batches'][number]),
         values=dict(zip(plan['names'], plan['members'][member])),
         provenance=dict(block, configuration_hash=_configuration(plan, member).hash(),
                         date=plan['provenance']['date']),
-        mesh_sha256=plan['mesh_sha256'], rule=plan['rule'], failed=failed, **_summary(plan, seen, failed))
+        mesh_sha256=plan['mesh_sha256'], rule=plan['rule'], failed=kept, **_summary(plan, seen, failed))
 
 
 def _require_its_own(row, plan, refuse):
@@ -226,7 +227,7 @@ def _require_its_own(row, plan, refuse):
         refuse('its lists are not of one length')
     count = lengths.pop() if lengths else 0
     seen = [{k: v[i] for k, v in by_frame.items()} for i in range(count)]
-    said = _summary(plan, seen, failed)
+    said = _summary(plan, seen, failed and types.SimpleNamespace(**failed))
     for key, value in said.items():
         if row[key] != value:
             refuse(f'its {key} is not what its frames give')
