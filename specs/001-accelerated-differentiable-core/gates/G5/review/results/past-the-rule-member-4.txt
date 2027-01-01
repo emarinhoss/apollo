@@ -1,0 +1,26 @@
+03:50:23
+member 4 [0.012, 3e-05]
+frame 0 steps 0 limited 0 refusals 0 well_G 0 least_density 1 greatest_density 1 greatest_speed_over_c0 0 gauss_over_ne 3.277e-16 at 2 s
+frame 1 steps 1037 limited 0 refusals 0 well_G 3.464e-06 least_density 0.9953 greatest_density 1.014 greatest_speed_over_c0 0.1426 gauss_over_ne 0.02307 at 119 s
+frame 2 steps 1037 limited 0 refusals 0 well_G 0.0001103 least_density 0.9847 greatest_density 1.112 greatest_speed_over_c0 0.325 gauss_over_ne 0.1464 at 232 s
+frame 3 steps 1037 limited 0 refusals 0 well_G -0.002637 least_density 0.9749 greatest_density 1.186 greatest_speed_over_c0 0.38 gauss_over_ne 0.2301 at 354 s
+frame 4 steps 1037 limited 0 refusals 0 well_G -0.04613 least_density 0.9808 greatest_density 1.169 greatest_speed_over_c0 0.2522 gauss_over_ne 0.1242 at 461 s
+frame 5 steps 1037 limited 0 refusals 0 well_G -4.681 least_density 0.9301 greatest_density 1.128 greatest_speed_over_c0 0.1508 gauss_over_ne 0.1075 at 561 s
+frame 6 steps 1037 limited 0 refusals 0 well_G -2.166 least_density 0.9385 greatest_density 1.105 greatest_speed_over_c0 0.1278 gauss_over_ne 0.09696 at 668 s
+frame 7 steps 1037 limited 0 refusals 0 well_G 11.3 least_density 0.9401 greatest_density 1.091 greatest_speed_over_c0 0.1272 gauss_over_ne 0.08003 at 774 s
+frame 8 steps 1037 limited 0 refusals 0 well_G 40.03 least_density 0.9376 greatest_density 1.075 greatest_speed_over_c0 0.127 gauss_over_ne 0.07169 at 880 s
+frame 9 steps 1037 limited 0 refusals 0 well_G 91.4 least_density 0.9408 greatest_density 1.076 greatest_speed_over_c0 0.1102 gauss_over_ne 0.07133 at 984 s
+frame 10 steps 1037 limited 0 refusals 0 well_G 173.4 least_density 0.9379 greatest_density 1.078 greatest_speed_over_c0 0.07956 gauss_over_ne 0.07138 at 1090 s
+frame 11 steps 1037 limited 0 refusals 0 well_G 316.6 least_density 0.9295 greatest_density 1.09 greatest_speed_over_c0 0.06062 gauss_over_ne 0.08544 at 1202 s
+frame 12 steps 1037 limited 0 refusals 0 well_G 342 least_density 0.9314 greatest_density 1.098 greatest_speed_over_c0 0.05191 gauss_over_ne 0.09003 at 1312 s
+frame 13 steps 1037 limited 0 refusals 0 well_G 327.1 least_density 0.9194 greatest_density 1.116 greatest_speed_over_c0 0.04928 gauss_over_ne 0.1036 at 1410 s
+frame 14 steps 1037 limited 0 refusals 0 well_G 303.5 least_density 0.9093 greatest_density 1.139 greatest_speed_over_c0 0.04838 gauss_over_ne 0.1273 at 1507 s
+frame 15 steps 1037 limited 0 refusals 0 well_G 296.3 least_density 0.8964 greatest_density 1.183 greatest_speed_over_c0 0.04875 gauss_over_ne 0.1602 at 1607 s
+frame 16 steps 1037 limited 0 refusals 0 well_G 306.6 least_density 0.8748 greatest_density 1.235 greatest_speed_over_c0 0.04785 gauss_over_ne 0.2121 at 1708 s
+frame 17 steps 1037 limited 0 refusals 0 well_G 320.6 least_density 0.8469 greatest_density 1.28 greatest_speed_over_c0 0.04548 gauss_over_ne 0.2528 at 1807 s
+frame 18 steps 1037 limited 0 refusals 0 well_G 320.8 least_density 0.8226 greatest_density 1.34 greatest_speed_over_c0 0.04543 gauss_over_ne 0.3061 at 1908 s
+frame 19 steps 1037 limited 0 refusals 0 well_G 310 least_density 0.8113 greatest_density 1.363 greatest_speed_over_c0 0.04545 gauss_over_ne 0.3261 at 2007 s
+frame 20 steps 1037 limited 0 refusals 0 well_G 304.1 least_density 0.823 greatest_density 1.354 greatest_speed_over_c0 0.04558 gauss_over_ne 0.3226 at 2108 s
+frame 21 steps 1037 limited 0 refusals 0 well_G 310 least_density 0.7418 greatest_density 1.582 greatest_speed_over_c0 0.04852 gauss_over_ne 0.525 at 2206 s
+exit 0
+04:27:18
