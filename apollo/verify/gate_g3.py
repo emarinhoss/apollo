@@ -24,7 +24,7 @@ import numpy as np
 from apollo.core import dg, driver
 from apollo.tests import test_limiter as gas
 from apollo.verify import independence, parity
-from apollo.verify.oracle import REPO
+from apollo.verify.oracle import REPO, require_history
 
 SPEC = 'specs/001-accelerated-differentiable-core'
 RESULTS = os.path.join(REPO, SPEC, 'gates', 'G3', 'results')
@@ -272,6 +272,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
+    require_history('5675766')
     lines = evidence()
     if a.check:
         with open(OUT) as fh:

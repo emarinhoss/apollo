@@ -51,6 +51,13 @@ def _parts(problem):
     return found
 
 
+def _shared(configuration, name):
+    """Whether more than one block is called `name`: a number under it would be
+    read from one of them and written to all."""
+    return sum(b.name == name for part in (configuration.equations, configuration.boundaries,
+                                           configuration.sources) for b in part) > 1
+
+
 def _numbers(block, part):
     """{key: (field of the part, its value)} of the block's numbers that the part has as they are."""
     fields = {f.name for f in dataclasses.fields(part)}
@@ -78,6 +85,8 @@ def written(configuration, wanted, values):
         raise NotAParameter(f'{len(wanted)} names and {len(values)} values')
     for name, value in zip(wanted, values):
         block, _, key = name.rpartition('.')
+        if _shared(configuration, block):
+            raise NotAParameter(f"'{name}': more than one block is called '{block}'")
         at = [b for b in blocks if b['name'] == block and key in b]
         if not at:
             raise NotAParameter(f"'{name}' is not a number of this configuration")
@@ -97,6 +106,8 @@ def of(problem, wanted):
         if name in _STEPS:
             raise NotAParameter(f"'{name}' sets the steps or the grid, and a derivative is of the run with its "
                                 'steps held')
+        if _shared(problem.configuration, block):
+            raise NotAParameter(f"'{name}': more than one block is called '{block}'")
         if block not in parts or key not in _numbers(parts[block][0], parts[block][2]):
             raise NotAParameter(f"'{name}' is not a number the core reads from this configuration. There are: "
                                 + ', '.join(names(problem)[0]))

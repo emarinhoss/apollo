@@ -105,6 +105,18 @@ class Kept(unittest.TestCase):
         self.assertEqual([l.split()[0] for l in lines[1:]], ['alone', 'batch-2', 'forward', 'reverse'])
         self.assertIn('members/h', lines[0])
 
+    def test_what_is_shown_of_stored_items(self):
+        out = tempfile.mkdtemp()
+        block = provenance.gather({'what': 'a test'}, jax.numpy.zeros(1))
+        for name, r in (('alone', dict(steps=[10, 10, 10], seconds=[1.0, 3.0, 2.0], named=None, peak=None)),
+                        ('batch-2', dict(steps=[10, 10], seconds=4.0, members_per_hour=1800.0,
+                                         named=dict(program=5000000, beside=2000000), peak=9000000))):
+            with open(os.path.join(out, name + '.json'), 'w') as fh:
+                json.dump(dict(item=name, provenance=block, **r), fh)
+        _, alone, batched = (line.split() for line in throughput.show(out).splitlines())
+        self.assertEqual(alone[:3], ['alone', '10', '2.00'])
+        self.assertEqual(batched[:6], ['batch-2', '10', '4.00', '1800.0', '7.0', '9.0'])
+
     def test_an_item_that_fails_is_said_and_nothing_to_show_is_refused(self):
         out = os.path.join(tempfile.mkdtemp(), 'out')
         said = []

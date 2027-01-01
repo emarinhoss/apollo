@@ -31,10 +31,34 @@ class Stored(NamedTuple):
     provenance: dict
 
 
+def _remove_left_over(path):
+    """Remove what a write of `path` that was killed left: its temporary file is
+    named for a process that is not running, or for this one, which is not in the
+    middle of a write."""
+    folder, name = os.path.split(path)
+    for other in os.listdir(folder or '.'):
+        pid = other[len(name) + 1:-4] if other.startswith(name + '.') and other.endswith('.tmp') else ''
+        if not pid.isdigit():
+            continue
+        if int(pid) != os.getpid():
+            try:
+                os.kill(int(pid), 0)
+                continue                        # a process that is running may be writing it
+            except ProcessLookupError:
+                pass
+            except (OSError, OverflowError):
+                continue
+        try:
+            os.remove(os.path.join(folder, other))
+        except FileNotFoundError:
+            pass
+
+
 def atomically(path, fill):
     """Have `fill` write a file object, and give it the name `path` only when it
     is complete."""
     temporary = f'{os.fspath(path)}.{os.getpid()}.tmp'
+    _remove_left_over(os.fspath(path))
     try:
         with open(temporary, 'xb') as fh:
             fill(fh)

@@ -25,7 +25,7 @@ import tempfile
 from apollo.config import problem
 from apollo.sweep import dataset, sizes, throughput as measured
 from apollo.verify.gate_g3 import table
-from apollo.verify.oracle import REPO
+from apollo.verify.oracle import REPO, require_history
 
 SPEC = os.path.join(REPO, 'specs', '001-accelerated-differentiable-core')
 RESULTS = os.path.join(SPEC, 'gates', 'G5', 'results')
@@ -150,6 +150,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
+    require_history('5675766')
     lines = evidence()
     if a.check:
         with open(OUT) as fh:

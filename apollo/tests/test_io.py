@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -18,6 +19,7 @@ from apollo.core.parts import System
 from apollo.core.physics import euler
 from apollo.io import frames, provenance, vtu
 from apollo.tests.test_driver import GAMMA, MESH, Heating
+from apollo.verify import oracle
 from apollo.verify.oracle import REPO
 
 
@@ -158,6 +160,26 @@ class Native(Base):
                 frames.write(self.path(), self.straight[2], CONFIG, self.block)
         self.assertEqual(os.listdir(self.dir), ['frame.npz'])
         self.assertEqual(frames.read(self.path()).frame.index, 1)
+
+    def test_what_a_killed_write_left_does_not_stay_or_stop_the_next(self):
+        folder = tempfile.mkdtemp()
+        path = os.path.join(folder, 'x')
+        gone = subprocess.Popen([sys.executable, '-c', ''])
+        gone.wait()
+        left = [f'{path}.{gone.pid}.tmp', f'{path}.{os.getpid()}.tmp']
+        kept = [f'{path}.{os.getppid()}.tmp', f'{path}.note.tmp', f'{path}y.{gone.pid}.tmp']
+        for name in left + kept:
+            with open(name, 'w') as fh:
+                fh.write('half')
+        frames.atomically(path, lambda fh: fh.write(b'whole'))
+        with open(path, 'rb') as fh:
+            self.assertEqual(fh.read(), b'whole')
+        self.assertEqual(sorted(os.listdir(folder)), sorted(['x', *map(os.path.basename, kept)]))
+
+    def test_a_clone_without_the_commit_of_the_source_is_said(self):
+        oracle.require_history('HEAD')
+        with self.assertRaisesRegex(SystemExit, 'history is missing'):
+            oracle.require_history('0' * 40)
 
     def test_damaged_files_are_refused(self):
         frames.write(self.path(), self.straight[1], CONFIG, self.block)

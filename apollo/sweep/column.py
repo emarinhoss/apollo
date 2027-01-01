@@ -10,27 +10,33 @@ the rule they were judged by. The rule is that of evidence/stx/RULES.md: nothing
 limited, nothing refused, the electrons under 0.3 of the speed of light and
 between 0.5 and 1.5 of the column's density, Gauss's law off by under 0.3 n e.
 
-Every member has the same step, which the reduced speed of light bounds: nothing
-here refuses a member whose plasma or cyclotron frequency times that step leaves
-the stable range (gates/G4/review/step_and_sources.py), so this program sweeps
-only the drive, to 1,000 G, and the resistivity. A member that the step does not
-hold is refused by the driver and is a row that says so.
+Every member has the same step, which the reduced speed of light bounds, and the
+sources are stepped explicitly. So `plan` works out, for each member, the plasma
+frequency times that step, that together with the electrons' cyclotron frequency
+in its drive, and what the integrator holds on the imaginary axis, writes them in
+the plan and refuses a member past it (gates/G5.md 3.8). The friction's rate times
+the step is not looked at: a member the step does not hold for that is refused by
+the driver and is a row that says so.
+
+A member is advanced while it is inside the rule: its first frame outside is its
+last (apollo/sweep/dataset.py).
 """
 
 import argparse
 import json
+import math
 import sys
 import tempfile
 
 import numpy as np
 
-from apollo.core import backend
+from apollo.config import problem
+from apollo.core import backend, driver, integrate, timestep
 from apollo.sweep import dataset
 from apollo.verify import column, column_fit
 
 NAME = 'column'
 NAMES = ('edge.B_rmf', 'friction.resistivity')
-MOST_GAUSS = 1000.0
 # evidence/stx/RULES.md
 RULE = {'limited': [None, 0], 'refusals': [None, 0], 'greatest_speed_over_c0': [None, 0.3],
         'least_density': [0.5, None], 'greatest_density': [None, 1.5], 'gauss_over_ne': [None, 0.3]}
@@ -51,10 +57,8 @@ def members(gauss, resistivity):
     """[[B_rmf in T, resistivity]] of every pair, the drive fastest to change last."""
     if not gauss or not resistivity:
         raise dataset.SweepError('name at least one drive and one resistivity')
-    if not all(0 < g <= MOST_GAUSS for g in gauss):
-        raise dataset.SweepError(f'a drive has to be above 0 and at most {MOST_GAUSS:g} G, got {list(gauss)}: '
-                                 'above that the step, which the speed of light alone bounds, is not '
-                                 'known to hold the electrons\' cyclotron frequency')
+    if not all(g > 0 for g in gauss):
+        raise dataset.SweepError(f'a drive has to be above 0, got {list(gauss)}')
     if not all(r > 0 for r in resistivity):
         raise dataset.SweepError(f'a resistivity has to be above 0, got {list(resistivity)}')
     return [[g * column.GAUSS, r] for g in gauss for r in resistivity]
@@ -68,7 +72,38 @@ def plan(folder, gauss, resistivity, size, *, end=4.2e-6, frames=42, order=2, h=
                              rise_time=rise_time)
     with tempfile.TemporaryDirectory() as work:
         column.write(work, c, h)
-        return dataset.make_plan(folder, c, f'{work}/{c.mesh}', NAMES, values, size, rule, NAME)
+        step = require_held(problem.build(c, work), values)
+        return dataset.make_plan(folder, c, f'{work}/{c.mesh}', NAMES, values, size, rule, NAME,
+                                 says=dict(step=step))
+
+
+def held(integrator):
+    """The largest w for which the integrator does not amplify y' = i w y in steps of 1."""
+    w = np.linspace(0.0, 12.0, 120001)
+    grows = np.abs(integrate.get(integrator)(lambda y, t: 1j * w * y, np.ones_like(w, dtype=complex), 0.0, 1.0))
+    past = np.nonzero((grows > 1 + 1e-12) & (w > 1e-3))[0]
+    return float(w[past[0] - 1]) if len(past) else float(w[-1])
+
+
+def require_held(p, values):
+    """What a plan says of the step of its members, from the bound at the start;
+    refused if the integrator does not hold a member's frequencies times it."""
+    loop = p.loop
+    cfl = timestep.default_cfl(p.disc.order) if loop.cfl is None else loop.cfl
+    allowed = driver.allowed_step(p.disc, p.system, loop, cfl, backend.get('jax').asarray(p.u0), loop.times[0])
+    dt = driver.planned(loop, loop.times[0], loop.times[1], loop.safety * allowed)[1]
+    eps0 = 1 / (column.MU0 * p.configuration.equations[2].c0 ** 2)
+    plasma = math.sqrt(column.DENSITY * column.E ** 2 / (eps0 * column.ME))
+    most = held(loop.integrator)
+    both = [math.hypot(plasma, column.E * b / column.ME) * dt for b, _ in values]
+    past = [b / column.GAUSS for (b, _), v in zip(values, both) if not v <= most]
+    if past:
+        raise dataset.SweepError(
+            f'the step, {dt:.4g} s, is not held at the drive(s) {sorted(set(past))} G: the plasma frequency '
+            f'times the step is {plasma * dt:.3g}, and with the cyclotron frequency '
+            f'{max(both):.3g}, where {loop.integrator} holds {most:.3g}')
+    return dict(dt=dt, integrator=loop.integrator, holds=most, plasma_frequency_times_step=plasma * dt,
+                with_the_cyclotron_frequency_times_step=both)
 
 
 def run(folder, report=lambda *a: None):

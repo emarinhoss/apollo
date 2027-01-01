@@ -46,6 +46,8 @@ Do not spend time on these, which went wrong or misled:
 - **`ps` with no arguments to find a finished job.** It lists running jobs only. `{"all": true}` lists every job of the account.
 - **`ps` with `all` to read one job's times.** It returned 60 kB, every job of the account with its whole command, and the session did not keep that in one piece. `inspect` of the one job has `created_at`, `finished_at` and the stage.
 - **A `run` call that waits for the owner.** On the 26th one `run` call, for a `cpu-upgrade` machine, waited for an answer in the owner's app, got none while the owner was away, and was closed with nothing started: `ps` showed no job. The `run` calls before it and after it, the A100's among them, were not held. After a `run` call that returned no job id, look with `ps` before you start the job again; and what can be tried here is tried here (step 2), not on a machine that needs a call.
+- **A `timeout` set from the running time alone.** On 31 December 2026 a Job on `l4x1` with `timeout: "30m"` waited about 6 minutes for its machine, since `timeout` counts from creation, printed nothing, and read `CANCELED` after the session had watched it run for 23 minutes; nobody had cancelled it, and why was not established. About $0.32 by the list price.
+- **A second Job without looking at the account.** The next `run` call, minutes later, was refused with "402 Payment Required" and started nothing.
 - **A foreground command in a sandbox that takes more than 55 seconds.** It is killed with signal 9 at its limit, which is 30 seconds unless `--timeout` says more, and 55 at most.
 
 ## Not established

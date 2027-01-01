@@ -13,13 +13,14 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from apollo.config import parameters
 from apollo.core import backend
-from apollo.io import provenance
-from apollo.sweep import column, dataset
+from apollo.io import frames, provenance
+from apollo.sweep import batch, column, dataset
 from apollo.verify.oracle import REPO
 from apollo.tests import test_sweep
 
@@ -70,7 +71,7 @@ class Rows(unittest.TestCase):
         self.assertEqual([r['status'] for r in rows], ['sound', 'sound', 'failed', 'unsound', 'sound'])
         sound, _, gone, broken, _ = rows
         self.assertEqual((broken['unsound_from'], broken['sound_to'], broken['broke']), (2, 1, ['least_density']))
-        self.assertEqual(len(broken['frames']['t']), 3, 'an unsound member goes on being told of')
+        self.assertEqual(len(broken['frames']['t']), 3, 'its frames end with the one that broke the rule, here the last')
         self.assertEqual((sound['unsound_from'], sound['sound_to'], sound['broke'], sound['failed']),
                          (None, 2, [], None))
         self.assertEqual((gone['sound_to'], gone['unsound_from'], gone['failed']['frame']), (None, None, 0))
@@ -146,6 +147,150 @@ class Rows(unittest.TestCase):
                     fh.write(''.join(map(dataset._line, some)))
                 with self.assertRaises(dataset.RowRefused):
                     dataset.read(work)
+
+
+def seen(*frames):
+    """Frames as `look` and the sweep keep them, from (least density, limited, refusals)."""
+    return [dict(least_density=d, limited=n, refusals=r, steps=4 if i else 0, t=0.05 * i)
+            for i, (d, n, r) in enumerate(frames)]
+
+
+class Itself(unittest.TestCase):
+    """What a row says of its member is what its frames say (gates/G5.md 3.7, 3.12, 3.15)."""
+
+    def row(self, frames, failed=None):
+        work, _ = done()
+        plan = dataset.read_plan(work)
+        return dataset.row(plan, 0, 0, frames, failed, dict(plan['provenance']))
+
+    def test_the_first_frame_outside_the_rule_the_start_and_the_totals(self):
+        r = self.row(seen((0.5, 0, 0), (0.3, 0, 0), (0.2, 0, 0)))
+        self.assertEqual((r['status'], r['unsound_from'], r['sound_to']), ('unsound', 1, 0))
+        r = self.row(seen((0.1, 0, 0), (0.5, 0, 0), (0.5, 0, 0)))
+        self.assertEqual((r['status'], r['unsound_from'], r['sound_to']), ('sound', None, 2))
+        r = self.row(seen((0.5, 0, 0), (0.5, 2, 1), (0.5, 3, 1)))
+        self.assertEqual((r['limited'], r['refusals']), (5, 2))
+        r = self.row(seen((0.5, 0, 0), (0.5, 0, 1)), batch.Failure(2, 0.1, 6, 'gave up'))
+        self.assertEqual((r['status'], r['refusals']), ('failed', 7))
+
+    def test_what_a_row_says_twice_is_held(self):
+        work, rows = done()
+        plan = dataset.read_plan(work)
+        by = {r['member']: r for r in rows}
+
+        def altered(member, change):
+            r = copy.deepcopy(by[member])
+            change(r)
+            with self.assertRaises(dataset.SweepError):
+                dataset.require_row(r, plan, r['batch']['number'])
+        altered(3, lambda r: r.update(status='sound'))
+        altered(3, lambda r: r.update(status='sound', unsound_from=None, sound_to=2, broke=[]))
+        altered(3, lambda r: r.update(unsound_from=1, sound_to=0))
+        altered(2, lambda r: r.update(status='sound', failed=None))
+        altered(0, lambda r: r.update(status='failed'))
+        altered(3, lambda r: r['frames']['least_density'].__setitem__(2, 0.9))
+        altered(0, lambda r: r.update(steps=r['steps'] + 100))
+        altered(0, lambda r: r['ranges'].update(least_density=[0.0, 9.0]))
+        altered(0, lambda r: r.update(frames={k: v[:-1] for k, v in r['frames'].items()}))
+        altered(0, lambda r: r.update(frames={}))
+        altered(0, lambda r: r['frames'].update(t=r['frames']['t'][:-1]))
+
+    def test_a_frame_after_the_first_outside_the_rule_is_refused(self):
+        work, _ = done()
+        plan = dataset.read_plan(work)
+        r = self.row(seen((0.5, 0, 0), (0.3, 0, 0), (0.5, 0, 0)))
+        self.assertEqual(r['unsound_from'], 1)                      # it says so, and is otherwise itself
+        with self.assertRaisesRegex(dataset.RowRefused, 'after its first frame outside'):
+            dataset.require_row(r, plan, 0)
+
+    def test_each_pinned_key_that_is_complete_and_not_the_plans(self):
+        work, rows = done()
+        plan = dataset.read_plan(work)
+        good = next(r for r in rows if r['member'] == 0)
+        other = dict(commit='0' * 40, device='gpu x', driver='1.2.3', precision='float32',
+                     versions=dict(plan['provenance']['versions'], numpy='0.0.1'), date='2000-01-01T00:00:00+00:00')
+        self.assertEqual(sorted(other), sorted(dataset.PINNED))
+        for key, value in other.items():
+            with self.subTest(key):
+                r = dict(good, provenance=dict(good['provenance'], **{key: value}))
+                provenance.require_complete(r['provenance'])
+                with self.assertRaisesRegex(dataset.RowRefused, f'its {key} is not'):
+                    dataset.require_row(r, plan, 0)
+                if key == 'date':
+                    continue
+                folder = copy_of_the_plan()
+                changed = copy.deepcopy(plan)
+                changed['provenance'][key] = value
+                with open(os.path.join(folder, dataset.PLAN), 'w') as fh:
+                    json.dump(changed, fh)
+                with self.assertRaisesRegex(dataset.SweepError, f'planned with {key}'):
+                    dataset.run(folder, observe, 'test')
+
+    def test_a_plan_whose_batches_leave_a_member_out(self):
+        folder = copy_of_the_plan()
+        plan = dataset.read_plan(folder)
+        plan['batches'] = plan['batches'][:-1]
+        with open(os.path.join(folder, dataset.PLAN), 'w') as fh:
+            json.dump(plan, fh)
+        with self.assertRaisesRegex(dataset.SweepError, 'every member once'):
+            dataset.read_plan(folder)
+
+    def test_a_batch_is_put_there_whole(self):
+        folder = copy_of_the_plan()
+
+        def stopped(*a):
+            raise KeyboardInterrupt
+        with mock.patch.object(frames.os, 'replace', stopped), self.assertRaises(KeyboardInterrupt):
+            dataset.run(folder, observe, 'test')
+        self.assertEqual([n for n in os.listdir(folder) if n.startswith('batch')], [])
+
+
+class Ruled(unittest.TestCase):
+    """A member leaves the rule before the last frame: gamma 1.9 at frame 2 of 4, above 0.38."""
+
+    @staticmethod
+    def sweep(size, members, rule, observe_=observe):
+        c, folder, _ = test_sweep.vortex_case()
+        c = c.model_copy(update=dict(end=0.2, frames=4))
+        work = os.path.join(tempfile.mkdtemp(), 's')
+        dataset.make_plan(work, c, os.path.join(folder, c.mesh), list(test_sweep.VORTEX), members, size, rule, 'test')
+        return work, dataset.run(work, observe_, 'test')
+
+    def test_its_row_ends_there_and_is_the_same_from_a_batch_of_one(self):
+        rule = {'least_density': [0.33, 0.38], 'refusals': [None, 0]}
+        together, alone_ = self.sweep(2, [[1.4], [1.9]], rule), self.sweep(1, [[1.4], [1.9]], rule)
+        r = together[1][1]
+        self.assertEqual((r['status'], r['unsound_from'], r['sound_to'], r['broke']),
+                         ('unsound', 2, 1, ['least_density']))
+        self.assertEqual((len(r['frames']['t']), r['steps']), (3, 12))
+        self.assertEqual(len(together[1][0]['frames']['t']), 5)
+        for a, b in zip(together[1], alone_[1]):
+            self.assertEqual({k: v for k, v in a.items() if k not in ('batch', 'provenance')},
+                             {k: v for k, v in b.items() if k not in ('batch', 'provenance')})
+
+    def test_a_number_that_is_not_finite_is_a_row_and_the_sweep_goes_on(self):
+        for bad in (float('nan'), float('inf')):
+            def observe_(p, bad=bad):
+                def look(f):
+                    gamma_19 = float(np.asarray(f.u)[..., 0].min()) > 0.38      # gamma 1.9 from frame 2
+                    return {'least_density': 0.35, 'other': bad if gamma_19 else 1.0}
+                return look
+            with self.subTest(bad=bad):
+                work, rows = self.sweep(1, [[1.9], [1.4]], {'least_density': [0.34, None]}, observe_)
+                self.assertEqual((rows[0]['status'], rows[0]['unsound_from'], rows[0]['broke']),
+                                 ('unsound', 2, ['other']))
+                self.assertEqual(rows[0]['frames']['other'], [1.0, 1.0, None])
+                self.assertEqual(rows[1]['status'], 'sound')
+                self.assertEqual(dataset.read(work), rows)
+
+    def test_a_rule_the_observer_cannot_answer_is_refused_before_a_batch(self):
+        c, folder, _ = test_sweep.vortex_case()
+        work = os.path.join(tempfile.mkdtemp(), 's')
+        dataset.make_plan(work, c, os.path.join(folder, c.mesh), list(test_sweep.VORTEX), [[1.4]], 1,
+                          {'greatest_density': [None, 2.0]}, 'test')
+        with mock.patch.object(batch, 'run', side_effect=AssertionError('a batch was computed')), \
+                self.assertRaisesRegex(dataset.SweepError, 'greatest_density'):
+            dataset.run(work, observe, 'test')
 
 
 class Resumed(unittest.TestCase):
@@ -280,6 +425,26 @@ class Column(unittest.TestCase):
         # ten nanoseconds into a rise of a microsecond: there is no well yet
         self.assertTrue(all(abs(by[k]['frames']['well_G'][-1]) < 1e-6 for k in range(5)))
 
+    def test_the_rule_is_that_of_evidence_stx(self):
+        self.assertEqual(column.RULE, {'limited': [None, 0], 'refusals': [None, 0],
+                                       'greatest_speed_over_c0': [None, 0.3], 'least_density': [0.5, None],
+                                       'greatest_density': [None, 1.5], 'gauss_over_ne': [None, 0.3]})
+
+    def test_the_drive_a_plan_holds_is_worked_out_from_its_step(self):
+        """gates/G5.md 3.8: 1,415 G on the sweep's mesh, 512 G on the tests'."""
+        self.assertAlmostEqual(column.held('ssprk104'), 4.92, places=2)
+        for h, held, past, plasma in ((6e-3, 500, 520, 2.61), (2.5e-3, 1400, 1430, 1.09)):
+            with self.subTest(h=h):
+                folder = os.path.join(tempfile.mkdtemp(), 's')
+                made = column.plan(folder, [30, held], [5e-5], 1, end=4.2e-6, frames=21, h=h)
+                step = made['step']
+                self.assertAlmostEqual(step['plasma_frequency_times_step'], plasma, places=2)
+                self.assertEqual(len(step['with_the_cyclotron_frequency_times_step']), 2)
+                self.assertLess(max(step['with_the_cyclotron_frequency_times_step']), step['holds'])
+                with self.assertRaisesRegex(dataset.SweepError, f'{past}'):
+                    column.plan(os.path.join(tempfile.mkdtemp(), 's'), [30, past], [5e-5], 1, end=4.2e-6,
+                                frames=21, h=h)
+
     def test_the_observer_reads_the_column_it_is_given(self):
         work = tempfile.mkdtemp()
         column.plan(os.path.join(work, 's'), [30], [5e-5], 1, end=1e-8, frames=1, h=6e-3)
@@ -296,7 +461,7 @@ class Column(unittest.TestCase):
         self.assertNotIn('limited', seen)
 
     def test_what_the_column_refuses(self):
-        for gauss, resistivity in (([1100], [5e-5]), ([0], [5e-5]), ([30], [0]), ([], [5e-5])):
+        for gauss, resistivity in (([float('nan')], [5e-5]), ([0], [5e-5]), ([30], [0]), ([], [5e-5])):
             with self.subTest(gauss=gauss, resistivity=resistivity), self.assertRaises(dataset.SweepError):
                 column.members(gauss, resistivity)
         self.assertEqual(column.members([10, 20], [1e-5, 2e-5]),

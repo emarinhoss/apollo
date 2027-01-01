@@ -15,6 +15,7 @@ import functools
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -127,6 +128,33 @@ class Held(unittest.TestCase):
         self.assertEqual(out[2][1].index, 2)
         self.assertIsInstance(out[1][1], driver.Frame)
 
+    def test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own(self):
+        """What gates/G5.md 3.12 planted and no test saw."""
+        case = column_case()
+        out = together(case, COLUMN, (CALM, FAILS))
+        mine, _ = alone(case, COLUMN, CALM)
+        for i, f in enumerate(mine):
+            self.assertAlmostEqual(out[i][0].bound / f.bound, 1.0, delta=1e-9)
+        self.assertEqual(out[1][1].reason, alone(case, COLUMN, FAILS)[1])          # the whole message
+        case = vortex_case()
+        out = together(case, VORTEX, GAMMAS)
+        bounds = [alone(case, VORTEX, v)[0][1].bound for v in GAMMAS]
+        self.assertGreater(max(bounds) / min(bounds), 1.01)
+        np.testing.assert_allclose([f.bound for f in out[1]], bounds, rtol=1e-9)
+        # members whose starts differ: the second number scales the state
+        p = case[2]
+        _, make = parameters.of(p, list(VORTEX))
+
+        def scaled(values):
+            system, u0 = make(values[:1])
+            return system, u0 * values[1]
+        members = np.array([[1.4, 1.0], [1.4, 1.5]])
+        out = list(batch.run(p.disc, scaled, members, p.loop))
+        for k, values in enumerate(members):
+            system, u0 = scaled(jnp.asarray(values))
+            for i, f in enumerate(driver.run(p.disc, system, u0, p.loop)):
+                np.testing.assert_allclose(np.asarray(out[i][k].u), np.asarray(f.u), rtol=1e-12, atol=1e-12)
+
     def test_within_bound_is_the_members_own(self):
         """A fixed step that one member's bound allows and another's does not."""
         case = vortex_case()
@@ -134,6 +162,61 @@ class Held(unittest.TestCase):
         dt = float(np.sort(bounds)[1]) * 0.97       # between the least and the greatest of them
         out = self.hold(case, VORTEX, GAMMAS, fixed_dt=dt)
         self.assertEqual({f.within_bound for f in out[2]}, {True, False})
+
+
+def counted(made):
+    """batch._mapped, writing down the steps it is asked for at every call."""
+    real = batch._mapped
+
+    def mapped(*key):
+        program = real(*key)
+
+        def call(disc, values, u, t0, dt, last, steps):
+            made.append((float(t0), np.asarray(steps).tolist()))
+            return program(disc, values, u, t0, dt, last, steps)
+        return call
+    return mock.patch.object(batch, '_mapped', mapped)
+
+
+class Stopped(unittest.TestCase):
+    """A member that its caller's rule ends (gates/G5.md 3.15)."""
+
+    def test_its_steps_are_not_run_again_and_the_others_keep_their_bits(self):
+        c, folder, _ = vortex_case()
+        c = c.model_copy(update=dict(end=0.2, frames=4))
+        case = c, folder, problem.build(c, folder)
+        members = ((1.4,), (1.9,))                  # 1.9 takes the most steps of a frame
+        straight = together(case, VORTEX, members)
+        p, made = case[2], []
+        _, make = parameters.of(p, list(VORTEX))
+        with counted(made):
+            out = list(batch.run(p.disc, make, np.array(members), p.loop,
+                                 ends=lambda k, f: k == 1 and f.index == 2))
+        self.assertEqual([f[1] for f in out[3:]], [None, None])
+        own = [straight[i][0].steps for i in range(1, 5)]
+        self.assertGreater(straight[3][1].steps, own[2])            # it would have taken more
+        self.assertEqual([max(steps) for _, steps in made][2:], own[2:])
+        self.assertEqual([steps[1] for _, steps in made][2:], [0, 0])
+        for i in range(5):
+            np.testing.assert_array_equal(np.asarray(out[i][0].u), np.asarray(straight[i][0].u))
+        for i in range(3):
+            np.testing.assert_array_equal(np.asarray(out[i][1].u), np.asarray(straight[i][1].u))
+
+    def test_a_refusal_that_is_not_allowed_is_not_tried_again(self):
+        c, folder, p = column_case()
+        _, make = parameters.of(p, list(COLUMN))
+        made = []
+        with counted(made):
+            try:
+                out = list(batch.run(p.disc, make, np.array((CALM, REFUSED)), p.loop, most_refusals=0))
+            except ValueError as e:
+                self.fail(f'the refused member was passed and run on: {e}')
+        failures = [f[1] for f in out if isinstance(f[1], batch.Failure)]
+        self.assertTrue(failures, 'the refused member was passed with the batch')
+        gone = failures[0]
+        self.assertEqual(gone.refusals, 1)
+        self.assertIn('the rule allows 0 refusal(s)', gone.reason)
+        self.assertEqual(len(made), len(out) - 1, 'a frame was run again')
 
 
 class Refused(unittest.TestCase):
@@ -152,7 +235,10 @@ class Refused(unittest.TestCase):
             self.run_of(np.array([[1.4]], dtype=np.float32))
 
     def test_a_member_whose_start_is_not_admissible(self):
-        out = self.run_of(np.array([[1.4], [0.5]]))            # a gamma below 1: no pressure
+        try:
+            out = self.run_of(np.array([[1.4], [0.5]]))        # a gamma below 1: no pressure
+        except ValueError as e:
+            self.fail(f'the member whose start is not admissible was run: {e}')
         failed = out[0][1]
         self.assertIsInstance(failed, batch.Failure)
         self.assertEqual((failed.index, failed.refusals), (0, 0))
@@ -179,6 +265,20 @@ class Written(unittest.TestCase):
                 parameters.written(c, names, values)
 
 
+class Shared(unittest.TestCase):
+    def test_a_name_that_two_blocks_share_is_refused(self):
+        c = column_case()[0]
+        found = c.canonical()
+        other = next(b for b in found['sources'] if b['name'] != 'friction')
+        other['name'] = 'friction'
+        twice = schema.Configuration.model_validate(found)
+        with self.assertRaisesRegex(parameters.NotAParameter, 'more than one block'):
+            parameters.written(twice, ('friction.resistivity',), (1e-4,))
+        p = dataclasses.replace(column_case()[2], configuration=twice)
+        with self.assertRaisesRegex(parameters.NotAParameter, 'more than one block'):
+            parameters.of(p, ['friction.resistivity'])
+
+
 class Sizes(unittest.TestCase):
     def test_what_the_measure_of_the_batch_size_says(self):
         said = sizes.measure('vortex', sizes=(1, 3))
@@ -193,6 +293,22 @@ class Sizes(unittest.TestCase):
             self.assertEqual(len(row['from_alone']), 3)
         self.assertEqual(one['from_a_batch_of_one'], [0.0] * 3)
         self.assertLess(max(three['from_a_batch_of_one']), 1e-12)
+
+
+    def test_one_size_that_differs_is_said_of_that_size_and_of_no_other(self):
+        real = batch.run
+
+        def run(disc, make, members, loop):
+            for frame in real(disc, make, members, loop):
+                if len(members) == 3:
+                    frame = [dataclasses.replace(f, u=f.u * (1 + 1e-6)) for f in frame]
+                yield frame
+        with mock.patch.object(batch, 'run', run):
+            one, two, three = sizes.measure('vortex', sizes=(1, 2, 3))['sizes']
+        self.assertEqual((one['same_bits_as'], two['same_bits_as'], three['same_bits_as']), ([], [1], []))
+        self.assertLess(max(two['from_alone']), 1e-12)
+        self.assertGreater(min(three['from_alone']), 1e-8)
+        self.assertGreater(min(three['from_a_batch_of_one']), 1e-8)
 
 
 if __name__ == '__main__':

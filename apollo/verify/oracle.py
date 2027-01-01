@@ -41,6 +41,15 @@ class Layout(NamedTuple):
     triangles: np.ndarray    # [cells] False for boundary line cells
 
 
+def require_history(commit, repo=REPO):
+    """Stop, saying what is missing, if this clone does not hold `commit`: a gate's
+    evidence compares src/ with it and reads the order of later commits."""
+    there = subprocess.run(['git', 'cat-file', '-e', f'{commit}^{{commit}}'], cwd=repo, capture_output=True)
+    if there.returncode:
+        raise SystemExit(f'history is missing: this clone does not hold commit {commit}, which src/ is compared '
+                         'with. A shallow clone cannot reproduce this: git fetch --unshallow')
+
+
 def binary():
     path = os.path.abspath(os.environ.get('APOLLO_BIN')
                            or os.path.join(REPO, 'src', 'build-opt', 'apollo'))

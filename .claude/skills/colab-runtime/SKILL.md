@@ -31,6 +31,14 @@ Do not spend time on these, which failed when tested in December 2026:
 - **The Drive API through the proxied Google credential** (`curl https://www.googleapis.com/drive/v3/...`): HTTP 403, `ACCESS_DENIED`. Use the Google Drive connector tools for Drive.
 - **`colab auth` and `colab drivemount` for the tool's own sign-in.** They sign the *machine* in to Google Cloud or mount Drive on it. They are not the tool's sign-in.
 
+## What T503 showed, 31 December 2026 and 1 January 2027
+
+- **An L4 was refused six times in 15 minutes with HTTP 503; a T4 was granted at the first request**, both times one was asked for.
+- **A job that runs unattended** was one script on this side: ask until granted, `vm_job.sh start`, poll, fetch one results file and the log every three minutes, stop the machine at the limit or the end. The job appended each result, gzipped and in base64 between marker lines with its size and SHA-256, to that one file, so a cut job had already given back what it had finished.
+- **One limit for a whole job lets one part take the others' time.** The second job was cut at 60 minutes while still in its first part, and the three parts after it, each a few minutes, never began. Give every part a limit of its own and put the sure parts first.
+- **`python3 -m venv` on the machine fails at `ensurepip`** and exits nonzero; `|| (pip install -q virtualenv && virtualenv -q venv)` worked.
+- The balance can go up between two readings (the account was topped up), so what a job cost is worked out from its minutes and the rate.
+
 ## A larger card
 
 What 24 December 2026 showed, from the tool's own log (`~/.config/colab-cli/colab.log`):
