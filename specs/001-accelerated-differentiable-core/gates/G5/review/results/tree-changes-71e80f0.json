@@ -1,0 +1,48 @@
+{
+ "what": "a sweep of the column, six members in three batches, and the tree it runs from",
+ "1 nobody touches it": {
+  "exit": 0,
+  "there": [
+   "batch_0000.jsonl",
+   "batch_0001.jsonl",
+   "batch_0002.jsonl",
+   "dataset.jsonl"
+  ]
+ },
+ "2 a file git does not know is written when the first batch is there": {
+  "exit": 0,
+  "says": "     5     70      5e-05    sound    1    -0.00      22",
+  "there": [
+   "batch_0000.jsonl",
+   "batch_0001.jsonl",
+   "batch_0002.jsonl",
+   "dataset.jsonl"
+  ]
+ },
+ "3 started again with the file still there": {
+  "exit": 2,
+  "says": "refused: the sweep was planned with commit '71e80f0b64329b49de93622c9e57ac0a47f3a4b3' and this is '71e80f0b64329b49de93622c9e57ac0a47f3a4b3-dirty': rows of one dataset are made one way",
+  "there": [
+   "batch_0000.jsonl",
+   "batch_0001.jsonl",
+   "batch_0002.jsonl",
+   "dataset.jsonl"
+  ]
+ },
+ "4 started again with the file taken away": {
+  "exit": 0,
+  "says": "     5     70      5e-05    sound    1    -0.00      22",
+  "there": [
+   "batch_0000.jsonl",
+   "batch_0001.jsonl",
+   "batch_0002.jsonl",
+   "dataset.jsonl"
+  ],
+  "the_bytes_of_the_sweep_nobody_touched": true
+ },
+ "5 the same plan after a commit in the clone": {
+  "exit": 2,
+  "says": "refused: the sweep was planned with commit '71e80f0b64329b49de93622c9e57ac0a47f3a4b3' and this is '09a482cba4067d56a783f73bc3450f632ac9fa80': rows of one dataset are made one way",
+  "there": []
+ }
+}

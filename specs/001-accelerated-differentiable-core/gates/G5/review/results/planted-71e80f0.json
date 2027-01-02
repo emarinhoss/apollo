@@ -1,0 +1,543 @@
+{
+ "control: nothing is changed": {
+  "file": "apollo/sweep/batch.py",
+  "old": "maxsize=4",
+  "new": "maxsize=4",
+  "tests": [
+   "test_sweep",
+   "test_dataset.Rows"
+  ],
+  "exit": 0,
+  "verdict": "OK",
+  "failing": [],
+  "says": "",
+  "ran": "Ran 18 tests in 376.419s",
+  "seconds": 388
+ },
+ "batch: the bound at the end of a frame is asked of the first member's system": {
+  "file": "apollo/sweep/batch.py",
+  "old": "after = driver.allowed_step(disc, systems[k], loop, cfl, new[k], t1)",
+  "new": "after = driver.allowed_step(disc, systems[0], loop, cfl, new[k], t1)",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own (apollo.tests.test_sweep.Held.test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own)"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 1 test in 98.318s",
+  "seconds": 100
+ },
+ "batch: a frame says the least bound of the batch, not its member's": {
+  "file": "apollo/sweep/batch.py",
+  "old": "refusals=refusals[k], bound=after, within_bound=within,",
+  "new": "refusals=refusals[k], bound=min(after, *allowed), within_bound=within,",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own (apollo.tests.test_sweep.Held.test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own)"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 1 test in 92.837s",
+  "seconds": 95
+ },
+ "batch: a refusal of one member is counted for every member": {
+  "file": "apollo/sweep/batch.py",
+  "old": "                refusals[k] += 1\n",
+  "new": "                refusals = [r + 1 for r in refusals]\n",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_column_with_the_limiter_refusals_and_a_member_that_fails (apollo.tests.test_sweep.Held.test_the_column_with_the_limiter_refusals_and_a_member_that_fails) (member=(0.07, 5e-05, 1e-08))"
+  ],
+  "says": "AssertionError: Failure(index=1, t=5e-09, refusals=7, reason='frame 1, t = 0 to 5e-09, refused 7 time(s); the last time dt = 1.13636e-10 exceeds the bound 6.73508e-11 reached at its end') is not an instance of <class 'apollo.core.driver.Frame'> : frame 1: Failure(index=1, t=5e-09, refusals=7, reason",
+  "ran": "Ran 3 tests in 173.435s",
+  "seconds": 175
+ },
+ "batch: after a refusal a member aims at the step of the first that is still pending": {
+  "file": "apollo/sweep/batch.py",
+  "old": "target[k] = driver.target_again(loop, sound, after, dt[k])",
+  "new": "target[k] = driver.target_again(loop, sound, after, dt[pending[0]])",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame) (member=(1.2, 5e-05, 4e-08))"
+  ],
+  "says": "AssertionError: 'fram[64 chars]ate is not finite or not admissible after steps of 1.13636e-10' != 'fram[64 chars]ate is not finite or not admissible after steps of 6.57895e-11'",
+  "ran": "Ran 2 tests in 130.301s",
+  "seconds": 132
+ },
+ "batch: one member that is not finite makes every member unsound": {
+  "file": "apollo/sweep/batch.py",
+  "old": "sound = driver.finite(new[k]) and after > 0",
+  "new": "sound = driver.finite(new) and after > 0",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own (apollo.tests.test_sweep.Held.test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own)"
+  ],
+  "says": "AttributeError: 'Failure' object has no attribute 'bound'",
+  "ran": "Ran 1 test in 56.758s",
+  "seconds": 58
+ },
+ "batch: a member that gives up is told where by the first member's run": {
+  "file": "apollo/sweep/batch.py",
+  "old": "disc, systems[k], loop, cfl, u[k], index, t0, t1, dt[k], steps[k], refusals[k], sound, after))",
+  "new": "disc, systems[0], loop, cfl, u[0], index, t0, t1, dt[k], steps[k], refusals[k], sound, after))",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own (apollo.tests.test_sweep.Held.test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own)"
+  ],
+  "says": "AssertionError: 'fram[119 chars]-11: walked again step by step, it did not go wrong' != 'fram[119 chars]-11: stage 8 of step 5 of 352, t = 6.62878788e[110 chars]ow 0'",
+  "ran": "Ran 1 test in 68.329s",
+  "seconds": 70
+ },
+ "batch: a member accepted before another is tried again goes on from the state before the frame": {
+  "file": "apollo/sweep/batch.py",
+  "old": "reached = reached.at[k].set(new[k])",
+  "new": "reached = new",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_member_that_fails_in_a_later_frame (apollo.tests.test_sweep.Held.test_a_member_that_fails_in_a_later_frame) (member=(0.003, 5e-05, 1e-08))"
+  ],
+  "says": "AssertionError: 0.4125094641880938 not less than or equal to 1.850274403192005e-13 : frame 2",
+  "ran": "Ran 2 tests in 106.122s",
+  "seconds": 108
+ },
+ "batch: every member starts from the first member's state": {
+  "file": "apollo/sweep/batch.py",
+  "old": "u = jnp.stack(starts)",
+  "new": "u = jnp.stack([starts[0]] * len(starts))",
+  "tests": [
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own (apollo.tests.test_sweep.Held.test_a_frames_bound_a_failures_words_and_a_start_are_the_members_own)"
+  ],
+  "says": "AssertionError: ",
+  "ran": "Ran 1 test in 95.097s",
+  "seconds": 97
+ },
+ "batch: a value that is not finite is run": {
+  "file": "apollo/sweep/batch.py",
+  "old": "if not bool(jnp.isfinite(values).all()):",
+  "new": "if False:",
+  "tests": [
+   "test_sweep.Refused"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_not_a_batch (apollo.tests.test_sweep.Refused.test_what_is_not_a_batch) (members=[[nan]])"
+  ],
+  "says": "AssertionError: ValueError not raised",
+  "ran": "Ran 2 tests in 7.845s",
+  "seconds": 9
+ },
+ "batch: members of another precision are run": {
+  "file": "apollo/sweep/batch.py",
+  "old": "values = jnp.asarray(backend.require_float64(jnp.asarray(members), 'members'))",
+  "new": "values = jnp.asarray(members, dtype=float)",
+  "tests": [
+   "test_sweep.Refused"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_not_a_batch (apollo.tests.test_sweep.Refused.test_what_is_not_a_batch)"
+  ],
+  "says": "AssertionError: PrecisionError not raised",
+  "ran": "Ran 2 tests in 9.069s",
+  "seconds": 10
+ },
+ "dataset: a member is called unsound from the last frame that breaks the rule, not the first": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "            unsound_from, broke = index, bad\n            break\n",
+  "new": "            unsound_from, broke = index, bad\n",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_first_frame_outside_the_rule_the_start_and_the_totals (apollo.tests.test_dataset.Itself.test_the_first_frame_outside_the_rule_the_start_and_the_totals)"
+  ],
+  "says": "AssertionError: Tuples differ: ('unsound', 2, 1) != ('unsound', 1, 0)",
+  "ran": "Ran 10 tests in 90.828s",
+  "seconds": 102
+ },
+ "dataset: the start is judged by the rule": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "bad = _broken(plan['rule'], frame) if index else []",
+  "new": "bad = _broken(plan['rule'], frame)",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_first_frame_outside_the_rule_the_start_and_the_totals (apollo.tests.test_dataset.Itself.test_the_first_frame_outside_the_rule_the_start_and_the_totals)"
+  ],
+  "says": "AssertionError: Tuples differ: ('unsound', 0, None) != ('sound', None, 2)",
+  "ran": "Ran 10 tests in 84.611s",
+  "seconds": 86
+ },
+ "dataset: the refusals of a member that gave up are left out of its total": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "refusals=sum(f['refusals'] for f in seen) + (failed.refusals if failed else 0),",
+  "new": "refusals=sum(f['refusals'] for f in seen),",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_first_frame_outside_the_rule_the_start_and_the_totals (apollo.tests.test_dataset.Itself.test_the_first_frame_outside_the_rule_the_start_and_the_totals)"
+  ],
+  "says": "AssertionError: Tuples differ: ('failed', 1) != ('failed', 7)",
+  "ran": "Ran 10 tests in 88.574s",
+  "seconds": 90
+ },
+ "dataset: the limiter's total is the largest count of a frame": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "limited=sum(f['limited'] for f in seen),",
+  "new": "limited=max((f['limited'] for f in seen), default=0),",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_first_frame_outside_the_rule_the_start_and_the_totals (apollo.tests.test_dataset.Itself.test_the_first_frame_outside_the_rule_the_start_and_the_totals)"
+  ],
+  "says": "AssertionError: Tuples differ: (3, 2) != (5, 2)",
+  "ran": "Ran 10 tests in 94.437s",
+  "seconds": 96
+ },
+ "dataset: every row has the hash of the plan's configuration": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "provenance=dict(block, configuration_hash=_configuration(plan, member).hash(),\n",
+  "new": "provenance=dict(block,\n",
+  "tests": [
+   "test_dataset.Rows"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_row_in_the_dataset_is_held_when_it_is_read (apollo.tests.test_dataset.Rows.test_a_row_in_the_dataset_is_held_when_it_is_read)"
+  ],
+  "says": "",
+  "ran": "Ran 1 test in 5.825s",
+  "seconds": 7
+ },
+ "dataset: a row with other versions than the plan's is taken, and a sweep goes on with them": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "PINNED = ('commit', 'device', 'driver', 'precision', 'versions', 'date')",
+  "new": "PINNED = ('commit', 'device', 'driver', 'precision', 'date')",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_each_pinned_key_that_is_complete_and_not_the_plans (apollo.tests.test_dataset.Itself.test_each_pinned_key_that_is_complete_and_not_the_plans)"
+  ],
+  "says": "AssertionError: Lists differ: ['commit', 'date', 'device', 'driver', 'precision', 'versions'] != ['commit', 'date', 'device', 'driver', 'precision']",
+  "ran": "Ran 9 tests in 97.491s",
+  "seconds": 99
+ },
+ "dataset: a sweep goes on with another driver, precision or version": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "if key != 'date' and here[key] != plan['provenance'][key]:",
+  "new": "if key in ('commit', 'device') and here[key] != plan['provenance'][key]:",
+  "tests": [
+   "test_dataset.Resumed"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_no_sweep_goes_on_with_any_pinned_key_that_is_not_the_plans (apollo.tests.test_dataset.Resumed.test_no_sweep_goes_on_with_any_pinned_key_that_is_not_the_plans) [driver]"
+  ],
+  "says": "AssertionError: \"planned with driver\" does not match \"member 0: its driver is not the plan's\"",
+  "ran": "Ran 4 tests in 35.860s",
+  "seconds": 37
+ },
+ "dataset: a plan whose batches leave a member out is taken": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "    if every != list(range(len(plan['members']))):",
+  "new": "    if False:",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_plan_whose_batches_leave_a_member_out (apollo.tests.test_dataset.Itself.test_a_plan_whose_batches_leave_a_member_out)"
+  ],
+  "says": "AssertionError: SweepError not raised",
+  "ran": "Ran 8 tests in 92.846s",
+  "seconds": 94
+ },
+ "dataset: a batch's rows are written in place and not put there whole": {
+  "file": "apollo/sweep/dataset.py",
+  "old": "    _write(_batch_file(folder, number), ''.join(map(_line, rows)))",
+  "new": "    with open(_batch_file(folder, number), 'w') as fh:\n        fh.write(''.join(map(_line, rows)))",
+  "tests": [
+   "test_dataset"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_batch_is_put_there_whole (apollo.tests.test_dataset.Itself.test_a_batch_is_put_there_whole)"
+  ],
+  "says": "AssertionError: Lists differ: ['batch_0002.jsonl', 'batch_0001.jsonl', 'batch_0000.jsonl'] != []",
+  "ran": "Ran 6 tests in 85.909s",
+  "seconds": 88
+ },
+ "column: the rule lets the electrons reach half the speed of light": {
+  "file": "apollo/sweep/column.py",
+  "old": "'greatest_speed_over_c0': [None, 0.3]",
+  "new": "'greatest_speed_over_c0': [None, 0.5]",
+  "tests": [
+   "test_dataset.Column"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_rule_is_that_of_evidence_stx (apollo.tests.test_dataset.Column.test_the_rule_is_that_of_evidence_stx)"
+  ],
+  "says": "AssertionError: {'lim[71 chars]e, 0.5], 'least_density': [0.5, None], 'greate[50 chars]0.3]} != {'lim[71 chars]e, 0.3], 'least_density': [0.5, None], 'greate[50 chars]0.3]}",
+  "ran": "Ran 4 tests in 63.864s",
+  "seconds": 65
+ },
+ "column: the rule allows a frame that the limiter acted in": {
+  "file": "apollo/sweep/column.py",
+  "old": "RULE = {'limited': [None, 0],",
+  "new": "RULE = {'limited': [None, None],",
+  "tests": [
+   "test_dataset.Column"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_the_rule_is_that_of_evidence_stx (apollo.tests.test_dataset.Column.test_the_rule_is_that_of_evidence_stx)"
+  ],
+  "says": "AssertionError: {'limited': [None, None], 'refusals': [None, 0], 'greatest_s[115 chars]0.3]} != {'limited': [None, 0], 'refusals': [None, 0], 'greatest_spee[112 chars]0.3]}",
+  "ran": "Ran 4 tests in 62.169s",
+  "seconds": 63
+ },
+ "sizes: a batch is said to have the bits of every one before it, compared or not": {
+  "file": "apollo/sweep/sizes.py",
+  "old": "same_bits_as=[m for m, v in seen.items() if all(np.array_equal(a, b) for a, b in zip(u, v))],",
+  "new": "same_bits_as=list(seen),",
+  "tests": [
+   "test_sweep.Sizes"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_one_size_that_differs_is_said_of_that_size_and_of_no_other (apollo.tests.test_sweep.Sizes.test_one_size_that_differs_is_said_of_that_size_and_of_no_other)"
+  ],
+  "says": "AssertionError: Tuples differ: ([], [1], [1, 2]) != ([], [1], [])",
+  "ran": "Ran 1 test in 18.796s",
+  "seconds": 30
+ },
+ "sizes: a batch is compared with itself in place of the member alone": {
+  "file": "apollo/sweep/sizes.py",
+  "old": "from_alone=[independence.difference(q.system, a, f.u)[1] for a, f in zip(u, single)],",
+  "new": "from_alone=[independence.difference(q.system, a, a)[1] for a, f in zip(u, single)],",
+  "tests": [
+   "test_sweep.Sizes"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_one_size_that_differs_is_said_of_that_size_and_of_no_other (apollo.tests.test_sweep.Sizes.test_one_size_that_differs_is_said_of_that_size_and_of_no_other)"
+  ],
+  "says": "AssertionError: 0.0 not greater than 1e-08",
+  "ran": "Ran 1 test in 16.880s",
+  "seconds": 18
+ },
+ "throughput: what is named for memory is shown without the states beside the program": {
+  "file": "apollo/sweep/throughput.py",
+  "old": "named = None if r['named'] is None else (r['named']['program'] + r['named']['beside']) / 1e6",
+  "new": "named = None if r['named'] is None else r['named']['program'] / 1e6",
+  "tests": [
+   "test_throughput"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_shown_of_stored_items (apollo.tests.test_throughput.Kept.test_what_is_shown_of_stored_items)"
+  ],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 3 tests in 182.957s",
+  "seconds": 184
+ },
+ "throughput: the steps shown for members run alone are their sum": {
+  "file": "apollo/sweep/throughput.py",
+  "old": "steps = r['steps'] if isinstance(r['steps'], int) else max(r['steps'])",
+  "new": "steps = r['steps'] if isinstance(r['steps'], int) else sum(r['steps'])",
+  "tests": [
+   "test_throughput"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_what_is_shown_of_stored_items (apollo.tests.test_throughput.Kept.test_what_is_shown_of_stored_items)"
+  ],
+  "says": "apollo.core.backend.DeviceError: no gpu is visible to JAX, which has cpu:0: Unknown backend: 'gpu' requested, but no platforms that are instances of gpu are present. Platforms present are: cpu",
+  "ran": "Ran 3 tests in 216.774s",
+  "seconds": 218
+ },
+ "driver: the bound at the start of a frame is not looked at": {
+  "file": "apollo/core/driver.py",
+  "old": "within = sound and dt <= min(allowed, after) * (1 + 1e-12)",
+  "new": "within = sound and dt <= after * (1 + 1e-12)",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_step_above_the_bound_at_its_start_is_recorded (apollo.tests.test_driver.Loop.test_a_step_above_the_bound_at_its_start_is_recorded)"
+  ],
+  "says": "AssertionError: True is not false",
+  "ran": "Ran 5 tests in 16.392s",
+  "seconds": 18
+ },
+ "driver: an attempt that outran its bound is accepted": {
+  "file": "apollo/core/driver.py",
+  "old": "return within, within or (sound and loop.fixed_dt is not None)",
+  "new": "return within, sound",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor (apollo.tests.test_driver.Loop.test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor)"
+  ],
+  "says": "AssertionError: 0 != 1",
+  "ran": "Ran 2 tests in 13.082s",
+  "seconds": 16
+ },
+ "driver: a run gives up one refusal early": {
+  "file": "apollo/core/driver.py",
+  "old": "return loop.fixed_dt is not None or refusals > loop.max_refusals",
+  "new": "return loop.fixed_dt is not None or refusals >= loop.max_refusals",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_an_inadmissible_state_stops_the_run (apollo.tests.test_driver.Loop.test_an_inadmissible_state_stops_the_run)"
+  ],
+  "says": "apollo.core.driver.RunFailure: frame 1, t = 0 to 0.1, refused 2 time(s); the last time the state is not finite or not admissible after steps of 0.00714286: stage 10 of step 7 of 14, t = 0.05: the pressure of fluid 1 is -2.32e-15 in element 223, at the node (-0.697732, -0.28142); 248 element(s) are b",
+  "ran": "Ran 6 tests in 18.129s",
+  "seconds": 19
+ },
+ "driver: a state that is not finite is tried again with the same step": {
+  "file": "apollo/core/driver.py",
+  "old": "return min(loop.safety * after, dt / 1.1) if sound else dt / 2",
+  "new": "return min(loop.safety * after, dt / 1.1) if sound else dt",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_a_frame_that_is_not_sound_is_done_again_with_half_the_step (apollo.tests.test_driver.Loop.test_a_frame_that_is_not_sound_is_done_again_with_half_the_step)"
+  ],
+  "says": "apollo.core.driver.RunFailure: frame 1, t = 0 to 0.00868363, refused 6 time(s); the last time the state is not finite or not admissible after steps of 0.00868363: stage 2 of step 1 of 1, t = 0.00144727145: the pressure of fluid 1 is -0.111 in element 99, at the node (-1, -0.6); 248 element(s) are be",
+  "ran": "Ran 1 test in 9.872s",
+  "seconds": 11
+ },
+ "driver: the safety factor is not applied after a refusal": {
+  "file": "apollo/core/driver.py",
+  "old": "return min(loop.safety * after, dt / 1.1) if sound else dt / 2",
+  "new": "return min(after, dt / 1.1) if sound else dt / 2",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor (apollo.tests.test_driver.Loop.test_a_refused_frame_is_redone_below_the_bound_by_the_safety_factor)"
+  ],
+  "says": "AssertionError: 0.008333333333333333 not less than or equal to 0.006946902943283881",
+  "ran": "Ran 2 tests in 13.875s",
+  "seconds": 15
+ },
+ "driver: a frame of one fixed step takes the whole fixed step": {
+  "file": "apollo/core/driver.py",
+  "old": "dt = last if steps == 1 else loop.fixed_dt",
+  "new": "dt = loop.fixed_dt",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (failures=1)",
+  "failing": [
+   "FAIL: test_fixed_dt_is_used_recorded_and_judged (apollo.tests.test_driver.Loop.test_fixed_dt_is_used_recorded_and_judged)"
+  ],
+  "says": "AssertionError: Tuples differ: (1, 0.15630531606758225, 0.0017367257340842473, False) != (1, 0.0017367257340842473, 0.0017367257340842473, True)",
+  "ran": "Ran 11 tests in 50.627s",
+  "seconds": 52
+ },
+ "driver: the bound is asked of the state before the limiter": {
+  "file": "apollo/core/driver.py",
+  "old": "    if limiter.acts(system, loop.positivity):\n        u = _positive()(disc, system, u)[0]",
+  "new": "    if False:\n        u = _positive()(disc, system, u)[0]",
+  "tests": [
+   "test_driver",
+   "test_limiter",
+   "test_sweep.Held"
+  ],
+  "exit": 1,
+  "verdict": "FAILED (errors=1)",
+  "failing": [
+   "ERROR: test_it_stays_positive_and_loses_nothing (apollo.tests.test_limiter.NearVacuum.test_it_stays_positive_and_loses_nothing) (order=2)"
+  ],
+  "says": "apollo.core.driver.RunFailure: the state at the start, t = 0, is not admissible: timestep bound nan; the density of fluid 1 is -0.00743 in element 21, at the edge point (4.34235, -3.08025); 19 element(s) are below 0",
+  "ran": "Ran 24 tests in 309.766s",
+  "seconds": 312
+ }
+}

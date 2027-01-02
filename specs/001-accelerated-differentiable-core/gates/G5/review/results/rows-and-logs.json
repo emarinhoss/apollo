@@ -1,0 +1,255 @@
+{
+ "sweep": {
+  "members": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "rule": {
+   "limited": [
+    null,
+    0
+   ],
+   "refusals": [
+    null,
+    0
+   ],
+   "greatest_speed_over_c0": [
+    null,
+    0.3
+   ],
+   "least_density": [
+    0.5,
+    null
+   ],
+   "greatest_density": [
+    null,
+    1.5
+   ],
+   "gauss_over_ne": [
+    null,
+    0.3
+   ]
+  },
+  "commit": "41be182357eee5f8787437f0a9ca9dbcdcf1699a",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz"
+ },
+ "against_the_logs": [
+  {
+   "log": "past-the-rule-member-4.txt",
+   "member": 4,
+   "values": [
+    0.012,
+    3e-05
+   ],
+   "status": "unsound",
+   "sound_to": 1,
+   "unsound_from": 2,
+   "broke": [
+    "greatest_speed_over_c0"
+   ],
+   "steps": 2074,
+   "frames_of_the_row_after_the_start": 2,
+   "frames_of_the_log_after_the_start": 21,
+   "numbers_held_to_the_log": 24,
+   "differ": []
+  },
+  {
+   "log": "past-the-rule-member-5.txt",
+   "member": 5,
+   "values": [
+    0.012,
+    5.03e-05
+   ],
+   "status": "sound",
+   "sound_to": 21,
+   "unsound_from": null,
+   "broke": [],
+   "steps": 21777,
+   "frames_of_the_row_after_the_start": 21,
+   "frames_of_the_log_after_the_start": 21,
+   "numbers_held_to_the_log": 176,
+   "differ": []
+  },
+  {
+   "log": "past-the-rule-member-6.txt",
+   "member": 6,
+   "values": [
+    0.016,
+    3e-05
+   ],
+   "status": "unsound",
+   "sound_to": 1,
+   "unsound_from": 2,
+   "broke": [
+    "greatest_speed_over_c0"
+   ],
+   "steps": 2074,
+   "frames_of_the_row_after_the_start": 2,
+   "frames_of_the_log_after_the_start": 16,
+   "numbers_held_to_the_log": 24,
+   "differ": []
+  },
+  {
+   "log": "past-the-rule-member-7.txt",
+   "member": 7,
+   "values": [
+    0.016,
+    5.03e-05
+   ],
+   "status": "unsound",
+   "sound_to": 2,
+   "unsound_from": 3,
+   "broke": [
+    "greatest_speed_over_c0"
+   ],
+   "steps": 3111,
+   "frames_of_the_row_after_the_start": 3,
+   "frames_of_the_log_after_the_start": 21,
+   "numbers_held_to_the_log": 32,
+   "differ": []
+  }
+ ],
+ "beside": {
+  "the_plans_agree_in": {
+   "configuration": true,
+   "members": true,
+   "batches": true,
+   "rule": true,
+   "mesh_sha256": true,
+   "names": true,
+   "observer": true
+  },
+  "members": [
+   {
+    "member": 0,
+    "frames_both_have": 22,
+    "says_the_same": {
+     "status": true,
+     "sound_to": true,
+     "unsound_from": true,
+     "broke": true,
+     "steps": true,
+     "limited": true,
+     "refusals": true
+    },
+    "device": [
+     "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+     "gpu Tesla T4"
+    ],
+    "commit": [
+     "41be182357eee5f8787437f0a9ca9dbcdcf1699a",
+     "579d2513d895e02d7707950a95a6988be31b7218"
+    ],
+    "largest_difference": {
+     "gauss_over_ne": 7.488454301096681e-14,
+     "greatest_density": 2.4558133304708463e-13,
+     "greatest_speed_over_c0": 4.9404924595819466e-15,
+     "least_density": 1.8118839761882555e-13,
+     "limited": 0,
+     "refusals": 0,
+     "steps": 0,
+     "well_G": 2.8194335754960775e-11
+    }
+   },
+   {
+    "member": 1,
+    "frames_both_have": 22,
+    "says_the_same": {
+     "status": true,
+     "sound_to": true,
+     "unsound_from": true,
+     "broke": true,
+     "steps": true,
+     "limited": true,
+     "refusals": true
+    },
+    "device": [
+     "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+     "gpu Tesla T4"
+    ],
+    "commit": [
+     "41be182357eee5f8787437f0a9ca9dbcdcf1699a",
+     "579d2513d895e02d7707950a95a6988be31b7218"
+    ],
+    "largest_difference": {
+     "gauss_over_ne": 6.87817858224804e-14,
+     "greatest_density": 1.7341683644644945e-13,
+     "greatest_speed_over_c0": 5.141720382795256e-15,
+     "least_density": 1.800781745942004e-13,
+     "limited": 0,
+     "refusals": 0,
+     "steps": 0,
+     "well_G": 2.2254198484006338e-11
+    }
+   },
+   {
+    "member": 2,
+    "frames_both_have": 22,
+    "says_the_same": {
+     "status": true,
+     "sound_to": true,
+     "unsound_from": true,
+     "broke": true,
+     "steps": true,
+     "limited": true,
+     "refusals": true
+    },
+    "device": [
+     "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+     "gpu Tesla T4"
+    ],
+    "commit": [
+     "41be182357eee5f8787437f0a9ca9dbcdcf1699a",
+     "579d2513d895e02d7707950a95a6988be31b7218"
+    ],
+    "largest_difference": {
+     "gauss_over_ne": 8.278794316751714e-14,
+     "greatest_density": 1.7030821197749901e-13,
+     "greatest_speed_over_c0": 1.0942635686461699e-14,
+     "least_density": 1.6409096303959814e-13,
+     "limited": 0,
+     "refusals": 0,
+     "steps": 0,
+     "well_G": 7.08837433194276e-11
+    }
+   },
+   {
+    "member": 3,
+    "frames_both_have": 22,
+    "says_the_same": {
+     "status": true,
+     "sound_to": true,
+     "unsound_from": true,
+     "broke": true,
+     "steps": true,
+     "limited": true,
+     "refusals": true
+    },
+    "device": [
+     "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+     "gpu Tesla T4"
+    ],
+    "commit": [
+     "41be182357eee5f8787437f0a9ca9dbcdcf1699a",
+     "579d2513d895e02d7707950a95a6988be31b7218"
+    ],
+    "largest_difference": {
+     "gauss_over_ne": 9.67628754899863e-14,
+     "greatest_density": 2.255973186038318e-13,
+     "greatest_speed_over_c0": 7.0013439490423934e-15,
+     "least_density": 1.6586731987899839e-13,
+     "limited": 0,
+     "refusals": 0,
+     "steps": 0,
+     "well_G": 4.149569576838985e-11
+    }
+   }
+  ]
+ }
+}

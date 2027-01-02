@@ -1,0 +1,561 @@
+{
+ "what": "a sweep of six members in three batches, killed and run to its end",
+ "plan": [
+  "--gauss",
+  "20",
+  "30",
+  "40",
+  "50",
+  "60",
+  "70",
+  "--resistivity",
+  "5e-5",
+  "--batch",
+  "2",
+  "--end",
+  "1e-8",
+  "--frames",
+  "1",
+  "--h",
+  "6e-3",
+  "--rise-time",
+  "1e-6"
+ ],
+ "trials": [
+  {
+   "trial": 0,
+   "kills": [
+    {
+     "killed_after": "plan.json",
+     "delay": 0.2,
+     "it_had_ended": false,
+     "left": [
+      "column.msh",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 1,
+   "kills": [
+    {
+     "killed_after": "batch_0000.jsonl",
+     "delay": 0.01,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 2,
+   "kills": [
+    {
+     "killed_after": "batch_0001.jsonl",
+     "delay": 1.0,
+     "it_had_ended": true,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    },
+    {
+     "killed_after": "batch_0002.jsonl",
+     "delay": 1.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 3,
+   "kills": [
+    {
+     "killed_after": "batch_0002.jsonl",
+     "delay": 1.0,
+     "it_had_ended": true,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 4,
+   "kills": [
+    {
+     "killed_after": "dataset.jsonl",
+     "delay": 1.0,
+     "it_had_ended": true,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 5,
+   "kills": [
+    {
+     "killed_after": "plan.json",
+     "delay": 0.2,
+     "it_had_ended": false,
+     "left": [
+      "column.msh",
+      "plan.json"
+     ]
+    },
+    {
+     "killed_after": "batch_0000.jsonl",
+     "delay": 0.05,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 6,
+   "kills": [
+    {
+     "killed_after": "batch_0000.jsonl",
+     "delay": 0.002,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 7,
+   "kills": [
+    {
+     "killed_after": "batch_0001.jsonl",
+     "delay": 1.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 8,
+   "kills": [
+    {
+     "killed_after": "batch_0002.jsonl",
+     "delay": 0.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    },
+    {
+     "killed_after": "batch_0001.jsonl",
+     "delay": 0.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 9,
+   "kills": [
+    {
+     "killed_after": "dataset.jsonl",
+     "delay": 0.01,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 10,
+   "kills": [
+    {
+     "killed_after": "plan.json",
+     "delay": 0.05,
+     "it_had_ended": false,
+     "left": [
+      "column.msh",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 11,
+   "kills": [
+    {
+     "killed_after": "batch_0000.jsonl",
+     "delay": 0.002,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    },
+    {
+     "killed_after": "dataset.jsonl",
+     "delay": 0.2,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 12,
+   "kills": [
+    {
+     "killed_after": "batch_0001.jsonl",
+     "delay": 0.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 13,
+   "kills": [
+    {
+     "killed_after": "batch_0002.jsonl",
+     "delay": 0.2,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 14,
+   "kills": [
+    {
+     "killed_after": "dataset.jsonl",
+     "delay": 0.002,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    },
+    {
+     "killed_after": "batch_0000.jsonl",
+     "delay": 1.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 15,
+   "kills": [
+    {
+     "killed_after": "plan.json",
+     "delay": 0.002,
+     "it_had_ended": false,
+     "left": [
+      "column.msh",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 16,
+   "kills": [
+    {
+     "killed_after": "batch_0000.jsonl",
+     "delay": 0.05,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 17,
+   "kills": [
+    {
+     "killed_after": "batch_0001.jsonl",
+     "delay": 0.01,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    },
+    {
+     "killed_after": "batch_0001.jsonl",
+     "delay": 0.05,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "column.msh",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 18,
+   "kills": [
+    {
+     "killed_after": "batch_0002.jsonl",
+     "delay": 0.002,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl.30543.tmp",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  },
+  {
+   "trial": 19,
+   "kills": [
+    {
+     "killed_after": "dataset.jsonl",
+     "delay": 0.0,
+     "it_had_ended": false,
+     "left": [
+      "batch_0000.jsonl",
+      "batch_0001.jsonl",
+      "batch_0002.jsonl",
+      "column.msh",
+      "dataset.jsonl",
+      "log.jsonl",
+      "plan.json"
+     ]
+    }
+   ],
+   "the_run_to_the_end_exits": 0,
+   "it_says": "",
+   "the_same_bytes": true,
+   "temporary_files_left": []
+  }
+ ],
+ "the_same_bytes_in": 20,
+ "of": 20,
+ "a_kill_inside_the_writing_of_a_batch": [
+  {
+   "a_half_written_batch_is_left": "under another process's number",
+   "attempts": [
+    {
+     "attempt": 1,
+     "exits": 0,
+     "it_says": [
+      ""
+     ],
+     "the_same_bytes": true,
+     "temporary_files_left": [
+      "batch_0001.jsonl.1.tmp"
+     ]
+    }
+   ]
+  },
+  {
+   "a_half_written_batch_is_left": "under the number of the process that goes on",
+   "attempts": [
+    {
+     "attempt": 1,
+     "exits": 0,
+     "it_says": [
+      ""
+     ],
+     "the_same_bytes": true,
+     "temporary_files_left": []
+    }
+   ]
+  }
+ ]
+}

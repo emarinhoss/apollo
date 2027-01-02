@@ -1,0 +1,10 @@
+{
+ "what": "one name for two blocks: the run and the written configuration",
+ "name": "friction.resistivity",
+ "set_to": 0.0001,
+ "was": 5e-05,
+ "the_schema": "takes two sources of the name friction",
+ "in_the_system_that_runs": "refused: 'friction.resistivity': more than one block is called 'friction'",
+ "in_the_configuration_that_is_written": "refused: 'friction.resistivity': more than one block is called 'friction'",
+ "the_two_are_the_same": true
+}

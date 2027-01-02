@@ -1,0 +1,69 @@
+{
+ "forward": {
+  "item": "forward",
+  "frames": 2,
+  "frame_seconds_of_the_column": 1e-07,
+  "triangles": 629,
+  "provenance": {
+   "commit": "71e80f0b64329b49de93622c9e57ac0a47f3a4b3",
+   "configuration_hash": "50bad0dced6539e9bedaebfe2035720060f2c863bb28ae7ab083ef92d5704c81",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "python": "3.13.18",
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3"
+   },
+   "date": "2027-01-02T03:25:48+00:00"
+  },
+  "steps": 519,
+  "first_pass_seconds": 284.27335900699995,
+  "seconds": 236.55888891400014,
+  "named": {
+   "program": 39738128,
+   "beside": 1630368
+  },
+  "peak": null,
+  "the_process": {
+   "exit": 0,
+   "seconds": 658.8,
+   "largest_resident_MB": 970
+  }
+ },
+ "reverse": {
+  "item": "reverse",
+  "frames": 2,
+  "frame_seconds_of_the_column": 1e-07,
+  "triangles": 629,
+  "provenance": {
+   "commit": "71e80f0b64329b49de93622c9e57ac0a47f3a4b3",
+   "configuration_hash": "50bad0dced6539e9bedaebfe2035720060f2c863bb28ae7ab083ef92d5704c81",
+   "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "driver": "none: the CPU is used without a device driver",
+   "precision": "float64",
+   "versions": {
+    "python": "3.13.18",
+    "jax": "0.12.2",
+    "jaxlib": "0.12.2",
+    "numpy": "2.5.3"
+   },
+   "date": "2027-01-02T03:27:12+00:00"
+  },
+  "steps": 519,
+  "first_pass_seconds": 212.20059446699997,
+  "seconds": 351.78587285899994,
+  "named": {
+   "program": 75702560,
+   "beside": 9353520
+  },
+  "peak": null,
+  "the_process": {
+   "exit": 0,
+   "seconds": 742.4,
+   "largest_resident_MB": 1215
+  }
+ },
+ "what": "python3 -m apollo.sweep.throughput item OUT.json forward|reverse --device cpu --frames 2 --h 2.5e-3, the two at once on four cores with the planted defects and the rehearsal running beside them"
+}

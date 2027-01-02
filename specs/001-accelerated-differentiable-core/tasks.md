@@ -1403,6 +1403,30 @@ frames sooner.
     job comes after the item below on a member that has left the rule and
     after the sweep's second batch has run on a CPU, and the note says what
     the second job had been estimated at and what it left.
+  - *added on 2027-01-02, from the review's checks at `71e80f0` and its
+    rehearsal of that job's script on a CPU* (`gates/G5.md` §3.16). The
+    second batch has run on a CPU and meets the acceptance of the item
+    below. Before the job is started:
+    - `ci.yml` asks for the 350 tests there are, and the job runs at a
+      commit whose CI has passed;
+    - the job sends `dataset.jsonl` with the sweep's other files. A sweep
+      planned on a card is refused on a CPU, so nothing in the repository
+      can make the dataset afterwards from the batches that came back;
+    - `python3 -m apollo.sweep.gate_g5` has run whole, and its `--check`,
+      on files that the job's script made on a CPU at a small size, with
+      the sweep's own members an hour from `log.jsonl` in what it writes.
+      What the evidence needs from the job is known then and not before,
+      and `apollo/` at the gate's commit is what the job ran;
+    - the record of the mutations (the next item; the control and the 29
+      that `mutate.py` has now) is made before the job and not after it: a
+      defect it finds changes the code the job would have timed;
+    - `forward` and `reverse` have limits that do not rest on a guess, or
+      that are long enough not to matter. Nothing says what a derivative of
+      the core takes on a card, and on a CPU the two took 659 s and 742 s
+      against limits of 600 s;
+    - what watches the job can be started again after two hours or a
+      restart, finds the job by its id, and stops the machine only when the
+      job has ended or its overall limit has passed.
 - **The record of the mutations is made again at the gate's commit** (§3.13):
   the control and all 25, each naming its commit. The one that is there is
   of `388d0e4`, has 21 of the 26, and records one of T502's as not seen.
