@@ -1,0 +1,336 @@
+{
+ "version": 1,
+ "prototype": true,
+ "observer": "column",
+ "configuration": {
+  "version": 1,
+  "name": "column",
+  "mesh": "column.msh",
+  "order": 2,
+  "start": 0.0,
+  "end": 4.2e-06,
+  "frames": 21,
+  "dt": 1e-10,
+  "cfl": 1.5,
+  "integrator": "ssprk104",
+  "safety": 0.9,
+  "positivity": "zhang-shu",
+  "equations": [
+   {
+    "kind": "eulerEqn",
+    "name": "electrons",
+    "gas_gamma": 1.01
+   },
+   {
+    "kind": "eulerEqn",
+    "name": "ions",
+    "gas_gamma": 1.01
+   },
+   {
+    "kind": "phMaxwellEqn",
+    "name": "maxwell",
+    "c0": 3000000.0,
+    "chi": 0.0,
+    "gamma": 1.0
+   }
+  ],
+  "boundaries": [
+   {
+    "kind": "twoFluidDrivenEdgeBC",
+    "name": "edge",
+    "frequency": 795774.7154594767,
+    "B_rmf": 0.003,
+    "phase": 0.0,
+    "rise_time": 1e-06,
+    "B_axial": 0.016,
+    "density": 9.109383701500001e-11,
+    "pressure": 112.15236438,
+    "gas_gamma": 1.01
+   }
+  ],
+  "sources": [
+   {
+    "kind": "lorentzForces",
+    "name": "lorentzElc",
+    "mass": 9.1093837015e-31,
+    "charge": -1.602176634e-19,
+    "InpRange": [
+     0,
+     1,
+     2,
+     3,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "OutRange": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "kind": "currents",
+    "name": "currentElc",
+    "mass": 9.1093837015e-31,
+    "charge": -1.602176634e-19,
+    "epsilon0": 8.841941282883074e-08,
+    "InpRange": [
+     1,
+     2,
+     3
+    ],
+    "OutRange": [
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "kind": "charges",
+    "name": "chargeElc",
+    "mass": 9.1093837015e-31,
+    "charge": -1.602176634e-19,
+    "epsilon0": 8.841941282883074e-08,
+    "chi": 0.0,
+    "InpRange": [
+     0
+    ],
+    "OutRange": [
+     16
+    ]
+   },
+   {
+    "kind": "lorentzForces",
+    "name": "lorentzIon",
+    "mass": 1.67262192369e-21,
+    "charge": 1.602176634e-19,
+    "InpRange": [
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "OutRange": [
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "kind": "currents",
+    "name": "currentIon",
+    "mass": 1.67262192369e-21,
+    "charge": 1.602176634e-19,
+    "epsilon0": 8.841941282883074e-08,
+    "InpRange": [
+     6,
+     7,
+     8
+    ],
+    "OutRange": [
+     10,
+     11,
+     12
+    ]
+   },
+   {
+    "kind": "charges",
+    "name": "chargeIon",
+    "mass": 1.67262192369e-21,
+    "charge": 1.602176634e-19,
+    "epsilon0": 8.841941282883074e-08,
+    "chi": 0.0,
+    "InpRange": [
+     5
+    ],
+    "OutRange": [
+     16
+    ]
+   },
+   {
+    "kind": "constantResistivity",
+    "name": "friction",
+    "mi": 1.67262192369e-21,
+    "me": 9.1093837015e-31,
+    "charge": 1.602176634e-19,
+    "gas_gamma": 1.01,
+    "boltz": 1.380649e-23,
+    "resistivity": 3e-05,
+    "InpRange": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "OutRange": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  ],
+  "limiters": [],
+  "integrals": [],
+  "initial": {
+   "constants": {
+    "rhoe": 9.109383701500001e-11,
+    "rhoi": 0.167262192369,
+    "energy": 11215.236437999989,
+    "Bz": 0.016
+   },
+   "statements": [],
+   "expressions": [
+    "rhoe",
+    "0",
+    "0",
+    "0",
+    "energy",
+    "rhoi",
+    "0",
+    "0",
+    "0",
+    "energy",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "Bz",
+    "0",
+    "0"
+   ]
+  }
+ },
+ "mesh_sha256": "5fc88b1378b9a8e927b99d30997246cfdbeb6872a071c1580a092a2ed8ffc0cb",
+ "names": [
+  "edge.B_rmf",
+  "friction.resistivity"
+ ],
+ "members": [
+  [
+   0.003,
+   3e-05
+  ],
+  [
+   0.003,
+   5.03e-05
+  ],
+  [
+   0.006,
+   3e-05
+  ],
+  [
+   0.006,
+   5.03e-05
+  ],
+  [
+   0.012,
+   3e-05
+  ],
+  [
+   0.012,
+   5.03e-05
+  ],
+  [
+   0.016,
+   3e-05
+  ],
+  [
+   0.016,
+   5.03e-05
+  ]
+ ],
+ "batches": [
+  [
+   0,
+   1,
+   2,
+   3
+  ],
+  [
+   4,
+   5,
+   6,
+   7
+  ]
+ ],
+ "rule": {
+  "limited": [
+   null,
+   0
+  ],
+  "refusals": [
+   null,
+   0
+  ],
+  "greatest_speed_over_c0": [
+   null,
+   0.3
+  ],
+  "least_density": [
+   0.5,
+   null
+  ],
+  "greatest_density": [
+   null,
+   1.5
+  ],
+  "gauss_over_ne": [
+   null,
+   0.3
+  ]
+ },
+ "provenance": {
+  "commit": "41be182357eee5f8787437f0a9ca9dbcdcf1699a",
+  "configuration_hash": "e1727821ef5a31444645b559146de3706b3af57b81686606fd4c0b7e4e4601e4",
+  "device": "cpu Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "driver": "none: the CPU is used without a device driver",
+  "precision": "float64",
+  "versions": {
+   "python": "3.13.18",
+   "jax": "0.12.2",
+   "jaxlib": "0.12.2",
+   "numpy": "2.5.3"
+  },
+  "date": "2027-01-01T22:44:22+00:00"
+ },
+ "step": {
+  "dt": 1.9286403085824492e-10,
+  "integrator": "ssprk104",
+  "holds": 4.9214,
+  "plasma_frequency_times_step": 1.0887879906062965,
+  "with_the_cyclotron_frequency_times_step": [
+   1.0935333497270465,
+   1.0935333497270465,
+   1.1076474540193422,
+   1.1076474540193422,
+   1.1623913558335819,
+   1.1623913558335819,
+   1.2165636306346501,
+   1.2165636306346501
+  ]
+ }
+}
