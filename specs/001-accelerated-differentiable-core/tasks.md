@@ -1419,7 +1419,9 @@ frames sooner.
       and `apollo/` at the gate's commit is what the job ran;
     - the record of the mutations (the next item; the control and the 29
       that `mutate.py` has now) is made before the job and not after it: a
-      defect it finds changes the code the job would have timed;
+      defect it finds changes the code the job would have timed. Run by the
+      review at `71e80f0` it finds none, the control unseen and 29 of 29
+      seen; the record itself is still to be made;
     - `forward` and `reverse` have limits that do not rest on a guess, or
       that are long enough not to matter. Nothing says what a derivative of
       the core takes on a card, and on a CPU the two took 659 s and 742 s
